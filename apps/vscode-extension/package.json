@@ -1,0 +1,150 @@
+{
+  "name": "agent-studio-vscode",
+  "displayName": "Agent Studio",
+  "description": "Review-first multi-agent coding studio with an offline fake model and optional isolated commands.",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "agent-studio-dev",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.146.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "files": [
+    "dist/*.js",
+    "media/*",
+    "native/*",
+    "LICENSE"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In Restricted Mode the Agent Studio runtime process is not started; chat and mode controls stay disabled until the workspace is trusted."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "agentStudio",
+          "title": "Agent Studio",
+          "icon": "media/agent-studio.svg"
+        }
+      ]
+    },
+    "views": {
+      "agentStudio": [
+        {
+          "type": "webview",
+          "id": "agentStudio.chat",
+          "name": "Chat"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "agentStudio.setMode.plan",
+        "title": "Switch to PLAN Mode",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.setMode.code",
+        "title": "Switch to CODE Mode",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.setMode.orchestrator",
+        "title": "Switch to ORCHESTRATOR Mode",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.setMode.reviewer",
+        "title": "Switch to REVIEWER Mode",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.togglePolicy",
+        "title": "Toggle Manual/Auto Execution Policy",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.selectMode",
+        "title": "Select Mode\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.showLogs",
+        "title": "Show Logs",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.newSession",
+        "title": "New Session",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.restartRuntime",
+        "title": "Restart Runtime",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.runIsolatedCommand",
+        "title": "Run Isolated Command…",
+        "category": "Agent Studio"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "agentStudio.setMode.plan",
+        "key": "ctrl+alt+a p",
+        "mac": "cmd+alt+a p"
+      },
+      {
+        "command": "agentStudio.setMode.code",
+        "key": "ctrl+alt+a c",
+        "mac": "cmd+alt+a c"
+      },
+      {
+        "command": "agentStudio.setMode.orchestrator",
+        "key": "ctrl+alt+a o",
+        "mac": "cmd+alt+a o"
+      },
+      {
+        "command": "agentStudio.setMode.reviewer",
+        "key": "ctrl+alt+a r",
+        "mac": "cmd+alt+a r"
+      },
+      {
+        "command": "agentStudio.selectMode",
+        "key": "ctrl+alt+a m",
+        "mac": "cmd+alt+a m"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json && tsc -p src/webview/client/tsconfig.json && tsc -p test/tsconfig.json",
+    "test": "vitest run --config vitest.config.mts",
+    "test:integration": "node scripts/build.mjs && vitest run --config vitest.integration.config.mts",
+    "test:e2e": "node scripts/build.mjs --e2e && node out/e2e/run.js",
+    "package": "node scripts/build.mjs --native && vsce package --target linux-x64 --no-dependencies --allow-missing-repository --out agent-studio-vscode-linux-x64.vsix && vsce ls --no-dependencies"
+  },
+  "devDependencies": {
+    "@agent-studio/contracts": "workspace:*",
+    "@agent-studio/runtime": "workspace:*",
+    "@types/mocha": "10.0.10",
+    "@types/vscode": "1.146.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "mocha": "12.0.3",
+    "zod": "4.6.7"
+  }
+}

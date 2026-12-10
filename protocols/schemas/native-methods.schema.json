@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "methods": {
+      "additionalProperties": false,
+      "properties": {
+        "broker.capabilities": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "fake": {
+                  "type": "boolean"
+                },
+                "reason": {
+                  "maxLength": 1024,
+                  "type": "string"
+                },
+                "strictExecution": {
+                  "const": false,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "fake",
+                "strictExecution",
+                "reason"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "broker.capabilities"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "methods"
+  ],
+  "type": "object"
+}

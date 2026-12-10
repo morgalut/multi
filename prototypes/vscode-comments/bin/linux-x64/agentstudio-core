@@ -1,0 +1,4 @@
+#!/bin/sh
+# PLACEHOLDER for the Rust native core binary (linux-x64). Not a real binary.
+echo "agentstudio-core placeholder" >&2
+exit 1

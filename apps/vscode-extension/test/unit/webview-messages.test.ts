@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { ExtensionToWebview, isRunPinnedToOlderPolicy, MAX_CHAT_TEXT, ViewState, WebviewToExtension } from "../../src/webview/messages.js";
+
+describe("webview -> extension messages", () => {
+  it.each([
+    [{ type: "ready" }],
+    [{ type: "send", text: "hello" }],
+    [{ type: "cancel" }],
+    [{ type: "setMode", mode: "ORCHESTRATOR" }],
+    [{ type: "togglePolicy" }],
+    [{ type: "restartRuntime" }],
+    [{ type: "showLogs" }],
+  ])("accepts %j", (msg) => {
+    expect(WebviewToExtension.safeParse(msg).success).toBe(true);
+  });
+
+  it.each([
+    ["unknown type", { type: "runShell", argv: ["rm", "-rf", "/"] }],
+    ["extra field", { type: "send", text: "x", cwd: "/" }],
+    ["empty text", { type: "send", text: "   " }],
+    ["oversize text", { type: "send", text: "x".repeat(MAX_CHAT_TEXT + 1) }],
+    ["invalid mode", { type: "setMode", mode: "ROOT" }],
+    ["lowercase mode", { type: "setMode", mode: "plan" }],
+    ["non-object", "send"],
+    ["null", null],
+    ["array", [{ type: "ready" }]],
+    ["policy smuggled into toggle", { type: "togglePolicy", policy: "AUTO" }],
+  ])("rejects %s", (_name, msg) => {
+    expect(WebviewToExtension.safeParse(msg).success).toBe(false);
+  });
+});
+
+describe("extension -> webview state", () => {
+  const base: ViewState = {
+    runtime: { status: "ready" },
+    modelLabel: "Fake model (offline)",
+    session: { id: "s", mode: "CODE", policy: "AUTO", policyVersion: 2, status: "running" },
+    transcript: [
+      { kind: "user", key: "u-1", text: "<img src=x onerror=alert(1)>" },
+      { kind: "assistant", key: "a-1", mode: "PLAN", policyVersion: 1, text: "", state: "streaming" },
+      { kind: "notice", key: "n-3", text: "Mode PLAN → CODE (policy v2)" },
+    ],
+    activeRun: { runId: "r", mode: "PLAN", policyVersion: 1 },
+  };
+
+  it("validates a state message (text content is opaque data)", () => {
+    expect(ExtensionToWebview.safeParse({ type: "state", state: base }).success).toBe(true);
+    expect(ExtensionToWebview.safeParse({ type: "state", state: { ...base, html: "<b>" } }).success).toBe(false);
+    expect(ExtensionToWebview.safeParse({ type: "eval", code: "1" }).success).toBe(false);
+  });
+
+  it("flags a run pinned to an older policy version", () => {
+    expect(isRunPinnedToOlderPolicy(base)).toBe(true);
+    expect(isRunPinnedToOlderPolicy({ ...base, activeRun: { runId: "r", mode: "CODE", policyVersion: 2 } })).toBe(false);
+    expect(isRunPinnedToOlderPolicy({ ...base, activeRun: null })).toBe(false);
+  });
+});

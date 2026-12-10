@@ -1,0 +1,14 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["node", "vscode", "mocha"],
+    "paths": {
+      "@agent-studio/contracts": ["../../../packages/contracts/src/index.ts"],
+      "@agent-studio/runtime": ["../../../packages/runtime/src/index.ts"]
+    }
+  },
+  "include": [".", "../vitest.config.mts", "../vitest.integration.config.mts"]
+}

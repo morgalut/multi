@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "exact",
+      "offered": [
+        1
+      ],
+      "supported": [
+        1
+      ],
+      "expect": {
+        "ack": 1
+      }
+    },
+    {
+      "name": "highest_common",
+      "offered": [
+        1,
+        2,
+        3
+      ],
+      "supported": [
+        1,
+        2
+      ],
+      "expect": {
+        "ack": 2
+      }
+    },
+    {
+      "name": "no_common",
+      "offered": [
+        7
+      ],
+      "supported": [
+        1
+      ],
+      "expect": "reject"
+    },
+    {
+      "name": "older_peer",
+      "offered": [
+        0
+      ],
+      "supported": [
+        1
+      ],
+      "expect": "reject"
+    }
+  ]
+}

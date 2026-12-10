@@ -1,0 +1,30 @@
+> node ./test/runTest.js
+[runTest] vscodeExecutablePath = /usr/share/code/code
+[runTest] tmp profile = /tmp/agentstudio-proto-vscode-L3ozW8
+(node:2260054) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[evidence] vscode.version = 1.147.0 host node = 24.22.1 electron = 43.8.9 workspace.isTrusted = true
+[evidence] diff tab original = agentstudio-proto:/snap-0001/base/sample.ts?side%3Dold modified = agentstudio-proto:/snap-0001/rev-0001/sample.ts?side%3Dnew
+    ✔ vscode.diff opens a native diff between two virtual URIs (185ms)
+[evidence] visibleTextEditors = [
+    ✔ both diff sides are visible text editors
+[evidence] commentingRangeRequests = ["agentstudio-proto:/snap-0001/base/sample.ts?side%3Dold","agentstudio-proto:/snap-0001/rev-0001/sample.ts?side%3Dnew"]
+    ✔ VS Code requested commenting ranges for BOTH diff sides
+[91m[main 2026-12-08T17:36:01.573Z][0m [AgentHost:stderr] (node:2259993) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+[evidence] threads = [{"uri":"agentstudio-proto:/snap-0001/base/sample.ts?side%3Dold","line":1,"label":"old-side"},{"uri":"agentstudio-proto:/snap-0001/rev-0001/sample.ts?side%3Dnew","line":1,"label":"new-side"}]
+    ✔ comment threads exist on both the original and modified URIs (1502ms)
+[evidence] electron module from extension host = {"requireElectron":"object","utilityProcess":"undefined"} process.type = utility execArgv = ["--dns-result-order=ipv4first","--experimental-network-inspection","--expose-gc"]
+    ✔ evidence only: Electron main-process APIs (utilityProcess) reachable from extension host?
+[evidence] ipc v1 = {"outcome":"ack","message":{"kind":"hello_ack","version":1,"runtime":{"node":"24.22.1","electron":"43.8.9","modules":"148","electronRunAsNode":true,"pid":2260485}},"pong":{"kind":"response","id":1,"result":{"pong":true}},"exitCode":null,"hostExecPath":"/usr/share/code/code","hostVersions":{"node":"24.22.1","electron":"43.8.9"}}
+    ✔ fork IPC: v1 accepted, runs on VS Code Electron node, answers ping
+[evidence] ipc v2 = {"outcome":"reject","message":{"kind":"hello_reject","reason":"no common version; worker supports 1"},"pong":null,"exitCode":3,"hostExecPath":"/usr/share/code/code","hostVersions":{"node":"24.22.1","electron":"43.8.9"}}
+    ✔ fork IPC: mismatched version is rejected and worker exits
+    ✔ fork IPC: request before handshake is rejected
+    ✔ fork IPC: schema-invalid message (notification with id) is rejected
+    ✔ fork IPC: oversize message rejected (post-parse cap)
+[evidence] fd3 v1 = {"outcome":"ack","message":{"kind":"hello_ack","version":1,"runtime":{"node":"24.22.1","electron":"43.8.9","modules":"148","electronRunAsNode":true,"pid":2260532}},"pong":{"kind":"response","id":1,"result":{"pong":true}},"exitCode":null,"hostExecPath":"/usr/share/code/code","hostVersions":{"node":"24.22.1","electron":"43.8.9"}}
+    ✔ private fd3 framed pipe: v1 accepted, mismatch rejected (73ms)
+[evidence] fd3 oversize = {"outcome":"reject","message":{"kind":"hello_reject","reason":"frame length 65537 exceeds cap 65536"},"pong":null,"exitCode":6,"hostExecPath":"/usr/share/code/code","hostVersions":{"node":"24.22.1","electron":"43.8.9"}}
+    ✔ private fd3 framed pipe: oversize length header rejected before body is read (39ms)
+  12 passing (2s)
+Exit code:   0
+[runTest] runTests resolved with 0

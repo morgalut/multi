@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "types": ["node", "vscode"],
+    "paths": { "@agent-studio/contracts": ["../../packages/contracts/src/index.ts"] }
+  },
+  "include": ["src"],
+  "exclude": ["src/webview/client"]
+}

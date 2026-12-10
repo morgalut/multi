@@ -1,0 +1,18 @@
+Archive:  agentstudio-proto-linux-x64.vsix
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     2055  2026-12-08 19:35   extension.vsixmanifest
+      411  2026-12-08 19:35   [Content_Types].xml
+      147  2026-12-08 19:34   extension/LICENSE.txt
+      195  2026-12-08 19:35   extension/readme.md
+     1306  2026-12-08 19:32   extension/package.json
+     4144  2026-12-08 19:33   extension/src/extension.js
+     4119  2026-12-08 19:32   extension/src/protocol.js
+     2916  2026-12-08 19:33   extension/src/worker.js
+     4661  2026-12-08 19:33   extension/src/workerClient.js
+      135  2026-12-08 19:34   extension/bin/linux-x64/agentstudio-core
+---------                     -------
+    20089                     10 files
+-rwxr-xr-x  6.3 unx      135 bl defN 26-Dec-08 19:34 extension/bin/linux-x64/agentstudio-core
+TargetPlatform="linux-x64"
+3dde77d6d3070a01d8e202907378775bdaceb591a9199d21bfd3246fb7fc8a8c  agentstudio-proto-linux-x64.vsix

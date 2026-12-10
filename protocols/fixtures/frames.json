@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "name": "single",
+      "hex": "000000077b2261223a317d",
+      "max": 65536,
+      "expect": "frames",
+      "count": 1
+    },
+    {
+      "name": "two_frames_one_chunk",
+      "hex": "000000077b2261223a317d000000035b325d",
+      "max": 65536,
+      "expect": "frames",
+      "count": 2
+    },
+    {
+      "name": "header_only",
+      "hex": "0000000a",
+      "max": 65536,
+      "expect": "incomplete"
+    },
+    {
+      "name": "partial_body",
+      "hex": "0000000a7b22",
+      "max": 65536,
+      "expect": "incomplete"
+    },
+    {
+      "name": "exact_max",
+      "hex": "00010000",
+      "max": 65536,
+      "expect": "incomplete"
+    },
+    {
+      "name": "oversize_header_no_body",
+      "hex": "00010001",
+      "max": 65536,
+      "expect": "oversize"
+    },
+    {
+      "name": "huge_header",
+      "hex": "ffffffff",
+      "max": 65536,
+      "expect": "oversize"
+    },
+    {
+      "name": "invalid_utf8",
+      "hex": "00000002c328",
+      "max": 65536,
+      "expect": "invalid_utf8"
+    },
+    {
+      "name": "invalid_json",
+      "hex": "000000057b2261223a",
+      "max": 65536,
+      "expect": "invalid_json"
+    },
+    {
+      "name": "empty_body",
+      "hex": "00000000",
+      "max": 65536,
+      "expect": "invalid_json"
+    }
+  ]
+}

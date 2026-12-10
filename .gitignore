@@ -1,0 +1,15 @@
+node_modules/
+target/
+dist/
+apps/vscode-extension/native/
+out/
+*.vsix
+.vscode-test/
+coverage/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+.claude/settings.local.json
+.claude/worktrees/

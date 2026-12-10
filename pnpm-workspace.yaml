@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Dependency install scripts are denied by default (supply-chain hardening).
+# esbuild works without its postinstall; @vscode/vsce-sign is never used (no publishing).
+allowBuilds:
+  esbuild: false
+  "@vscode/vsce-sign": false

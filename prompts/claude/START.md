@@ -1,0 +1,3 @@
+# Claude — Start from scratch or resume
+
+Read CLAUDE.md and imported AGENTS.md. Read DESIGN.md, docs/STAGES.md, docs/STATUS.md. Use Plan mode/read-only tools and optional authorized independent review agents. Inspect whether this repository is empty, already has implementation or has unrelated user changes. For an empty repository start Stage 00 using prompts/claude/00.md. For existing work audit with prompts/claude/AUDIT.md, then select the earliest incomplete stage whose prerequisites are accepted. Do not create another parallel architecture. Execute one authorized stage only; update ledger, present exact diff and test evidence, stop at human review. If the user requests a particular fix, use prompts/claude/FIX.md. Never silently skip stages or approve your own work.

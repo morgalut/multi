@@ -1,0 +1,43 @@
+{
+  "name": "agentstudio-vscode-comments-proto",
+  "displayName": "Agent Studio Stage 00 prototype (disposable)",
+  "description": "DISPOSABLE Stage 00 feasibility prototype: native diff comments on both sides + bundled worker handshake. Not production code.",
+  "version": "0.0.1",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "publisher": "agentstudio-proto",
+  "engines": {
+    "vscode": "^1.146.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Prototype spawns a worker process; disabled in untrusted workspaces."
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "agentstudioProto.openReviewDiff",
+        "title": "Agent Studio Proto: Open review diff with comments"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node ./test/runTest.js",
+    "test:worker-node": "node ./test/worker-node-check.js",
+    "package:linux-x64": "vsce package --target linux-x64 --allow-missing-repository --out agentstudio-proto-linux-x64.vsix"
+  },
+  "devDependencies": {
+    "@types/vscode": "1.146.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "mocha": "12.0.3"
+  }
+}

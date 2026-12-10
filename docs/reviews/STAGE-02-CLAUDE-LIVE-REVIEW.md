@@ -1,0 +1,29 @@
+# Stage 02 Claude process review — 2026-12-09
+
+- Review status: **blocked / findings for owner and Claude**.
+- Scope: inspect Claude Code's saved session transcript, commit/worktree state, three background-agent worktrees and current uncommitted changes. Review is read-only; no product changes were made.
+- Session: `2d1f06ec-af0b-4f43-afeb-495ace4f653c`; CLI discovery returned no active agents and no Claude process was visible in this environment. `claude logs` previously failed because the local daemon control socket refused the connection. The transcript nevertheless recorded three background agents at 10:00:52 UTC, and their JSONL logs continued to update through 10:02 UTC. Treat activity state as uncertain, not confirmed live.
+
+## Observed activity
+
+- Claude created a Stage 02 branch/worktree and three additional worktrees from revision `d226523de178e1073cfa2f9327c718a9ee3c3a2e` for seccomp, cgroup limits and VS Code E2E/install work.
+- All four Claude worktrees currently point at the same revision. The seccomp and cgroup worktrees had no uncommitted changes at inspection. The E2E worktree has uncommitted changes in `apps/vscode-extension/src/extension.ts` and a new `apps/vscode-extension/src/scripted-approval.ts`.
+- The E2E worktree now has uncommitted edits in `package.json`, `scripts/build.mjs`, `src/extension.ts`, `test/e2e/run.ts`, `test/e2e/suite/index.ts`, plus new `src/scripted-approval.ts`, `test/e2e/suite/phase3.ts`, and `test/unit/scripted-approval.test.ts`. The scripted answer hook appears correctly gated behind `vscode.ExtensionMode.Test`; the phase 3 suite drives approval, denial, dismissal and dirty-workspace refusal through the normal runtime and broker. The code is plausible on inspection, but remains unverified: no test result or full diff review was available at this snapshot. In particular, `test:e2e` now invokes `build.mjs --e2e --native`; confirm the build path works from a clean checkout and the real VS Code test host can load the built native binaries before treating this as evidence.
+- The cgroup agent exercised memory and task limits using transient `systemd-run --user --scope` probes. The observed memory probe was killed with exit 137, and the process-limit probe reported fork failure. The test was scoped to a temporary systemd scope; no lasting host effect was visible in the process snapshot. These probes do not alone establish that the production sandbox command is reliably constrained or that failure handling is correct. Its worktree now contains an uncommitted `cgroup.rs` plus changes to `lib.rs`, `safety_server.rs`, `sandbox.rs`, and sandbox tests. The broker now probes and advertises aggregate caps when available. Review the complete code and failure paths, then run the actual broker/sandbox regression suite before claiming aggregate enforcement.
+- The seccomp log showed an exploratory Rust compilation error while investigating APIs. No seccomp implementation or evidence was present in its worktree at inspection. Its latest worktree status was clean.
+- `claude agents --json` returned `[]` while the transcript still showed background-agent activity. The worktree locks reference PID 2225749, but `ps` showed no Claude process. Reconcile stale lock/session metadata before relying on these agents or cleaning up worktrees.
+
+## Findings requiring correction or explicit handling
+
+1. **Do not treat ADR 0011 as accepted.** It is marked proposed and changes the interpretation of AGENTS.md's immutable-evidence requirement by reading it as a product behavior guarantee. The same-account rollback gap remains a real limit. A design document cannot silently narrow a higher-level repository invariant. Keep Stage 02 blocked until the owner explicitly approves the revised contract and the security gate is reviewed, or implement a rollback-resistant anchor.
+2. **The session committed work despite the repository protocol.** Claude created commits `6ec4f24` and `d226523` on its isolated branch. AGENTS.md says not to auto-commit. They are not on `main` and were not pushed or merged, which limits impact, but future work should remain uncommitted unless the owner changes that instruction. Preserve the branch for review; do not merge it automatically.
+3. **Agent/model choice did not follow the owner's earlier efficiency request.** All three subagent metadata files identify `claude-opus-5-5`. The requested lower-token, more-accurate agent configuration was not demonstrated. Record actual model choice and evidence; do not assert efficiency or accuracy without a comparison.
+4. **No second stage or gate advancement.** The primary worktree still states Stage 02 is blocked; Stage 03 is not authorized by the earlier Stage 02 implementation authorization. Keep it that way.
+
+## Workspace state and recovery
+
+- Main remains at `f2526278a6d63606c33d111e54e72ad7d1b9f420`; its existing Stage 02 working-copy changes remain uncommitted and untouched by this review.
+- Claude's Stage 02 branch is `stage02-continue` at `d226523`; the three agent branches point to the same commit. No merge or push was observed.
+- Preserve all worktrees while Claude's session state is uncertain. Before cleanup, confirm the session has ended and save any needed diffs. The current E2E uncommitted changes can be recovered from its worktree.
+- The cgroup integration now edits the shared sandbox startup paths that a seccomp implementation would also likely need. Avoid parallel integration/merge of those branches; reconcile them against one base and inspect the combined startup order, fail-closed behavior and cancellation/cleanup semantics.
+- Direct delivery through Claude's CLI could not be verified because the daemon socket was unavailable. This review is saved in the repository for Claude and the owner to read; acknowledgement is pending.

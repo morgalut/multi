@@ -1,0 +1,19 @@
+ INFO  Files included in the VSIX:
+agentstudio-proto-linux-x64.vsix
+├─ [Content_Types].xml 
+├─ extension.vsixmanifest 
+└─ extension/
+   ├─ LICENSE.txt [0.14 KB]
+   ├─ package.json [1.28 KB]
+   ├─ readme.md 
+   ├─ bin/
+   │  └─ linux-x64/
+   │     └─ agentstudio-core [0.13 KB]
+   └─ src/
+      ├─ extension.js [4.05 KB]
+      ├─ protocol.js [4.02 KB]
+      ├─ worker.js [2.85 KB]
+      └─ workerClient.js [4.55 KB]
+
+ DONE  Packaged: agentstudio-proto-linux-x64.vsix (10 files, 9.24 KB)
+exit=0

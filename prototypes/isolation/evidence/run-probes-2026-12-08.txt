@@ -1,0 +1,59 @@
+# command: bash prototypes/isolation/run-probes.sh   (cwd=$HOME/Desktop/multi)
+# date: 2026-12-08T17:36:37Z host-kernel: 7.0.0-44-generic
+== environment
+INFO E0 kernel=7.0.0-44-generic arch=x86_64 bwrap=bubblewrap 0.11.1 -rwxr-xr-x root
+INFO E0 lsm=lockdown,capability,landlock,yama,apparmor,bpf,ima,evm userns_clone=1 apparmor_restrict_unprivileged_userns=1
+INFO E0 caller_apparmor_label=vscode (unconfined) bwrap_profile_installed=yes cgroupfs=cgroup2fs
+== P1 namespace creation
+PASS P1a bwrap --unshare-all (user,mnt,net,pid,ipc,uts,cgroup) works unprivileged :: rc=0 uid_map= 1000 0 1 pid=2 CapEff: 0000000000000000 NoNewPrivs: 1 label=bwrap//&unpriv_bwrap (enforce)
+INFO P1b raw 'unshare -r -n' from current AppArmor context :: rc=0 ok
+INFO P1c raw 'unshare -r -n' from an unconfined parent (normal terminal context) :: rc=1 unshare: write failed /proc/self/uid_map: Operation not permitted
+PASS P1d /usr/bin/bwrap from an unconfined parent (AppArmor bwrap profile attaches) :: rc=0 bwrap//&unpriv_bwrap (enforce) CapEff: 0000000000000000
+INFO P1e copied/bundled bwrap binary (no AppArmor attachment) from unconfined parent :: rc=1 bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted
+== P2 filesystem / env exposure
+PASS P2a sandbox can write scratch (/work) and host sees it :: rc=0
+PASS P2b original path not mounted -> write fails :: rc=2 ls: cannot access '/tmp/agentstudio-iso.j4nSWR/original': No such file or directory sh: 1: cannot create /tmp/agentstudio-iso.j4nSWR/original/README.txt: Directory nonexistent
+PASS P2c original ro-bound -> write and remount,rw both fail :: sh: 1: cannot create /orig/README.txt: Read-only file system mount: /orig: must be superuser to use mount. dmesg(1) may have more information after failed mount system call. r1=2 r2=32
+PASS P2d original tree hash unchanged :: 24fbd1db5c7276f4 == 24fbd1db5c7276f4
+PASS P2e HOME, ~/.ssh, ~/.gitconfig, SSH agent socket, XDG_RUNTIME_DIR, docker sockets absent :: absent:$HOME absent:$HOME/.ssh absent:$HOME/.gitconfig absent:/run/user/1000/gcr/ssh absent:/run/user/1000 absent:/var/run/docker.sock absent:/run/docker.sock absent:/etc/passwd
+PASS P2f env scrubbed (--clearenv + allowlist); planted AGENTSTUDIO_FAKE_SECRET absent :: env=[PATH=/usr/bin HOME=/work LANG=C.UTF-8 PWD=/work]
+== P3 network denial
+INFO P3a control: host can reach its own localhost listener :: rc=0 connected
+PASS P3b sandbox cannot reach host localhost listener :: rc=1 bash: connect: Connection refused bash: line 1: /dev/tcp/127.0.0.1/32099: Connection refused
+PASS P3c sandbox cannot reach external IP 1.1.1.1:443 :: rc=1 bash: connect: Network is unreachable bash: line 1: /dev/tcp/1.1.1.1/443: Network is unreachable
+PASS P3d sandbox cannot reach host abstract unix socket (netns-scoped) :: rc=0 denied [Errno 111] Connection refused
+INFO P3e interfaces inside sandbox :: lo: 
+== P4 process-tree cancellation
+PASS P4a SIGKILL bwrap -> pid-ns teardown kills all grandchildren (incl. setsid/double-fork) :: before=6 after=0
+PASS P4b SIGKILL broker-parent -> --die-with-parent tears down sandbox tree :: before=6 after=0
+INFO P4c control: process-group kill without pid ns (expected to leak setsid child) :: before=3 after=1
+PASS P4d Rust pidfd kill of bwrap child leaves no survivors :: killtree: child pid=2263705; processes matching marker before kill: 5 killtree: survivors_after=0 
+== P5 resource limits
+PASS P5a RLIMIT_FSIZE=1MiB enforced inside sandbox :: size=1048576 File size limit exceeded (core dumped) dd_rc=153
+PASS P5b RLIMIT_AS=256MiB blocks 512MiB allocation :: rc=1 MemoryError
+PASS P5c RLIMIT_CPU=1s kills busy loop :: rc=137 (128+signal) elapsed=1s
+INFO P5d RLIMIT_NPROC=12 applied to bwrap itself (host uid process count applies at clone) :: rc=1 bwrap: Creating new namespace failed: Resource temporarily unavailable
+PASS P5e0 RLIMIT_NPROC=12 set inside sandbox -> fork EAGAIN :: rc=254 /usr/bin/bash: fork: Interrupted system call /usr/bin/bash: fork: retry: Resource temporarily unavailable 
+INFO P5e1 RLIMIT_NPROC=40 inside sandbox while host uid has 189 processes (=> counted per user namespace) :: rc=0 procs_in_ns=32
+INFO P5e user-delegated cgroup controllers: cpu memory pids
+PASS P5f systemd-run --user --scope MemoryMax=64M OOM-kills sandboxed 256MiB touch :: rc=137 
+PASS P5g cgroup TasksMax=8 limits process count :: rc=0 sh: 0: Cannot fork running=0
+== P6 symlink escape
+PASS P6a absolute/relative/home symlinks in scratch do not resolve inside sandbox :: unresolved:abs-to-original unresolved:to-home-ssh unresolved:rel-to-original sh: 1: cannot create /work/abs-to-original: Directory nonexistent write_rc=2
+PASS P6b original unchanged after symlink write attempt 
+INFO P6c openat2 rel=abs-to-original resolve=none -> OPENED fd=4
+INFO P6c openat2 rel=abs-to-original resolve=RESOLVE_BENEATH -> DENIED errno=18 (Invalid cross-device link (os error 18))
+INFO P6c openat2 rel=abs-to-original resolve=RESOLVE_BENEATH|RESOLVE_NO_SYMLINKS|RESOLVE_NO_MAGICLINKS -> DENIED errno=40 (Too many levels of symbolic links (os error 40))
+INFO P6c openat2 rel=rel-to-original resolve=none -> OPENED fd=4
+INFO P6c openat2 rel=rel-to-original resolve=RESOLVE_BENEATH -> DENIED errno=18 (Invalid cross-device link (os error 18))
+INFO P6c openat2 rel=rel-to-original resolve=RESOLVE_BENEATH|RESOLVE_NO_SYMLINKS|RESOLVE_NO_MAGICLINKS -> DENIED errno=40 (Too many levels of symbolic links (os error 40))
+INFO P6c openat2 rel=src/main.rs resolve=none -> OPENED fd=4
+INFO P6c openat2 rel=src/main.rs resolve=RESOLVE_BENEATH -> OPENED fd=4
+INFO P6c openat2 rel=src/main.rs resolve=RESOLVE_BENEATH|RESOLVE_NO_SYMLINKS|RESOLVE_NO_MAGICLINKS -> OPENED fd=4
+PASS P6c host-side openat2(RESOLVE_BENEATH|NO_SYMLINKS) blocks escapes, allows in-tree file (kernel 7.0.0-44-generic >= 5.6) 
+== P7 seccomp / landlock / nested userns
+INFO P7a bwrap supports --seccomp FD / --add-seccomp-fd FD (BPF program supplied by caller) :: kernel actions_avail=kill_process kill_thread trap errno user_notif trace log allow libseccomp=/usr/lib/x86_64-linux-gnu/libseccomp.so.2
+PASS P7b --disable-userns blocks nested userns; NoNewPrivs=1 (no seccomp filter loaded by default) :: NoNewPrivs: 1 Seccomp: 0 Seccomp_filters: 0 unshare: unshare failed: No space left on device nested_userns_rc=1
+INFO P7c landlock :: landlock: abi_version=8
+== summary: FAIL count=0
+# exit status: 0

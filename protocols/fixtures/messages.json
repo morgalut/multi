@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "cases": [
+    {"name": "hello_ok", "phase": "handshake", "expect": "valid", "input": {"type": "hello", "protocol": "agentstudio.rpc", "versions": [1], "peer": {"name": "runtime", "build": "dev"}}},
+    {"name": "hello_wrong_protocol", "phase": "handshake", "expect": "invalid", "input": {"type": "hello", "protocol": "other", "versions": [1], "peer": {"name": "runtime", "build": "dev"}}},
+    {"name": "hello_empty_versions", "phase": "handshake", "expect": "invalid", "input": {"type": "hello", "protocol": "agentstudio.rpc", "versions": [], "peer": {"name": "runtime", "build": "dev"}}},
+    {"name": "hello_unknown_field", "phase": "handshake", "expect": "invalid", "input": {"type": "hello", "protocol": "agentstudio.rpc", "versions": [1], "peer": {"name": "runtime", "build": "dev"}, "admin": true}},
+    {"name": "request_before_handshake", "phase": "handshake", "expect": "invalid", "input": {"type": "request", "id": 1, "method": "broker.capabilities", "params": {}}},
+    {"name": "request_ok", "phase": "session", "expect": "valid", "input": {"type": "request", "id": 1, "method": "broker.capabilities", "params": {}}},
+    {"name": "request_id_zero", "phase": "session", "expect": "invalid", "input": {"type": "request", "id": 0, "method": "broker.capabilities", "params": {}}},
+    {"name": "request_id_string", "phase": "session", "expect": "invalid", "input": {"type": "request", "id": "1", "method": "broker.capabilities", "params": {}}},
+    {"name": "request_id_fraction", "phase": "session", "expect": "invalid", "input": {"type": "request", "id": 1.5, "method": "broker.capabilities", "params": {}}},
+    {"name": "request_bad_method", "phase": "session", "expect": "invalid", "input": {"type": "request", "id": 2, "method": "rm -rf /", "params": {}}},
+    {"name": "request_missing_method", "phase": "session", "expect": "invalid", "input": {"type": "request", "id": 2, "params": {}}},
+    {"name": "response_result_ok", "phase": "session", "expect": "valid", "input": {"type": "response", "id": 1, "result": {"ok": true}}},
+    {"name": "response_error_ok", "phase": "session", "expect": "valid", "input": {"type": "response", "id": 1, "error": {"code": "POLICY_DENIED", "message": "denied"}}},
+    {"name": "response_unknown_error_code", "phase": "session", "expect": "invalid", "input": {"type": "response", "id": 1, "error": {"code": "TOTALLY_FINE", "message": "x"}}},
+    {"name": "response_result_and_error", "phase": "session", "expect": "invalid", "input": {"type": "response", "id": 1, "result": 1, "error": {"code": "INTERNAL", "message": "x"}}},
+    {"name": "notification_ok", "phase": "session", "expect": "valid", "input": {"type": "notification", "method": "event.appended", "params": {}}},
+    {"name": "notification_with_id", "phase": "session", "expect": "invalid", "input": {"type": "notification", "id": 3, "method": "event.appended", "params": {}}},
+    {"name": "hello_after_handshake", "phase": "session", "expect": "invalid", "input": {"type": "hello", "protocol": "agentstudio.rpc", "versions": [1], "peer": {"name": "runtime", "build": "dev"}}},
+    {"name": "unknown_type", "phase": "session", "expect": "invalid", "input": {"type": "shell", "cmd": "ls"}},
+    {"name": "not_an_object", "phase": "session", "expect": "invalid", "input": [1, 2, 3]}
+  ]
+}

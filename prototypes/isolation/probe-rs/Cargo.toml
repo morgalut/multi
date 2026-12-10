@@ -1,0 +1,8 @@
+[package]
+name = "isolation-probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "DISPOSABLE Stage 00 feasibility probe. Not production code. std only, no dependencies."
+
+[dependencies]

@@ -1,0 +1,129 @@
+import { createHash, randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+import { ActionRequestV2, canonicalActionRequestV2, type SafetyParams, type SafetyResult, type SafetyRunState, type SafetyRuntimeMethod, type Session } from "@agent-studio/contracts";
+import { RpcRequestError } from "./rpc-client.js";
+
+const TIMEOUT_MS = 30_000;
+const MAX_OUTPUT_BYTES = 8192;
+const APPROVAL_WINDOW_MS = 120_000;
+
+export interface SafetyCommandContext {
+  readonly session: Session;
+  readonly workspaceRoot: string;
+  request<M extends SafetyRuntimeMethod>(method: M, params: SafetyParams<M>): Promise<SafetyResult<M>>;
+  assertCurrent(): void;
+}
+
+export interface SafetyCommandUi {
+  promptArgv(): Promise<string | undefined>;
+  confirm(details: string): Promise<"approve" | "deny" | undefined>;
+  recordDecision(trace: SafetyCommandTrace, decision: "approve" | "deny"): void;
+  progress(run: (cancellation: { readonly isCancellationRequested: boolean }) => Promise<SafetyRunState | undefined>): Promise<SafetyRunState | undefined>;
+  showResult(result: SafetyRunState, trace: SafetyCommandTrace): void;
+}
+
+interface SafetyCommandTrace {
+  readonly actionId: string;
+  readonly sessionId: string;
+  readonly taskId: string;
+  readonly agentId: string;
+  readonly modelId: string;
+  readonly workspaceId: string;
+  readonly policyVersion: number;
+  readonly requestDigest: string;
+}
+
+export function parseCommandArgv(text: string): string[] {
+  let input: unknown;
+  try {
+    input = JSON.parse(text);
+  } catch {
+    throw new Error("Enter a JSON argv array with the executable followed by each argument.");
+  }
+  const parsed = ActionRequestV2.shape.argv.safeParse(input);
+  if (!parsed.success) throw new Error("Enter a JSON argv array with a nonempty executable and valid string arguments.");
+  return parsed.data;
+}
+
+export function requireCommandSession(session: Session | null): Session {
+  if (!session) throw new Error("Open an Agent Studio session before running an isolated command.");
+  if (session.mode !== "CODE" && session.mode !== "ORCHESTRATOR") {
+    throw new Error("Isolated commands require CODE or ORCHESTRATOR mode.");
+  }
+  if (session.status !== "active") throw new Error("Isolated commands require an active session with no model run in progress.");
+  return session;
+}
+
+function displayJson(value: string | readonly string[]): string {
+  // Escape invisible and bidirectional characters so the approval text shows the exact token values.
+  return JSON.stringify(value).replace(/[^\x20-\x7e]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`);
+}
+
+export async function runIsolatedCommand(context: SafetyCommandContext, ui: SafetyCommandUi): Promise<void> {
+  const session = requireCommandSession(context.session);
+  const text = await ui.promptArgv();
+  if (text === undefined) return;
+  const argv = parseCommandArgv(text);
+  context.assertCurrent();
+  const sessionId = session.id;
+  const prepared = await context.request("safety.prepare", { sessionId });
+  if (!prepared.strictExecution || prepared.workspaceId !== session.workspaceId) {
+    throw new RpcRequestError("remote", "UNSUPPORTED_ISOLATION", prepared.strictExecution ? "The prepared snapshot is outside this workspace." : prepared.reason, "safety.prepare");
+  }
+
+  const request = ActionRequestV2.parse({
+    id: randomUUID(), sessionId, taskId: randomUUID(), agentId: "command-palette", modelId: "human",
+    mode: session.mode, policyVersion: session.policyVersion, workspaceId: session.workspaceId,
+    snapshotDigest: prepared.snapshotDigest, argv, cwd: ".", network: "denied",
+    timeoutMs: TIMEOUT_MS, maxOutputBytes: MAX_OUTPUT_BYTES, expiresAt: Date.now() + APPROVAL_WINDOW_MS,
+  });
+  const shownDigest = createHash("sha256").update(canonicalActionRequestV2(request)).digest("hex");
+  context.assertCurrent();
+  const assessment = await context.request("safety.assess", { sessionId, request });
+  if (assessment.requestDigest !== shownDigest) throw new Error("The native broker reported a different command digest. Execution was blocked.");
+  context.assertCurrent();
+  const decision = await ui.confirm([
+    `Exact argv: ${displayJson(request.argv)}`,
+    `Working directory: ${displayJson(request.cwd)} (scratch workspace root)`,
+    `Original workspace: ${displayJson(context.workspaceRoot)} (outside the sandbox)`,
+    `Base commit: ${prepared.baseCommit}\nScratch snapshot: ${request.snapshotDigest}`,
+    `Sandbox capability status: ${prepared.reason || "No additional sandbox degradation reported."}`,
+    `Network: denied. Time limit: ${request.timeoutMs / 1000} s. Combined output limit: ${request.maxOutputBytes} bytes.`,
+    `Session: ${sessionId}\nMode: ${request.mode}. Policy: ${session.policy} (version ${request.policyVersion}).`,
+    `Source: ${request.agentId}. Model: ${request.modelId} (manually entered).`,
+    `Approval expires: ${new Date(request.expiresAt).toISOString()}\nCommand digest: ${shownDigest}`,
+  ].join("\n\n"));
+  if (decision === undefined) return;
+  context.assertCurrent();
+  const { receipt } = await context.request("safety.decide", { sessionId, request, shownDigest, decision });
+  const trace = {
+    actionId: request.id, sessionId, taskId: request.taskId, agentId: request.agentId,
+    modelId: request.modelId, workspaceId: request.workspaceId, policyVersion: request.policyVersion, requestDigest: shownDigest,
+  };
+  if (decision === "deny") {
+    ui.recordDecision(trace, decision);
+    return;
+  }
+  if (!receipt || receipt.requestDigest !== shownDigest || receipt.expiresAt !== request.expiresAt || Date.now() >= receipt.expiresAt) {
+    throw new Error("The approval receipt is missing, mismatched, or expired. Execution was blocked.");
+  }
+  ui.recordDecision(trace, decision);
+
+  const result = await ui.progress(async (cancellation) => {
+    if (cancellation.isCancellationRequested) return undefined;
+    context.assertCurrent();
+    await context.request("safety.start", { sessionId, request, token: receipt.token });
+    let cancellationSent = false;
+    for (;;) {
+      if (cancellation.isCancellationRequested && !cancellationSent) {
+        cancellationSent = true;
+        await context.request("safety.cancel", { sessionId });
+      }
+      const state = await context.request("safety.poll", { sessionId });
+      if (state.state === "idle") throw new RpcRequestError("remote", "UNKNOWN_OUTCOME", "The broker returned no command state.", "safety.poll");
+      if (state.state !== "running") return state;
+      await delay(300);
+    }
+  });
+  if (result) ui.showResult(result, trace);
+}

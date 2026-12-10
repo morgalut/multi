@@ -1,0 +1,23 @@
+{
+  "name": "@agent-studio/runtime",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./worker": { "default": "./dist/worker/main.js" }
+  },
+  "engines": { "node": ">=22.13.0" },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --config vitest.config.ts",
+    "test:integration": "tsc -p tsconfig.build.json && vitest run --config vitest.integration.config.ts"
+  },
+  "dependencies": {
+    "@agent-studio/contracts": "workspace:*"
+  }
+}
