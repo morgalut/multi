@@ -1,0 +1,49 @@
+{
+  "name": "stream-split",
+  "op": "stream",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "text/event-stream"
+    },
+    "chunks": [
+      ": k",
+      "eep-alive\r\n",
+      "d",
+      "ata: {\"id\":\"chatcmpl-1\",\"",
+      "o",
+      "bject\":\"chat.completion.chunk\",\"created\":1765000000,\"model\":\"test-model\",\"choic",
+      "es\":[{\"index\":0,\"delta\":{\"content\":\"héllo \"},\"finish_reason\":null}],\"usage\":null",
+      "}",
+      "\r\n\r\ndata: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"created\":1765000000,\"model\":\"test-model\",\"choices\":[{\"index\":0,\"de",
+      "l",
+      "ta\":{\"content\":\"",
+      {
+        "b64": "5A=="
+      },
+      {
+        "b64": "uJY="
+      },
+      "界\"},\"finish_reason\":null}],\"usage\":null}\r\n\r\ndata: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"created\":1765000000,\"model\":\"test-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":null}\r\n\r\ndata: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"created\":1765000000,\"model\":\"test-model\",\"choices\":[],\"usage\":{\"prompt_tokens\":5,\"completion_tokens\":2,\"total_tokens\":7}}\r\n\r\ndata: [DONE]\r\n\r\n"
+    ]
+  },
+  "expect": [
+    {
+      "type": "text_delta",
+      "text": "héllo "
+    },
+    {
+      "type": "text_delta",
+      "text": "世界"
+    },
+    {
+      "type": "usage",
+      "inputTokens": 5,
+      "outputTokens": 2
+    },
+    {
+      "type": "finish",
+      "reason": "stop"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Command-runner diagnosis — 2026-12-10
+
+The owner reported the analysis client repeatedly closing. Process cleanup had explicitly terminated project Codex/Claude clients and project-only terminal launchers on the earlier request to stop competing agents. Directory/process ancestry alone did not establish that a terminal client was a distinct task rather than another interface the owner was using. This cleanup was too broad for interactive clients and has been stopped. No further directory-based process killing is part of Stage09.
+
+A separate safe reproduction: `pwd` with the command tool login=false exited0 with clean output. The same `pwd` with login=true exited0 but emitted three “Failed to create stream fd: Operation not permitted” warnings; `bash --login -c pwd` reproduced them. Commands now use login=false to avoid unrelated login initialization. No personal shell startup files were edited. Node22.22.1, Cargo1.100.1 and Git commands run normally in that mode.
+
+A sanitized login-startup trace associated all three warnings with `/usr/bin/systemd-cat`. Raw shell tracing was neither printed nor retained, to avoid exposing shell initialization data. This identifies the warning-producing hook; it does not establish that the hook caused a client crash.
+
+Follow-up verification with login=false on 2026-12-10: `../../node_modules/.bin/vitest run --config vitest.config.ts test/context-persistence.test.ts` exited0 (1 test passed); `../../node_modules/.bin/vitest run --config vitest.config.ts test/context-cache.test.ts test/context-engine.test.ts` exited0 (7 tests passed). Both ran sequentially from `packages/runtime`. The runner returned normally for both. These targeted checks do not constitute the Stage09 completion gate.
+
+Read-only kernel/user journals for the last45minutes contained no matching OOM/segfault/client-crash entries at inspection. MemAvailable was17375976KiB (about16.6GiB), and memory pressure averages were0.00. These are snapshots, not a proof about every client failure. Previously recorded sandbox-local BusyBox OOMs belong to the intentional security test, which has not been rerun.
+
+Continue the approved Stage09 work solely in the development copy, using small sequential commands, capped test workers and no additional agents. A precise application error/exit log would be needed to attribute any failure that persists after stopping cleanup and disabling login hooks.
+
+A separate Stage09 application defect was later reproduced during the real editor source-drift test: the native patch-workspace contract permits null when no clean snapshot is available, but context capture dereferenced it. A failing regression observed `TypeError: Cannot read properties of null (reading strictExecution)`. Capture now invalidates the session cache and returns `STALE_BASE` with a durable refusal event; orchestration also checks the nullable result. The isolated editor context launch passed all4 tests after this fix. This application error is separate from the earlier analysis-client closures; it does not establish their cause.

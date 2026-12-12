@@ -4,6 +4,8 @@ dist/
 apps/vscode-extension/native/
 out/
 *.vsix
+*.vsix.sha256
+*.vsix.manifest.json
 .vscode-test/
 coverage/
 *.db

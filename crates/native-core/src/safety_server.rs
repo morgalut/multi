@@ -28,6 +28,11 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+mod harness;
+mod mcp;
+mod mcp_stdio;
+mod patch;
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Bootstrap {
@@ -45,10 +50,25 @@ struct Bootstrap {
 
 #[derive(Default)]
 struct Execution {
+    last_action: Option<String>,
+    scratch_digest: Option<String>,
+    request_digest: Option<String>,
     active: bool,
     complete: Option<Result<RunResult, String>>,
     cancel: Option<Arc<AtomicBool>>,
     thread: Option<JoinHandle<()>>,
+}
+
+fn run_command_job(
+    job: impl FnOnce() -> Result<RunResult, String> + std::panic::UnwindSafe,
+) -> Result<RunResult, String> {
+    mcp_stdio::guard_worker_job(job).unwrap_or_else(|fixed| Err(fixed.to_owned()))
+}
+fn finish_command_execution(owner: &Mutex<Execution>, result: Result<RunResult, String>) {
+    if let Ok(mut execution) = owner.lock() {
+        execution.active = false;
+        execution.complete = Some(result);
+    }
 }
 
 /// Broker-owned append-only evidence stream: length-prefixed JSON plus SHA-256 checksum.
@@ -378,6 +398,10 @@ struct State {
     reason: String,
     journal: Mutex<Option<EvidenceJournal>>,
     execution: Mutex<Execution>,
+    patch_store: Mutex<Option<crate::patch::PatchStore>>,
+    local_servers: Mutex<std::collections::HashMap<String, mcp_stdio::LocalServer>>,
+    harness_contexts:
+        Mutex<std::collections::HashMap<String, Arc<crate::workspace::ScopedContext>>>,
 }
 
 impl State {
@@ -492,7 +516,17 @@ fn run(stream: &mut UnixStream, config: Bootstrap) -> Result<(), u8> {
     let mut strict = false;
     let mut aggregate_limits = false;
     let mut reason = String::new();
-    let mut journal = None;
+    // Recovery needs the same protected journal even when a partial prior apply makes the
+    // original tree dirty and a new execution snapshot must be refused.
+    let mut journal = match EvidenceJournal::open(&config.scratch_parent, &workspace_id) {
+        Ok(journal) => Some(journal),
+        Err(error) => {
+            init_error = Some(error);
+            None
+        }
+    };
+    // One sandbox instance: its first probe fixes whether aggregate limits are enforced.
+    let sandbox = LinuxBwrapSandbox::new(config.shim.clone());
     match WorkspaceSnapshot::create(&config.workspace, &config.scratch_parent) {
         Err(error) => {
             let rpc = workspace_rpc(error);
@@ -515,7 +549,10 @@ fn run(stream: &mut UnixStream, config: Bootstrap) -> Result<(), u8> {
                     init_error = Some(error);
                 }
                 Ok(value_auth) => {
-                    match EvidenceJournal::open(&config.scratch_parent, &workspace_id) {
+                    match journal
+                        .take()
+                        .ok_or_else(|| init_error.clone().unwrap_or_else(unsupported_journal))
+                    {
                         Err(error) => {
                             init_error = Some(error);
                         }
@@ -527,7 +564,6 @@ fn run(stream: &mut UnixStream, config: Bootstrap) -> Result<(), u8> {
                             })) {
                                 init_error = Some(error);
                             } else {
-                                let sandbox = LinuxBwrapSandbox::new(config.shim.clone());
                                 match sandbox.probe(value.root(), value.original_root()) {
                                     Ok(capabilities) => {
                                         // Only the broker-verified static BusyBox and exact
@@ -535,14 +571,20 @@ fn run(stream: &mut UnixStream, config: Bootstrap) -> Result<(), u8> {
                                         // directories are never bind-mounted wholesale.
                                         aggregate_limits = capabilities.aggregate_limits;
                                         strict = true;
-                                        reason = "Scoped runtime: static BusyBox applets and workspace files only; host /usr contents are hidden. Per-process limits are active; aggregate cgroup limits and seccomp are unavailable.".to_owned();
+                                        reason = if aggregate_limits {
+                                            "Scoped runtime: static BusyBox applets and workspace files only; host /usr contents are hidden. Per-process limits, aggregate cgroup limits (memory, tasks, CPU) and a verified seccomp syscall filter are active."
+                                        } else {
+                                            "Scoped runtime: static BusyBox applets and workspace files only; host /usr contents are hidden. Per-process limits and a verified seccomp syscall filter are active; aggregate cgroup limits are unavailable."
+                                        }
+                                        .to_owned();
                                     }
                                     Err(error) => reason = error.to_string().chars().take(1024).collect(),
                                 }
                                 match evidence.append(json!({
                                     "event":"sandbox_profile", "workspaceId":workspace_id,
                                     "sessionId":config.session_id, "strictExecution":strict,
-                                    "aggregateLimits":aggregate_limits, "seccomp":false,
+                                    // A strict profile exists only after the probe verified the seccomp filter.
+                                    "aggregateLimits":aggregate_limits, "seccomp":strict,
                                     "reason":reason,
                                 })) {
                                     Err(error) => {
@@ -561,7 +603,29 @@ fn run(stream: &mut UnixStream, config: Bootstrap) -> Result<(), u8> {
             }
         }
     }
-    let sandbox = LinuxBwrapSandbox::new(config.shim);
+    if auth.is_none() && journal.is_some() {
+        auth = Authorization::new(Authority {
+            workspace_id: config.workspace_id.clone(),
+            session_id: config.session_id.clone(),
+            user_id: rustix::process::geteuid().as_raw().to_string(),
+            workspace_trusted: config.trusted,
+            mode: config.mode,
+            policy: config.policy,
+            policy_version: config.policy_version,
+            snapshot_digest: "0".repeat(64),
+        })
+        .ok();
+    }
+    let patch_store = if journal.is_some() {
+        crate::patch::PatchStore::open(
+            &config.scratch_parent,
+            &config.workspace,
+            &config.workspace_id,
+        )
+        .ok()
+    } else {
+        None
+    };
     let state = Arc::new(State {
         snapshot,
         init_error,
@@ -574,6 +638,9 @@ fn run(stream: &mut UnixStream, config: Bootstrap) -> Result<(), u8> {
         reason,
         journal: Mutex::new(journal),
         execution: Mutex::new(Execution::default()),
+        patch_store: Mutex::new(patch_store),
+        local_servers: Mutex::new(std::collections::HashMap::new()),
+        harness_contexts: Mutex::new(std::collections::HashMap::new()),
     });
     let mut highwater = 0_u64;
     loop {
@@ -616,6 +683,18 @@ fn run(stream: &mut UnixStream, config: Bootstrap) -> Result<(), u8> {
 }
 
 fn dispatch(state: &Arc<State>, method: &str, params: Value) -> Result<Value, RpcError> {
+    if method.starts_with("harness.") {
+        return harness::dispatch(state, method, params);
+    }
+    if method.starts_with("patch.") {
+        return patch::dispatch(state, method, params);
+    }
+    if method.starts_with("mcp.launch.") || method.starts_with("mcp.stdio.") {
+        return mcp_stdio::dispatch(state, method, params);
+    }
+    if method.starts_with("mcp.") {
+        return mcp::dispatch(state, method, params);
+    }
     match method {
         "snapshot.create" if params.as_object().is_some_and(|o| o.is_empty()) => {
             let Some(snapshot) = &state.snapshot else {
@@ -740,6 +819,9 @@ fn start(state: &Arc<State>, params: Value) -> Result<Value, RpcError> {
             "this broker already accepted its single command",
         ));
     }
+    execution.last_action = Some(p.request.id.clone());
+    execution.request_digest = Some(digest.clone());
+    execution.scratch_digest = crate::patch::PatchStore::scratch_digest(snapshot).ok();
     execution.active = true;
     let cancel = Arc::new(AtomicBool::new(false));
     execution.cancel = Some(cancel.clone());
@@ -760,9 +842,11 @@ fn start(state: &Arc<State>, params: Value) -> Result<Value, RpcError> {
     });
     let shared = state.clone();
     execution.thread = Some(std::thread::spawn(move || {
-        let result = sandbox
-            .run(&scratch, &original, &argv, limits, &cancel)
-            .map_err(|_| "isolated execution failed".to_owned());
+        let result = run_command_job(|| {
+            sandbox
+                .run(&scratch, &original, &argv, limits, &cancel)
+                .map_err(|_| "isolated execution failed".to_owned())
+        });
         let result = match result {
             Ok(value) => {
                 if snapshot.verify_original_unchanged().is_err() {
@@ -783,7 +867,7 @@ fn start(state: &Arc<State>, params: Value) -> Result<Value, RpcError> {
                 "cancelled":run.termination == RunTermination::Cancelled,
                 "timedOut":run.termination == RunTermination::TimedOut,
                 "outputExceeded":run.termination == RunTermination::OutputLimit,
-                "aggregateLimits":shared.aggregate_limits, "seccomp":false,
+                "aggregateLimits":shared.aggregate_limits, "seccomp":shared.strict,
                 "stdoutBytes":run.stdout.len(), "stderrBytes":run.stderr.len(),
             }),
             Err(_) => json!({
@@ -808,10 +892,7 @@ fn start(state: &Arc<State>, params: Value) -> Result<Value, RpcError> {
         } else {
             Err("execution evidence could not be persisted".to_owned())
         };
-        if let Ok(mut execution) = shared.execution.lock() {
-            execution.active = false;
-            execution.complete = Some(result);
-        }
+        finish_command_execution(&shared.execution, result);
     }));
     Ok(json!({"state":"running"}))
 }
@@ -887,6 +968,7 @@ fn frame_code(error: ReadFrameError) -> u8 {
     }
 }
 fn cancel_and_join(state: &Arc<State>) {
+    mcp_stdio::close_all(state);
     if let Ok(mut execution) = state.execution.lock() {
         if let Some(token) = &execution.cancel {
             token.store(true, Ordering::Release);
@@ -895,5 +977,27 @@ fn cancel_and_join(state: &Arc<State>) {
             drop(execution);
             let _ = thread.join();
         }
+    }
+}
+
+#[cfg(test)]
+mod command_tests {
+    use super::*;
+    #[test]
+    fn command_worker_panic_cannot_leave_execution_running() {
+        let execution = Arc::new(Mutex::new(Execution {
+            active: true,
+            ..Execution::default()
+        }));
+        let worker = execution.clone();
+        let thread = std::thread::spawn(move || {
+            let result = run_command_job(|| panic!("private command worker fixture"));
+            finish_command_execution(&worker, result);
+        });
+        assert!(thread.join().is_ok());
+        let state = execution.lock().unwrap();
+        assert!(!state.active);
+        let error = state.complete.as_ref().unwrap().as_ref().unwrap_err();
+        assert!(!error.contains("private"));
     }
 }

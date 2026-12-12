@@ -1,0 +1,24 @@
+{
+  "ownerAuthorized": true,
+  "projectAgentPIDsStopped": [
+    681681,
+    2225702,
+    2225749,
+    728662,
+    728667,
+    781321,
+    816455
+  ],
+  "projectLauncherPIDsStopped": [
+    3291754,
+    1824072
+  ],
+  "identityAndStartTimeChecked": true,
+  "currentSessionAncestorsExcluded": true,
+  "unrelatedApplicationsPreserved": true,
+  "finalAgentProcesses": [
+    45680,
+    2099682
+  ],
+  "finalProcessesAreCurrentSessionAncestors": true
+}

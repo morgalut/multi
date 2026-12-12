@@ -1,3 +1,5 @@
+export * from "./harness.js";
+export * from "./harness-native.js";
 export * from "./protocol.js";
 export * from "./errors.js";
 export * from "./modes.js";
@@ -9,3 +11,11 @@ export * from "./framing.js";
 export * from "./validate.js";
 export * from "./safety.js";
 export * from "./safety-wire.js";
+export * from "./models.js";
+export * from "./mcp.js";
+
+export * from "./patch.js";
+export * from "./workflow.js";
+export * from "./reviewer.js";
+export * from './orchestrator.js';
+export * from "./context.js";

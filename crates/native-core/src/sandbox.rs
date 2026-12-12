@@ -1,8 +1,13 @@
 //! Linux strict execution. Callers supply broker-owned scratch and an already authorized argv.
 
+pub mod harness;
+mod harness_relay;
+pub mod mcp;
+
+use crate::cgroup::{Scope, ScopeLauncher};
 use rustix::event::{PollFd, PollFlags, Timespec, poll};
 use rustix::fs::{Mode, OFlags, ResolveFlags, fcntl_getfl, fcntl_setfl, fstat, open, openat2};
-use rustix::io::Errno;
+use rustix::io::{Errno, FdFlags, fcntl_setfd};
 use rustix::process::{
     Pid, PidfdFlags, Resource, Rlimit, Signal, geteuid, getpid, pidfd_open, pidfd_send_signal,
     setrlimit,
@@ -12,12 +17,14 @@ use std::fmt;
 use std::fs;
 use std::io::{self, Read, Write};
 use std::net::Shutdown;
-use std::os::fd::OwnedFd;
+use std::os::fd::{AsRawFd, OwnedFd};
 use std::os::unix::fs::MetadataExt;
 use std::os::unix::net::UnixStream;
 use std::os::unix::process::{CommandExt, ExitStatusExt};
 use std::path::{Component, Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
+use std::sync::OnceLock;
+use std::sync::PoisonError;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
@@ -140,17 +147,27 @@ impl RunResult {
 
 #[derive(Debug)]
 pub struct Capabilities {
-    /// Per-process rlimits are in effect. Aggregate cgroup limits are unavailable.
+    /// Per-process rlimits are always in effect. When true, every command tree also runs in a
+    /// verified transient cgroup scope with the aggregate limits defined in `crate::cgroup`.
     pub aggregate_limits: bool,
+    /// The seccomp filter from `crate::seccomp` was verified active inside the sandbox. Always
+    /// true: the probe fails closed when it cannot verify the filter.
+    pub seccomp: bool,
 }
 
 pub struct LinuxBwrapSandbox {
     shim: PathBuf,
+    /// Decided by the first successful profile probe and fixed afterwards, so a disclosed
+    /// aggregate-limits capability is never silently dropped by a later run.
+    aggregate: OnceLock<Option<ScopeLauncher>>,
 }
 
 impl LinuxBwrapSandbox {
     pub fn new(shim: PathBuf) -> Self {
-        Self { shim }
+        Self {
+            shim,
+            aggregate: OnceLock::new(),
+        }
     }
 
     pub fn shim_path(&self) -> &Path {
@@ -159,10 +176,43 @@ impl LinuxBwrapSandbox {
 
     pub fn probe(&self, scratch: &Path, original: &Path) -> Result<Capabilities, SandboxError> {
         let scratch_fd = self.preflight(scratch, original)?;
-        self.probe_profile(scratch_fd, original, &AtomicBool::new(false))?;
+        self.select_runtime(&scratch_fd, original, &AtomicBool::new(false))?;
         Ok(Capabilities {
-            aggregate_limits: false,
+            aggregate_limits: self.launcher().is_some(),
+            seccomp: true,
         })
+    }
+
+    fn launcher(&self) -> Option<&ScopeLauncher> {
+        self.aggregate.get().and_then(Option::as_ref)
+    }
+
+    /// Runs the profile probe, preferring aggregate limits on the first call. If the scope cannot
+    /// be created or verified, the documented degraded mode (per-process rlimits only) is used.
+    fn select_runtime(
+        &self,
+        scratch: &OwnedFd,
+        original: &Path,
+        cancel: &AtomicBool,
+    ) -> Result<bool, SandboxError> {
+        if let Some(mode) = self.aggregate.get() {
+            return self.probe_profile(scratch.try_clone()?, original, mode.as_ref(), cancel);
+        }
+        if let Ok(launcher) = ScopeLauncher::detect() {
+            match self.probe_profile(scratch.try_clone()?, original, Some(&launcher), cancel) {
+                Ok(true) => {
+                    let _ = self.aggregate.set(Some(launcher));
+                    return Ok(true);
+                }
+                Ok(false) => return Ok(false),
+                Err(_) => (),
+            }
+        }
+        let ready = self.probe_profile(scratch.try_clone()?, original, None, cancel)?;
+        if ready {
+            let _ = self.aggregate.set(None);
+        }
+        Ok(ready)
     }
 
     pub fn run(
@@ -187,8 +237,7 @@ impl LinuxBwrapSandbox {
             return Ok(RunResult::new(RunTermination::Cancelled));
         }
         let scratch_fd = self.preflight(scratch, original)?;
-        let probe_fd = scratch_fd.try_clone()?;
-        if !self.probe_profile(probe_fd, original, cancel)? || cancel.load(Ordering::Acquire) {
+        if !self.select_runtime(&scratch_fd, original, cancel)? || cancel.load(Ordering::Acquire) {
             return Ok(RunResult::new(RunTermination::Cancelled));
         }
         let cpu_seconds = limits.timeout.as_secs().saturating_add(1);
@@ -202,7 +251,7 @@ impl LinuxBwrapSandbox {
             "--".into(),
         ];
         args.extend(argv.iter().map(OsString::from));
-        self.run_profile(scratch_fd, &args, limits, cancel)
+        self.run_profile(scratch_fd, &args, limits, self.launcher(), cancel, None)
     }
 
     fn preflight(&self, scratch: &Path, original: &Path) -> Result<OwnedFd, SandboxError> {
@@ -276,6 +325,7 @@ impl LinuxBwrapSandbox {
         &self,
         scratch: OwnedFd,
         original: &Path,
+        launcher: Option<&ScopeLauncher>,
         cancel: &AtomicBool,
     ) -> Result<bool, SandboxError> {
         let limits = Limits {
@@ -291,7 +341,9 @@ impl LinuxBwrapSandbox {
                     BUSYBOX.into(),
                 ],
                 limits,
+                launcher,
                 cancel,
+                None,
             )
             .map_err(unsupported)?;
         if result.termination == RunTermination::Cancelled {
@@ -312,7 +364,9 @@ impl LinuxBwrapSandbox {
         scratch: OwnedFd,
         args: &[OsString],
         limits: Limits,
+        launcher: Option<&ScopeLauncher>,
         cancel: &AtomicBool,
+        mcp: Option<&mcp::Profile<'_>>,
     ) -> Result<RunResult, SandboxError> {
         let (mut output, shim_output) = UnixStream::pair()?;
         let shim_output: OwnedFd = shim_output.into();
@@ -341,14 +395,18 @@ impl LinuxBwrapSandbox {
         ]
         .map(OsString::from)
         .into();
-        for applet in BUSYBOX_APPLETS {
-            profile.extend(["--symlink", "busybox", &format!("/bin/{applet}")].map(OsString::from));
+        let harness = mcp.is_some_and(|profile| profile.harness.is_some());
+        if harness {
+            profile.truncate(profile.len() - 3); // No BusyBox binary mount in the harness profile.
+        } else {
+            for applet in BUSYBOX_APPLETS {
+                profile.extend(
+                    ["--symlink", "busybox", &format!("/bin/{applet}")].map(OsString::from),
+                );
+            }
         }
         profile.extend(
             [
-                "--symlink",
-                "/bin/busybox",
-                "/usr/bin/env",
                 "--ro-bind",
                 RUNTIME_LIBS[0].0,
                 RUNTIME_LIBS[0].1,
@@ -377,24 +435,136 @@ impl LinuxBwrapSandbox {
             ]
             .map(OsString::from),
         );
-        let child = Command::new(BWRAP)
-            .env_clear()
-            .current_dir("/")
-            .args(profile)
-            .args(
-                ENV.into_iter()
-                    .flat_map(|(name, value)| ["--setenv", name, value]),
-            )
-            .arg("--ro-bind")
-            .arg(&self.shim)
-            .args([SHIM, "--", SHIM])
+        if !harness {
+            profile.extend(["--symlink", "/bin/busybox", "/usr/bin/env"].map(OsString::from));
+        }
+        let mounted = if let Some(mcp) = mcp {
+            mcp::mounts(mcp)?
+        } else {
+            Vec::new()
+        };
+        if let Some(mcp) = mcp {
+            let index = profile
+                .iter()
+                .position(|s| s == "--bind-fd")
+                .expect("workspace mount");
+            if mcp.request.workspace_access == "none" {
+                profile.splice(
+                    index..index + 3,
+                    ["--tmpfs", "/work", "--remount-ro", "/work"].map(OsString::from),
+                );
+            } else {
+                profile[index] = "--ro-bind-fd".into();
+            }
+            for (fd, target) in &mounted {
+                if let Some(parent) = Path::new(target).parent() {
+                    profile.extend([OsString::from("--dir"), parent.as_os_str().into()]);
+                }
+                profile.extend([
+                    OsString::from("--ro-bind-fd"),
+                    fd.as_raw_fd().to_string().into(),
+                    target.into(),
+                ]);
+            }
+        }
+        let unit = launcher
+            .map(|_| crate::cgroup::unit_name().map_err(SandboxError::UnsupportedIsolation))
+            .transpose()?;
+        // Bubblewrap installs this filter right before it executes the shim; the probe verifies it.
+        // `systemd-run --scope` execs Bubblewrap in place, so the descriptor is inherited through it.
+        let filter = if harness {
+            crate::seccomp::harness_program_pipe()
+        } else {
+            crate::seccomp::program_pipe()
+        }
+        .map_err(unsupported)?;
+        let filter_fd = filter.as_raw_fd();
+        if filter_fd <= 2 {
+            return Err(SandboxError::UnsupportedIsolation(
+                "seccomp program pipe would replace a standard descriptor".into(),
+            ));
+        }
+        let mut command = match (launcher, &unit) {
+            (Some(launcher), Some(unit)) => {
+                let mut command = launcher.command(unit);
+                command.arg(BWRAP);
+                command
+            }
+            _ => {
+                let mut command = Command::new(BWRAP);
+                command.env_clear().current_dir("/");
+                command
+            }
+        };
+        let spawn_guard = crate::SPAWN_LOCK
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        fcntl_setfd(&filter, FdFlags::empty())?;
+        profile.extend(
+            ENV.into_iter()
+                .map(|(name, value)| {
+                    if harness && name == "PATH" {
+                        (name, "/nonexistent")
+                    } else {
+                        (name, value)
+                    }
+                })
+                .flat_map(|(name, value)| ["--setenv", name, value])
+                .map(OsString::from),
+        );
+        if let Some(mcp) = mcp {
+            for (name, value) in &mcp.env {
+                profile.extend(["--setenv".into(), name.into(), value.into()]);
+            }
+        }
+        profile.extend([
+            OsString::from("--seccomp"),
+            filter_fd.to_string().into(),
+            "--ro-bind".into(),
+            self.shim.as_os_str().into(),
+            SHIM.into(),
+        ]);
+        // Secret environment values never appear in host argv. Bubblewrap reads its profile
+        // from an anonymous descriptor and closes it before the shim runs.
+        let profile_fd =
+            rustix::fs::memfd_create("agentstudio-profile", rustix::fs::MemfdFlags::CLOEXEC)?;
+        let mut profile_file = std::fs::File::from(profile_fd);
+        for arg in profile {
+            profile_file.write_all(arg.as_encoded_bytes())?;
+            profile_file.write_all(&[0])?;
+        }
+        use std::io::{Seek, SeekFrom};
+        profile_file.seek(SeekFrom::Start(0))?;
+        fcntl_setfd(&profile_file, FdFlags::empty())?;
+        for (fd, _) in &mounted {
+            fcntl_setfd(fd, FdFlags::empty())?;
+        }
+        let child = command
+            .args(["--args", &profile_file.as_raw_fd().to_string(), "--", SHIM])
             .args(args)
             .stdin(Stdio::from(scratch))
             .stdout(Stdio::from(shim_output))
             .stderr(Stdio::piped())
-            .spawn()
-            .map_err(unsupported)?;
+            .spawn();
+        // Bubblewrap owns its inherited copy; close ours before any other spawn can inherit it.
+        drop(filter);
+        drop(profile_file);
+        drop(mounted);
+        drop(spawn_guard);
+        // The builder owns the parent copies of the child's stdio; close them now so the shim
+        // socket and stderr pipe report EOF when the sandbox exits.
+        drop(command);
+        let child = child.map_err(unsupported)?;
         let mut running = SandboxedChild::new(child)?;
+        if let Some(unit) = &unit {
+            // The shim is still gated: nothing untrusted runs until the scope is verified.
+            let pid = Pid::from_child(&running.child);
+            let scope = Scope::attach(pid, unit, || matches!(running.child.try_wait(), Ok(None)))
+                .map_err(|e| {
+                SandboxError::UnsupportedIsolation(format!("aggregate limits: {e}"))
+            })?;
+            running.scope = Some(scope);
+        }
         let mut stderr = running.child.stderr.take().expect("stderr was piped");
         fcntl_setfl(&stderr, fcntl_getfl(&stderr)? | OFlags::NONBLOCK)?;
         output.set_nonblocking(true)?;
@@ -402,7 +572,9 @@ impl LinuxBwrapSandbox {
             return running.stop(RunResult::new(RunTermination::Cancelled));
         }
         output.write_all(&[RELEASE])?;
-        output.shutdown(Shutdown::Write)?;
+        if mcp.is_none() {
+            output.shutdown(Shutdown::Write)?;
+        }
         let deadline = Instant::now() + limits.timeout;
         let mut result = RunResult::new(RunTermination::Exited);
         let mut remaining = limits.output_bytes;
@@ -432,6 +604,34 @@ impl LinuxBwrapSandbox {
                 &mut stderr_eof,
                 None,
             )?;
+            if let Some(mcp) = mcp {
+                let mut queue = mcp
+                    .relay
+                    .output
+                    .lock()
+                    .map_err(|_| io::Error::other("MCP relay lock"))?;
+                if queue.len() + result.stdout.len() > 32768 {
+                    result.termination = RunTermination::OutputLimit;
+                    return running.stop(result);
+                }
+                queue.append(&mut result.stdout);
+                drop(queue);
+                let mut input = mcp
+                    .relay
+                    .input
+                    .lock()
+                    .map_err(|_| io::Error::other("MCP relay lock"))?;
+                let bytes = input.make_contiguous();
+                if !bytes.is_empty() {
+                    match output.write(bytes) {
+                        Ok(n) => {
+                            input.drain(..n);
+                        }
+                        Err(e) if e.kind() == io::ErrorKind::WouldBlock => (),
+                        Err(e) => return Err(e.into()),
+                    }
+                }
+            }
             if !stdout_ok || !stderr_ok {
                 result.termination = RunTermination::OutputLimit;
                 return running.stop(result);
@@ -595,6 +795,7 @@ struct SandboxedChild {
     child: Child,
     pidfd: OwnedFd,
     reaped: bool,
+    scope: Option<Scope>,
 }
 
 impl SandboxedChild {
@@ -605,6 +806,7 @@ impl SandboxedChild {
                 child,
                 pidfd,
                 reaped: false,
+                scope: None,
             }),
             Err(error) => {
                 // The trusted shim is still gated. Reap this direct child without releasing it.
@@ -616,6 +818,9 @@ impl SandboxedChild {
     }
 
     fn stop(&mut self, result: RunResult) -> Result<RunResult, SandboxError> {
+        if let Some(scope) = &self.scope {
+            scope.kill();
+        }
         match pidfd_send_signal(&self.pidfd, Signal::KILL) {
             Ok(()) | Err(Errno::SRCH) => (),
             Err(error) => return Err(error.into()),
@@ -628,6 +833,11 @@ impl SandboxedChild {
 
 impl Drop for SandboxedChild {
     fn drop(&mut self) {
+        if !self.reaped
+            && let Some(scope) = &self.scope
+        {
+            scope.kill();
+        }
         if !self.reaped
             && let Ok(()) | Err(Errno::SRCH) = pidfd_send_signal(&self.pidfd, Signal::KILL)
         {
@@ -659,7 +869,7 @@ pub fn shim_main(argv: &[String]) -> io::Result<()> {
             delimiter,
             exe,
             args @ ..,
-        ] if mode == "run" && delimiter == "--" => {
+        ] if (mode == "run" || mode == "stdio" || mode == "harness-relay") && delimiter == "--" => {
             for (resource, limit) in [
                 (Resource::Fsize, files),
                 (Resource::As, memory),
@@ -672,7 +882,15 @@ pub fn shim_main(argv: &[String]) -> io::Result<()> {
             }
             limit_resource(Resource::Core, 0)?;
             acknowledge()?;
-            Err(Command::new(exe).args(args).stdin(Stdio::null()).exec())
+            let input = if mode == "stdio" || mode == "harness-relay" {
+                Stdio::from(rustix::io::dup(std::io::stdout())?)
+            } else {
+                Stdio::null()
+            };
+            if mode == "harness-relay" {
+                return harness_relay::shim(exe, args, input);
+            }
+            Err(Command::new(exe).args(args).stdin(input).exec())
         }
         _ => Err(bad("invalid exec shim arguments")),
     }
@@ -708,6 +926,24 @@ fn probe_inside(original: &Path, host_sentinel: &Path) -> io::Result<()> {
         || !status.lines().any(|line| line == "NoNewPrivs:\t1")
     {
         return Err(fail("unexpected effective capabilities or NoNewPrivs"));
+    }
+    if !status.lines().any(|line| line == "Seccomp:\t2") {
+        return Err(fail("seccomp filter is not active"));
+    }
+    // unshare(0) succeeds without the filter, so EPERM here proves the deny list is in force.
+    let denied = Command::new("/bin/busybox")
+        .args(["unshare", "/bin/busybox", "true"])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .output()?;
+    if denied.status.success()
+        || !String::from_utf8_lossy(&denied.stderr).contains("Operation not permitted")
+    {
+        return Err(fail("seccomp filter does not deny unshare"));
+    }
+    if fs::read_dir("/proc/self/fd")?.count() > 4 {
+        return Err(fail("unexpected inherited descriptors"));
     }
     let net = fs::read_to_string("/proc/self/net/dev")?;
     let interfaces: Vec<_> = net

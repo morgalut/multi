@@ -1,0 +1,42 @@
+{
+  "name": "stream-text",
+  "op": "stream",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/x-ndjson"
+    },
+    "chunks": [
+      "{\"model\":\"test-model\",\"created_at\":\"2026-12-09T00:00:00Z\",\"message\":{\"role\":\"assistant\",\"c",
+      "ontent\":\"Hel\"},\"done\":false}\n{\"model\":\"test-model\",\"created_at\":\"2026-12-09T00:00:00Z\",\"me",
+      "ssage\":{\"role\":\"assistant\",\"content\":\"lo\"},\"done\":false}\n{\"model\":\"test-model\",\"created_at",
+      "\":\"2026-12-09T00:00:00Z\",\"message\":{\"role\":\"assistant\",\"content\":\" world\"},\"done\":false}\n{",
+      "\"model\":\"test-model\",\"created_at\":\"2026-12-09T00:00:01Z\",\"message\":{\"role\":\"assistant\",\"co",
+      "ntent\":\"\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":1000,\"load_duration\":10,\"prom",
+      "pt_eval_count\":26,\"prompt_eval_duration\":5,\"eval_count\":4,\"eval_duration\":7}\n"
+    ]
+  },
+  "expect": [
+    {
+      "type": "text_delta",
+      "text": "Hel"
+    },
+    {
+      "type": "text_delta",
+      "text": "lo"
+    },
+    {
+      "type": "text_delta",
+      "text": " world"
+    },
+    {
+      "type": "usage",
+      "inputTokens": 26,
+      "outputTokens": 4
+    },
+    {
+      "type": "finish",
+      "reason": "stop"
+    }
+  ]
+}

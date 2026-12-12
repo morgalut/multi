@@ -1,7 +1,15 @@
 import {
   HANDSHAKE_TIMEOUT_MS,
+  ORCHESTRATOR_PROTOCOL_VERSION,
+  CONTEXT_PROTOCOL_VERSION,
+  HARNESS_PROTOCOL_VERSION,
   HelloAck,
   HelloReject,
+  PATCH_PROTOCOL_VERSION,
+  WORKFLOW_PROTOCOL_VERSION,
+  REVIEWER_PROTOCOL_VERSION,
+  MCP_PROTOCOL_VERSION,
+  MODEL_PROTOCOL_VERSION,
   PROTOCOL_NAME,
   SAFETY_PROTOCOL_VERSION,
   SUPPORTED_PROTOCOL_VERSIONS,
@@ -38,6 +46,17 @@ export function describeHandshakeFailure(f: HandshakeFailure): string {
   }
 }
 
+/** v3 (model gateway) supersedes v2 (safety) which supersedes v1; an older worker picks the newest it knows. */
+export const DEFAULT_OFFERED_VERSIONS: readonly number[] = [HARNESS_PROTOCOL_VERSION, CONTEXT_PROTOCOL_VERSION, ORCHESTRATOR_PROTOCOL_VERSION, REVIEWER_PROTOCOL_VERSION, WORKFLOW_PROTOCOL_VERSION, PATCH_PROTOCOL_VERSION, MCP_PROTOCOL_VERSION, MODEL_PROTOCOL_VERSION, SAFETY_PROTOCOL_VERSION, ...SUPPORTED_PROTOCOL_VERSIONS];
+
+/**
+ * Versions the extension offers a worker: v3 first, then the pre-Stage-03 list. Without a trusted native
+ * safety configuration the pre-v3 fallback is v1 only (the extension never claims safety it cannot use).
+ */
+export function offeredVersions(nativeSafety: boolean): readonly number[] {
+  return [HARNESS_PROTOCOL_VERSION, CONTEXT_PROTOCOL_VERSION, ORCHESTRATOR_PROTOCOL_VERSION, REVIEWER_PROTOCOL_VERSION, WORKFLOW_PROTOCOL_VERSION, PATCH_PROTOCOL_VERSION, MCP_PROTOCOL_VERSION, MODEL_PROTOCOL_VERSION, ...(nativeSafety ? [SAFETY_PROTOCOL_VERSION] : SUPPORTED_PROTOCOL_VERSIONS)];
+}
+
 export interface HandshakeOptions {
   readonly versions?: readonly number[];
   readonly peer: { readonly name: string; readonly build: string };
@@ -50,7 +69,7 @@ export interface HandshakeOptions {
  * handler is cleared so later messages are buffered until the RPC client attaches.
  */
 export function performHandshake(transport: MessageTransport, opts: HandshakeOptions): Promise<HelloAck> {
-  const versions = [...(opts.versions ?? [SAFETY_PROTOCOL_VERSION, ...SUPPORTED_PROTOCOL_VERSIONS])];
+  const versions = [...(opts.versions ?? DEFAULT_OFFERED_VERSIONS)];
   return new Promise<HelloAck>((resolve, reject) => {
     let done = false;
     const finish = (result: { ok: true; ack: HelloAck } | { ok: false; failure: HandshakeFailure }) => {

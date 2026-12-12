@@ -1,0 +1,174 @@
+/** Native task dashboard; model workers propose bounded text and never own editor/filesystem ports. */
+import * as vscode from "vscode";
+import { createHash } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
+import { canonicalJson, OrchestratorRuntimeMethods, type OrchestratorRun, type OrchestratorTaskResult, type ReviewerRecord } from "@agent-studio/contracts";
+import type { ClientResult } from "../rpc-client.js";
+import type { WorkflowContext } from "../workflow/editor.js";
+import type { ModelUi } from "../model-commands.js";
+import { editorStateDigest } from "../comments/controls.js";
+import { confirmWorkflowAction } from "../workflow/controls.js";
+import { assertOrchestrationApproval, formatOrchestrationCost, formatOrchestrationLedger, promptOrchestrationConfig, requireOrchestrator } from "./controls.js";
+const SCHEME = "agentstudio-orchestration";
+const digest = (value: unknown) => createHash("sha256").update(canonicalJson(value)).digest("hex");
+const Config = OrchestratorRuntimeMethods["orchestrator.create"].params.omit({ sessionId: true, expectedModelDigests: true });
+export const ORCHESTRATION_COMMANDS = {
+  create: "agentStudio.orchestrator.create", inspect: "agentStudio.orchestrator.inspect", approvePlan: "agentStudio.orchestrator.approvePlan",
+  start: "agentStudio.orchestrator.start", pause: "agentStudio.orchestrator.pause", resume: "agentStudio.orchestrator.resume", cancel: "agentStudio.orchestrator.cancel",
+  status: "agentStudio.orchestrator.status", approveEdits: "agentStudio.orchestrator.approveEdits", integrate: "agentStudio.orchestrator.integrate",
+  reviewPatch: "agentStudio.orchestrator.reviewPatch", reviewerGate: "agentStudio.orchestrator.reviewerGate", selectRun: "agentStudio.orchestrator.selectRun",
+} as const;
+type Row = { readonly kind: "run" | "task" | "budget" | "gate"; readonly label: string; readonly detail: string; readonly task?: OrchestratorTaskResult };
+function sampleConfig(): string {
+  const connectionId = "fa4e0000-0000-4000-8000-000000000001";
+  const task = (id: string, path: string, modelId: string) => ({ id, role: "writer", dependsOn: [], readPaths: [path], writePaths: [path], instruction: `Propose a bounded correction to ${path}.`, priority: 0, maxOutputTokens: 2048, maxContextBytes: 16384, models: [{ connectionId, modelId }] });
+  return JSON.stringify({ instruction: "Propose independent scoped corrections, then independently judge the integrated result.", scope: ["src/a.ts", "src/b.ts"], tasks: [task("writer_a", "src/a.ts", "fake-orchestrator-a"), task("writer_b", "src/b.ts", "fake-orchestrator-b"), { id: "judge", role: "judge", dependsOn: ["writer_a", "writer_b"], readPaths: ["src/a.ts", "src/b.ts"], writePaths: [], instruction: "Judge the merged changes against the declared instructions; return an independent verdict.", priority: 0, maxOutputTokens: 2048, maxContextBytes: 32768, models: [{ connectionId, modelId: "fake-orchestrator-judge" }] }], policy: { maxConcurrency: 2, maxPerProvider: 2, maxPerResource: 2, maxCalls: 6, maxTokens: 200000, maxCostMicroUsd: 600000, unknownCost: "reserve", unknownCostReserveMicroUsd: 100000, timeoutMs: 30000, maxAttempts: 1, dataPolicy: "local_only" } }, null, 2);
+}
+export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode.Disposable {
+  private current: OrchestratorRun | undefined;
+  private busy = false;
+  private readonly documents = new Map<string, string>();
+  private readonly changed = new vscode.EventEmitter<Row | undefined>();
+  readonly onDidChangeTreeData = this.changed.event;
+  private readonly provider: vscode.Disposable;
+  constructor(private readonly context: () => WorkflowContext, private readonly ui: ModelUi, private readonly openPatch: (revisionId: string) => Promise<void>) {
+    this.provider = vscode.workspace.registerTextDocumentContentProvider(SCHEME, { provideTextDocumentContent: uri => { const content = this.documents.get(uri.toString()); if (content === undefined) throw new Error("Open this retained orchestration snapshot again."); return content; } });
+  }
+  state(): { run: OrchestratorRun | null } { return { run: this.current ?? null }; }
+  contextChanged(): void {
+    try { const c = this.context(); if (this.current && (this.current.plan.sessionId !== c.session.id || this.current.plan.workspaceId !== c.session.workspaceId)) { this.current = undefined; this.changed.fire(undefined); } }
+    catch { this.current = undefined; this.changed.fire(undefined); }
+  }
+  getChildren(row?: Row): Row[] {
+    const run = this.current; if (!run) return [];
+    if (!row) return [{ kind: "run", label: `${run.plan.instruction.slice(0, 80)}`, detail: `${run.state}; ${run.plan.id}` }];
+    if (row.kind !== "run") return [];
+    return [...run.tasks.map(task => ({ kind: "task" as const, label: task.id, detail: `${task.state}; ${task.routingReason}`, task })), { kind: "budget", label: "Reservations and usage", detail: formatOrchestrationLedger(run.ledger, run.plan.policy.maxCalls) }, { kind: "gate", label: "Review and source application", detail: `Patch ${run.patchRevisionId ?? "not captured"}; standalone review ${run.reviewerReviewId ?? "required after integration"}. Judge verdict does not approve source application.` }];
+  }
+  getTreeItem(row: Row): vscode.TreeItem {
+    const item = new vscode.TreeItem(row.label, row.kind === "run" ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.None);
+    item.id = `${this.current?.plan.id ?? "none"}:${row.kind}:${row.task?.id ?? ""}`;
+    if (row.kind === "task") item.description = `${row.task!.state} · ${this.current?.plan.tasks.find(t => t.id === row.task!.id)?.role ?? ""}`;
+    else if (row.kind === "run" && this.current) item.description = this.current.state;
+    const spec = row.task ? this.current?.plan.tasks.find(t => t.id === row.task!.id) : undefined;
+    const selected = spec?.models.find(model => model.modelDigest === row.task?.modelDigest);
+    item.tooltip = row.task ? `${row.detail}\nRole: ${spec?.role ?? "unknown"}; model: ${selected?.model.modelId ?? "not dispatched"}; provider: ${selected?.model.providerKind ?? "unknown"}; resource: ${selected?.resourceKey ?? "not selected"}\nAttempts: ${row.task.attempts}; verdict: ${row.task.verdict ?? "none"}; billed cost: ${formatOrchestrationCost(row.task.usage?.costMicroUsd ?? null)}` : row.detail;
+    item.iconPath = new vscode.ThemeIcon(row.task?.state === "succeeded" ? "pass" : row.task?.state === "failed" ? "error" : row.kind === "gate" ? "shield" : "list-tree");
+    item.command = { command: ORCHESTRATION_COMMANDS.inspect, title: "Inspect immutable orchestration evidence" };
+    return item;
+  }
+  private checkedContext(): WorkflowContext {
+    const c = this.context(); c.assertCurrent();
+    return { ...c, editorDigest: () => {
+      c.assertCurrent();
+      return editorStateDigest(vscode.workspace.textDocuments.filter(d => d.isUntitled ? d.isDirty : d.uri.scheme === "file" && vscode.workspace.getWorkspaceFolder(d.uri)?.uri.fsPath === c.workspaceRoot).map(d => ({ uri: d.uri.toString(), version: d.version, dirty: d.isDirty })));
+    } };
+  }
+  private adopt(run: OrchestratorRun): OrchestratorRun { this.current = run; this.changed.fire(undefined); return run; }
+  async run(name: keyof typeof ORCHESTRATION_COMMANDS): Promise<void> {
+    if (["pause", "cancel", "status"].includes(name)) { await this.control(name as "pause" | "cancel" | "status"); return; }
+    if (this.busy) throw new Error("Another orchestration action is in progress. Pause, cancel or inspect its status.");
+    this.busy = true;
+    try {
+      if (name === "create") await this.create();
+      else if (name === "selectRun") { this.current = undefined; await this.refresh(); }
+      else if (name === "inspect") await this.inspect();
+      else if (name === "approvePlan" || name === "approveEdits") await this.approve(name === "approvePlan" ? "plan" : "edits");
+      else if (name === "start" || name === "resume") await this.start(name);
+      else if (name === "integrate") await this.integrate();
+      else if (name === "reviewerGate") await this.reviewerGate();
+      else { const run = await this.choose(); if (!run?.patchRevisionId) throw new Error("Integrate an approved merged batch before opening its patch."); await this.openPatch(run.patchRevisionId); }
+    } finally { this.busy = false; }
+  }
+  private async choose(c = this.checkedContext()): Promise<OrchestratorRun | undefined> {
+    let id = this.current?.plan.sessionId === c.session.id ? this.current.plan.id : undefined;
+    if (!id) {
+      let afterId: string | null = null; const seen = new Set<string>();
+      for (let page = 0; page < 128; page++) {
+        const result: ClientResult<"orchestrator.list"> = await c.request("orchestrator.list", { sessionId: c.session.id, afterId, limit: 16 }); c.assertCurrent();
+        const items = result.items.map(r => ({ label: r.id, description: `${r.state}; ${r.completedTasks}/${r.taskCount} succeeded`, value: r.id }));
+        if (result.nextCursor) items.push({ label: "Next page", description: "Older retained runs", value: "next" });
+        const selected = await this.ui.pick(items, { title: "Orchestration history", placeHolder: "Select retained state; inspection never replays a run." }); c.assertCurrent();
+        if (selected === undefined) return undefined;
+        if (selected !== "next") { id = selected; break; }
+        if (!result.nextCursor || seen.has(result.nextCursor)) throw new Error("Orchestration history cursor did not advance.");
+        seen.add(result.nextCursor); afterId = result.nextCursor;
+      }
+    }
+    if (!id) return undefined;
+    const run = await c.request("orchestrator.get", { sessionId: c.session.id, runId: id }); c.assertCurrent(); return this.adopt(run);
+  }
+  async refresh(): Promise<void> { await this.choose(); }
+  private async create(): Promise<void> {
+    const c = this.checkedContext(); requireOrchestrator(c.session);
+    await promptOrchestrationConfig(c, () => this.ui.input({ title: "Configure bounded orchestration", prompt: "Review JSON task scopes, dependencies, explicit configured model references and budgets. All workers produce isolated text proposals; no tools or source writes.", value: sampleConfig(), validate: value => { try { Config.parse(JSON.parse(value)); return undefined; } catch { return "Enter a valid bounded orchestration configuration; inspect task scopes, model references and limits."; } } }), async (value, pinned) => {
+      const config = Config.parse(JSON.parse(value));
+      const models = config.tasks.flatMap(task => task.models);
+      const targets = await pinned.request("orchestrator.models", { sessionId: pinned.session.id, models }); pinned.assertCurrent();
+      if (targets.length !== models.length) throw new Error("Configured model target count changed.");
+      const detail = `Configuration:\n${JSON.stringify(config, null, 2)}\n\nResolved model/egress identities:\n${targets.map((t, i) => `${i + 1}: ${t.model.connectionId}/${t.model.modelId}; ${t.model.providerKind}; billing ${t.model.billing}; egress ${t.model.dataPolicy}; digest ${t.modelDigest}; resource ${t.resourceKey}`).join("\n")}\n\nCapture immutable scoped source and propose this plan. Exact plan execution, merged edits and original application each require separate approval.`;
+      const result = await confirmWorkflowAction(pinned, detail, text => this.ui.confirm("Capture this scoped orchestration plan?", text, "Capture Plan"), () => pinned.request("orchestrator.create", { sessionId: pinned.session.id, ...config, expectedModelDigests: targets.map(t => t.modelDigest) }));
+      if (result) { this.adopt(result); this.ui.info("Orchestration proposed. Inspect and approve its exact plan before starting."); }
+    });
+  }
+  private async inspect(): Promise<void> {
+    const run = await this.choose(); if (!run) return;
+    const text = `Orchestration immutable snapshot\n${JSON.stringify(run, null, 2)}\n\nWorkers have no tools. Static/model evidence does not prove project correctness. Judge acceptance is not human approval. Unknown usage retains reserved budgets. Original source application remains a separate native gate.`;
+    const uri = vscode.Uri.from({ scheme: SCHEME, path: `/${run.plan.id}/${digest(run)}` });
+    if (this.documents.size >= 128 && !this.documents.has(uri.toString())) throw new Error("Orchestration preview limit reached. Restart to release retained previews.");
+    this.documents.set(uri.toString(), text); const document = await vscode.workspace.openTextDocument(uri); await vscode.window.showTextDocument(document, { preview: false });
+  }
+  private async approve(phase: "plan" | "edits"): Promise<void> {
+    const c = this.checkedContext(); requireOrchestrator(c.session); const run = await this.choose(c); if (!run) return;
+    const assessed = await c.request("orchestrator.assess", { sessionId: c.session.id, runId: run.plan.id, phase }); c.assertCurrent();
+    assertOrchestrationApproval(c.session, run, assessed.request, assessed.requestDigest, phase);
+    if (phase === "edits" && (digest(run.edits) !== run.editsDigest || canonicalJson(assessed.run) !== canonicalJson(run))) throw new Error("Merged edits or retained evidence changed. Inspect the current run again.");
+    const detail = `${phase === "plan" ? "Exact immutable plan" : "Exact merged scratch edits"}:\n${JSON.stringify(phase === "plan" ? run.plan : { planDigest: run.planDigest, editsDigest: run.editsDigest, edits: run.edits, tasks: run.tasks, ledger: run.ledger }, null, 2)}\n\nRequest digest: ${assessed.requestDigest}\nExpires: ${new Date(assessed.request.expiresAt).toISOString()}\n\nApproval is manual even in Auto. Original source application remains a separate exact native approval.`;
+    const result = await confirmWorkflowAction(c, detail, text => this.ui.confirm(phase === "plan" ? "Approve exact orchestration plan?" : "Approve exact merged scratch batch?", text, phase === "plan" ? "Approve Plan" : "Approve Merged Edits"), () => c.request("orchestrator.decide", { sessionId: c.session.id, request: assessed.request, shownDigest: assessed.requestDigest, decision: "approve" }), async () => { const denied = await c.request("orchestrator.decide", { sessionId: c.session.id, request: assessed.request, shownDigest: assessed.requestDigest, decision: "deny" }); c.assertCurrent(); this.adopt(denied.run); });
+    if (result) {
+      this.adopt(result.run);
+      if (!result.accepted) { this.ui.warn("Orchestration approval was not accepted. Inspect the retained run state before another action."); return; }
+      this.ui.info(phase === "plan" ? "Exact plan approved; start explicitly." : "Merged scratch batch approved; integrate explicitly.");
+    }
+  }
+  private async wait(c: WorkflowContext, run: OrchestratorRun): Promise<OrchestratorRun> {
+    return vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "Agent Studio orchestration", cancellable: true }, async (_progress, cancellation) => {
+      const deadline = Date.now() + run.plan.policy.timeoutMs + 10000;
+      while (run.state === "running") {
+        c.assertCurrent();
+        if (cancellation.isCancellationRequested) return this.adopt(await c.request("orchestrator.cancel", { sessionId: c.session.id, runId: run.plan.id, planDigest: run.planDigest }));
+        if (Date.now() > deadline) throw new Error("Orchestration response timed out. Inspect retained status before another action.");
+        await delay(100); run = await c.request("orchestrator.get", { sessionId: c.session.id, runId: run.plan.id }); c.assertCurrent(); this.adopt(run);
+      }
+      return run;
+    });
+  }
+  private async start(method: "start" | "resume"): Promise<void> {
+    const c = this.checkedContext(); requireOrchestrator(c.session); const run = await this.choose(c); if (!run) return; c.editorDigest();
+    const next = await c.request(`orchestrator.${method}`, { sessionId: c.session.id, runId: run.plan.id, planDigest: run.planDigest }); c.assertCurrent();
+    const finished = this.adopt(await this.wait(c, next)); this.ui.info(`Orchestration ${finished.state}. Inspect task routing, reservations and judge evidence before approving merged edits.`);
+  }
+  private async control(method: "pause" | "cancel" | "status"): Promise<void> {
+    const c = this.checkedContext(); const run = await this.choose(c); if (!run) return;
+    if (method === "status") { this.ui.info(`Orchestration ${run.plan.id}: ${run.state}${run.error ? `; ${run.error.code}: ${run.error.message}` : ""}`); return; }
+    const result = await c.request(`orchestrator.${method}`, { sessionId: c.session.id, runId: run.plan.id, planDigest: run.planDigest }); c.assertCurrent(); this.adopt(result); this.ui.info(`Orchestration ${result.state}; inspect tasks to see what actually terminated.`);
+  }
+  private async integrate(): Promise<void> {
+    const c = this.checkedContext(); requireOrchestrator(c.session); const run = await this.choose(c); if (!run?.editsDigest) throw new Error("Complete and approve a merged batch before integration.");
+    const result = await confirmWorkflowAction(c, `Run ${run.plan.id}\nPlan ${run.planDigest}\nMerged edits ${run.editsDigest}\n\nMaterialize only the approved batch into the existing private native scratch and capture an immutable patch. No original source application. A standalone reviewer gate and revision-bound verification remain required.`, text => this.ui.confirm("Integrate approved scratch edits?", text, "Integrate Scratch"), () => c.request("orchestrator.integrate", { sessionId: c.session.id, runId: run.plan.id, planDigest: run.planDigest, editsDigest: run.editsDigest! }));
+    if (result) { this.adopt(result); this.ui.info("Merged patch captured. Switch explicitly to REVIEWER and run the orchestration reviewer gate before source approval."); }
+  }
+  private async reviewerGate(): Promise<void> {
+    const c = this.checkedContext(); if (c.session.mode !== "REVIEWER" || c.session.status !== "active") throw new Error("Switch explicitly to active REVIEWER mode before running the orchestration reviewer gate.");
+    const run = await this.choose(c); if (!run?.patchRevisionId) throw new Error("This run has no immutable merged patch to review.");
+    const model = await c.request("reviewer.model", { sessionId: c.session.id }); c.assertCurrent();
+    const started = await confirmWorkflowAction(c, `Run ${run.plan.id}\nPatch ${run.patchRevisionId}\nPaths ${JSON.stringify(run.plan.scope)}\nReviewer model identity ${model.modelDigest}\n\nRun the accepted standalone deterministic read-only reviewer on both immutable patch sides, then attach the completed review as gate evidence. No model findings, memory promotion or source writes.`, text => this.ui.confirm("Review merged orchestration patch?", text, "Run Read-only Review"), () => c.request("reviewer.start", { sessionId: c.session.id, expectedModelDigest: model.modelDigest, scope: { kind: "patch", paths: run.plan.scope, patchRevisionId: run.patchRevisionId, selection: null }, includeModel: false, budget: { maxContextBytes: 32768, maxOutputTokens: 4096, timeoutMs: 30000 }, parentReviewId: null }));
+    if (!started) return;
+    let review: ReviewerRecord = started; const deadline = Date.now() + 40000;
+    while (review.state === "running") { c.assertCurrent(); if (Date.now() > deadline) throw new Error("Standalone review is still pending; inspect its retained state before attaching another review."); await delay(100); review = await c.request("reviewer.get", { sessionId: c.session.id, reviewId: review.id }); }
+    c.assertCurrent(); if (review.state !== "completed") throw new Error(`Standalone review ${review.state}; no gate was attached.`);
+    const attached = await c.request("orchestrator.reviewerGate", { sessionId: c.session.id, runId: run.plan.id, reviewId: review.id }); c.assertCurrent(); this.adopt(attached);
+    this.ui.info("Completed standalone review attached. Inspect its findings and exact native verification before any original-source approval.");
+  }
+  dispose(): void { this.provider.dispose(); this.changed.dispose(); }
+}

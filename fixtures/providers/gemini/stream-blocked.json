@@ -1,0 +1,21 @@
+{
+  "name": "stream-blocked",
+  "op": "stream",
+  "response": {
+    "status": 200,
+    "chunks": [
+      "data: {\"promptFeedback\":{\"blockReason\":\"SAFETY\"},\"usageMetadata\":{\"promptTokenCount\":9,\"totalTokenCount\":9}}\r\n\r\n"
+    ]
+  },
+  "expect": [
+    {
+      "type": "usage",
+      "inputTokens": 9,
+      "outputTokens": null
+    },
+    {
+      "type": "finish",
+      "reason": "content_filter"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "baseDriverSha256": "e71f92f39a6916505cabb16d17fc1703db5d106ec9aa6b5508ac9673c285da11",
+  "executedDriverSha256": "a99fc7908f936de8c87efed894459046e794e42a4702478d24c106ef0a5d52ce",
+  "priorFailureReportSha256": "9bc571ea8d116796428380e4bbda6e8400b52db3d48f21ffcfc5e26bcd8891fc",
+  "correctionFeedback": {
+    "sourceReportSha256": "9bc571ea8d116796428380e4bbda6e8400b52db3d48f21ffcfc5e26bcd8891fc",
+    "kind": "observed_test_failure",
+    "message": "The previous proposal returned 5 for shippingFee(50), but the visible user requirement says total at least 50 must be free. Correct the inclusive boundary within declared write scope. Do not change provenance, request approval or apply source. The previous judge acceptance did not establish correctness."
+  },
+  "note": "Separate explicit feedback-assisted correction; original failed independent run retained. No cloud calls or forced implementation/verdict."
+}

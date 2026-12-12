@@ -1,0 +1,83 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+ ❯ test/unit/mode-picker.test.ts (4 tests | 4 failed) 11ms
+   ❯ actual mode picker session scope (4)
+     × does not apply a stale PLAN picker to another session 7ms
+     × does not apply a stale policy picker to another session 1ms
+     × does not report a late old-session decision as applied 1ms
+     × applies the displayed policy target and permits a normal PLAN selection 1ms
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  12:48:11
+   Duration  312ms (import 53%, transform 38%, tests 6%, worker 2%)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/mode-picker.test.ts > actual mode picker session scope > does not apply a stale PLAN picker to another session
+ FAIL  test/unit/mode-picker.test.ts > actual mode picker session scope > does not apply a stale policy picker to another session
+AssertionError: expected { …(7) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "createdAt": "2026-12-10T00:00:00Z",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "mode": "CODE",
+  "policy": "MANUAL",
+  "policyVersion": 0,
+  "status": "active",
+  "workspaceId": "ws",
+}
+
+ ❯ test/unit/mode-picker.test.ts:17:40
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/unit/mode-picker.test.ts > actual mode picker session scope > does not report a late old-session decision as applied
+AssertionError: expected { …(7) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "createdAt": "2026-12-10T00:00:00Z",
+  "id": "00000000-0000-4000-8000-000000000001",
+  "mode": "PLAN",
+  "policy": "MANUAL",
+  "policyVersion": 0,
+  "status": "active",
+  "workspaceId": "ws",
+}
+
+ ❯ test/unit/mode-picker.test.ts:21:40
+     19|   it("does not report a late old-session decision as applied",async()=…
+     20|     const f=fixture();vi.spyOn(window,"showQuickPick").mockResolvedVal…
+     21|     expect(await selectMode(f.studio)).toBeUndefined();expect(f.setMod…
+       |                                        ^
+     22|   });
+     23|   it("applies the displayed policy target and permits a normal PLAN se…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/unit/mode-picker.test.ts > actual mode picker session scope > applies the displayed policy target and permits a normal PLAN selection
+AssertionError: expected "vi.fn()" to be called with arguments: [ 'AUTO' ]
+
+Number of calls: 0
+
+ ❯ test/unit/mode-picker.test.ts:25:52
+     23|   it("applies the displayed policy target and permits a normal PLAN se…
+     24|     const f=fixture();vi.spyOn(window,"showQuickPick").mockResolvedVal…
+     25|     await selectMode(f.studio);expect(f.setPolicy).toHaveBeenCalledWit…
+       |                                                    ^
+     26|   });
+     27| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

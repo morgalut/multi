@@ -1,0 +1,22 @@
+{
+  "name": "stream-5xx",
+  "op": "stream",
+  "response": {
+    "status": 500,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"error\":\"llama runner process has terminated\"}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "PROVIDER_UNAVAILABLE",
+      "message": "HTTP 500: llama runner process has terminated",
+      "retryable": true,
+      "retryAfterMs": null
+    }
+  ]
+}

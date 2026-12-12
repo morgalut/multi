@@ -1,0 +1,23 @@
+{
+  "name": "stream-429-retry-after-header",
+  "op": "stream",
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "4"
+    },
+    "chunks": [
+      "{\"error\":{\"code\":429,\"message\":\"Quota exceeded.\",\"status\":\"RESOURCE_EXHAUSTED\"}}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "RATE_LIMITED",
+      "message": "HTTP 429: RESOURCE_EXHAUSTED: Quota exceeded.",
+      "retryable": true,
+      "retryAfterMs": 4000
+    }
+  ]
+}

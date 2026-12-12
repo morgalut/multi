@@ -1,0 +1,23 @@
+{
+  "name": "stream-429",
+  "op": "stream",
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "30"
+    },
+    "chunks": [
+      "{\"type\":\"error\",\"error\":{\"type\":\"rate_limit_error\",\"message\":\"Number of request tokens has exceeded your per-minute rate limit\"}}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "RATE_LIMITED",
+      "message": "HTTP 429: rate_limit_error: Number of request tokens has exceeded your per-minute rate limit",
+      "retryable": true,
+      "retryAfterMs": 30000
+    }
+  ]
+}

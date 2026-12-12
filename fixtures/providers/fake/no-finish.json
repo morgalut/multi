@@ -1,0 +1,7 @@
+{
+  "description": "The stream ends without a finish or error event (e.g. a dropped connection): the run must fail, not look complete.",
+  "modelId": "fake-script-no-finish",
+  "steps": [
+    { "type": "text_delta", "text": "This answer is trunc" }
+  ]
+}

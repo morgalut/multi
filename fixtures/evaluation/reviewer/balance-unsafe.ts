@@ -1,0 +1,1 @@
+export async function addCredit(db: { prepare(sql: string): { get(id: number): { balance: number }; run(...args: number[]): void } }, wait: () => Promise<void>, id: number, delta: number) { const current = db.prepare("SELECT balance FROM counters WHERE id=?").get(id); await wait(); db.prepare("UPDATE counters SET balance=? WHERE id=?").run(current.balance + delta, id); }

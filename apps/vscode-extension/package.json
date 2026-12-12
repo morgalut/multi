@@ -14,12 +14,14 @@
   ],
   "main": "./dist/extension.js",
   "activationEvents": [
-    "onStartupFinished"
+    "onStartupFinished",
+    "onUri"
   ],
   "files": [
     "dist/*.js",
     "media/*",
     "native/*",
+    "licenses/*",
     "LICENSE"
   ],
   "capabilities": {
@@ -45,6 +47,18 @@
           "type": "webview",
           "id": "agentStudio.chat",
           "name": "Chat"
+        },
+        {
+          "id": "agentStudio.mcp",
+          "name": "MCP Servers"
+        },
+        {
+          "id": "agentStudio.reviewer",
+          "name": "Review Findings"
+        },
+        {
+          "id": "agentStudio.orchestrator",
+          "name": "Orchestration Tasks"
         }
       ]
     },
@@ -95,9 +109,346 @@
         "category": "Agent Studio"
       },
       {
-        "command": "agentStudio.runIsolatedCommand",
-        "title": "Run Isolated Command…",
+        "command": "agentStudio.resumeHistory",
+        "title": "Resume Session History",
         "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.runIsolatedCommand",
+        "title": "Run Isolated Command\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.addModelConnection",
+        "title": "Add Model Connection\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.removeModelConnection",
+        "title": "Remove Model Connection\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.selectModel",
+        "title": "Select Model\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.refreshModels",
+        "title": "Refresh Models",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.mcp.add",
+        "title": "Add HTTP MCP Server\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.mcp.connect",
+        "title": "Connect MCP Server\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.mcp.disconnect",
+        "title": "Disconnect MCP Server\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.mcp.remove",
+        "title": "Remove MCP Server\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.mcp.credential",
+        "title": "Set MCP Credential\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.mcp.classify",
+        "title": "Classify MCP Tool\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.mcp.import",
+        "title": "Preview MCP Import\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.mcp.toggle",
+        "title": "Enable or Disable MCP Server\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.mcp.refresh",
+        "title": "Refresh MCP View",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.mcp.configure",
+        "title": "Configure MCP Server\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.mcp.signIn",
+        "title": "Sign In to MCP Server\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.mcp.refreshAuth",
+        "title": "Refresh MCP Sign-In\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.workflow.createPlan",
+        "title": "Create Implementation Plan\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.workflow.reviewPlan",
+        "title": "Review Implementation Plan",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.workflow.approvePlan",
+        "title": "Approve Implementation Plan\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.workflow.runPlan",
+        "title": "Run Approved Plan",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.workflow.approveEdits",
+        "title": "Review and Approve Scratch Edits\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.workflow.cancelTask",
+        "title": "Cancel Workflow Task",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.workflow.resumeTask",
+        "title": "Reconcile Workflow Task",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.workflow.status",
+        "title": "Show Workflow Status",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.workflow.timeline",
+        "title": "Show Workflow Task Timeline",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.workflow.reviewPatch",
+        "title": "Review Workflow Patch\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.patch.draft",
+        "title": "Draft File Change\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.patch.submit",
+        "title": "Submit Draft for Review",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.patch.review",
+        "title": "Open Patch Diff\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.patch.addComment",
+        "title": "Add Line Review Comment\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.patch.resolveComment",
+        "title": "Resolve Review Comment\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.patch.requestChanges",
+        "title": "Request Patch Changes",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.patch.reject",
+        "title": "Reject Patch",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.patch.apply",
+        "title": "Approve and Apply Patch\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.patch.rollback",
+        "title": "Roll Back Patch\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.patch.finalize",
+        "title": "Finalize Interrupted Patch\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.patch.runTest",
+        "title": "Run Patch Verification\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.patch.close",
+        "title": "Release Patch Review",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.reviewer.reviewFiles",
+        "title": "Review Files Read-only\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.reviewer.reviewSelection",
+        "title": "Review Selected Lines Read-only",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.reviewer.reviewPatch",
+        "title": "Review Immutable Patch Read-only\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.reviewer.findings",
+        "title": "Show Review Findings",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.reviewer.inspectFinding",
+        "title": "Inspect Review Finding\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.reviewer.acceptFinding",
+        "title": "Accept Review Finding\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.reviewer.rejectFinding",
+        "title": "Reject Review Finding\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.reviewer.disputeFinding",
+        "title": "Dispute Review Finding\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.reviewer.resolveFinding",
+        "title": "Resolve Finding After Re-review\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.reviewer.rereview",
+        "title": "Re-review Retained Scope\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.reviewer.createCorrectionPlan",
+        "title": "Create Selected Finding Correction Plan\u2026",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.reviewer.cancelReview",
+        "title": "Cancel Read-only Review",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.reviewer.memoryPolicy",
+        "title": "Show Reviewer Memory Policy",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.orchestrator.create",
+        "title": "Configure Orchestration",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.orchestrator.inspect",
+        "title": "Inspect Orchestration Evidence",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.orchestrator.approvePlan",
+        "title": "Approve Orchestration Plan",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.orchestrator.start",
+        "title": "Start Orchestration",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.orchestrator.pause",
+        "title": "Pause Orchestration",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.orchestrator.resume",
+        "title": "Resume Orchestration",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.orchestrator.cancel",
+        "title": "Cancel Orchestration",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.orchestrator.status",
+        "title": "Refresh Orchestration Status",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.orchestrator.approveEdits",
+        "title": "Approve Merged Orchestration Edits",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.orchestrator.integrate",
+        "title": "Integrate Approved Orchestration Scratch",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.orchestrator.reviewPatch",
+        "title": "Open Orchestration Patch",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.orchestrator.reviewerGate",
+        "title": "Run Orchestration Reviewer Gate",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.orchestrator.selectRun",
+        "title": "Select Retained Orchestration",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.context.preview",
+        "title": "Agent Studio: Preview Context"
+      },
+      {
+        "command": "agentStudio.context.clearCache",
+        "title": "Agent Studio: Clear Context Read Cache"
+      },
+      {
+        "command": "agentStudio.harness.inspect",
+        "title": "Agent Studio: External Harness Compatibility"
       }
     ],
     "keybindings": [
@@ -133,7 +484,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p src/webview/client/tsconfig.json && tsc -p test/tsconfig.json",
     "test": "vitest run --config vitest.config.mts",
     "test:integration": "node scripts/build.mjs && vitest run --config vitest.integration.config.mts",
-    "test:e2e": "node scripts/build.mjs --e2e && node out/e2e/run.js",
+    "test:e2e": "node scripts/build.mjs --e2e --native && node out/e2e/run.js",
+    "test:install": "pnpm run package && node scripts/install-smoke.mjs",
     "package": "node scripts/build.mjs --native && vsce package --target linux-x64 --no-dependencies --allow-missing-repository --out agent-studio-vscode-linux-x64.vsix && vsce ls --no-dependencies"
   },
   "devDependencies": {

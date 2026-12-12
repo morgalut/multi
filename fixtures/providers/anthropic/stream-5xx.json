@@ -1,0 +1,22 @@
+{
+  "name": "stream-5xx",
+  "op": "stream",
+  "response": {
+    "status": 529,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\"Overloaded\"}}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "PROVIDER_UNAVAILABLE",
+      "message": "HTTP 529: overloaded_error: Overloaded",
+      "retryable": true,
+      "retryAfterMs": null
+    }
+  ]
+}

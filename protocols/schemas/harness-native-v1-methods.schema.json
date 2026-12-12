@@ -1,0 +1,1196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "methods": {
+      "additionalProperties": false,
+      "properties": {
+        "harness.context.close": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "contextId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "contextId"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "closed": {
+                  "const": true,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "closed"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "harness.context.prepare": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "scope": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "path": {
+                        "maxLength": 240,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "sha256": {
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "sha256"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "scope"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "aggregateLimits": {
+                  "type": "boolean"
+                },
+                "baseCommit": {
+                  "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+                  "type": "string"
+                },
+                "bundleDigest": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "contextBytes": {
+                  "maximum": 49152,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "contextId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "input": {
+                  "maxLength": 49152,
+                  "type": "string"
+                },
+                "snapshotDigest": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "contextId",
+                "bundleDigest",
+                "baseCommit",
+                "snapshotDigest",
+                "input",
+                "contextBytes",
+                "aggregateLimits"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "harness.launch.assess": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "contextId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "request": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "addressSpaceBytes": {
+                      "anyOf": [
+                        {
+                          "const": 536870912,
+                          "type": "number"
+                        },
+                        {
+                          "const": 1073741824,
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "harness": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "agentId": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "baseCommit": {
+                          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+                          "type": "string"
+                        },
+                        "contextDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "executableDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "harnessVersion": {
+                          "const": "0.175.0",
+                          "type": "string"
+                        },
+                        "launch": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "argv": {
+                              "items": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "maxItems": 64,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "env": {
+                              "additionalProperties": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "propertyNames": {
+                                "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                                "type": "string"
+                              },
+                              "type": "object"
+                            },
+                            "expiresAt": {
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            "id": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "mode": {
+                              "enum": [
+                                "PLAN",
+                                "CODE",
+                                "ORCHESTRATOR",
+                                "REVIEWER"
+                              ],
+                              "type": "string"
+                            },
+                            "mounts": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "hostPath": {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  "sandboxPath": {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "hostPath",
+                                  "sandboxPath"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 16,
+                              "type": "array"
+                            },
+                            "network": {
+                              "const": "denied",
+                              "type": "string"
+                            },
+                            "policyVersion": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "secretEnvNames": {
+                              "items": {
+                                "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                                "type": "string"
+                              },
+                              "maxItems": 32,
+                              "type": "array"
+                            },
+                            "serverId": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "sessionId": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "workspaceAccess": {
+                              "enum": [
+                                "none",
+                                "snapshot_read_only"
+                              ],
+                              "type": "string"
+                            },
+                            "workspaceId": {
+                              "maxLength": 256,
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "sessionId",
+                            "serverId",
+                            "workspaceId",
+                            "mode",
+                            "policyVersion",
+                            "argv",
+                            "env",
+                            "secretEnvNames",
+                            "mounts",
+                            "workspaceAccess",
+                            "network",
+                            "expiresAt"
+                          ],
+                          "type": "object"
+                        },
+                        "maxOutputBytes": {
+                          "maximum": 1048576,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "modelId": {
+                          "maxLength": 256,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "profileVersion": {
+                          "const": 1,
+                          "type": "number"
+                        },
+                        "providerId": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "schemaDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "snapshotDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "taskId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "timeoutMs": {
+                          "maximum": 60000,
+                          "minimum": 1,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "agentId",
+                        "taskId",
+                        "modelId",
+                        "providerId",
+                        "harnessVersion",
+                        "schemaDigest",
+                        "baseCommit",
+                        "snapshotDigest",
+                        "contextDigest",
+                        "executableDigest",
+                        "profileVersion",
+                        "timeoutMs",
+                        "maxOutputBytes",
+                        "launch"
+                      ],
+                      "type": "object"
+                    },
+                    "relaySocketPath": {
+                      "maxLength": 4096,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "syntheticTokenDigest": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    },
+                    "turnInputDigest": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "harness",
+                    "relaySocketPath",
+                    "syntheticTokenDigest",
+                    "turnInputDigest",
+                    "addressSpaceBytes"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "contextId",
+                "request"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "requestDigest": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "requestDigest"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "harness.launch.decide": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "contextId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "decision": {
+                  "enum": [
+                    "approve",
+                    "deny"
+                  ],
+                  "type": "string"
+                },
+                "request": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "addressSpaceBytes": {
+                      "anyOf": [
+                        {
+                          "const": 536870912,
+                          "type": "number"
+                        },
+                        {
+                          "const": 1073741824,
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "harness": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "agentId": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "baseCommit": {
+                          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+                          "type": "string"
+                        },
+                        "contextDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "executableDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "harnessVersion": {
+                          "const": "0.175.0",
+                          "type": "string"
+                        },
+                        "launch": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "argv": {
+                              "items": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "maxItems": 64,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "env": {
+                              "additionalProperties": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "propertyNames": {
+                                "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                                "type": "string"
+                              },
+                              "type": "object"
+                            },
+                            "expiresAt": {
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            "id": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "mode": {
+                              "enum": [
+                                "PLAN",
+                                "CODE",
+                                "ORCHESTRATOR",
+                                "REVIEWER"
+                              ],
+                              "type": "string"
+                            },
+                            "mounts": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "hostPath": {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  "sandboxPath": {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "hostPath",
+                                  "sandboxPath"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 16,
+                              "type": "array"
+                            },
+                            "network": {
+                              "const": "denied",
+                              "type": "string"
+                            },
+                            "policyVersion": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "secretEnvNames": {
+                              "items": {
+                                "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                                "type": "string"
+                              },
+                              "maxItems": 32,
+                              "type": "array"
+                            },
+                            "serverId": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "sessionId": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "workspaceAccess": {
+                              "enum": [
+                                "none",
+                                "snapshot_read_only"
+                              ],
+                              "type": "string"
+                            },
+                            "workspaceId": {
+                              "maxLength": 256,
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "sessionId",
+                            "serverId",
+                            "workspaceId",
+                            "mode",
+                            "policyVersion",
+                            "argv",
+                            "env",
+                            "secretEnvNames",
+                            "mounts",
+                            "workspaceAccess",
+                            "network",
+                            "expiresAt"
+                          ],
+                          "type": "object"
+                        },
+                        "maxOutputBytes": {
+                          "maximum": 1048576,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "modelId": {
+                          "maxLength": 256,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "profileVersion": {
+                          "const": 1,
+                          "type": "number"
+                        },
+                        "providerId": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "schemaDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "snapshotDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "taskId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "timeoutMs": {
+                          "maximum": 60000,
+                          "minimum": 1,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "agentId",
+                        "taskId",
+                        "modelId",
+                        "providerId",
+                        "harnessVersion",
+                        "schemaDigest",
+                        "baseCommit",
+                        "snapshotDigest",
+                        "contextDigest",
+                        "executableDigest",
+                        "profileVersion",
+                        "timeoutMs",
+                        "maxOutputBytes",
+                        "launch"
+                      ],
+                      "type": "object"
+                    },
+                    "relaySocketPath": {
+                      "maxLength": 4096,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "syntheticTokenDigest": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    },
+                    "turnInputDigest": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "harness",
+                    "relaySocketPath",
+                    "syntheticTokenDigest",
+                    "turnInputDigest",
+                    "addressSpaceBytes"
+                  ],
+                  "type": "object"
+                },
+                "shownDigest": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "contextId",
+                "request",
+                "shownDigest",
+                "decision"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "receipt": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "expiresAt": {
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991,
+                          "type": "integer"
+                        },
+                        "requestDigest": {
+                          "pattern": "^[0-9a-f]{64}$",
+                          "type": "string"
+                        },
+                        "singleUse": {
+                          "const": true,
+                          "type": "boolean"
+                        },
+                        "token": {
+                          "pattern": "^[0-9a-f]{64}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "token",
+                        "requestDigest",
+                        "expiresAt",
+                        "singleUse"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "receipt"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "harness.launch.start": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "contextId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "relayToken": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "request": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "addressSpaceBytes": {
+                      "anyOf": [
+                        {
+                          "const": 536870912,
+                          "type": "number"
+                        },
+                        {
+                          "const": 1073741824,
+                          "type": "number"
+                        }
+                      ]
+                    },
+                    "harness": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "agentId": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "baseCommit": {
+                          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$",
+                          "type": "string"
+                        },
+                        "contextDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "executableDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "harnessVersion": {
+                          "const": "0.175.0",
+                          "type": "string"
+                        },
+                        "launch": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "argv": {
+                              "items": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "maxItems": 64,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "env": {
+                              "additionalProperties": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "propertyNames": {
+                                "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                                "type": "string"
+                              },
+                              "type": "object"
+                            },
+                            "expiresAt": {
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            "id": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "mode": {
+                              "enum": [
+                                "PLAN",
+                                "CODE",
+                                "ORCHESTRATOR",
+                                "REVIEWER"
+                              ],
+                              "type": "string"
+                            },
+                            "mounts": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "hostPath": {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  "sandboxPath": {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "hostPath",
+                                  "sandboxPath"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 16,
+                              "type": "array"
+                            },
+                            "network": {
+                              "const": "denied",
+                              "type": "string"
+                            },
+                            "policyVersion": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "secretEnvNames": {
+                              "items": {
+                                "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                                "type": "string"
+                              },
+                              "maxItems": 32,
+                              "type": "array"
+                            },
+                            "serverId": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "sessionId": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "workspaceAccess": {
+                              "enum": [
+                                "none",
+                                "snapshot_read_only"
+                              ],
+                              "type": "string"
+                            },
+                            "workspaceId": {
+                              "maxLength": 256,
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "sessionId",
+                            "serverId",
+                            "workspaceId",
+                            "mode",
+                            "policyVersion",
+                            "argv",
+                            "env",
+                            "secretEnvNames",
+                            "mounts",
+                            "workspaceAccess",
+                            "network",
+                            "expiresAt"
+                          ],
+                          "type": "object"
+                        },
+                        "maxOutputBytes": {
+                          "maximum": 1048576,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "modelId": {
+                          "maxLength": 256,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "profileVersion": {
+                          "const": 1,
+                          "type": "number"
+                        },
+                        "providerId": {
+                          "maxLength": 128,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "schemaDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "snapshotDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "taskId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "timeoutMs": {
+                          "maximum": 60000,
+                          "minimum": 1,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "agentId",
+                        "taskId",
+                        "modelId",
+                        "providerId",
+                        "harnessVersion",
+                        "schemaDigest",
+                        "baseCommit",
+                        "snapshotDigest",
+                        "contextDigest",
+                        "executableDigest",
+                        "profileVersion",
+                        "timeoutMs",
+                        "maxOutputBytes",
+                        "launch"
+                      ],
+                      "type": "object"
+                    },
+                    "relaySocketPath": {
+                      "maxLength": 4096,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "syntheticTokenDigest": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    },
+                    "turnInputDigest": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "harness",
+                    "relaySocketPath",
+                    "syntheticTokenDigest",
+                    "turnInputDigest",
+                    "addressSpaceBytes"
+                  ],
+                  "type": "object"
+                },
+                "token": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "contextId",
+                "request",
+                "token",
+                "relayToken"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "channelId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "channelId"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "harness.stdio.close": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "channelId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "channelId"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "closed": {
+                  "const": true,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "closed"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "harness.stdio.poll": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "channelId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "channelId"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "anyOf": [
+                    {
+                      "maximum": 9007199254740991,
+                      "minimum": -9007199254740991,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "done": {
+                  "type": "boolean"
+                },
+                "failureKind": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "ADDRESS_LIMIT",
+                        "THREAD_LIMIT",
+                        "CONFIG_INVALID",
+                        "EXECUTION_FAILED",
+                        "TIMEOUT",
+                        "OUTPUT_LIMIT",
+                        "UNKNOWN"
+                      ],
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hex": {
+                  "maxLength": 32768,
+                  "pattern": "^(?:[a-f0-9]{2})*$",
+                  "type": "string"
+                },
+                "stderrTail": {
+                  "const": "",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "hex",
+                "done",
+                "code",
+                "stderrTail"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "harness.stdio.write": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "channelId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "hex": {
+                  "maxLength": 32768,
+                  "pattern": "^(?:[a-f0-9]{2})*$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "channelId",
+                "hex"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "written": {
+                  "const": true,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "written"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "harness.context.prepare",
+        "harness.context.close",
+        "harness.launch.assess",
+        "harness.launch.decide",
+        "harness.launch.start",
+        "harness.stdio.write",
+        "harness.stdio.poll",
+        "harness.stdio.close"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "methods"
+  ],
+  "type": "object"
+}

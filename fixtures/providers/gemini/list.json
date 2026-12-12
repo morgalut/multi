@@ -1,0 +1,31 @@
+{
+  "name": "list",
+  "op": "list",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"models\":[{\"name\":\"models/gemini-test\",\"version\":\"001\",\"displayName\":\"Gemini Test\",\"inputTokenLimit\":1048576,\"outputTokenLimit\":65536,\"supportedGenerationMethods\":[\"generateContent\",\"countTokens\",\"streamGenerateContent\"]},{\"name\":\"models/embedding-test\",\"displayName\":\"Embedding\",\"inputTokenLimit\":2048,\"outputTokenLimit\":1,\"supportedGenerationMethods\":[\"embedContent\"]},{\"name\":\"models/gemini-nostream\",\"inputTokenLimit\":0,\"supportedGenerationMethods\":[\"generateContent\"]}]}"
+    ]
+  },
+  "expectModels": [
+    {
+      "modelId": "gemini-test",
+      "displayName": "Gemini Test",
+      "capabilities": {
+        "streaming": "supported",
+        "contextTokens": 1048576,
+        "maxOutputTokens": 65536
+      }
+    },
+    {
+      "modelId": "gemini-nostream",
+      "displayName": "gemini-nostream",
+      "capabilities": {
+        "streaming": "unsupported"
+      }
+    }
+  ]
+}

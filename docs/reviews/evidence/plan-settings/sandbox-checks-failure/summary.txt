@@ -1,0 +1,341 @@
+Agent Studio CI — checks: failed
+Started: 2026-12-10T11:27:08.442Z; finished: 2026-12-10T11:30:15.669Z
+Source identity: {"host":{"platform":"linux","arch":"x64"},"node":"22.22.1","sourceBefore":{"algorithm":"sha256-public-input-path-and-content-v1","fileCount":605,"bytes":5941727,"sha256":"7ac90442365e691c377a3199fba825aeeb33ab360a52f3c54ceb63a125583f7b"}}
+Failure: verification step failed: runtime-unit
+Step names describe scope, not test pass counts. Read the retained log for actual counts/skips.
+
+passed | Toolchain, build and static checks | pnpm-version | exit=0 signal=none durationMs=89
+command=["pnpm","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=pnpm-version.log; final 8 bytes
+12.26.0
+
+
+passed | Toolchain, build and static checks | rustc-version | exit=0 signal=none durationMs=25
+command=["rustc","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=rustc-version.log; final 37 bytes
+rustc 1.100.1 (20ddd0171 2026-11-25)
+
+
+passed | Toolchain, build and static checks | cargo-version | exit=0 signal=none durationMs=21
+command=["cargo","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=cargo-version.log; final 37 bytes
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+
+
+passed | Toolchain, build and static checks | workspace-build | exit=0 signal=none durationMs=3976
+command=["pnpm","-r","--workspace-concurrency=1","run","build"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=workspace-build.log; final 110 bytes
+Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.build.json
+$ node scripts/build.mjs
+
+
+passed | Toolchain, build and static checks | typecheck | exit=0 signal=none durationMs=10476
+command=["pnpm","-r","--workspace-concurrency=1","run","typecheck"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=typecheck.log; final 212 bytes
+Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.json && tsc -p src/webview/client/tsconfig.json && tsc -p test/tsconfig.json
+
+
+passed | Toolchain, build and static checks | lint | exit=0 signal=none durationMs=2871
+command=["pnpm","lint"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=lint.log; final 11 bytes
+$ eslint .
+
+
+passed | Contract validation | contracts-unit | exit=0 signal=none durationMs=1469
+command=["pnpm","--filter","@agent-studio/contracts","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=contracts-unit.log; final 1660 bytes
+$ vitest run
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/contracts
+
+ ✓ test/schemas.test.ts (108 tests) 37ms
+ ✓ test/generated-schemas.test.ts (22 tests) 48ms
+ ✓ test/framing.test.ts (30 tests) 20ms
+ ✓ test/messages.test.ts (41 tests) 17ms
+ ✓ test/safety.test.ts (20 tests) 11ms
+ ✓ test/workflow.test.ts (3 tests) 11ms
+ ✓ test/reviewer.test.ts (3 tests) 9ms
+ ✓ test/patch.test.ts (2 tests) 8ms
+ ✓ test/orchestrator.test.ts (3 tests) 9ms
+ ✓ test/mcp.test.ts (2 tests) 7ms
+
+ Test Files  10 passed (10)
+      Tests  234 passed (234)
+   Start at  13:27:26
+   Duration  1.08s (import 72%, tests 19%, transform 5%, worker 3%)
+
+    Isolate  10 workers spawned · ~113ms startup each (spawn + environment, per file)
+             at least ~453ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+
+failed | Runtime unit suites including orchestrator | runtime-unit | exit=1 signal=none durationMs=168289
+command=["pnpm","--filter","@agent-studio/runtime","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=runtime-unit.log; final 16384 bytes (earlier output omitted)
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  test/models-transport.test.ts > requests to an allowlisted loopback server > maps a refused connection to a retryable PROVIDER_UNAVAILABLE without leaking details
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ test/models-transport.test.ts:293:3
+    291|   });
+    292|
+    293|   it("maps a refused connection to a retryable PROVIDER_UNAVAILABLE wi…
+       |   ^
+    294|     const s = await serve((_q, res) => res.end());
+    295|     const port = s.port;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 12 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "test/models-service.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "the secret appears in no persisted row, event, error message, result or log line". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "test/models-transport.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "attaches the Bearer [REDACTED] and streams the body". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "test/models-transport.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "attaches a header-placed credential and sends nothing for placement none". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "test/models-transport.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "follows at most 3 same-origin redirects, re-checking each hop". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "test/models-transport.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "denies a cross-host redirect; the target never receives the request or the credential". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "test/models-transport.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "denies a same-host redirect to another port". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "test/models-transport.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "caps text() at maxBytes". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "test/models-transport.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "connect timeout (no response headers) is a retryable PROVIDER_UNAVAILABLE". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "test/models-transport.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "idle-read timeout ends a stalled body stream". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "test/models-transport.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "total timeout bounds the whole request and is not retryable". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "test/models-transport.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "caller cancellation before and during the body yields CANCELLED". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "test/models-transport.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "maps a refused connection to a retryable PROVIDER_UNAVAILABLE without leaking details". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  3 failed | 66 passed | 2 skipped (71)
+      Tests  15 failed | 670 passed | 2 skipped (687)
+     Errors  12 errors
+   Start at  13:27:27
+   Duration  167.88s (tests 93%, import 6%)
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+
+
+not_run | Extension UI, consent and replay unit suites | extension-unit | exit=not recorded signal=none durationMs=not recorded
+command=["pnpm","--filter","agent-studio-vscode","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Release artifact validation | release-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","apps/vscode-extension/scripts/release-artifacts.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Developer process lifecycle | ci-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","scripts/ci.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Persistent result reporting | report-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","scripts/ci-report.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Inference budget contracts | budget-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","packages/runtime/test/live/api-test-budget.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Authored real-code evaluator | real-code-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","packages/runtime/test/live/evaluation-real-code.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | rust-format | exit=not recorded signal=none durationMs=not recorded
+command=["cargo","fmt","--all","--","--check"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | rust-clippy | exit=not recorded signal=none durationMs=not recorded
+command=["cargo","clippy","--workspace","--all-targets","--locked","--offline","--","-D","warnings"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Native default unit and conformance suites | rust-unit | exit=not recorded signal=none durationMs=not recorded
+command=["cargo","test","--workspace","--locked","--offline"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+Unverified gates:
+- hosted CI is not established by this local run
+- human security/release acceptance
+- live provider/model quality
+- other operating systems and Remote/WSL

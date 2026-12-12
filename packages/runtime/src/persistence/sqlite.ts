@@ -1,9 +1,25 @@
 import { isAbsolute } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { Event, Session, type EventPayload } from "@agent-studio/contracts";
+import { Event, ModelBinding, ModelConnection, ModelInfo, Session, type EventPayload } from "@agent-studio/contracts";
 import { DomainError } from "../domain/errors.js";
-import type { AppendMeta, Clock, EventStore, IdGenerator, SessionRepository, TxContext, UnitOfWork } from "../ports/index.js";
+import type {
+  AppendMeta,
+  Clock,
+  EventStore,
+  IdGenerator,
+  ModelRepository,
+  ModelUsageRecord,
+  SessionRepository,
+  TxContext,
+  UnitOfWork,
+} from "../ports/index.js";
 import { MIGRATIONS, type Migration } from "./migrations.js";
+import { reviewRepository } from "./review.js";
+import { mcpRepository } from "./mcp.js";
+import { workflowRepository } from "./workflow.js";
+import { reviewerRepository } from "./reviewer.js";
+import { orchestrationRepository } from "./orchestration.js";
+import { contextRepository } from "./context.js";
 
 /** Pinned minimum (system Node 22.22.1 bundles 3.46.1; VS Code 1.147 Electron bundles 3.53.4). */
 export const MIN_SQLITE_VERSION = "3.45.0";
@@ -152,6 +168,89 @@ function rowToEvent(r: Row): Event {
   return parsed.data;
 }
 
+function parseJson(v: unknown, what: string): unknown {
+  if (v === null || v === undefined) return null;
+  try {
+    return JSON.parse(String(v));
+  } catch {
+    throw new DomainError("INTERNAL", `stored ${what} is not JSON`);
+  }
+}
+
+function checked<T>(schema: { safeParse(v: unknown): { success: true; data: T } | { success: false; error: { message: string } } }, v: unknown, what: string): T {
+  const r = schema.safeParse(v);
+  if (!r.success) throw new DomainError("INTERNAL", `stored ${what} failed validation: ${r.error.message.slice(0, 512)}`);
+  return r.data;
+}
+
+function rowToConnection(r: Row): ModelConnection {
+  return checked(
+    ModelConnection,
+    {
+      id: r["id"],
+      kind: r["kind"],
+      label: r["label"],
+      baseUrl: r["base_url"] ?? null,
+      allowedHosts: parseJson(r["allowed_hosts"], "allowed_hosts"),
+      billing: r["billing"],
+      dataPolicy: r["data_policy"],
+      credentialRef: r["credential_ref"] ?? null,
+      pricing: parseJson(r["pricing"], "pricing"),
+      createdAt: r["created_at"],
+    },
+    "model connection",
+  );
+}
+
+function rowToModelInfo(r: Row): ModelInfo {
+  return checked(
+    ModelInfo,
+    {
+      connectionId: r["connection_id"],
+      modelId: r["model_id"],
+      displayName: r["display_name"],
+      capabilities: parseJson(r["capabilities"], "capabilities"),
+      capabilityVersion: r["capability_version"],
+      probedAt: r["probed_at"],
+    },
+    "model info",
+  );
+}
+
+function rowToBinding(r: Row): ModelBinding {
+  const fb = r["fallback_connection_id"];
+  return checked(
+    ModelBinding,
+    {
+      connectionId: r["connection_id"],
+      modelId: r["model_id"],
+      providerKind: r["provider_kind"],
+      capabilityVersion: r["capability_version"],
+      billing: r["billing"],
+      dataPolicy: r["data_policy"],
+      fallback: fb === null || fb === undefined ? null : { connectionId: fb, modelId: r["fallback_model_id"] },
+    },
+    "session model binding",
+  );
+}
+
+function rowToUsage(r: Row): ModelUsageRecord {
+  const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+  return {
+    runId: String(r["run_id"]),
+    sessionId: String(r["session_id"]),
+    connectionId: String(r["connection_id"]),
+    modelId: String(r["model_id"]),
+    usedFallback: Number(r["used_fallback"]) === 1,
+    inputTokens: n(r["input_tokens"]),
+    outputTokens: n(r["output_tokens"]),
+    costMicroUsd: n(r["cost_micro_usd"]),
+    billing: r["billing"] as ModelUsageRecord["billing"],
+    finishReason: r["finish_reason"] as ModelUsageRecord["finishReason"],
+    recordedAt: String(r["recorded_at"]),
+  };
+}
+
 /** node:sqlite-backed UnitOfWork. Single connection; synchronous; one writer per process. */
 export class SqliteUnitOfWork implements UnitOfWork {
   private inTx = false;
@@ -179,7 +278,46 @@ export class SqliteUnitOfWork implements UnitOfWork {
         "INSERT INTO events (id, session_id, seq, trace_id, parent_event_id, kind, timestamp, payload) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       ),
       replay: db.prepare("SELECT * FROM events WHERE session_id = ? AND seq > ? ORDER BY seq LIMIT ?"),
+      recent: db.prepare("SELECT * FROM events WHERE session_id = ? ORDER BY seq DESC"),
     };
+    // Stage 03 statements are prepared on first use so a database opened with an older migration list
+    // (tests of upgrade paths) still works for sessions/events.
+    const prepareModels = () => ({
+      listConnections: db.prepare("SELECT * FROM model_connections ORDER BY created_at, id"),
+      getConnection: db.prepare("SELECT * FROM model_connections WHERE id = ?"),
+      upsertConnection: db.prepare(
+        `INSERT INTO model_connections (id, kind, label, base_url, allowed_hosts, billing, data_policy, credential_ref, pricing, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET kind = excluded.kind, label = excluded.label, base_url = excluded.base_url,
+           allowed_hosts = excluded.allowed_hosts, billing = excluded.billing, data_policy = excluded.data_policy,
+           credential_ref = excluded.credential_ref, pricing = excluded.pricing`,
+      ),
+      removeConnection: db.prepare("DELETE FROM model_connections WHERE id = ?"),
+      listAllModels: db.prepare("SELECT * FROM model_info ORDER BY connection_id, model_id"),
+      listModels: db.prepare("SELECT * FROM model_info WHERE connection_id = ? ORDER BY model_id"),
+      getModel: db.prepare("SELECT * FROM model_info WHERE connection_id = ? AND model_id = ?"),
+      deleteModels: db.prepare("DELETE FROM model_info WHERE connection_id = ?"),
+      insertModel: db.prepare(
+        "INSERT INTO model_info (connection_id, model_id, display_name, capabilities, capability_version, probed_at) VALUES (?, ?, ?, ?, ?, ?)",
+      ),
+      getBinding: db.prepare("SELECT * FROM session_models WHERE session_id = ?"),
+      setBinding: db.prepare(
+        `INSERT INTO session_models (session_id, connection_id, model_id, provider_kind, capability_version, billing, data_policy, fallback_connection_id, fallback_model_id, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(session_id) DO UPDATE SET connection_id = excluded.connection_id, model_id = excluded.model_id,
+           provider_kind = excluded.provider_kind, capability_version = excluded.capability_version, billing = excluded.billing,
+           data_policy = excluded.data_policy, fallback_connection_id = excluded.fallback_connection_id,
+           fallback_model_id = excluded.fallback_model_id, updated_at = excluded.updated_at`,
+      ),
+      bindingsUsing: db.prepare("SELECT COUNT(*) AS n FROM session_models WHERE connection_id = ? OR fallback_connection_id = ?"),
+      insertUsage: db.prepare(
+        `INSERT INTO model_usage (run_id, session_id, connection_id, model_id, used_fallback, input_tokens, output_tokens, cost_micro_usd, billing, finish_reason, recorded_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ),
+      getUsage: db.prepare("SELECT * FROM model_usage WHERE run_id = ?"),
+    });
+    let mqCache: ReturnType<typeof prepareModels> | undefined;
+    const mq = () => (mqCache ??= prepareModels());
     const requireTx = () => {
       if (!this.inTx) throw new DomainError("INTERNAL", "mutation outside a write transaction");
     };
@@ -231,8 +369,97 @@ export class SqliteUnitOfWork implements UnitOfWork {
         return ev;
       },
       replay: (sessionId, afterSeq, limit) => (q.replay.all(sessionId, afterSeq, limit) as Row[]).map(rowToEvent),
+      *backward(sessionId) {
+        for (const row of q.recent.iterate(sessionId) as Iterable<Row>) yield rowToEvent(row);
+      },
     };
-    this.ctx = { sessions, events };
+    const models: ModelRepository = {
+      listConnections: () => (mq().listConnections.all() as Row[]).map(rowToConnection),
+      getConnection: (id) => {
+        const r = mq().getConnection.get(id) as Row | undefined;
+        return r ? rowToConnection(r) : undefined;
+      },
+      upsertConnection: (c) => {
+        requireTx();
+        const v = ModelConnection.parse(c);
+        mq().upsertConnection.run(
+          v.id,
+          v.kind,
+          v.label,
+          v.baseUrl,
+          JSON.stringify(v.allowedHosts),
+          v.billing,
+          v.dataPolicy,
+          v.credentialRef,
+          v.pricing === null ? null : JSON.stringify(v.pricing),
+          v.createdAt,
+        );
+      },
+      removeConnection: (id) => {
+        requireTx();
+        if (Number((mq().bindingsUsing.get(id, id) as Row | undefined)?.["n"] ?? 0) > 0) {
+          throw new DomainError("CONFLICT", "connection is still selected by a session; select another model first");
+        }
+        return Number(mq().removeConnection.run(id).changes) === 1;
+      },
+      listModels: (connectionId) =>
+        ((connectionId === undefined ? mq().listAllModels.all() : mq().listModels.all(connectionId)) as Row[]).map(rowToModelInfo),
+      getModel: (connectionId, modelId) => {
+        const r = mq().getModel.get(connectionId, modelId) as Row | undefined;
+        return r ? rowToModelInfo(r) : undefined;
+      },
+      replaceModels: (connectionId, list) => {
+        requireTx();
+        mq().deleteModels.run(connectionId);
+        for (const m of list) {
+          const v = ModelInfo.parse(m);
+          if (v.connectionId !== connectionId) throw new DomainError("INTERNAL", "model info belongs to another connection");
+          mq().insertModel.run(v.connectionId, v.modelId, v.displayName, JSON.stringify(v.capabilities), v.capabilityVersion, v.probedAt);
+        }
+      },
+      getBinding: (sessionId) => {
+        const r = mq().getBinding.get(sessionId) as Row | undefined;
+        return r ? rowToBinding(r) : undefined;
+      },
+      setBinding: (sessionId, b, updatedAt) => {
+        requireTx();
+        const v = ModelBinding.parse(b);
+        mq().setBinding.run(
+          sessionId,
+          v.connectionId,
+          v.modelId,
+          v.providerKind,
+          v.capabilityVersion,
+          v.billing,
+          v.dataPolicy,
+          v.fallback?.connectionId ?? null,
+          v.fallback?.modelId ?? null,
+          updatedAt,
+        );
+      },
+      bindingsUsing: (connectionId) => Number((mq().bindingsUsing.get(connectionId, connectionId) as Row | undefined)?.["n"] ?? 0),
+      recordUsage: (u) => {
+        requireTx();
+        mq().insertUsage.run(
+          u.runId,
+          u.sessionId,
+          u.connectionId,
+          u.modelId,
+          u.usedFallback ? 1 : 0,
+          u.inputTokens,
+          u.outputTokens,
+          u.costMicroUsd,
+          u.billing,
+          u.finishReason,
+          u.recordedAt,
+        );
+      },
+      getUsage: (runId) => {
+        const r = mq().getUsage.get(runId) as Row | undefined;
+        return r ? rowToUsage(r) : undefined;
+      },
+    };
+    this.ctx = { sessions, events, models, mcp: mcpRepository(db, requireTx), review: reviewRepository(db, requireTx), workflow: workflowRepository(db, requireTx), reviewer: reviewerRepository(db, requireTx), orchestration: orchestrationRepository(db, requireTx), context: contextRepository(db, requireTx) };
   }
 
   static open(path: string, opts: OpenOptions): SqliteUnitOfWork {

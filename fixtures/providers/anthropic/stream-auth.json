@@ -1,0 +1,22 @@
+{
+  "name": "stream-auth",
+  "op": "stream",
+  "response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "CREDENTIAL_MISSING",
+      "message": "HTTP 401: authentication_error: invalid x-api-key",
+      "retryable": false,
+      "retryAfterMs": null
+    }
+  ]
+}

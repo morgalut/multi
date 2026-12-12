@@ -1,0 +1,56 @@
+Stage08 final verification extract, 2026-12-10 Asia/Jerusalem.
+Development worktree: .claude/worktrees/stage01-review-fixes; branch stage04-mcp-host; HEAD e8bf3707ecebf7451461bb460ebc71da1b82fde2.
+Node22.22.1; Rust1.100.1; VSCode1.147.0; Linux7.0.0-44-generic x86_64.
+Observed by root plus three authorized Stage08 specialists, then sole-agent continuation after owner-requested process cleanup.
+This is a summary/extract of actual runner results, not a fabricated full transcript.
+Final source frozen384files SHA256 3250bd6b971675e2f702fe9dec6933be7a40f79234074016d86983652c13062d; verified unchanged across final build/tests/package.
+Final sequential unit command: /home/mor/.cache/node/corepack/pnpm/12.26.0/pnpm -r --workspace-concurrency=1 run test -> approved host exit0. Unit maxWorkers2, integration maxWorkers1.
+/tmp/agentstudio-stage08-memory-safe-unit.log:
+Test Files  10 passed (10)
+Tests  223 passed (223)
+Start at  01:22:35
+Duration  1.11s (import 72%, tests 20%, transform 5%, worker 4%)
+Test Files  47 passed | 2 skipped (49)
+Tests  560 passed | 2 skipped (562)
+Start at  01:22:37
+Duration  8.44s (tests 52%, import 44%, transform 2%, worker 1%)
+Test Files  21 passed (21)
+Tests  230 passed (230)
+Start at  01:22:46
+Duration  2.53s (import 66%, tests 24%, transform 7%, worker 3%)
+/tmp/agentstudio-stage08-runtime-integration.log:
+Test Files  4 passed | 1 skipped (5)
+Tests  11 passed | 1 skipped (12)
+Start at  01:23:27
+Duration  48.87s (tests 98%, import 1%, transform 1%)
+/tmp/agentstudio-stage08-e2e.log:
+9 passing (1s)
+1 passing (334ms)
+7 passing (3s)
+8 passing (917ms)
+5 passing (847ms)
+7 passing (2s)
+6 passing (3s)
+6 passing (3s)
+5 passing (3s)
+[e2e] all launches passed
+Unit total:223contracts+560runtime+230extension=1013passed;2opt-in live skipped.
+Runtime integration command: AGENTSTUDIO_NATIVE_MCP=1 AGENTSTUDIO_NATIVE_PATCH=1 ../../node_modules/.bin/vitest run --config vitest.integration.config.ts -> host exit0,11passed/1live skipped.
+Extension integration: ../../node_modules/.bin/vitest run --config vitest.integration.config.mts -> exit0,4passed.
+Final typecheck/lint/build chain: cached pnpm -r --workspace-concurrency=1 run typecheck && node_modules/.bin/eslint . && cached pnpm -r --workspace-concurrency=1 run build -> exit0.
+node scripts/build.mjs --e2e --native -> exit0. Final node out/e2e/run.js -> approved host exit0,54passed.
+node_modules/.bin/vsce package --target linux-x64 --no-dependencies --allow-missing-repository --out agent-studio-vscode-linux-x64.vsix -> exit0,13entries,3.76MB.
+node scripts/install-smoke.mjs -> approved host exit0/PASS;profile install/list,manifest hashes,0700;profile removed.
+VSIX SHA256 cc24dd923d7463574aa632f53d72025b80e0014a04cbd8c72f8b1dffe1d1ee46
+native core SHA256 549177c973f5e38e55ba4fcce205efc6a740fff4ef174753ec886ea4015d97bf
+exec shim SHA256 98f9cb07abcea1f7b32f7055f17932d6fb72818b88e3e71410e052e0f6fda1b7
+Python ZIP comparison:9entries equal final build bytes. Final source freeze384/384unchanged.
+Earlier frozen Stage08 native checks: cargo fmt --all -- --check; cargo clippy --workspace --all-targets --locked --offline -- -D warnings -> exit0; cargo test --workspace --locked --offline -> host exit0,82passed/15default ignored after initial sandbox socket refusal.
+Explicit native core_process --include-ignored ->host exit0,13passed; sandbox_security --ignored ->host exit0,12passed including childhelper,1filtered. Rust source hashes unchanged from accepted Stage07 and final native build hashes unchanged.
+Deliberate aggregate-memory security test produced expected cgroup-local BusyBox/Bubblewrap OOM at00:52:41. Not rerun after memory complaint; source/test/256MiB limit not weakened.
+Root reproduced then fixed:1500-delta SQLite context loss; active answer disappearing after raw eviction; oversized retained raw events; pending replay refilling disposed memory. Lazy20-turn scan, whole-turn bounds and explicit scan-budget exhaustion tests pass.
+Code review fixed per-render notice DOM accumulation by reusing one element; no browser heap stress measurement claimed.
+Author-requested project-agent cleanup: Codex681681/781321, Claude2225702/2225749/728662/728667 and child commands stopped after identity/ancestry checks; verified project-spawned launcher3291754 and its agent children stopped to prevent restart. Current session ancestors excluded.
+Initial GUI test harness wrong revision selection/restart API corrected; final54pass. Initial serial unit run hit sandbox sockets,stopped130;host retry passed. Final source corrects transient mixed history patch; previous checkpoint/archive not a release candidate.
+No real cloud/API/provider account calls, commits/merges/pushes, main synchronization or distribution. Stage09 not started.
+Final process sweep: Codex816455 and project-only shell1824072 stopped after repeated restarts; only own ancestors45680/2099682 remained. Process cleanup JSON records exact identities.

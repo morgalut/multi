@@ -47,6 +47,23 @@ export function buildSchemas(contracts) {
       }),
     ),
     "native-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.NativeMethods) })),
+    ...(contracts.PatchNativeMethods ? { "patch-native-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.PatchNativeMethods) })) } : {}),
+    ...(contracts.PatchRuntimeMethods ? { "patch-v5-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.PatchRuntimeMethods) })) } : {}),
+    ...(contracts.WorkflowRuntimeMethods ? { "workflow-v6-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.WorkflowRuntimeMethods) })) } : {}),
+    ...(contracts.HarnessRuntimeMethods ? { "harness-v10-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.HarnessRuntimeMethods) })) } : {}),
+    ...(contracts.HarnessNativeMethods ? { "harness-native-v1-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.HarnessNativeMethods) })) } : {}),
+    ...(contracts.ContextRuntimeMethods ? { "context-v9-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.ContextRuntimeMethods) })) } : {}),
+    ...(contracts.OrchestratorRuntimeMethods ? { "orchestrator-v8-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.OrchestratorRuntimeMethods) })) } : {}),
+    ...(contracts.ReviewerRuntimeMethods ? { "reviewer-v7-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.ReviewerRuntimeMethods) })) } : {}),
+    ...(contracts.McpNativeMethods
+      ? { "mcp-native-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.McpNativeMethods) })) }
+      : {}),
+    ...(contracts.McpRuntimeMethods
+      ? { "mcp-v4-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.McpRuntimeMethods) })) }
+      : {}),
+    ...(contracts.ModelRuntimeMethods
+      ? { "model-v3-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.ModelRuntimeMethods) })) }
+      : {}),
     ...(contracts.SafetyRuntimeMethods
       ? { "safety-v2-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.SafetyRuntimeMethods) })) }
       : {}),

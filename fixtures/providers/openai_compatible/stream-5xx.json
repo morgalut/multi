@@ -1,0 +1,22 @@
+{
+  "name": "stream-5xx",
+  "op": "stream",
+  "response": {
+    "status": 503,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"error\":{\"message\":\"The server is overloaded\",\"type\":\"server_error\"}}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "PROVIDER_UNAVAILABLE",
+      "message": "HTTP 503: server_error: The server is overloaded",
+      "retryable": true,
+      "retryAfterMs": null
+    }
+  ]
+}

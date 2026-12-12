@@ -70,7 +70,29 @@ describe("Event", () => {
 });
 
 describe("EventPayload", () => {
+  const BINDING = {
+    connectionId: "6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f", modelId: "fake-1", providerKind: "fake" as const,
+    capabilityVersion: "a".repeat(64), billing: "local" as const, dataPolicy: "local_only" as const, fallback: null,
+  };
+  const TOOLCALL = {
+    id: RUN, sessionId: RUN, runId: RUN, serverId: RUN, namespacedToolId: "mcp__fake__echo", schemaHash: "c".repeat(64),
+    argumentsDigest: "d".repeat(64), classification: "unknown" as const, mode: "CODE" as const, policyVersion: 0, expiresAt: 1,
+  };
   const valid: EventPayload[] = [
+    { kind: "harness.compatibility_checked", harness: "codex_app_server", productionEnabled: false, reasons: ["HOST_LAUNCH_NOT_IMPLEMENTED"], referenceProtocol: "codex-cli 0.175.0 / app-server v2" },
+    { kind: "context.indexed", snapshotId: RUN, snapshotDigest: "a".repeat(64), fileCount: 1, evidenceCount: 2 },
+    { kind: "context.prepared", snapshotId: RUN, snapshotDigest: "a".repeat(64), model: BINDING, paths: ["src/a.ts"], reusedSnapshot: false, coalescedReads: 0, cacheHits: 0, sourceLoads: 1 },
+    { kind: "context.cache_cleared", invalidatedReads: 1 },
+    { kind: "context.refused", operation: "context.pack", code: "BUDGET_EXCEEDED" },
+    { kind: "context.queried", snapshotId: RUN, queryDigest: "a".repeat(64), packDigest: null, itemCount: 1 },
+    { kind: "context.packed", snapshotId: RUN, packDigest: "a".repeat(64), model: BINDING, inputBytes: 10, estimatedInputTokens: 10, budget: { maxContextTokens: 8192, reservedOutputTokens: 1024, reservedSystemTokens: 1024, maxBytes: 4096, maxItems: 4 }, requiredIds: ["feedback"], decisions: [] },
+    { kind: "context.dispatch_prepared", inferenceId: RUN, purpose: "workflow.plan", referenceId: RUN, model: BINDING, modelDigest: "a".repeat(64), packetDigest: "b".repeat(64), messagesDigest: "c".repeat(64), inputBytes: 100, maxInputBytes: 1024, outputTokens: 32, modelContextTokens: null, status: "ready", components: ["files"], files: [] },
+    { kind: "orchestrator.changed", runId: RUN, taskId: null, change: "running" },
+    { kind: "orchestrator.model_result", runId: RUN, taskId: "writer-a", inferenceId: RUN, phase: "worker", model: BINDING, usage: { inputTokens: null, outputTokens: null, costMicroUsd: null, billing: "local" }, finishReason: "stop" },
+    { kind: "reviewer.changed", reviewId: RUN, findingId: null, change: "completed" },
+    { kind: "reviewer.disposition", reviewId: RUN, findingId: RUN, fingerprint: "a".repeat(64), previousLifecycle: "open", lifecycle: "accepted", verification: "supported", reason: "Human retained the evidence", resolutionReviewId: null },
+    { kind: "reviewer.model_result", runId: RUN, reviewId: RUN, model: BINDING, usage: { inputTokens: null, outputTokens: null, costMicroUsd: null, billing: "local" }, finishReason: "stop" },
+    { kind: "reviewer.correction_linked", reviewId: RUN, findingId: RUN, planRevisionId: RUN, planDigest: "a".repeat(64) },
     { kind: "session.created", session },
     { kind: "session.mode_changed", from: "PLAN", to: "CODE", policyVersion: 1 },
     { kind: "session.policy_changed", from: "MANUAL", to: "AUTO", policyVersion: 2 },
@@ -81,6 +103,23 @@ describe("EventPayload", () => {
     { kind: "model.stream_cancelled", runId: RUN },
     { kind: "model.stream_failed", runId: RUN, code: "PROVIDER_UNAVAILABLE", message: "down" },
     { kind: "log", level: "info", message: "m" },
+    { kind: "patch.review_changed", revisionId: RUN, patchDigest: "a".repeat(64), change: "captured", commentId: null },
+    { kind: "workflow.changed", planRevisionId: RUN, taskId: null, state: "proposed", digest: "a".repeat(64) },
+    { kind: "workflow.model_result", runId: RUN, planRevisionId: RUN, taskId: RUN, phase: "code", model: BINDING, usage: { inputTokens: null, outputTokens: null, costMicroUsd: null, billing: "local" }, finishReason: "stop" },
+    { kind: "workflow.decision", planRevisionId: RUN, taskId: RUN, phase: "edits", requestDigest: "a".repeat(64), editsDigest: "b".repeat(64), decision: "approve", policyVersion: 1 },
+    { kind: "mcp.server_status", serverId: RUN, status: { serverId: RUN, state: "connected", protocolVersion: "2025-11-25", serverInfo: { name: "fake", version: "1" }, lastError: null } },
+    { kind: "mcp.tools_changed", serverId: RUN, added: ["mcp__fake__echo"], removed: [], schemaChanged: [] },
+    { kind: "mcp.tool_call_pending", runId: RUN, toolCallId: "c1", request: TOOLCALL, requestDigest: "b".repeat(64), argumentsJson: "{}" },
+    { kind: "mcp.tool_call_decided", runId: RUN, toolCallId: "c1", decision: "approved", reason: null },
+    { kind: "mcp.tool_call_result", runId: RUN, toolCallId: "c1", namespacedToolId: "mcp__fake__echo", outcome: "ok", contentText: "hi", cached: false, durationMs: 3 },
+    { kind: "mcp.server_request_denied", serverId: RUN, method: "sampling/createMessage" },
+    { kind: "mcp.oauth_required", serverId: RUN, authorizationUrl: "https://auth.example/authorize" },
+    { kind: "session.model_changed", from: null, to: BINDING },
+    { kind: "model.run_bound", runId: RUN, binding: BINDING, usedFallback: false, fallbackReason: null },
+    { kind: "model.tool_request", runId: RUN, toolCallId: "call_1", name: "read_file", argumentsJson: "{\"path\":", valid: false, error: "unterminated JSON" },
+    { kind: "model.usage", runId: RUN, usage: { inputTokens: 12, outputTokens: null, costMicroUsd: null, billing: "unknown" } },
+    { kind: "model.finish_reason", runId: RUN, reason: "stop" },
+    { kind: "model.retry", runId: RUN, attempt: 1, delayMs: 500, code: "RATE_LIMITED" },
   ];
   it.each(valid.map((p) => [p.kind, p] as const))("accepts %s", (_k, p) => expect(EventPayload.safeParse(p).success).toBe(true));
 

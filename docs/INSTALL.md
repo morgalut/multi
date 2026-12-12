@@ -1,0 +1,36 @@
+# Install a reviewed Linux x64 candidate
+
+Check [PLATFORMS.md](PLATFORMS.md) and the exact candidate revision in [STATUS.md](STATUS.md). Existing local packages may be older development candidates. Keep a copy and checksum of the previously installed VSIX before replacing it; see [RECOVERY.md](RECOVERY.md) for data backup and downgrade constraints.
+
+Build from the authorized development checkout after installing the locked dependencies and pinned toolchains described in [DEVELOPMENT.md](DEVELOPMENT.md):
+
+```sh
+node apps/vscode-extension/scripts/build.mjs --release
+node apps/vscode-extension/scripts/release-artifacts.mjs
+cd apps/vscode-extension
+sha256sum --check agent-studio-vscode-linux-x64.vsix.sha256
+```
+
+The release command builds the extension/webview/worker sequentially, builds the Linux core and static shim offline with the Cargo lockfile, generates dependency notices, packages the fixed allowlist, verifies content and normalizes ZIP metadata. It writes a component manifest and SHA256 sidecar next to the VSIX. Verification against this checkout also requires each packaged product file to match the current build. The checksum detects changes relative to the reviewed checksum; obtain that checksum through the same trusted review channel as the candidate. A locally generated sidecar alone is not a signature or publisher attestation.
+
+For an existing reviewed archive, use VS Code's **Extensions: Install from VSIX...**, or the local CLI:
+
+```sh
+code --install-extension apps/vscode-extension/agent-studio-vscode-linux-x64.vsix
+```
+
+Open a disposable, trusted, local single-folder Git workspace first. Confirm the Agent Studio view opens, offline fake-model chat works, context preview explains retained/omitted sources, and restart restores the session. Verify a proposed scratch change through the patch diff and exact revision approval. Original-source apply requires its own explicit approval and verified base. Native containment failure must leave commands disabled; do not repair installation by bypassing that check.
+
+The install smoke uses a fresh disposable profile, verifies the complete archive, installs with the existing local VS Code CLI, checks installed content, checks native digests and permissions, uninstalls, confirms an empty extension list, and removes its temporary directories. Every installed product file remains byte-exact except `package.json`: VS Code reformats it and adds `__metadata`. Every original manifest field must remain semantically identical, including nested objects and array order; only the observed installer fields `installedTimestamp`, `targetPlatform` and `size` are allowed with validated types and bounds. Unknown installer fields or changed product fields fail verification.
+
+The supported local CLI install records `targetPlatform: "undefined"` in that installer bookkeeping even though the VSIX Identity declares `linux-x64`. The smoke validates the archive's actual Identity element, Linux host architecture and native ELF/hash evidence separately; this bookkeeping value does not establish compatibility with another platform. This behavior is consistent with VS Code's [local VSIX extraction path](https://github.com/microsoft/vscode/blob/main/src/vs/platform/extensionManagement/node/extensionManagementService.ts).
+
+Run:
+
+```sh
+node apps/vscode-extension/scripts/install-smoke.mjs
+```
+
+It downloads nothing and does not exercise activation or the desktop workflows. `VSCODE_CLI` can select an already installed CLI. Run the desktop E2E suite separately under the repository's resource/test policy. Provider credentials are optional for offline verification; configure them through the product's model connection UI and SecretStorage when authorized. Do not put credentials in a VSIX, fixture, archive, or bug report.
+
+Uninstall through **Extensions: Uninstall** or `code --uninstall-extension agent-studio-dev.agent-studio-vscode`. Uninstalling the extension is not a guaranteed deletion of its database, scratch files, backups, SecretStorage entries, or exported evidence. Remove configured model connections and MCP credentials through the application before uninstalling when appropriate. Data removal is a separate deliberate operation described in [RECOVERY.md](RECOVERY.md).

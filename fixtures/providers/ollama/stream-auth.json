@@ -1,0 +1,22 @@
+{
+  "name": "stream-auth",
+  "op": "stream",
+  "response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"error\":\"unauthorized\"}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "CREDENTIAL_MISSING",
+      "message": "HTTP 401: unauthorized",
+      "retryable": false,
+      "retryAfterMs": null
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime[39m
+
+ [32m✓[39m test/integration/worker-process.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 44531[2mms[22m[39m
+   [32m✓[39m worker process over fd 3 [2m(9)[22m
+     [33m[2m✓[22m[39m handshake, session.create, chat.send deltas; kill -9 and restart on the same DB keeps session and events[33m 1048[2mms[22m[39m
+     [33m[2m✓[22m[39m a run interrupted by SIGKILL is closed as failed on restart (never resumed)[33m 917[2mms[22m[39m
+     [33m[2m✓[22m[39m R-01: a second worker on the same DB exits 75 without touching it; after the owner is killed a new worker takes over[33m 1336[2mms[22m[39m
+     [33m[2m✓[22m[39m R-02: the reviewer's 9,600-NUL message streams through the framed worker and replays after restart[33m 37335[2mms[22m[39m
+     [33m[2m✓[22m[39m negotiates v10 disabled harness inspection without permitting launch or account access[33m 457[2mms[22m[39m
+     [33m[2m✓[22m[39m negotiates v9 context and refuses source capture without native isolation[33m 449[2mms[22m[39m
+     [33m[2m✓[22m[39m rejects an incompatible version with hello_reject and exit 3[33m 430[2mms[22m[39m
+     [33m[2m✓[22m[39m closes on an oversize frame header (exit 6)[33m 439[2mms[22m[39m
+     [33m[2m✓[22m[39m exits 64 without fd 3 or with a non-absolute --db; 69 when persistence is unavailable[33m 2118[2mms[22m[39m
+(node:3343175) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/integration/patch-native.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1915[2mms[22m[39m
+   [32m✓[39m native review-before-apply [2m(1)[22m
+     [33m[2m✓[22m[39m retains comments across revision, applies only after approval and rolls back after broker restart[33m 1914[2mms[22m[39m
+ [2m[90m↓[39m[22m test/integration/harness-native.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m
+ [32m✓[39m test/integration/worker-models.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1468[2mms[22m[39m
+   [32m✓[39m worker process: model gateway over protocol v3 [2m(2)[22m
+     [33m[2m✓[22m[39m lists the built-in fake, binds it, streams offline with Stage 03 events, and keeps the binding across restart[33m 1017[2mms[22m[39m
+     [33m[2m✓[22m[39m a v1 client cannot call model methods[33m 448[2mms[22m[39m
+(node:3343598) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/integration/mcp-stdio-native.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 983[2mms[22m[39m
+   [32m✓[39m native sandboxed MCP STDIO [2m(1)[22m
+     [33m[2m✓[22m[39m does not launch before approval, calls through broker authorization and denies receipt replay[33m 982[2mms[22m[39m
+ [2m[90m↓[39m[22m test/integration/mcp-live.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m
+(node:3343733) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2m Test Files [22m [1m[32m4 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (6)[39m
+[2m      Tests [22m [1m[32m13 passed[39m[22m[2m | [22m[33m3 skipped[39m[90m (16)[39m
+[2m   Start at [22m 12:13:26
+[2m   Duration [22m 51.12s[2m (tests 97%, import 3%)[22m
+

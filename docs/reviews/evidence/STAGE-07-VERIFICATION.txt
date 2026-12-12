@@ -1,0 +1,42 @@
+Stage07 final verification, 2026-12-10 Asia/Jerusalem.
+Observed by Codex root and three authorized Stage07 specialists; no live provider/account call.
+This file is a verification extract, not a fabricated raw runner transcript.
+Node22.22.1; Rust/Cargo1.100.1; VSCode1.147.0; Linux7.0.0-44-generic x86_64.
+contracts: ../../node_modules/.bin/vitest run -> exit0,9files,217passed.
+runtime: ../../node_modules/.bin/vitest run --config vitest.config.ts -> exit0,41files passed/2skipped,509passed/2live skipped,00:28:34.
+extension: ../../node_modules/.bin/vitest run --config vitest.config.mts -> exit0,19files,214passed,00:31:29.
+extension integration: ../../node_modules/.bin/vitest run --config vitest.integration.config.mts -> exit0,4passed.
+Runtime native integration: AGENTSTUDIO_NATIVE_MCP=1 AGENTSTUDIO_NATIVE_PATCH=1 ../../node_modules/.bin/vitest run --config vitest.integration.config.ts -> exit0.
+Test Files  4 passed | 1 skipped (5)
+Tests  11 passed | 1 skipped (12)
+Start at  00:28:59
+Duration  44.30s (tests 99%, import 1%)
+Final real editor: node out/e2e/run.js -> exit0; eight launches:
+9 passing (1s)
+1 passing (345ms)
+7 passing (3s)
+8 passing (920ms)
+5 passing (849ms)
+7 passing (2s)
+6 passing (3s)
+6 passing (3s)
+[e2e] all launches passed
+Rust: cargo test --workspace --locked --offline -> exit0,82passed/15ignored by default.
+Explicit cargo test -p agentstudio-native-core --test core_process --locked --offline -- --include-ignored -> exit0,13passed.
+Explicit cargo test -p agentstudio-native-core --test sandbox_security --locked --offline -- --ignored -> exit0,12passed (includes child helper),1filtered.
+cargo fmt --all -- --check -> exit0.
+cargo clippy --workspace --all-targets --locked --offline -- -D warnings -> exit0.
+./scripts/pnpm.sh typecheck && ./scripts/pnpm.sh lint -> exit0 after approved registry access; initial sandbox DNS EAI_AGAIN.
+Cached pnpm -r run typecheck && node_modules/.bin/eslint . -> exit0 too.
+node scripts/build.mjs --e2e --native (extension directory) -> exit0; release native/core shim and extension/worker/webview/E2E rebuilt.
+node_modules/.bin/vsce package --target linux-x64 --no-dependencies --allow-missing-repository --out agent-studio-vscode-linux-x64.vsix -> exit0;13entries,3.73MB.
+node scripts/install-smoke.mjs -> exit0/PASS; fresh profile install/list; binaries match manifest,0700; profile removed.
+VSIX SHA256 a0be1776bb369197637b33899c515d7364df2d9431882188ca909491f4531174
+core SHA256 549177c973f5e38e55ba4fcce205efc6a740fff4ef174753ec886ea4015d97bf
+shim SHA256 98f9cb07abcea1f7b32f7055f17932d6fb72818b88e3e71410e052e0f6fda1b7
+Python ZIP comparison -> exit0;9entries match build bytes:3JS,package.json,2notices,2native,manifest.
+Earlier setup errors (corrected, not test failures): build run from repository root instead of extension directory; vsce root binary path absent; contracts has no config file (use vitest run); cached pnpm root script could not find nested pnpm (use -r run); docs EOF whitespace removed.
+During development genuine regressions were reproduced and fixed: pending handoff persistence; inherited rejected/reopened history validation; stale parent patch check before inference; selected context retention; root-cause dedup; conservative rename origin; handoff tree refresh.
+GUI initially relied on automatic buffer reload; final test explicitly simulates human reload/checkpoint only in disposable fixture. Product never reverts/commits.
+No live-provider quality, non-Linux, physical power-loss, full license audit or marketplace publication evidence claimed.
+Final manifest Python verification:363/363 exact matches. git diff --check:exit0. Source/VSIX/archive hashes re-read after documentation.

@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import {setTimeout as realDelay} from "node:timers/promises";
+import {performance} from "node:perf_hooks";
 import { describe, expect, it, vi } from "vitest";
 import { ActionRequestV2, Request, canonicalActionRequestV2, type SafetyRunState, type Session } from "@agent-studio/contracts";
 import { RpcClient } from "../../src/rpc-client.js";
@@ -80,10 +82,30 @@ function flow({ digestMismatch = false, decision = "approve", cancelled = false 
   };
   const assertCurrent = vi.fn();
   const context = { session, workspaceRoot: "/workspace", request: rpc.request.bind(rpc), assertCurrent };
-  return { context, ui, confirm, showResult, endState, sent: () => transport.sent.map((raw) => Request.parse(raw)) };
+  return { context, ui, confirm, showResult, endState, transport, sent: () => transport.sent.map((raw) => Request.parse(raw)) };
 }
 
 describe("isolated command approval", () => {
+  it("bounds an endlessly running broker response and cancels once without claiming success",async()=>{
+    vi.useFakeTimers();const clock=vi.spyOn(performance,"now").mockImplementation(()=>Date.now());try {
+      let polled!:()=>void;const firstPoll=new Promise<void>(resolve=>{polled=resolve;});
+      const f=flow(),original=f.transport.onSend;f.transport.onSend=raw=>{const message=Request.parse(raw);if(message.method==="safety.poll"){f.transport.deliver({type:"response",id:message.id,result:{...f.endState,state:"running",exitCode:null}});polled();}else original?.(raw);};
+      let failure:unknown;void runIsolatedCommand(f.context,f.ui).catch(error=>{failure=error;});
+      await firstPoll;await vi.advanceTimersByTimeAsync(40000);await realDelay(350);expect(failure).toMatchObject({code:"UNKNOWN_OUTCOME"});expect(f.showResult).not.toHaveBeenCalled();
+      expect(f.sent().filter(message=>message.method==="safety.cancel")).toHaveLength(1);
+    } finally {clock.mockRestore();vi.useRealTimers();}
+  });
+  it("refuses a terminal response that arrives after the observation deadline",async()=>{
+    vi.useFakeTimers();const clock=vi.spyOn(performance,"now").mockImplementation(()=>Date.now());try {
+      const f=flow(),original=f.transport.onSend;f.transport.onSend=raw=>{if(Request.parse(raw).method==="safety.poll")vi.setSystemTime(Date.now()+40000);original?.(raw);};
+      await expect(runIsolatedCommand(f.context,f.ui)).rejects.toMatchObject({code:"UNKNOWN_OUTCOME"});expect(f.showResult).not.toHaveBeenCalled();expect(f.sent().filter(message=>message.method==="safety.cancel")).toHaveLength(1);
+    } finally {clock.mockRestore();vi.useRealTimers();}
+  });
+  it("rejects a terminal poll returned after the UI scope changed",async()=>{
+    const f=flow(),original=f.transport.onSend;let stale=false;f.context.assertCurrent.mockImplementation(()=>{if(stale)throw Error("scope changed");});
+    f.transport.onSend=raw=>{if(Request.parse(raw).method==="safety.poll")stale=true;original?.(raw);};
+    await expect(runIsolatedCommand(f.context,f.ui)).rejects.toThrow("scope changed");expect(f.showResult).not.toHaveBeenCalled();
+  });
   it("rejects safety requests locally on a v1 connection", async () => {
     const transport = new FakeTransport();
     const rpc = new RpcClient(transport);

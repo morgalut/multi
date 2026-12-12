@@ -11,6 +11,7 @@
     "test": "pnpm -r run test",
     "test:integration": "pnpm -r --if-present run test:integration",
     "test:e2e": "pnpm --filter agent-studio-vscode run test:e2e",
+    "test:install": "pnpm --filter agent-studio-vscode run test:install",
     "schemas:generate": "pnpm --filter @agent-studio/contracts run schemas:generate"
   },
   "devDependencies": {

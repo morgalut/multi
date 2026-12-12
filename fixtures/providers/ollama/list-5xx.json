@@ -1,0 +1,13 @@
+{
+  "name": "list-5xx",
+  "op": "list",
+  "response": {
+    "status": 503,
+    "chunks": [
+      "unavailable"
+    ]
+  },
+  "expectError": {
+    "code": "PROVIDER_UNAVAILABLE"
+  }
+}

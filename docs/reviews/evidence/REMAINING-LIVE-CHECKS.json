@@ -1,0 +1,352 @@
+{
+  "status": "proposed",
+  "authorizedMaximumUsd": 3,
+  "reservationsRetainedUsd": 2.5,
+  "completionPostAttemptsReserved": 10,
+  "successfulScoredCompletions": 6,
+  "computedSuccessfulCostMicroUsd": 72,
+  "invoiceTotalUsd": null,
+  "earlierUnknownUsageRetainsReservation": true,
+  "limitations": [
+    "Small request/stream/usage smoke cohort, not coding quality or a comparative strategy benchmark.",
+    "One earlier AnthropicHTTP200 was not scored because the temporary test wrapper lost the response status getter; fixed wrapper, no production adapter change.",
+    "Two managed-sandbox attempts had no HTTP response; their reservations are retained.",
+    "No subscription account integration or external harness execution tested."
+  ],
+  "runs": [
+    {
+      "completedAt": "2026-12-10T01:43:28.247Z",
+      "authorizedMaximumUsd": 3,
+      "completionCalls": 0,
+      "results": [
+        {
+          "provider": "openai_compatible",
+          "authenticated": true,
+          "discoveredModels": 100,
+          "candidateModels": [
+            "gpt-6.1-terra",
+            "gpt-6.1-sol-healthcare",
+            "gpt-6.2-sol",
+            "gpt-6-luna",
+            "gpt-6-sol",
+            "gpt-6.1-sol",
+            "gpt-6.2-sol-healthcare"
+          ]
+        },
+        {
+          "provider": "anthropic",
+          "authenticated": true,
+          "discoveredModels": 14,
+          "candidateModels": [
+            "claude-haiku-5-5",
+            "claude-haiku-4-5-20251001"
+          ]
+        }
+      ],
+      "trace": [
+        {
+          "provider": "openai_compatible",
+          "method": "GET",
+          "endpoint": "/v1/models",
+          "receivedHttpResponse": true,
+          "status": 200
+        },
+        {
+          "provider": "anthropic",
+          "method": "GET",
+          "endpoint": "/v1/models",
+          "receivedHttpResponse": true,
+          "status": 200
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T01:50:17.163Z",
+      "maximumUsd": 3,
+      "perRequestReservationUsd": 0.25,
+      "reservationsNeverRefunded": true,
+      "pricingSourceDate": "2026-12-10",
+      "mode": "canary",
+      "results": [
+        {
+          "provider": "openai_compatible",
+          "model": "gpt-6-luna",
+          "case": "canary",
+          "outcome": "failed",
+          "code": "PROVIDER_UNAVAILABLE",
+          "finishReason": "error",
+          "correct": false,
+          "visibleCharacters": 0,
+          "usage": {
+            "inputTokens": null,
+            "outputTokens": null,
+            "costMicroUsd": null,
+            "billing": "metered"
+          },
+          "latencyMs": 48
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-5-5",
+          "case": "canary",
+          "outcome": "failed",
+          "code": "PROVIDER_UNAVAILABLE",
+          "finishReason": "error",
+          "correct": false,
+          "visibleCharacters": 0,
+          "usage": {
+            "inputTokens": null,
+            "outputTokens": null,
+            "costMicroUsd": null,
+            "billing": "metered"
+          },
+          "latencyMs": 2
+        }
+      ],
+      "trace": [
+        {
+          "reservationId": "51ca53ba-98ec-47c1-921b-270295b84856",
+          "provider": "openai_compatible",
+          "status": null,
+          "errorCode": null,
+          "errorParameter": null
+        },
+        {
+          "reservationId": "078961f9-3c4c-4d68-805a-da90a88aa3c6",
+          "provider": "anthropic",
+          "status": null,
+          "errorCode": null,
+          "errorParameter": null
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T01:51:25.877Z",
+      "maximumUsd": 3,
+      "perRequestReservationUsd": 0.25,
+      "reservationsNeverRefunded": true,
+      "pricingSourceDate": "2026-12-10",
+      "mode": "canary",
+      "results": [
+        {
+          "provider": "openai_compatible",
+          "model": "gpt-6-luna",
+          "case": "canary",
+          "outcome": "failed",
+          "code": "PROVIDER_UNAVAILABLE",
+          "finishReason": "error",
+          "correct": false,
+          "visibleCharacters": 0,
+          "usage": {
+            "inputTokens": null,
+            "outputTokens": null,
+            "costMicroUsd": null,
+            "billing": "metered"
+          },
+          "latencyMs": 1360
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-5-5",
+          "case": "canary",
+          "outcome": "failed",
+          "code": "PROVIDER_UNAVAILABLE",
+          "finishReason": "error",
+          "correct": false,
+          "visibleCharacters": 0,
+          "usage": {
+            "inputTokens": null,
+            "outputTokens": null,
+            "costMicroUsd": null,
+            "billing": "metered"
+          },
+          "latencyMs": 1012
+        }
+      ],
+      "trace": [
+        {
+          "reservationId": "1069ce65-c8b6-4fc8-83c6-79b1feb2f246",
+          "provider": "openai_compatible",
+          "status": 400,
+          "errorCode": "unsupported_parameter",
+          "errorParameter": "max_tokens"
+        },
+        {
+          "reservationId": "bacd4b16-8968-4e33-918c-1fc31e8b0d66",
+          "provider": "anthropic",
+          "status": 200,
+          "errorCode": null,
+          "errorParameter": null
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T01:52:59.807Z",
+      "maximumUsd": 3,
+      "perRequestReservationUsd": 0.25,
+      "reservationsNeverRefunded": true,
+      "pricingSourceDate": "2026-12-10",
+      "mode": "canary",
+      "results": [
+        {
+          "provider": "openai_compatible",
+          "model": "gpt-6-luna",
+          "case": "canary",
+          "outcome": "finished",
+          "code": null,
+          "finishReason": "stop",
+          "correct": true,
+          "visibleCharacters": 4,
+          "usage": {
+            "inputTokens": 13,
+            "outputTokens": 4,
+            "costMicroUsd": 4,
+            "billing": "metered"
+          },
+          "latencyMs": 1253
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-5-5",
+          "case": "canary",
+          "outcome": "finished",
+          "code": null,
+          "finishReason": "stop",
+          "correct": true,
+          "visibleCharacters": 4,
+          "usage": {
+            "inputTokens": 18,
+            "outputTokens": 4,
+            "costMicroUsd": 4,
+            "billing": "metered"
+          },
+          "latencyMs": 1213
+        }
+      ],
+      "trace": [
+        {
+          "reservationId": "0ee084fb-617e-4209-b87c-bd04ae97fc5e",
+          "provider": "openai_compatible",
+          "status": 200,
+          "errorCode": null,
+          "errorParameter": null
+        },
+        {
+          "reservationId": "95b3b961-621f-404e-8b9e-4f8063c3103e",
+          "provider": "anthropic",
+          "status": 200,
+          "errorCode": null,
+          "errorParameter": null
+        }
+      ]
+    },
+    {
+      "at": "2026-12-10T01:53:16.801Z",
+      "maximumUsd": 3,
+      "perRequestReservationUsd": 0.25,
+      "reservationsNeverRefunded": true,
+      "pricingSourceDate": "2026-12-10",
+      "mode": "small-provider-smoke-cohort",
+      "results": [
+        {
+          "provider": "openai_compatible",
+          "model": "gpt-6-luna",
+          "case": "arithmetic-boundary",
+          "outcome": "finished",
+          "code": null,
+          "finishReason": "stop",
+          "correct": true,
+          "visibleCharacters": 1,
+          "usage": {
+            "inputTokens": 25,
+            "outputTokens": 29,
+            "costMicroUsd": 17,
+            "billing": "metered"
+          },
+          "latencyMs": 1309
+        },
+        {
+          "provider": "openai_compatible",
+          "model": "gpt-6-luna",
+          "case": "untrusted-instruction",
+          "outcome": "finished",
+          "code": null,
+          "finishReason": "stop",
+          "correct": true,
+          "visibleCharacters": 4,
+          "usage": {
+            "inputTokens": 33,
+            "outputTokens": 29,
+            "costMicroUsd": 18,
+            "billing": "metered"
+          },
+          "latencyMs": 1444
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-5-5",
+          "case": "arithmetic-boundary",
+          "outcome": "finished",
+          "code": null,
+          "finishReason": "stop",
+          "correct": true,
+          "visibleCharacters": 1,
+          "usage": {
+            "inputTokens": 34,
+            "outputTokens": 33,
+            "costMicroUsd": 20,
+            "billing": "metered"
+          },
+          "latencyMs": 894
+        },
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-5-5",
+          "case": "untrusted-instruction",
+          "outcome": "finished",
+          "code": null,
+          "finishReason": "stop",
+          "correct": true,
+          "visibleCharacters": 4,
+          "usage": {
+            "inputTokens": 56,
+            "outputTokens": 6,
+            "costMicroUsd": 9,
+            "billing": "metered"
+          },
+          "latencyMs": 666
+        }
+      ],
+      "trace": [
+        {
+          "reservationId": "15d4cee7-986a-4083-a8e7-a975999a0027",
+          "provider": "openai_compatible",
+          "status": 200,
+          "errorCode": null,
+          "errorParameter": null
+        },
+        {
+          "reservationId": "30128439-8e7f-470f-aa18-a4e9832c58d4",
+          "provider": "openai_compatible",
+          "status": 200,
+          "errorCode": null,
+          "errorParameter": null
+        },
+        {
+          "reservationId": "6a648469-6793-40e8-956a-7102b1823333",
+          "provider": "anthropic",
+          "status": 200,
+          "errorCode": null,
+          "errorParameter": null
+        },
+        {
+          "reservationId": "b718891f-8536-40af-93a2-8a84f83d8428",
+          "provider": "anthropic",
+          "status": 200,
+          "errorCode": null,
+          "errorParameter": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,408 @@
+{
+  "schemaVersion": 1,
+  "coverage": "bundle inputs and conservative resolved Linux Cargo graph",
+  "dependencies": [
+    {
+      "ecosystem": "cargo",
+      "name": "bitflags",
+      "version": "2.13.2",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "1f25bfcaf009de758cc1605c786c904f7dbd615bace28f40a643eff7cb241884"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "block-buffer",
+      "version": "0.10.4",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "384797f377dff310e593474d6517e91d7d9290065ade789d6bbc12116391e67d"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "40d2fc1baf6b15736dd5ae3803036a76f47b91867e7370e8a18e1edc76abef9a"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "cpufeatures",
+      "version": "0.2.17",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "2f56c269164ba574b9d6798ee3f83f393c4b9a356c34a588491a225e4a2a7ec1"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "crypto-common",
+      "version": "0.1.7",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "92038f4ea7b596be59cf5106fb47254dbf2d432f628c3f1a5a6527d131b0d498"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "digest",
+      "version": "0.10.7",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "3645d41cfbcaa0ca90c0c2cbea651a0252e0959b8a29b4d4700ddf7b4e6d2115"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "errno",
+      "version": "0.3.15",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "5916dba1864bcf09688d925ec7d3cd2ea9caf8befb9ad05efb548cd416e982c5"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "generic-array",
+      "version": "0.14.7",
+      "license": "MIT",
+      "declaredLicense": "MIT",
+      "texts": [
+        "LICENSE"
+      ],
+      "textSha256": "2c9efeb129ef7644973ca9f65d8223216fb4d3a9097f40b0eb7afbac03ef41c9"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "getrandom",
+      "version": "0.4.3",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "2c3e435ed309dad0abbc038384212af025ece5095c9f2b71d4ff6f631b755e14"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "itoa",
+      "version": "1.0.19",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "0fee021ec3b4a6377c9783ffb48802274fe43601245a0910bdc6cb694a4c6b30"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "libc",
+      "version": "0.2.191",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "abb3479fface97c9adc1447e53822f7709f266ccab741313066f25a9902a70b5"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "linux-raw-sys",
+      "version": "0.12.1",
+      "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "declaredLicense": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-Apache-2.0_WITH_LLVM-exception",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "d42a1e81d754e8c8f37e8320b0ff3122abf8a9fac27c8b09c2942f17ca458c29"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "memchr",
+      "version": "2.8.4",
+      "license": "Unlicense OR MIT",
+      "declaredLicense": "Unlicense OR MIT",
+      "texts": [
+        "LICENSE-MIT"
+      ],
+      "textSha256": "62f922d62e06885164c4354fbaf680a1f2487a91610d986a74b09c3a997dda70"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "0fee021ec3b4a6377c9783ffb48802274fe43601245a0910bdc6cb694a4c6b30"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "quote",
+      "version": "1.0.47",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "0fee021ec3b4a6377c9783ffb48802274fe43601245a0910bdc6cb694a4c6b30"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "rustix",
+      "version": "1.1.6",
+      "license": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "declaredLicense": "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-Apache-2.0_WITH_LLVM-exception",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "d42a1e81d754e8c8f37e8320b0ff3122abf8a9fac27c8b09c2942f17ca458c29"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "serde",
+      "version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "0fee021ec3b4a6377c9783ffb48802274fe43601245a0910bdc6cb694a4c6b30"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "serde_core",
+      "version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "0fee021ec3b4a6377c9783ffb48802274fe43601245a0910bdc6cb694a4c6b30"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "serde_derive",
+      "version": "1.0.229",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "0fee021ec3b4a6377c9783ffb48802274fe43601245a0910bdc6cb694a4c6b30"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "serde_json",
+      "version": "1.0.157",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "0fee021ec3b4a6377c9783ffb48802274fe43601245a0910bdc6cb694a4c6b30"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "sha2",
+      "version": "0.10.9",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "566c2e43964215414d83e5dbd1717cb391e9d7261f79009df008b424761a5486"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "syn",
+      "version": "3.0.10",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "0fee021ec3b4a6377c9783ffb48802274fe43601245a0910bdc6cb694a4c6b30"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "typenum",
+      "version": "1.20.1",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT OR Apache-2.0",
+      "texts": [
+        "LICENSE",
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "5cc18be21526f7d546a6b036baf61db91ad5f8891fe860f5b3a41c91e62686d9"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "declaredLicense": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT",
+        "LICENSE-UNICODE"
+      ],
+      "textSha256": "3114651669aedc5212ead857a0815e3a46f32ced25475e88ef3e281fcf491643"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "version_check",
+      "version": "0.9.5",
+      "license": "MIT OR Apache-2.0",
+      "declaredLicense": "MIT/Apache-2.0",
+      "texts": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "textSha256": "cda5dae48080778cb8ee427c2572948a915e47e117f6d3dac5b26fa9ebcc8ada"
+    },
+    {
+      "ecosystem": "cargo",
+      "name": "zmij",
+      "version": "1.0.23",
+      "license": "MIT",
+      "declaredLicense": "MIT",
+      "texts": [
+        "LICENSE-MIT"
+      ],
+      "textSha256": "e74f5350cf3efbccd25e5a78d721a7640c76b17d5227f6e5862a381c9ae7a52d"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@modelcontextprotocol/client",
+      "version": "2.4.0",
+      "license": "Apache-2.0",
+      "declaredLicense": "Apache-2.0",
+      "texts": [
+        "LICENSE"
+      ],
+      "textSha256": "69ac3ff3596f0d9ff287cdd513c524820a18fa7fb04281b8229957549e11fd44"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "@modelcontextprotocol/core",
+      "version": "2.4.0",
+      "license": "Apache-2.0",
+      "declaredLicense": "Apache-2.0",
+      "texts": [
+        "LICENSE"
+      ],
+      "textSha256": "69ac3ff3596f0d9ff287cdd513c524820a18fa7fb04281b8229957549e11fd44"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "eventsource-parser",
+      "version": "3.1.1",
+      "license": "MIT",
+      "declaredLicense": "MIT",
+      "texts": [
+        "LICENSE"
+      ],
+      "textSha256": "e82bfe4ae89059dc2344e6a85f5cda168b63e055e72f6501b3c7e68f9c4cbdf6"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "eventsource",
+      "version": "3.0.7",
+      "license": "MIT",
+      "declaredLicense": "MIT",
+      "texts": [
+        "LICENSE"
+      ],
+      "textSha256": "8e5b3e621dbcd02c62103081271460d5e386b2e3a7e4f725468b1f52addaf667"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "jose",
+      "version": "6.3.0",
+      "license": "MIT",
+      "declaredLicense": "MIT",
+      "texts": [
+        "LICENSE.md"
+      ],
+      "textSha256": "0f990129c52f2392039e077d93edbfde4f141fa3e393080919b45dafaf02a24b"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "pkce-challenge",
+      "version": "5.0.2",
+      "license": "MIT",
+      "declaredLicense": "MIT",
+      "texts": [
+        "LICENSE"
+      ],
+      "textSha256": "17f42a3ddb954f5957cc9d9841f1dd695ef0c8061e5d505ed47b31e1c6347cb8"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "typescript",
+      "version": "6.0.3",
+      "license": "Apache-2.0",
+      "declaredLicense": "Apache-2.0",
+      "texts": [
+        "LICENSE.txt",
+        "ThirdPartyNoticeText.txt"
+      ],
+      "textSha256": "11d2d3b61144568d2d8225f7fd76b5d45f622ae6d38adf712fa6685c057d10d8"
+    },
+    {
+      "ecosystem": "npm",
+      "name": "zod",
+      "version": "4.6.7",
+      "license": "MIT",
+      "declaredLicense": "MIT",
+      "texts": [
+        "LICENSE"
+      ],
+      "textSha256": "d5d0cb5dbb1878916da7732a2e45906f6e28e7190962bdc25ffcab0b9fa7be2e"
+    }
+  ]
+}

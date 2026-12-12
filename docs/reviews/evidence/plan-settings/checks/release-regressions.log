@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: CRC and bounded ZIP decoding reject corruption, duplicate/traversal/symlink entries
+ok 1 - CRC and bounded ZIP decoding reject corruption, duplicate/traversal/symlink entries
+  ---
+  duration_ms: 3.497213
+  type: 'test'
+  ...
+# Subtest: normalization fixes entry order, metadata and timestamps without changing content
+ok 2 - normalization fixes entry order, metadata and timestamps without changing content
+  ---
+  duration_ms: 2.099875
+  type: 'test'
+  ...
+# Subtest: release allowlist, native target/hashes, identity and all license evidence fail closed
+ok 3 - release allowlist, native target/hashes, identity and all license evidence fail closed
+  ---
+  duration_ms: 3.76038
+  type: 'test'
+  ...
+# Subtest: Cargo legacy slash preserves declared metadata, OR semantics and both license texts
+ok 4 - Cargo legacy slash preserves declared metadata, OR semantics and both license texts
+  ---
+  duration_ms: 3.354394
+  type: 'test'
+  ...
+# Subtest: installed package preserves every original field and limits installer metadata
+ok 5 - installed package preserves every original field and limits installer metadata
+  ---
+  duration_ms: 1.053359
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21.492361

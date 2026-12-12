@@ -15,6 +15,9 @@ use std::path::{Component, Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
+mod harness_context;
+pub use harness_context::{ScopedContext, ScopedContextFile};
+
 const MAX_FILES: usize = 16_384;
 const MAX_FILE_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_SOURCE_BYTES: u64 = 64 * 1024 * 1024;
@@ -89,7 +92,7 @@ fn open_dir(root: impl AsFd, path: &Path) -> Result<OwnedFd, WorkspaceError> {
     .map_err(path_error)
 }
 
-fn open_root(path: &Path) -> Result<OwnedFd, WorkspaceError> {
+pub(crate) fn open_root(path: &Path) -> Result<OwnedFd, WorkspaceError> {
     let relative = path
         .strip_prefix("/")
         .map_err(|_| denied("workspace paths must be absolute"))?;
@@ -266,6 +269,7 @@ pub struct WorkspaceSnapshot {
     original_identity: (u64, u64),
     base: String,
     digest: String,
+    tracked_paths: Vec<String>,
 }
 
 impl WorkspaceSnapshot {
@@ -321,7 +325,12 @@ impl WorkspaceSnapshot {
             original_identity,
             base,
             digest,
+            tracked_paths: committed.keys().cloned().collect(),
         })
+    }
+
+    pub fn tracked_paths(&self) -> &[String] {
+        &self.tracked_paths
     }
 
     pub fn root(&self) -> &Path {
@@ -512,6 +521,9 @@ impl Git<'_> {
             return Err(unsupported("trusted system Git is unavailable"));
         }
         // Only fixed read-only subcommands operate on these private paths, never on the original repository.
+        let spawn_guard = crate::SPAWN_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let mut child = Command::new(GIT)
             .env_clear()
             .env("LC_ALL", "C")
@@ -543,6 +555,7 @@ impl Git<'_> {
             .stderr(Stdio::null())
             .spawn()
             .map_err(|_| unsupported("could not start trusted system Git"))?;
+        drop(spawn_guard);
         let stdout = child.stdout.take().expect("piped Git stdout");
         let reader = std::thread::spawn(move || {
             let mut output = Vec::new();

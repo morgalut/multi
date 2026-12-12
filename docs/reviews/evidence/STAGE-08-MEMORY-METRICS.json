@@ -1,0 +1,20 @@
+{
+  "scope": "corrected lazy helper; synthetic data in a 96MiB-heap subprocess; not an RSS or production peak benchmark",
+  "runs": [
+    {
+      "authoredTurns": 200,
+      "eventsVisited": 60,
+      "outputMessages": 40,
+      "outputChars": 40960,
+      "observedHeapGrowthBytes": 176056
+    },
+    {
+      "authoredTurns": 3000,
+      "eventsVisited": 60,
+      "outputMessages": 40,
+      "outputChars": 40960,
+      "observedHeapGrowthBytes": 148408
+    }
+  ],
+  "rssSampleBytes": 61276160
+}

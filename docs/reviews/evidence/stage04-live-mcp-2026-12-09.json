@@ -1,0 +1,29 @@
+{
+  "modelId": "qwen3:4b",
+  "source": "DESIGN.md",
+  "sourceSha256": "fab38c623043a0b3447ae0ffa4f4ad98d01642a7851d3c25c7b8109cee4cec48",
+  "reads": 1,
+  "terminal": {
+    "kind": "model.stream_finished",
+    "runId": "96651983-e671-4063-ad95-10250cdeafd3",
+    "outputChars": 16
+  },
+  "usage": {
+    "runId": "96651983-e671-4063-ad95-10250cdeafd3",
+    "sessionId": "abea8b9a-7df4-46d1-9b98-eb21b183679f",
+    "connectionId": "dcced591-acfd-4c5e-b4cb-8730853575b5",
+    "modelId": "qwen3:4b",
+    "usedFallback": false,
+    "inputTokens": 932,
+    "outputTokens": 3341,
+    "costMicroUsd": null,
+    "billing": "local",
+    "finishReason": "stop",
+    "recordedAt": "2026-12-09T12:07:32.130Z"
+  },
+  "output": "TypeScript, Rust",
+  "finalAnswer": "TypeScript, Rust",
+  "nativeJournalSha256": "eb9d097400e8685e251ebfc40195fccf03560e08c1ec2713f3246ca67c197d6a",
+  "nativeDispatchRecorded": true,
+  "nativeOutcomeRecorded": true
+}

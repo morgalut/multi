@@ -1,0 +1,14 @@
+{
+  "profile": "bounded synthetic static-candidate detection; labels are never analyzer input",
+  "cases": [
+    {"file":"r001-token-expiration/vulnerable.ts","ruleId":"token_expiration","expected":true},
+    {"file":"r001-token-expiration/fixed.ts","ruleId":"token_expiration","expected":false},
+    {"file":"r002-lost-update/vulnerable.ts","ruleId":"lost_update","expected":true},
+    {"file":"r002-lost-update/fixed.ts","ruleId":"lost_update","expected":false},
+    {"file":"r003-repeated-embedding/vulnerable.ts","ruleId":"repeated_embedding","expected":true},
+    {"file":"r003-repeated-embedding/fixed.ts","ruleId":"repeated_embedding","expected":false},
+    {"file":"r004-duplicate-validation/vulnerable.ts","ruleId":"duplicated_validation","expected":true},
+    {"file":"r004-duplicate-validation/fixed.ts","ruleId":"duplicated_validation","expected":false},
+    {"file":"r004-duplicate-validation/distinct-rules.ts","ruleId":"duplicated_validation","expected":false}
+  ]
+}

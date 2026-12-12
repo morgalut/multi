@@ -1,0 +1,22 @@
+{
+  "name": "stream-auth-403",
+  "op": "stream",
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"error\":{\"code\":403,\"message\":\"Permission denied.\",\"status\":\"PERMISSION_DENIED\"}}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "CREDENTIAL_MISSING",
+      "message": "HTTP 403: PERMISSION_DENIED: Permission denied.",
+      "retryable": false,
+      "retryAfterMs": null
+    }
+  ]
+}

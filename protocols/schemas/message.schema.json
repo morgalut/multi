@@ -188,7 +188,11 @@
                     "NOT_FOUND",
                     "INVALID_TRANSITION",
                     "PERSISTENCE_UNAVAILABLE",
-                    "INTERNAL"
+                    "INTERNAL",
+                    "RATE_LIMITED",
+                    "EGRESS_DENIED",
+                    "CAPABILITY_UNSUPPORTED",
+                    "CREDENTIAL_MISSING"
                   ],
                   "type": "string"
                 },

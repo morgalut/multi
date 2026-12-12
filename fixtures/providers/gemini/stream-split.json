@@ -1,0 +1,41 @@
+{
+  "name": "stream-split",
+  "op": "stream",
+  "response": {
+    "status": 200,
+    "chunks": [
+      "da",
+      "ta: {\"c",
+      "a",
+      "ndidates\":[{\"content\":{\"parts\":[{\"text\":\"héllo \"}],\"role\":\"model\"},\"index\":0}],\"modelVersion\":\"test-model\"}\r\n\r\ndata: {\"c",
+      "a",
+      "ndidates\":[{\"content\":{\"parts\":[{\"text\":\"",
+      {
+        "b64": "5A=="
+      },
+      {
+        "b64": "uJY="
+      },
+      "界\"}],\"role\":\"model\"},\"finishReason\":\"MAX_TOKENS\",\"index\":0}],\"usageMetadata\":{\"promptTokenCount\":4,\"candidatesTokenCount\":2,\"thoughtsTokenCount\":10,\"totalTokenCount\":16},\"modelVersion\":\"test-model\"}\r\n\r\n"
+    ]
+  },
+  "expect": [
+    {
+      "type": "text_delta",
+      "text": "héllo "
+    },
+    {
+      "type": "text_delta",
+      "text": "世界"
+    },
+    {
+      "type": "usage",
+      "inputTokens": 4,
+      "outputTokens": 12
+    },
+    {
+      "type": "finish",
+      "reason": "length"
+    }
+  ]
+}

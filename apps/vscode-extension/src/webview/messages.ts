@@ -4,9 +4,10 @@
  * command, and the webview can only request the same operations the commands expose.
  */
 import { z } from "zod";
-import { ExecutionPolicy, Mode, SessionStatus } from "@agent-studio/contracts";
+import { BillingClass, DataPolicy, ExecutionPolicy, FinishReason, Mode, ProviderKind, SessionStatus, Usage } from "@agent-studio/contracts";
 
 export const MAX_CHAT_TEXT = 16 * 1024;
+export const HISTORY_REPLAY_RECOVERY_MESSAGE="Saved history replay reached its safety budget. Resume Session History to continue from the retained cursor; session actions remain blocked.";
 
 export const WebviewToExtension = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("ready") }),
@@ -15,6 +16,7 @@ export const WebviewToExtension = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("setMode"), mode: Mode }),
   z.strictObject({ type: z.literal("togglePolicy") }),
   z.strictObject({ type: z.literal("restartRuntime") }),
+  z.strictObject({ type: z.literal("resumeHistory") }),
   z.strictObject({ type: z.literal("showLogs") }),
 ]);
 export type WebviewToExtension = z.infer<typeof WebviewToExtension>;
@@ -34,8 +36,23 @@ export const TranscriptEntry = z.discriminatedUnion("kind", [
     text: Text,
     state: RunState,
     error: z.string().max(4096).optional(),
+    /** Stage 03: the model this run actually used (from model.run_bound), usage and finish reason. */
+    model: z.string().max(300).optional(),
+    billing: BillingClass.optional(),
+    usedFallback: z.boolean().optional(),
+    usage: Usage.optional(),
+    finishReason: FinishReason.optional(),
   }),
   z.strictObject({ kind: z.literal("notice"), key: z.string().max(64), text: z.string().max(4096) }),
+  /** A tool call the model asked for. Direct providers never execute tools (DESIGN §5): rendered as "requested, not executed". */
+  z.strictObject({
+    kind: z.literal("tool_request"),
+    key: z.string().max(400),
+    name: z.string().max(256),
+    argumentsPreview: z.string().max(4096),
+    valid: z.boolean(),
+    error: z.string().max(1024).nullable(),
+  }),
 ]);
 export type TranscriptEntry = z.infer<typeof TranscriptEntry>;
 
@@ -45,10 +62,16 @@ export type RuntimeStatus = z.infer<typeof RuntimeStatus>;
 export const ViewState = z.strictObject({
   runtime: z.strictObject({ status: RuntimeStatus, message: z.string().max(4096).optional() }),
   modelLabel: z.string().max(128),
+  /** Stage 03: the session's bound model (null: offline fake model / runtime without protocol v3). */
+  model: z
+    .strictObject({ label: z.string().max(128), providerKind: ProviderKind, billing: BillingClass, dataPolicy: DataPolicy, fallback: z.string().max(256).nullable() })
+    .nullable(),
   session: z
     .strictObject({ id: z.string().max(64), mode: Mode, policy: ExecutionPolicy, policyVersion: z.number().int().nonnegative(), status: SessionStatus })
     .nullable(),
   transcript: z.array(TranscriptEntry).max(10_000),
+  /** True when older durable events are omitted from the bounded in-memory transcript. */
+  historyWindowed: z.boolean().default(false),
   /** The active run, pinned to the mode/policy version it started with. */
   activeRun: z.strictObject({ runId: z.string().max(64), mode: Mode, policyVersion: z.number().int().nonnegative() }).nullable(),
 });
@@ -60,4 +83,50 @@ export type ExtensionToWebview = z.infer<typeof ExtensionToWebview>;
 /** True when the session's mode/policy changed after the active run started (the run stays pinned). */
 export function isRunPinnedToOlderPolicy(state: Pick<ViewState, "session" | "activeRun">): boolean {
   return !!state.activeRun && !!state.session && state.session.policyVersion !== state.activeRun.policyVersion;
+}
+
+/** Integer micro-USD as dollars without float rounding ("$0.00042"). */
+export function formatMicroUsd(micro: number): string {
+  const whole = Math.floor(micro / 1_000_000);
+  const frac = String(micro % 1_000_000).padStart(6, "0").replace(/0+$/, "");
+  return `$${whole}${frac ? `.${frac}` : ""}`;
+}
+
+/** Unknown cost is "cost unknown", never "$0"; unreported token counts are "unknown". */
+export function formatCost(costMicroUsd: number | null | undefined): string {
+  return costMicroUsd === null || costMicroUsd === undefined ? "cost unknown" : `cost ${formatMicroUsd(costMicroUsd)}`;
+}
+
+export function formatUsage(usage: Usage | undefined): string {
+  if (!usage) return "tokens unknown · cost unknown";
+  const tok = (n: number | null) => (n === null ? "unknown" : n.toLocaleString("en-US"));
+  const tokens = usage.inputTokens === null && usage.outputTokens === null ? "tokens unknown" : `${tok(usage.inputTokens)} in / ${tok(usage.outputTokens)} out tokens`;
+  return `${tokens} · ${formatCost(usage.costMicroUsd)} · ${usage.billing}`;
+}
+
+/** The sidebar's model line: bound model, billing class, data policy and explicit fallback. */
+export function modelLine(state: Pick<ViewState, "modelLabel" | "model">): string {
+  const m = state.model;
+  if (!m) return `Model: ${state.modelLabel}`;
+  return `Model: ${m.label} · ${m.billing} · ${m.dataPolicy} · ${m.fallback ? `fallback ${m.fallback}` : "no fallback"}`;
+}
+
+type AssistantEntry = Extract<TranscriptEntry, { kind: "assistant" }>;
+
+/** Header and usage line of one assistant run. Usage is shown once the run ends ("unknown" if never reported). */
+export function assistantMeta(entry: AssistantEntry, defaultModel: string): { header: string; usage: string | undefined } {
+  const state = entry.state === "streaming" ? "streaming…" : entry.state;
+  const model = entry.model ? `${entry.model}${entry.usedFallback ? " — fallback" : ""}` : defaultModel;
+  const finish = entry.finishReason && entry.finishReason !== "stop" ? ` · finish: ${entry.finishReason}` : "";
+  const header = `${model} · ${entry.mode} · policy v${entry.policyVersion} · ${state}${finish}`;
+  const usage = entry.usage ? formatUsage(entry.usage) : entry.state !== "streaming" && entry.model ? `tokens unknown · cost unknown · ${entry.billing ?? "unknown"}` : undefined;
+  return { header, usage };
+}
+
+export function toolRequestLines(entry: Extract<TranscriptEntry, { kind: "tool_request" }>): { header: string; args: string; problem: string | undefined } {
+  return {
+    header: `Tool request: ${entry.name} — requested, not executed`,
+    args: entry.argumentsPreview,
+    problem: entry.valid ? undefined : `Invalid arguments${entry.error ? `: ${entry.error}` : ""}`,
+  };
 }

@@ -1,0 +1,25 @@
+{
+  "name": "list",
+  "op": "list",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"object\":\"list\",\"data\":[{\"id\":\"gpt-test-1\",\"object\":\"model\",\"created\":1,\"owned_by\":\"org\"},{\"id\":\"local/model:q4\",\"object\":\"model\"},{\"id\":\"bad id with spaces\",\"object\":\"model\"},{\"object\":\"model\"}]}"
+    ]
+  },
+  "expectModels": [
+    {
+      "modelId": "gpt-test-1",
+      "displayName": "gpt-test-1",
+      "capabilities": {}
+    },
+    {
+      "modelId": "local/model:q4",
+      "displayName": "local/model:q4",
+      "capabilities": {}
+    }
+  ]
+}

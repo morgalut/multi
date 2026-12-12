@@ -1,0 +1,21 @@
+{
+  "name": "stream-tool-malformed",
+  "op": "stream",
+  "response": {
+    "status": 200,
+    "chunks": [
+      "data: {\"candidates\":[{\"content\":{\"parts\":[],\"role\":\"model\"},\"finishReason\":\"MALFORMED_FUNCTION_CALL\",\"index\":0}],\"usageMetadata\":{\"promptTokenCount\":30,\"candidatesTokenCount\":0,\"totalTokenCount\":30}}\r\n\r\n"
+    ]
+  },
+  "expect": [
+    {
+      "type": "usage",
+      "inputTokens": 30,
+      "outputTokens": 0
+    },
+    {
+      "type": "finish",
+      "reason": "error"
+    }
+  ]
+}

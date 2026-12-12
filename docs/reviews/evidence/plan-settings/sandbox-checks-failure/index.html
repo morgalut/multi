@@ -1,0 +1,271 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Agent Studio CI checks — failed</title><style>body{font:16px system-ui;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#182230;background:#f5f7fa}section{background:white;padding:1rem;margin:1rem 0;border:1px solid #ccd3dc}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem;background:#eef1f5}.failed,.aborted{color:#a01824;font-weight:bold}.passed{color:#176b38}.not_run,.running{color:#705400}a{color:#174b9c}h2{font-size:1.1rem}</style></head><body><h1>checks: <span class="failed">failed</span></h1><p>This persistent local report does not close or hide failures. It executes no scripts and launches no browser.</p><p>Started 2026-12-10T11:27:08.442Z · finished 2026-12-10T11:30:15.669Z</p><pre class="failed">verification step failed: runtime-unit</pre><h2>Recorded source identity</h2><pre>{&quot;host&quot;:{&quot;platform&quot;:&quot;linux&quot;,&quot;arch&quot;:&quot;x64&quot;},&quot;node&quot;:&quot;22.22.1&quot;,&quot;sourceBefore&quot;:{&quot;algorithm&quot;:&quot;sha256-public-input-path-and-content-v1&quot;,&quot;fileCount&quot;:605,&quot;bytes&quot;:5941727,&quot;sha256&quot;:&quot;7ac90442365e691c377a3199fba825aeeb33ab360a52f3c54ceb63a125583f7b&quot;}}</pre><p>Scope names are not pass counts. Actual counts/skips remain in the retained output.</p><nav><ul><li>Toolchain, build and static checks: <a href="#pnpm-version">pnpm-version (passed)</a> · <a href="#rustc-version">rustc-version (passed)</a> · <a href="#cargo-version">cargo-version (passed)</a> · <a href="#workspace-build">workspace-build (passed)</a> · <a href="#typecheck">typecheck (passed)</a> · <a href="#lint">lint (passed)</a> · <a href="#rust-format">rust-format (not_run)</a> · <a href="#rust-clippy">rust-clippy (not_run)</a></li><li>Contract validation: <a href="#contracts-unit">contracts-unit (passed)</a></li><li>Runtime unit suites including orchestrator: <a href="#runtime-unit">runtime-unit (failed)</a></li><li>Extension UI, consent and replay unit suites: <a href="#extension-unit">extension-unit (not_run)</a></li><li>Release artifact validation: <a href="#release-regressions">release-regressions (not_run)</a></li><li>Developer process lifecycle: <a href="#ci-regressions">ci-regressions (not_run)</a></li><li>Persistent result reporting: <a href="#report-regressions">report-regressions (not_run)</a></li><li>Inference budget contracts: <a href="#budget-regressions">budget-regressions (not_run)</a></li><li>Authored real-code evaluator: <a href="#real-code-regressions">real-code-regressions (not_run)</a></li><li>Native default unit and conformance suites: <a href="#rust-unit">rust-unit (not_run)</a></li></ul></nav><section id="pnpm-version"><h2>Toolchain, build and static checks — pnpm-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 89</p><pre>[&quot;pnpm&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="pnpm-version.log">Private raw log</a>; final 8 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>12.26.0
+</pre></details></section>
+<section id="rustc-version"><h2>Toolchain, build and static checks — rustc-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 25</p><pre>[&quot;rustc&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="rustc-version.log">Private raw log</a>; final 37 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>rustc 1.100.1 (20ddd0171 2026-11-25)
+</pre></details></section>
+<section id="cargo-version"><h2>Toolchain, build and static checks — cargo-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 21</p><pre>[&quot;cargo&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="cargo-version.log">Private raw log</a>; final 37 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>cargo 1.100.1 (3acc79c0c 2026-11-05)
+</pre></details></section>
+<section id="workspace-build"><h2>Toolchain, build and static checks — workspace-build <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 3976</p><pre>[&quot;pnpm&quot;,&quot;-r&quot;,&quot;--workspace-concurrency=1&quot;,&quot;run&quot;,&quot;build&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="workspace-build.log">Private raw log</a>; final 110 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.build.json
+$ node scripts/build.mjs
+</pre></details></section>
+<section id="typecheck"><h2>Toolchain, build and static checks — typecheck <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 10476</p><pre>[&quot;pnpm&quot;,&quot;-r&quot;,&quot;--workspace-concurrency=1&quot;,&quot;run&quot;,&quot;typecheck&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="typecheck.log">Private raw log</a>; final 212 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json --noEmit &amp;&amp; tsc -p test/tsconfig.json
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.json &amp;&amp; tsc -p src/webview/client/tsconfig.json &amp;&amp; tsc -p test/tsconfig.json
+</pre></details></section>
+<section id="lint"><h2>Toolchain, build and static checks — lint <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 2871</p><pre>[&quot;pnpm&quot;,&quot;lint&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="lint.log">Private raw log</a>; final 11 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>$ eslint .
+</pre></details></section>
+<section id="contracts-unit"><h2>Contract validation — contracts-unit <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 1469</p><pre>[&quot;pnpm&quot;,&quot;--filter&quot;,&quot;@agent-studio/contracts&quot;,&quot;run&quot;,&quot;test&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="contracts-unit.log">Private raw log</a>; final 1660 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>$ vitest run
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/contracts
+
+ ✓ test/schemas.test.ts (108 tests) 37ms
+ ✓ test/generated-schemas.test.ts (22 tests) 48ms
+ ✓ test/framing.test.ts (30 tests) 20ms
+ ✓ test/messages.test.ts (41 tests) 17ms
+ ✓ test/safety.test.ts (20 tests) 11ms
+ ✓ test/workflow.test.ts (3 tests) 11ms
+ ✓ test/reviewer.test.ts (3 tests) 9ms
+ ✓ test/patch.test.ts (2 tests) 8ms
+ ✓ test/orchestrator.test.ts (3 tests) 9ms
+ ✓ test/mcp.test.ts (2 tests) 7ms
+
+ Test Files  10 passed (10)
+      Tests  234 passed (234)
+   Start at  13:27:26
+   Duration  1.08s (import 72%, tests 19%, transform 5%, worker 3%)
+
+    Isolate  10 workers spawned · ~113ms startup each (spawn + environment, per file)
+             at least ~453ms faster with isolate: false — reuses workers across files instead of one per file
+
+</pre></details></section>
+<section id="runtime-unit"><h2>Runtime unit suites including orchestrator — runtime-unit <span class="failed">failed</span></h2><p>Actual exit: 1 · signal: none · duration ms: 168289</p><pre>[&quot;pnpm&quot;,&quot;--filter&quot;,&quot;@agent-studio/runtime&quot;,&quot;run&quot;,&quot;test&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="runtime-unit.log">Private raw log</a>; final 16384 bytes; earlier output and first partial line omitted. Rendered text is redacted; the raw evidence is unchanged.</p><details open><summary>Retained output tail</summary><pre>
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯
+
+ FAIL  test/models-transport.test.ts &gt; requests to an allowlisted loopback server &gt; maps a refused connection to a retryable PROVIDER_UNAVAILABLE without leaking details
+TestTimeoutError: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;.
+ ❯ test/models-transport.test.ts:293:3
+    291|   });
+    292|
+    293|   it(&quot;maps a refused connection to a retryable PROVIDER_UNAVAILABLE wi…
+       |   ^
+    294|     const s = await serve((_q, res) =&gt; res.end());
+    295|     const port = s.port;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 12 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &#39;EPERM&#39;, errno: -1, syscall: &#39;listen&#39;, address: &#39;127.0.0.1&#39; }
+This error originated in &quot;test/models-service.test.ts&quot; test file. It doesn&#39;t mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was &quot;the secret appears in no persisted row, event, error message, result or log line&quot;. This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &#39;EPERM&#39;, errno: -1, syscall: &#39;listen&#39;, address: &#39;127.0.0.1&#39; }
+This error originated in &quot;test/models-transport.test.ts&quot; test file. It doesn&#39;t mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was &quot;attaches the Bearer [REDACTED] and streams the body&quot;. This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &#39;EPERM&#39;, errno: -1, syscall: &#39;listen&#39;, address: &#39;127.0.0.1&#39; }
+This error originated in &quot;test/models-transport.test.ts&quot; test file. It doesn&#39;t mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was &quot;attaches a header-placed credential and sends nothing for placement none&quot;. This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &#39;EPERM&#39;, errno: -1, syscall: &#39;listen&#39;, address: &#39;127.0.0.1&#39; }
+This error originated in &quot;test/models-transport.test.ts&quot; test file. It doesn&#39;t mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was &quot;follows at most 3 same-origin redirects, re-checking each hop&quot;. This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &#39;EPERM&#39;, errno: -1, syscall: &#39;listen&#39;, address: &#39;127.0.0.1&#39; }
+This error originated in &quot;test/models-transport.test.ts&quot; test file. It doesn&#39;t mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was &quot;denies a cross-host redirect; the target never receives the request or the credential&quot;. This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &#39;EPERM&#39;, errno: -1, syscall: &#39;listen&#39;, address: &#39;127.0.0.1&#39; }
+This error originated in &quot;test/models-transport.test.ts&quot; test file. It doesn&#39;t mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was &quot;denies a same-host redirect to another port&quot;. This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &#39;EPERM&#39;, errno: -1, syscall: &#39;listen&#39;, address: &#39;127.0.0.1&#39; }
+This error originated in &quot;test/models-transport.test.ts&quot; test file. It doesn&#39;t mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was &quot;caps text() at maxBytes&quot;. This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &#39;EPERM&#39;, errno: -1, syscall: &#39;listen&#39;, address: &#39;127.0.0.1&#39; }
+This error originated in &quot;test/models-transport.test.ts&quot; test file. It doesn&#39;t mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was &quot;connect timeout (no response headers) is a retryable PROVIDER_UNAVAILABLE&quot;. This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &#39;EPERM&#39;, errno: -1, syscall: &#39;listen&#39;, address: &#39;127.0.0.1&#39; }
+This error originated in &quot;test/models-transport.test.ts&quot; test file. It doesn&#39;t mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was &quot;idle-read timeout ends a stalled body stream&quot;. This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &#39;EPERM&#39;, errno: -1, syscall: &#39;listen&#39;, address: &#39;127.0.0.1&#39; }
+This error originated in &quot;test/models-transport.test.ts&quot; test file. It doesn&#39;t mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was &quot;total timeout bounds the whole request and is not retryable&quot;. This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &#39;EPERM&#39;, errno: -1, syscall: &#39;listen&#39;, address: &#39;127.0.0.1&#39; }
+This error originated in &quot;test/models-transport.test.ts&quot; test file. It doesn&#39;t mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was &quot;caller cancellation before and during the body yields CANCELLED&quot;. This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:1912:21
+ ❯ listenInCluster node:net:1991:12
+ ❯ node:net:2200:7
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:89:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: &#39;EPERM&#39;, errno: -1, syscall: &#39;listen&#39;, address: &#39;127.0.0.1&#39; }
+This error originated in &quot;test/models-transport.test.ts&quot; test file. It doesn&#39;t mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was &quot;maps a refused connection to a retryable PROVIDER_UNAVAILABLE without leaking details&quot;. This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  3 failed | 66 passed | 2 skipped (71)
+      Tests  15 failed | 670 passed | 2 skipped (687)
+     Errors  12 errors
+   Start at  13:27:27
+   Duration  167.88s (tests 93%, import 6%)
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × &quot;pnpm recursive run&quot; failed in /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+</pre></details></section>
+<section id="extension-unit"><h2>Extension UI, consent and replay unit suites — extension-unit <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;pnpm&quot;,&quot;--filter&quot;,&quot;agent-studio-vscode&quot;,&quot;run&quot;,&quot;test&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="release-regressions"><h2>Release artifact validation — release-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;apps/vscode-extension/scripts/release-artifacts.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="ci-regressions"><h2>Developer process lifecycle — ci-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;scripts/ci.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="report-regressions"><h2>Persistent result reporting — report-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;scripts/ci-report.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="budget-regressions"><h2>Inference budget contracts — budget-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;packages/runtime/test/live/api-test-budget.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="real-code-regressions"><h2>Authored real-code evaluator — real-code-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;packages/runtime/test/live/evaluation-real-code.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="rust-format"><h2>Toolchain, build and static checks — rust-format <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;cargo&quot;,&quot;fmt&quot;,&quot;--all&quot;,&quot;--&quot;,&quot;--check&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="rust-clippy"><h2>Toolchain, build and static checks — rust-clippy <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;cargo&quot;,&quot;clippy&quot;,&quot;--workspace&quot;,&quot;--all-targets&quot;,&quot;--locked&quot;,&quot;--offline&quot;,&quot;--&quot;,&quot;-D&quot;,&quot;warnings&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="rust-unit"><h2>Native default unit and conformance suites — rust-unit <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;cargo&quot;,&quot;test&quot;,&quot;--workspace&quot;,&quot;--locked&quot;,&quot;--offline&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section><h2>Unverified gates</h2><ul><li>hosted CI is not established by this local run</li><li>human security/release acceptance</li><li>live provider/model quality</li><li>other operating systems and Remote/WSL</li></ul></body></html>

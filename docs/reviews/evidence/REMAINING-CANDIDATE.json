@@ -1,0 +1,27 @@
+{
+  "status": "proposed",
+  "sourceFiles": 459,
+  "sourceDeltaFromStage10": 35,
+  "sourceManifestSha256": "6457875f9c5cf8d6d7870002324fb5c2ec9b26648753d3f8a461c868efc46187",
+  "vsixSha256": "f1d7687fd92c59a365f129bbece222570207e1b1887dc95efcaef53ed510bf78",
+  "native": {
+    "target": "x86_64-unknown-linux-gnu",
+    "coreDigest": "c513a18d5a83b0975787e40e52170528ed7e100b8c3d5b23718a6cc13081fe54",
+    "shimDigest": "ab7f8fce807f63575b13bf7f4675653a43c4769a1805687d6c9c3f00d7c4393a"
+  },
+  "unitPassed": 1091,
+  "unitSkipped": 2,
+  "rustPassed": 87,
+  "rustIgnored": 15,
+  "runtimeIntegrationPassed": 13,
+  "runtimeIntegrationSkipped": 1,
+  "electronIntegrationPassed": 4,
+  "editorPassed": 61,
+  "editorLaunches": 11,
+  "liveScoredPassed": 6,
+  "liveBudgetReservedUsd": 2.5,
+  "liveBudgetMaximumUsd": 3,
+  "hostedCi": "not_run",
+  "externalHarnessLaunch": "blocked",
+  "distribution": "not_authorized"
+}

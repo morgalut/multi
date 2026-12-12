@@ -70,7 +70,28 @@ export function registerPhase1(): void {
     test("every contributed command is registered", async () => {
       const ext = vscode.extensions.getExtension(EXT_ID);
       const contributed = ((ext?.packageJSON as { contributes: { commands: Array<{ command: string }> } }).contributes.commands ?? []).map((c) => c.command);
-      assert.equal(contributed.length, 9);
+      // Reviewed command surface, including explicit read-only session-history recovery.
+      assert.equal(contributed.length, 78);
+      assert.equal(new Set(contributed).size, contributed.length, "command IDs must be unique");
+      assert.ok(contributed.includes("agentStudio.resumeHistory"));
+      assert.ok(contributed.includes("agentStudio.harness.inspect"));
+      for (const action of ["preview", "clearCache"]) assert.ok(contributed.includes(`agentStudio.context.${action}`));
+      for (const action of ["reviewFiles", "reviewSelection", "reviewPatch", "findings", "inspectFinding", "acceptFinding", "rejectFinding", "disputeFinding", "resolveFinding", "rereview", "createCorrectionPlan", "cancelReview", "memoryPolicy"]) {
+        assert.ok(contributed.includes(`agentStudio.reviewer.${action}`));
+      }
+      for (const action of ["createPlan", "reviewPlan", "approvePlan", "runPlan", "approveEdits", "cancelTask", "resumeTask", "status", "timeline", "reviewPatch"]) {
+        assert.ok(contributed.includes(`agentStudio.workflow.${action}`));
+      }
+      for (const action of ["draft", "submit", "review", "addComment", "resolveComment", "requestChanges", "reject", "apply", "rollback", "finalize", "runTest", "close"]) {
+        assert.ok(contributed.includes(`agentStudio.patch.${action}`));
+      }
+      for (const action of ["add", "connect", "disconnect", "remove", "credential", "classify", "import", "toggle", "refresh", "configure", "signIn", "refreshAuth"]) {
+        assert.ok(contributed.includes(`agentStudio.mcp.${action}`), `MCP command ${action} contributed`);
+      }
+      assert.ok(contributed.includes("agentStudio.runIsolatedCommand"), "Stage 02 isolated-command entry point is contributed");
+      for (const c of ["agentStudio.addModelConnection", "agentStudio.removeModelConnection", "agentStudio.selectModel", "agentStudio.refreshModels"]) {
+        assert.ok(contributed.includes(c), `Stage 03 command ${c} is contributed`);
+      }
       const all = new Set(await vscode.commands.getCommands(true));
       for (const c of contributed) assert.ok(all.has(c), `command ${c} registered`);
     });

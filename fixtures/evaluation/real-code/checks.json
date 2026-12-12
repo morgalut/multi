@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "profile": "Authored hidden behavior checks; passed only to the scorer, never to inference",
+  "checks": [
+    {"file":"quantity.ts","function":"clampQuantity","argument":-3,"expected":0},
+    {"file":"quantity.ts","function":"clampQuantity","argument":0,"expected":0},
+    {"file":"quantity.ts","function":"clampQuantity","argument":4.5,"expected":4.5},
+    {"file":"quantity.ts","function":"clampQuantity","argument":13,"expected":10},
+    {"file":"shipping.ts","function":"shippingFee","argument":0,"expected":5},
+    {"file":"shipping.ts","function":"shippingFee","argument":49.99,"expected":5},
+    {"file":"shipping.ts","function":"shippingFee","argument":50,"expected":0},
+    {"file":"shipping.ts","function":"shippingFee","argument":50.01,"expected":0}
+  ]
+}

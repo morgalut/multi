@@ -1,0 +1,9 @@
+   Compiling agentstudio-native-core v0.1.0 (/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/crates/native-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running tests/core_process.rs (target/debug/build/agentstudio-native-core/3e7dd60e8ce100dd/out/core_process-3e7dd60e8ce100dd)
+
+running 1 test
+test malformed_action_with_valid_receipt_never_executes_or_records_false_consumption ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 1.13s
+

@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "methods": {
+      "additionalProperties": false,
+      "properties": {
+        "harness.inspect": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "codex_app_server",
+                    "acp",
+                    "claude_code"
+                  ],
+                  "type": "string"
+                },
+                "sessionId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sessionId",
+                "kind"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "auth": {
+                  "enum": [
+                    "documented_chatgpt_browser",
+                    "agent_defined_unverified",
+                    "not_offered"
+                  ],
+                  "type": "string"
+                },
+                "detail": {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "codex_app_server",
+                    "acp",
+                    "claude_code"
+                  ],
+                  "type": "string"
+                },
+                "productionEnabled": {
+                  "const": false,
+                  "type": "boolean"
+                },
+                "reasons": {
+                  "items": {
+                    "enum": [
+                      "HOST_LAUNCH_NOT_IMPLEMENTED",
+                      "SCOPED_READS_UNVERIFIED",
+                      "TOOL_MEDIATION_UNVERIFIED",
+                      "EGRESS_MEDIATION_UNVERIFIED",
+                      "CREDENTIAL_ISOLATION_UNVERIFIED",
+                      "SUBSCRIPTION_NOT_AUTHORIZED"
+                    ],
+                    "type": "string"
+                  },
+                  "maxItems": 6,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "referenceProtocol": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "productionEnabled",
+                "referenceProtocol",
+                "auth",
+                "reasons",
+                "detail"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "harness.list": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "sessionId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sessionId"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "items": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "auth": {
+                        "enum": [
+                          "documented_chatgpt_browser",
+                          "agent_defined_unverified",
+                          "not_offered"
+                        ],
+                        "type": "string"
+                      },
+                      "detail": {
+                        "maxLength": 2048,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "kind": {
+                        "enum": [
+                          "codex_app_server",
+                          "acp",
+                          "claude_code"
+                        ],
+                        "type": "string"
+                      },
+                      "productionEnabled": {
+                        "const": false,
+                        "type": "boolean"
+                      },
+                      "reasons": {
+                        "items": {
+                          "enum": [
+                            "HOST_LAUNCH_NOT_IMPLEMENTED",
+                            "SCOPED_READS_UNVERIFIED",
+                            "TOOL_MEDIATION_UNVERIFIED",
+                            "EGRESS_MEDIATION_UNVERIFIED",
+                            "CREDENTIAL_ISOLATION_UNVERIFIED",
+                            "SUBSCRIPTION_NOT_AUTHORIZED"
+                          ],
+                          "type": "string"
+                        },
+                        "maxItems": 6,
+                        "minItems": 1,
+                        "type": "array"
+                      },
+                      "referenceProtocol": {
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "productionEnabled",
+                      "referenceProtocol",
+                      "auth",
+                      "reasons",
+                      "detail"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "items"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "harness.list",
+        "harness.inspect"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "methods"
+  ],
+  "type": "object"
+}

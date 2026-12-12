@@ -256,6 +256,67 @@ fn safety_endpoint_negotiates_v2_only_and_returns_typed_snapshot_refusal() {
 
 #[test]
 #[ignore = "requires a local Git repository and real Linux Bubblewrap namespaces"]
+fn patch_workspace_rechecks_original_before_plan_approval() {
+    use std::process::Command;
+    let root = std::env::temp_dir().join(format!("agentstudio-plan-base-{}", std::process::id()));
+    std::fs::create_dir(&root).unwrap();
+    let workspace = root.join("workspace");
+    std::fs::create_dir(&workspace).unwrap();
+    let source = workspace.join("base.txt");
+    std::fs::write(&source, "original\n").unwrap();
+    for args in [
+        vec!["init", "--quiet"],
+        vec!["add", "base.txt"],
+        vec![
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "--quiet",
+            "-m",
+            "base",
+        ],
+    ] {
+        assert!(
+            Command::new("/usr/bin/git")
+                .arg("-C")
+                .arg(&workspace)
+                .args(args)
+                .env_clear()
+                .status()
+                .unwrap()
+                .success()
+        );
+    }
+    let (child, mut stream) = start_safety(&root);
+    send(&mut stream, &hello(json!([2])));
+    assert_eq!(recv(&mut stream).unwrap()["version"], 2);
+    send(
+        &mut stream,
+        &json!({"type":"request","id":1,"method":"patch.workspace","params":{}}),
+    );
+    let clean = recv(&mut stream).unwrap();
+    assert_eq!(clean["result"]["strictExecution"], true, "{clean}");
+    std::fs::write(&source, "external edit\n").unwrap();
+    send(
+        &mut stream,
+        &json!({"type":"request","id":2,"method":"patch.workspace","params":{}}),
+    );
+    let stale = recv(&mut stream).unwrap();
+    drop(stream);
+    let (status, stderr) = wait(child);
+    assert_eq!(status.code(), Some(0), "{stderr}");
+    assert_eq!(std::fs::read_to_string(&source).unwrap(), "external edit\n");
+    std::fs::remove_dir_all(root).unwrap();
+    assert_eq!(
+        stale["error"]["code"], "STALE_BASE",
+        "cached snapshot cannot authorize a plan: {stale}"
+    );
+}
+
+#[test]
+#[ignore = "requires a local Git repository and real Linux Bubblewrap namespaces"]
 fn safety_v2_runs_only_after_digest_bound_approval_and_detects_journal_loss() {
     use std::process::Command;
     use std::thread;
@@ -421,6 +482,308 @@ fn safety_v2_runs_only_after_digest_bound_approval_and_detects_journal_loss() {
 }
 
 #[test]
+#[ignore = "requires a clean Git fixture and real Linux Bubblewrap profile probe"]
+fn mcp_dispatch_is_journaled_before_permission_and_rejects_replay_and_schema_drift() {
+    let mut random = [0_u8; 16];
+    getrandom::fill(&mut random).unwrap();
+    let root = std::env::temp_dir().join(format!(
+        "studio-mcp-broker-{:032x}",
+        u128::from_ne_bytes(random)
+    ));
+    std::fs::create_dir(&root).unwrap();
+    let workspace = root.join("workspace");
+    std::fs::create_dir(&workspace).unwrap();
+    std::fs::write(workspace.join("base.txt"), "unchanged\n").unwrap();
+    for args in [
+        vec!["init", "-q"],
+        vec!["add", "base.txt"],
+        vec![
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=test@example.invalid",
+            "commit",
+            "-qm",
+            "fixture",
+        ],
+    ] {
+        let result = Command::new("/usr/bin/git")
+            .arg("-C")
+            .arg(&workspace)
+            .args(args)
+            .env_clear()
+            .output()
+            .unwrap();
+        assert!(result.status.success(), "Git fixture failed");
+    }
+    let (child, mut stream) = start_safety(&root);
+    send(&mut stream, &hello(json!([2])));
+    assert_eq!(recv(&mut stream).unwrap()["version"], 2);
+    let mut id = 0;
+    let mut call = |method: &str, params: Value| -> Value {
+        id += 1;
+        send(
+            &mut stream,
+            &json!({"type":"request", "id":id, "method":method, "params":params}),
+        );
+        let result = recv(&mut stream).expect("native response");
+        assert_eq!(result["id"], id);
+        result
+    };
+    let prepared = call("snapshot.create", json!({}));
+    assert_eq!(prepared["result"]["strictExecution"], true, "{prepared}");
+    let server = "00000000-0000-4000-8000-000000000004";
+    let tool = "mcp__fake__echo";
+    let scope = json!({"serverId":server, "namespacedToolId":tool, "schemaHash":"c".repeat(64)});
+    assert_eq!(
+        call("mcp.tool.register", scope.clone())["result"]["recorded"],
+        true
+    );
+    let expires = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64
+        + 60_000;
+    let mut request = json!({
+        "argumentsDigest":"d".repeat(64), "classification":"unknown", "expiresAt":expires,
+        "id":"00000000-0000-4000-8000-000000000010", "mode":"CODE", "namespacedToolId":tool,
+        "policyVersion":0, "runId":"00000000-0000-4000-8000-000000000003", "schemaHash":"c".repeat(64),
+        "serverId":server, "sessionId":"00000000-0000-4000-8000-000000000001"
+    });
+    let assessment = call("mcp.assess", json!({"request":request}));
+    assert_eq!(assessment["result"]["decision"], "approval_required");
+    assert_eq!(
+        call("mcp.dispatch", json!({"request":request,"token":null}))["error"]["code"],
+        "APPROVAL_REQUIRED"
+    );
+    let approved = call(
+        "mcp.decide",
+        json!({"request":request,"shownDigest":assessment["result"]["requestDigest"],"decision":"approve"}),
+    );
+    let token = approved["result"]["receipt"]["token"]
+        .as_str()
+        .expect("receipt")
+        .to_owned();
+    assert_eq!(
+        call("mcp.dispatch", json!({"request":request,"token":token}))["result"]["authorized"],
+        true
+    );
+    let hash = format!("{:x}", sha2::Sha256::digest(b"workspace-test"));
+    let journal_path = root
+        .join("scratch-parent")
+        .join(format!("agent-studio-evidence-{hash}.bin"));
+    let journal = std::fs::read(&journal_path).unwrap();
+    let text = String::from_utf8_lossy(&journal);
+    assert!(
+        text.contains("mcp.dispatch"),
+        "permission returned before durable dispatch evidence"
+    );
+    assert!(!text.contains(&token), "receipt token leaked to journal");
+    assert_eq!(
+        call("mcp.dispatch", json!({"request":request,"token":token}))["error"]["code"],
+        "CONFLICT"
+    );
+    assert_eq!(
+        call("mcp.server.remove", json!({"serverId":server}))["result"]["recorded"],
+        true
+    );
+    assert_eq!(
+        call(
+            "mcp.outcome",
+            json!({"request":request,"outcome":"unknown"})
+        )["result"]["recorded"],
+        true
+    );
+    assert_eq!(
+        call("mcp.outcome", json!({"request":request,"outcome":"ok"}))["error"]["code"],
+        "CONFLICT"
+    );
+    assert_eq!(
+        call("mcp.tool.register", scope.clone())["result"]["recorded"],
+        true
+    );
+    request["id"] = json!("00000000-0000-4000-8000-000000000011");
+    let assessment = call("mcp.assess", json!({"request":request}));
+    let approved = call(
+        "mcp.decide",
+        json!({"request":request,"shownDigest":assessment["result"]["requestDigest"],"decision":"approve"}),
+    );
+    let mut changed = scope;
+    changed["schemaHash"] = json!("b".repeat(64));
+    assert_eq!(
+        call("mcp.tool.register", changed)["result"]["recorded"],
+        true
+    );
+    assert_eq!(
+        call(
+            "mcp.dispatch",
+            json!({"request":request,"token":approved["result"]["receipt"]["token"]})
+        )["error"]["code"],
+        "STALE_BASE"
+    );
+    drop(call);
+    drop(stream);
+    assert_eq!(wait(child).0.code(), Some(0));
+    assert_eq!(
+        std::fs::read_to_string(workspace.join("base.txt")).unwrap(),
+        "unchanged\n"
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+#[ignore = "requires approved local Git and Linux namespaces; strict private-wire negative chain"]
+fn malformed_action_with_valid_receipt_never_executes_or_records_false_consumption() {
+    let mut random = [0u8; 16];
+    getrandom::fill(&mut random).unwrap();
+    let root = std::env::temp_dir().join(format!(
+        "agentstudio-contract-chain-{:032x}",
+        u128::from_be_bytes(random)
+    ));
+    std::fs::create_dir(&root).unwrap();
+    let workspace = root.join("workspace");
+    std::fs::create_dir(&workspace).unwrap();
+    std::fs::write(workspace.join("base.txt"), "unchanged\n").unwrap();
+    for args in [
+        vec!["init", "-q"],
+        vec!["add", "base.txt"],
+        vec![
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "commit",
+            "-qm",
+            "base",
+        ],
+    ] {
+        assert!(
+            Command::new("/usr/bin/git")
+                .arg("-C")
+                .arg(&workspace)
+                .args(args)
+                .env_clear()
+                .env("GIT_CONFIG_NOSYSTEM", "1")
+                .env("GIT_CONFIG_GLOBAL", "/dev/null")
+                .status()
+                .unwrap()
+                .success()
+        );
+    }
+    let (child, mut stream) = start_safety(&root);
+    send(&mut stream, &hello(json!([2])));
+    assert_eq!(recv(&mut stream).unwrap()["version"], 2);
+    let mut id = 0;
+    let mut call = |method: &str, params: Value| {
+        id += 1;
+        send(
+            &mut stream,
+            &json!({"type":"request","id":id,"method":method,"params":params}),
+        );
+        let response = recv(&mut stream).expect("bounded private response");
+        assert_eq!(response["id"], id);
+        response
+    };
+    let snapshot = call("snapshot.create", json!({}));
+    assert_eq!(snapshot["result"]["strictExecution"], true);
+    let expires = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64
+        + 60000;
+    let request = json!({"agentId":"contract-fixture","argv":["/bin/busybox","printf","chain-approved-only"],"cwd":".","expiresAt":expires,"id":"00000000-0000-4000-8000-000000000050","maxOutputBytes":4096,"mode":"CODE","modelId":"fixture","network":"denied","policyVersion":0,"sessionId":"00000000-0000-4000-8000-000000000001","snapshotDigest":snapshot["result"]["snapshotDigest"],"taskId":"00000000-0000-4000-8000-000000000051","timeoutMs":5000,"workspaceId":"workspace-test"});
+    let assessment = call("broker.assess", json!({"request":request}));
+    let receipt=call("broker.decide",json!({"request":request,"shownDigest":assessment["result"]["requestDigest"],"decision":"approve"}))["result"]["receipt"].clone();
+    let token = receipt["token"].as_str().unwrap();
+    let journal_path = root.join("scratch-parent").join(format!(
+        "agent-studio-evidence-{:x}.bin",
+        sha2::Sha256::digest(b"workspace-test")
+    ));
+    let journal_events = || {
+        let bytes = std::fs::read(&journal_path).unwrap();
+        assert!(!String::from_utf8_lossy(&bytes).contains(token));
+        let mut offset = 0;
+        let mut kinds = Vec::new();
+        while offset < bytes.len() {
+            let size = u32::from_be_bytes(bytes[offset..offset + 4].try_into().unwrap()) as usize;
+            offset += 4;
+            let body = &bytes[offset..offset + size];
+            offset += size;
+            assert_eq!(
+                sha2::Sha256::digest(body).as_slice(),
+                &bytes[offset..offset + 32]
+            );
+            offset += 32;
+            let record: Value = serde_json::from_slice(body).unwrap();
+            assert_eq!(record["sequence"], kinds.len() + 1);
+            kinds.push(record["event"].as_str().unwrap().to_owned());
+        }
+        kinds
+    };
+    let before = journal_events();
+    let mut malformed = request.clone();
+    malformed["approval"] = json!(true);
+    assert_eq!(
+        call("process.start", json!({"request":malformed,"token":token}))["error"]["code"],
+        "INVALID_MESSAGE"
+    );
+    assert_eq!(call("process.poll", json!({}))["result"]["state"], "idle");
+    assert_eq!(journal_events(), before);
+    assert!(!before.iter().any(|kind| {
+        [
+            "approval_consumed",
+            "execution_finished",
+            "execution_failed",
+        ]
+        .contains(&kind.as_str())
+    }));
+    assert_eq!(
+        std::fs::read_to_string(workspace.join("base.txt")).unwrap(),
+        "unchanged\n"
+    );
+    // A known parsing rejection did not consume consent. Dispatch the exact approved request once.
+    assert_eq!(
+        call("process.start", json!({"request":request,"token":token}))["result"]["state"],
+        "running"
+    );
+    let deadline = Instant::now() + Duration::from_secs(15);
+    let terminal = loop {
+        let response = call("process.poll", json!({}));
+        if response["result"]["state"] != "running" {
+            break response["result"].clone();
+        }
+        assert!(
+            Instant::now() < deadline,
+            "approved control did not terminate"
+        );
+        std::thread::sleep(Duration::from_millis(10));
+    };
+    assert_eq!(terminal["state"], "finished");
+    assert_eq!(terminal["exitCode"], 0);
+    assert_eq!(terminal["stdout"], "chain-approved-only");
+    assert_eq!(
+        call("process.start", json!({"request":request,"token":token}))["error"]["code"],
+        "CONFLICT"
+    );
+    let after = journal_events();
+    for kind in ["approval_consumed", "execution_finished"] {
+        assert_eq!(
+            after.iter().filter(|event| event.as_str() == kind).count(),
+            1
+        );
+    }
+    assert!(!after.iter().any(|kind| kind == "execution_failed"));
+    assert_eq!(
+        std::fs::read_to_string(workspace.join("base.txt")).unwrap(),
+        "unchanged\n"
+    );
+    drop(call);
+    drop(stream);
+    assert_eq!(wait(child).0.code(), Some(0));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn oversize_header_closes_without_reading_body() {
     let (child, mut s) = start();
     // Announce 65537 bytes but never send a body: a reader that waited for the body would hit
@@ -528,4 +891,51 @@ fn wait_status(child: &mut Child) -> ExitStatus {
         }
         std::thread::sleep(Duration::from_millis(10));
     }
+}
+
+/// Regression: VS Code's extension host leaks non-CLOEXEC descriptors (log files, IPC sockets)
+/// into the runtime worker and from there into the core. The core must mark every inherited
+/// descriptor other than stdio and the protocol socket close-on-exec before it serves, so nothing
+/// reaches Bubblewrap or a sandboxed command.
+#[test]
+fn inherited_descriptors_are_sealed_before_serving() {
+    let (parent, child_end) = UnixStream::pair().expect("socketpair");
+    let (leak_read, _leak_write) = UnixStream::pair().expect("leak socketpair");
+    let src = child_end.as_raw_fd();
+    // Reserve an unused descriptor before spawn. A fixed dup2 target could overwrite the
+    // protocol socket when parallel tests happened to allocate that socket at fd 9.
+    let leaked_fd = rustix::io::fcntl_dupfd_cloexec(&leak_read, 64).expect("reserve leak fd");
+    let leaked = leaked_fd.as_raw_fd();
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_agentstudio-core"));
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .env_clear();
+    // SAFETY: runs between fork and exec; only async-signal-safe rustix syscalls. dup2 clears
+    // CLOEXEC on the target, reproducing a descriptor inherited from a careless parent.
+    unsafe {
+        cmd.pre_exec(move || {
+            rustix::io::fcntl_setfd(BorrowedFd::borrow_raw(leaked), rustix::io::FdFlags::empty())?;
+            map_fd3(Some(src))
+        });
+    }
+    let child = cmd.spawn().expect("spawn agentstudio-core");
+    drop(leaked_fd);
+    drop(child_end);
+    let mut s = parent;
+    s.set_read_timeout(Some(TIMEOUT)).expect("timeout");
+    send(&mut s, &hello(json!([1])));
+    assert_eq!(recv(&mut s).expect("hello_ack")["type"], "hello_ack");
+    let fdinfo = std::fs::read_to_string(format!("/proc/{}/fdinfo/{leaked}", child.id()))
+        .expect("leaked descriptor is still open in the core");
+    let flags = fdinfo
+        .lines()
+        .find_map(|line| line.strip_prefix("flags:"))
+        .map(|value| u32::from_str_radix(value.trim(), 8).expect("octal flags"))
+        .expect("flags line");
+    const O_CLOEXEC: u32 = 0o2_000_000;
+    assert_ne!(flags & O_CLOEXEC, 0, "fd {leaked} is inheritable: {fdinfo}");
+    drop(s);
+    let (status, _) = wait(child);
+    assert!(status.success() || status.code().is_some());
 }

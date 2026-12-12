@@ -1,5 +1,6 @@
+import { HarnessService } from "../src/models/harnesses/service.js";
 import { PassThrough } from "node:stream";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Event, HelloAck, MAX_FRAME_BYTES, Response, RuntimeNotifications, type Session } from "@agent-studio/contracts";
 import { FakeModel } from "../src/adapters/fake-model.js";
 import { RuntimeService } from "../src/application/runtime-service.js";
@@ -39,17 +40,164 @@ async function ready(): Promise<{ client: FrameClient; worker: WorkerHandle }> {
 }
 
 describe("handshake", () => {
+  it("gates harness inspection and projects new events for v1-v9 without dropping sequence", async () => {
+    for (let version = 1; version <= 10; version++) {
+      const session = await service.handle("session.create", { workspaceId: `harness-${version}`, mode: "PLAN", policy: "MANUAL" }) as Session;
+      const input = new PassThrough(), output = new PassThrough(), harness = new HarnessService(service), worker = createWorker({ input, output, service, harness }), client = new FrameClient(input, output);
+      client.hello([version]); expect(await client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version });
+      client.send({ type: "request", id: 1, method: "harness.list", params: { sessionId: session.id } });
+      expect(await client.response(1)).toMatchObject(version < 10 ? { error: { code: "VERSION_MISMATCH" } } : { result: { items: [expect.objectContaining({ productionEnabled: false }), expect.anything(), expect.anything()] } });
+      await harness.handle("harness.inspect", { sessionId: session.id, kind: "codex_app_server" });
+      const notification = await client.wait(m => m["type"] === "notification"), event = Event.parse((notification["params"] as { event: unknown }).event);
+      expect(event.payload.kind).toBe(version < 10 ? "log" : "harness.compatibility_checked");
+      client.send({ type: "request", id: 2, method: "events.replay", params: { sessionId: session.id, afterSeq: 0, limit: 100 } });
+      const replay = (await client.response(2))["result"] as Event[]; expect(replay.at(-1)).toEqual(event); expect(replay.map(e => e.seq)).toEqual([1, 2]);
+      expect(uow.read(tx => [...tx.events.backward(session.id)])[0]!.payload.kind).toBe("harness.compatibility_checked"); worker.close(0); await worker.exited;
+    }
+  });
+  it("preserves context event sequence and durable identity while projecting summaries for pre-v9 peers", async () => {
+    for (let version = 1; version <= 9; version++) {
+      const session = await service.handle("session.create", { workspaceId: `compat-${version}`, mode: "PLAN", policy: "MANUAL" }) as Session;
+      const input = new PassThrough(), output = new PassThrough(), worker = createWorker({ input, output, service }), client = new FrameClient(input, output);
+      client.hello([version]); await client.wait(m => m["type"] === "hello_ack");
+      service.recordEvent(session.id, { kind: "context.refused", operation: "context.pack", code: "BUDGET_EXCEEDED" });
+      const notice = await client.wait(m => m["type"] === "notification");
+      const projected = Event.parse((notice["params"] as { event: unknown }).event);
+      expect(projected.payload.kind).toBe(version < 9 ? "log" : "context.refused");
+      if (version < 9) expect(projected.payload).toMatchObject({ message: expect.stringContaining("context.refused") });
+      client.send({ type: "request", id: 1, method: "events.replay", params: { sessionId: session.id, afterSeq: 0, limit: 100 } });
+      const replay = (await client.response(1))["result"] as Event[];
+      expect(replay.at(-1)).toEqual(projected); expect(replay.map(e => e.seq)).toEqual([1, 2]);
+      expect(uow.read(tx => [...tx.events.backward(session.id)])[0]).toMatchObject({ id: projected.id, seq: projected.seq, payload: { kind: "context.refused" } });
+      worker.close(0); await worker.exited;
+    }
+  });
+  it("gates context behind v9 and settles context before native shutdown", async () => {
+    for (let version = 1; version <= 9; version++) {
+      const input = new PassThrough(), output = new PassThrough(), order: string[] = [];
+      const context = { handle: vi.fn().mockResolvedValue({}), close: vi.fn(async () => { order.push("context"); }) };
+      const review = { handle: vi.fn(), close: () => { order.push("review"); } };
+      const worker = createWorker({ input, output, service, context, review }), client = new FrameClient(input, output);
+      client.hello([version]); expect(await client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version });
+      client.send({ type: "request", id: 1, method: "context.model", params: {} });
+      if (version < 9) { expect(await client.response(1)).toMatchObject({ error: { code: "VERSION_MISMATCH" } }); expect(context.handle).not.toHaveBeenCalled(); }
+      else { expect(await client.response(1)).toMatchObject({ result: {} }); expect(context.handle).toHaveBeenCalledWith("context.model", {}); }
+      worker.close(0); await worker.exited; expect(order).toEqual(["context", "review"]);
+    }
+  });
+  it("gates orchestration behind v8 and awaits child shutdown before reviewer/native release", async () => {
+    for (const version of [1, 2, 3, 4, 5, 6, 7, 8]) {
+      const input = new PassThrough(), output = new PassThrough(), order: string[] = [];
+      const orchestrator = { handle: vi.fn().mockResolvedValue({}), close: vi.fn(async () => { order.push("orchestrator"); }) };
+      const reviewer = { handle: vi.fn(), close: vi.fn(async () => { order.push("reviewer"); }) };
+      const review = { handle: vi.fn(), close: () => { order.push("review"); } };
+      const worker = createWorker({ input, output, service, orchestrator, reviewer, review }), client = new FrameClient(input, output);
+      client.hello([version]);
+      expect(await client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version });
+      client.send({ type: "request", id: 1, method: "orchestrator.models", params: {} });
+      if (version < 8) { expect(await client.response(1)).toMatchObject({ error: { code: "VERSION_MISMATCH" } }); expect(orchestrator.handle).not.toHaveBeenCalled(); }
+      else { expect(await client.response(1)).toMatchObject({ result: {} }); expect(orchestrator.handle).toHaveBeenCalledWith("orchestrator.models", {}); }
+      worker.close(0); await worker.exited; expect(order).toEqual(["orchestrator", "reviewer", "review"]);
+    }
+  });
+  it("gates all reviewer methods behind v7 and closes reviewer before workflow/native state", async () => {
+    for (const version of [1, 2, 3, 4, 5, 6, 7]) {
+      const input = new PassThrough(), output = new PassThrough(), order: string[] = [];
+      const reviewer = { handle: vi.fn().mockResolvedValue({}), close: vi.fn(async () => { order.push("reviewer"); }) };
+      const workflow = { handle: vi.fn(), close: vi.fn(async () => { order.push("workflow"); }) };
+      const review = { handle: vi.fn(), close: () => { order.push("review"); } };
+      const worker = createWorker({ input, output, service, reviewer, workflow, review }), client = new FrameClient(input, output);
+      client.hello([version]); expect(await client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version });
+      client.send({ type: "request", id: 1, method: "reviewer.model", params: {} });
+      if (version < 7) { expect(await client.response(1)).toMatchObject({ error: { code: "VERSION_MISMATCH" } }); expect(reviewer.handle).not.toHaveBeenCalled(); }
+      else { expect(await client.response(1)).toMatchObject({ result: {} }); expect(reviewer.handle).toHaveBeenCalledWith("reviewer.model", {}); }
+      worker.close(0); await worker.exited; expect(order).toEqual(["reviewer", "workflow", "review"]);
+    }
+  });
+  it("gates every workflow method behind v6 and awaits workflow shutdown before native release", async () => {
+    for (const version of [1, 2, 3, 4, 5, 6]) {
+      const input = new PassThrough(); const output = new PassThrough(); const order: string[] = [];
+      const workflow = { handle: vi.fn().mockResolvedValue({}), close: vi.fn(async () => { order.push("workflow"); }) };
+      const review = { handle: vi.fn(), close: () => { order.push("review"); } };
+      const worker = createWorker({ input, output, service, workflow, review }); const client = new FrameClient(input, output);
+      client.hello([version]); expect(await client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version });
+      client.send({ type: "request", id: 1, method: "workflow.model", params: {} });
+      if (version < 6) { expect(await client.response(1)).toMatchObject({ error: { code: "VERSION_MISMATCH" } }); expect(workflow.handle).not.toHaveBeenCalled(); }
+      else { expect(await client.response(1)).toMatchObject({ result: {} }); expect(workflow.handle).toHaveBeenCalledWith("workflow.model", {}); }
+      worker.close(0); await worker.exited; expect(order).toEqual(["workflow", "review"]);
+    }
+  });
+  it("requires v5 for all patch methods and retains older protocol compatibility", async () => {
+    for (const version of [1, 2, 3, 4, 5]) {
+      const input = new PassThrough(); const output = new PassThrough();
+      const review = { handle: vi.fn().mockResolvedValue([]), close: vi.fn() };
+      const worker = createWorker({ input, output, service, review });
+      const client = new FrameClient(input, output);
+      client.hello([version]);
+      expect(await client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version });
+      client.send({ type: "request", id: 1, method: "patch.list", params: {} });
+      if (version < 5) {
+        expect(await client.response(1)).toMatchObject({ error: { code: "VERSION_MISMATCH" } });
+        expect(review.handle).not.toHaveBeenCalled();
+      } else {
+        expect(await client.response(1)).toMatchObject({ result: [] });
+        expect(review.handle).toHaveBeenCalledWith("patch.list", {});
+      }
+      worker.close(0); await worker.exited;
+      expect(review.close).toHaveBeenCalledOnce();
+    }
+  });
+
+  it("gates every MCP method behind v4, including unknown private broker method names", async () => {
+    for (const version of [1, 2, 3]) {
+      const input = new PassThrough(); const output = new PassThrough();
+      const mcp = { handle: vi.fn().mockResolvedValue([]), close: vi.fn().mockResolvedValue(undefined) };
+      const worker = createWorker({ input, output, service, mcp });
+      const client = new FrameClient(input, output);
+      client.hello([version]); await client.wait(m => m["type"] === "hello_ack");
+      client.send({ type: "request", id: 1, method: "mcp.servers.list", params: {} });
+      expect(await client.response(1)).toMatchObject({ error: { code: "VERSION_MISMATCH" } });
+      client.send({ type: "request", id: 2, method: "mcp.assess", params: {} });
+      expect(await client.response(2)).toMatchObject({ error: { code: "VERSION_MISMATCH" } });
+      expect(mcp.handle).not.toHaveBeenCalled();
+      worker.close(0); await worker.exited;
+    }
+    const input = new PassThrough(); const output = new PassThrough();
+    const mcp = { handle: vi.fn().mockResolvedValue([]), close: vi.fn().mockResolvedValue(undefined) };
+    const worker = createWorker({ input, output, service, mcp });
+    const client = new FrameClient(input, output);
+    client.hello([4, 3]); expect(await client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version: 4 });
+    client.send({ type: "request", id: 1, method: "mcp.servers.list", params: {} });
+    expect(await client.response(1)).toMatchObject({ result: [] });
+    expect(mcp.handle).toHaveBeenCalledWith("mcp.servers.list", {});
+    worker.close(0); await worker.exited;
+  });
+
+  it("closes MCP and records pending outcomes before disposing native authority", async () => {
+    const input = new PassThrough(); const output = new PassThrough();
+    let finish!: () => void;
+    const mcp = { handle: vi.fn(), close: vi.fn(() => new Promise<void>(r => { finish = r; })) };
+    const safety = { handle: vi.fn(), dispose: vi.fn() };
+    const worker = createWorker({ input, output, service, mcp, safety });
+    worker.close(0);
+    expect(mcp.close).toHaveBeenCalledTimes(1);
+    expect(safety.dispose).not.toHaveBeenCalled();
+    finish(); await worker.exited;
+    expect(safety.dispose).toHaveBeenCalledTimes(1);
+  });
+
   it("acks the highest common version", async () => {
     const { client, worker } = start();
+    // Current reviewer v7 coexists with earlier explicitly negotiated protocol versions.
     client.hello([7, 1, 3]);
     const ack = HelloAck.parse(await client.wait((m) => m["type"] === "hello_ack"));
-    expect(ack).toMatchObject({ protocol: "agentstudio.rpc", version: 1 });
+    expect(ack).toMatchObject({ protocol: "agentstudio.rpc", version: 7 });
     worker.close(0);
   });
 
   it("rejects an incompatible version with hello_reject and exit 3", async () => {
     const { client, worker } = start();
-    client.hello([7, 8]);
+    client.hello([98, 99]);
     const rej = await client.wait((m) => m["type"] === "hello_reject");
     expect(rej["protocol"]).toBe("agentstudio.rpc");
     expect(await worker.exited).toBe(ExitCode.VERSION_MISMATCH);

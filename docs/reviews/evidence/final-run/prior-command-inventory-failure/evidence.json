@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "phase": "desktop",
+  "host": {
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "node": "22.22.1",
+  "sourceBefore": {
+    "algorithm": "sha256-public-input-path-and-content-v1",
+    "fileCount": 579,
+    "bytes": 5498786,
+    "sha256": "8e83aced85e8db97b3471d7faede5386d46797ac6851ae6d0bb7a4f61653854d"
+  },
+  "startedAt": "2026-12-10T10:13:25.579Z",
+  "status": "failed",
+  "steps": [
+    {
+      "id": "pnpm-version",
+      "command": "pnpm",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 95,
+      "log": "/tmp/agent-studio-ci-aPvbj4/pnpm-version.log",
+      "version": "12.26.0"
+    },
+    {
+      "id": "rustc-version",
+      "command": "rustc",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 23,
+      "log": "/tmp/agent-studio-ci-aPvbj4/rustc-version.log",
+      "version": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+    },
+    {
+      "id": "cargo-version",
+      "command": "cargo",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 23,
+      "log": "/tmp/agent-studio-ci-aPvbj4/cargo-version.log",
+      "version": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+    },
+    {
+      "id": "desktop-build",
+      "command": "/usr/bin/node",
+      "args": [
+        "scripts/build.mjs",
+        "--e2e",
+        "--native"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 628,
+      "log": "/tmp/agent-studio-ci-aPvbj4/desktop-build.log"
+    },
+    {
+      "id": "runtime-integration",
+      "command": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/node_modules/.bin/vitest",
+      "args": [
+        "run",
+        "--config",
+        "vitest.integration.config.ts"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 51415,
+      "log": "/tmp/agent-studio-ci-aPvbj4/runtime-integration.log"
+    },
+    {
+      "id": "extension-integration",
+      "command": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/node_modules/.bin/vitest",
+      "args": [
+        "run",
+        "--config",
+        "vitest.integration.config.mts"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 2264,
+      "log": "/tmp/agent-studio-ci-aPvbj4/extension-integration.log"
+    },
+    {
+      "id": "desktop-e2e",
+      "command": "/usr/bin/node",
+      "args": [
+        "out/e2e/run.js"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension",
+      "status": 1,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 2960,
+      "log": "/tmp/agent-studio-ci-aPvbj4/desktop-e2e.log"
+    }
+  ],
+  "unverified": [
+    "hosted CI is not established by this local run",
+    "human security/release acceptance",
+    "live provider/model quality",
+    "other operating systems and Remote/WSL"
+  ],
+  "failure": "verification step failed: desktop-e2e",
+  "finishedAt": "2026-12-10T10:14:22.990Z"
+}

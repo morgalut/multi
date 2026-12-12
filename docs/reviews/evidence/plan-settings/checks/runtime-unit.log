@@ -1,0 +1,159 @@
+$ vitest run --config vitest.config.ts
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime[39m
+
+(node:3672755) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/models-transport.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 385[2mms[22m[39m
+ [32m✓[39m test/harness-provider-relay.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+(node:3672817) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/models-service.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 450[2mms[22m[39m
+(node:3672876) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/evaluation-matrix.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 742[2mms[22m[39m
+   [33m[2m✓[22m[39m runs the actual scheduler/cache/retrieval/reviewer primitives under matched seeded strategy budgets[33m 386[2mms[22m[39m
+   [33m[2m✓[22m[39m repeats seeded observable outputs without claiming deterministic wall-clock or memory readings[33m 355[2mms[22m[39m
+ [32m✓[39m test/orchestration-service.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 1308[2mms[22m[39m
+   [33m[2m✓[22m[39m times out active calls, retains unknown reservations as charged and starts no judge[33m 1015[2mms[22m[39m
+(node:3672903) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/service.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 386[2mms[22m[39m
+[90mstdout[2m | test/orchestrator-scheduler.test.ts[2m > [22m[2mdeterministic bounded orchestration scheduler[2m > [22m[2mrecords actual sequential versus parallel timed fixture observations with equal edits
+[22m[39m[orchestrator fixture measurements] {"fixture":"two authored timed fake writers and one independent fake judge; no provider/model quality benchmark","runs":[{"maxConcurrency":1,"elapsedMs":120.93273800000003,"peakConcurrentCalls":1,"calls":3,"chargedTokens":60,"edits":[{"path":"a.ts","beforeHash":"ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb","text":"a fixed"},{"path":"b.ts","beforeHash":"3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d","text":"b fixed"}]},{"maxConcurrency":2,"elapsedMs":81.30735900000002,"peakConcurrentCalls":2,"calls":3,"chargedTokens":60,"edits":[{"path":"a.ts","beforeHash":"ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb","text":"a fixed"},{"path":"b.ts","beforeHash":"3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d","text":"b fixed"}]}],"rssSampleBytes":104386560,"latencyGainGeneralized":false}
+
+ [32m✓[39m test/orchestrator-scheduler.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 361[2mms[22m[39m
+(node:3673066) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/architecture.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 359[2mms[22m[39m
+   [32m✓[39m hexagonal boundaries [2m(4)[22m
+     [33m[2m✓[22m[39m recursively forbids process-spawning MCP transports and dynamic module loading[33m 356[2mms[22m[39m
+ [32m✓[39m test/code-service.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 310[2mms[22m[39m
+(node:3673109) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/mcp-tool-gateway.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 231[2mms[22m[39m
+ [32m✓[39m test/review-fixes.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 241[2mms[22m[39m
+(node:3673178) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3673185) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/reviewer-service.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 206[2mms[22m[39m
+ [32m✓[39m test/worker.test.ts [2m([22m[2m25 tests[22m[2m)[22m[32m 192[2mms[22m[39m
+ [32m✓[39m test/mcp-stdio.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 165[2mms[22m[39m
+(node:3673219) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/mcp-host.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 104[2mms[22m[39m
+(node:3673291) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/models-gateway.test.ts [2m([22m[2m34 tests[22m[2m)[22m[32m 94[2mms[22m[39m
+ [32m✓[39m test/orchestration-models.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 101[2mms[22m[39m
+ [32m✓[39m test/harness-native-turn.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 87[2mms[22m[39m
+(node:3673310) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3673344) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/review-service.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 91[2mms[22m[39m
+(node:3673361) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/reviewer-persistence.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 87[2mms[22m[39m
+(node:3673368) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/persistence.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 78[2mms[22m[39m
+ [32m✓[39m test/model-context-memory.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 70[2mms[22m[39m
+ [32m✓[39m test/workflow-persistence.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 69[2mms[22m[39m
+(node:3673412) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/models-worker.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 61[2mms[22m[39m
+(node:3673439) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/context-invalidation.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m test/models/adapters-fixtures.test.ts [2m([22m[2m117 tests[22m[2m)[22m[32m 60[2mms[22m[39m
+(node:3673446) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[90mstdout[2m | test/context-baseline.test.ts[2m > [22m[2mmeasures scoped orchestration reads with cache=false
+[22m[39m{"capturedFilesDigest":"2a0603670b8249bb04d58816b4bac71057165ac9eb136a6fa0d2bffcfd71e205","profile":"authored eight-file orchestration capture plus three assessments; no inference","sourceReads":32,"workspaceChecks":4,"sourceBytesPerCapture":8425}
+
+[90mstdout[2m | test/context-baseline.test.ts[2m > [22m[2mmeasures scoped orchestration reads with cache=true
+[22m[39m{"capturedFilesDigest":"2a0603670b8249bb04d58816b4bac71057165ac9eb136a6fa0d2bffcfd71e205","profile":"authored eight-file orchestration capture plus three assessments; no inference","sourceReads":8,"workspaceChecks":4,"sourceBytesPerCapture":8425}
+
+ [32m✓[39m test/context-baseline.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m test/mcp-oauth.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+(node:3673467) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/mcp-peer.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 45[2mms[22m[39m
+ [32m✓[39m test/replay-regression.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m test/mcp-http.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+(node:3673543) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/context-benchmark.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 44[2mms[22m[39m
+(node:3673550) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/context-service.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 40[2mms[22m[39m
+[90mstdout[2m | test/reviewer-analyzers.test.ts[2m > [22m[2mbounded read-only static candidates[2m > [22m[2mmeasures candidate precision and recall on the separate labeled synthetic set
+[22m[39m[reviewer fixture candidate metrics] {"cases":9,"tp":4,"fp":0,"fn":0,"tn":5,"precision":1,"recall":1,"limitation":"nine authored synthetic cases; not general review accuracy"}
+
+ [32m✓[39m test/reviewer-analyzers.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m test/models/adapters-requests.test.ts [2m([22m[2m57 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m test/harness-rpc.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+(node:3673638) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3673631) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/model-probe-config.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m test/orchestration-persistence.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m test/workflow-fake.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+(node:3673645) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/context-persistence.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m test/reviewer-fake.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+(node:3673717) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/evaluation-adversarial.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+(node:3673748) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3673731) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/reviewer-fixtures.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m test/mcp-persistence.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m test/harness-codex.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+(node:3673789) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/harness-service.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m test/bounded-wait.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m test/context-engine.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m test/mcp-schema.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m test/models/parsers.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m test/context-cache.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m test/mcp-config.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m test/native-mcp.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m test/native-harness.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m test/model-tool-loop.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+(node:3673964) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/context-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
+(node:3673971) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/orchestration-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m test/models/adapters-tools.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m test/safety-service.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m test/harness-conformance.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m test/context-dispatch.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/review-comments.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/domain.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m test/harness-fixture.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/native-patch-transport.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/models/gemini-replay.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/harness-account.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/mcp-credentials.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/reviewer-provenance.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [2m[90m↓[39m[22m test/live/live-provider.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m test/live/live-tools.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m
+
+[2m Test Files [22m [1m[32m69 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (71)[39m
+[2m      Tests [22m [1m[32m685 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (687)[39m
+[2m   Start at [22m 13:31:36
+[2m   Duration [22m 14.53s[2m (import 62%, tests 36%, transform 1%, worker 1%)[22m
+
+[2m    Isolate [22m [33m71 workers spawned[39m[2m · ~117ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~4.05s faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+

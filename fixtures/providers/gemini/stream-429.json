@@ -1,0 +1,22 @@
+{
+  "name": "stream-429",
+  "op": "stream",
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"error\":{\"code\":429,\"message\":\"Resource has been exhausted (e.g. check quota).\",\"status\":\"RESOURCE_EXHAUSTED\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"17s\"}]}}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "RATE_LIMITED",
+      "message": "HTTP 429: RESOURCE_EXHAUSTED: Resource has been exhausted (e.g. check quota).",
+      "retryable": true,
+      "retryAfterMs": 17000
+    }
+  ]
+}

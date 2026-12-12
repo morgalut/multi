@@ -1,0 +1,16 @@
+{
+  "name": "list-auth",
+  "op": "list",
+  "response": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"error\":{\"message\":\"bad key\",\"type\":\"invalid_request_error\"}}"
+    ]
+  },
+  "expectError": {
+    "code": "CREDENTIAL_MISSING"
+  }
+}

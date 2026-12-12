@@ -1,0 +1,14 @@
+{
+  "status": "proposed",
+  "archive": "/tmp/agentstudio-final-candidate-ad0d00e725eb.tar.gz",
+  "archiveSha256": "ea387f012dac0ef643f0ddd6c831ff503fdd33df1b87b249379df46d1e1dad67",
+  "archiveBytes": 5682869,
+  "fileCount": 714,
+  "sourceManifestSha256": "ad0d00e725eb3ff82cc5a952b54f1080a91a87dd68be8d70ae66cefadc389240",
+  "vsixSha256": "1934bb346fa9006d5671d9928751772bf074063b6ea4b8bc3471c7bed7b76d03",
+  "containsCredentials": false,
+  "containsPrivateDatabaseOrProfiles": false,
+  "originalWorkspaceModified": false,
+  "published": false,
+  "descriptorOutsideArchive": true
+}

@@ -1,0 +1,732 @@
+#![cfg(all(target_os = "linux", target_arch = "x86_64"))]
+use agentstudio_native_core::patch::{PatchFile, PatchRevision, validate_path};
+use serde_json::json;
+#[test]
+fn patch_paths_reject_escape_secret_git_case_and_platform_aliases() {
+    for path in [
+        "../outside",
+        "/absolute",
+        "a/../b",
+        ".git/config",
+        ".env",
+        "a/.ssh/key",
+        "a\\b",
+        "AUX.txt",
+        "a/CON",
+        "a.txt.",
+        "a:stream",
+        "a//b",
+    ] {
+        assert!(validate_path(path).is_err(), "{path}");
+    }
+    assert!(validate_path("src/module.ts").is_ok());
+}
+#[test]
+fn immutable_revision_digest_binds_base_all_bytes_paths_and_modes() {
+    let value = json!({"id":"00000000-0000-4000-8000-000000000001","patchId":"00000000-0000-4000-8000-000000000002","sessionId":"00000000-0000-4000-8000-000000000003","revision":1,"workspaceId":"ws","baseCommit":"a".repeat(40),"baseManifestHash":"b".repeat(64),"files":[{"path":"a.txt","beforeHash":"c".repeat(64),"afterHash":"d".repeat(64),"beforeExecutable":false,"afterExecutable":false,"beforeMode":420,"afterMode":420}],"scope":["a.txt"],"requiredTests":[]});
+    let revision: PatchRevision = serde_json::from_value(value).unwrap();
+    let digest = revision.digest().unwrap();
+    let mut changed = revision.clone();
+    changed.files[0].after_hash = Some("e".repeat(64));
+    assert_ne!(digest, changed.digest().unwrap());
+    changed.files.push(PatchFile {
+        path: "A.txt".into(),
+        ..changed.files[0].clone()
+    });
+    assert!(changed.digest().is_err());
+    let mut invalid_id = revision.clone();
+    invalid_id.id = "00000000-0000-0000-0000-000000000001".into();
+    assert!(invalid_id.digest().is_err());
+    let mut duplicate_tests = revision;
+    duplicate_tests.required_tests = vec![TX.into(), TX.into()];
+    assert!(duplicate_tests.digest().is_err());
+}
+
+use agentstudio_native_core::patch::{PatchStore, TestOutcome};
+use agentstudio_native_core::protocol::{ErrorCode, RpcError};
+use agentstudio_native_core::workspace::WorkspaceSnapshot;
+use std::os::unix::fs::{DirBuilderExt, PermissionsExt, symlink};
+use std::{
+    fs,
+    path::PathBuf,
+    process::Command,
+    sync::atomic::{AtomicUsize, Ordering},
+};
+static NEXT: AtomicUsize = AtomicUsize::new(0);
+const REV: &str = "00000000-0000-4000-8000-000000000011";
+const PATCH: &str = "00000000-0000-4000-8000-000000000012";
+const SESSION: &str = "00000000-0000-4000-8000-000000000013";
+const TX: &str = "00000000-0000-4000-8000-000000000014";
+struct Fixture {
+    root: PathBuf,
+    original: PathBuf,
+    private: PathBuf,
+    snapshot: WorkspaceSnapshot,
+}
+impl Fixture {
+    fn new() -> Self {
+        let root = std::env::temp_dir().join(format!(
+            "agentstudio-patch-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::DirBuilder::new().mode(0o700).create(&root).unwrap();
+        let original = root.join("original");
+        let private = root.join("private");
+        fs::DirBuilder::new().mode(0o700).create(&original).unwrap();
+        fs::DirBuilder::new().mode(0o700).create(&private).unwrap();
+        fs::write(original.join("a.txt"), "original a\n").unwrap();
+        fs::write(original.join("b.txt"), "original b\n").unwrap();
+        for args in [
+            vec!["init", "-q"],
+            vec!["add", "a.txt", "b.txt"],
+            vec![
+                "-c",
+                "user.name=Fixture",
+                "-c",
+                "user.email=fixture@example.invalid",
+                "commit",
+                "-qm",
+                "base",
+            ],
+        ] {
+            assert!(
+                Command::new("/usr/bin/git")
+                    .args(["-C", original.to_str().unwrap()])
+                    .args(args)
+                    .env_clear()
+                    .status()
+                    .unwrap()
+                    .success()
+            );
+        }
+        let snapshot = WorkspaceSnapshot::create(&original, &private).unwrap();
+        Self {
+            root,
+            original,
+            private,
+            snapshot,
+        }
+    }
+    fn store(&self) -> PatchStore {
+        PatchStore::open(&self.private, &self.original, "ws").unwrap()
+    }
+    fn propose(&self, store: &PatchStore) {
+        PatchStore::edit_scratch(&self.snapshot, "a.txt", Some("proposed a\n")).unwrap();
+        PatchStore::edit_scratch(&self.snapshot, "b.txt", None).unwrap();
+        PatchStore::edit_scratch(&self.snapshot, "c.txt", Some("created c\n")).unwrap();
+        store
+            .capture(
+                &self.snapshot,
+                REV,
+                PATCH,
+                SESSION,
+                vec!["a.txt".into(), "b.txt".into(), "c.txt".into()],
+                vec![],
+            )
+            .unwrap();
+    }
+}
+impl Drop for Fixture {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.root);
+    }
+}
+#[test]
+fn captures_complete_immutable_diff_without_original_writes_and_applies_exact_blobs() {
+    let f = Fixture::new();
+    let store = f.store();
+    f.propose(&store);
+    assert_eq!(
+        fs::read_to_string(f.original.join("a.txt")).unwrap(),
+        "original a\n"
+    );
+    assert!(!f.original.join("c.txt").exists());
+    assert_eq!(store.revision(REV).unwrap().files.len(), 3);
+    assert_eq!(store.content(REV, "a.txt", "old").unwrap(), "original a\n");
+    store.apply(&f.snapshot, REV, TX, |_, _, _| Ok(())).unwrap();
+    assert_eq!(
+        fs::read_to_string(f.original.join("a.txt")).unwrap(),
+        "proposed a\n"
+    );
+    assert!(!f.original.join("b.txt").exists());
+    assert_eq!(
+        fs::read_to_string(f.original.join("c.txt")).unwrap(),
+        "created c\n"
+    );
+    assert_eq!(store.state(REV).unwrap(), "applied");
+    assert!(store.apply(&f.snapshot, REV, TX, |_, _, _| Ok(())).is_err());
+    let status = store
+        .prepare_rollback(REV, "00000000-0000-4000-8000-000000000015")
+        .unwrap();
+    store
+        .recover(
+            status.transaction_id.as_ref().unwrap(),
+            &status.observed_state_digest,
+            "rollback",
+            |_, _, _| Ok(()),
+        )
+        .unwrap();
+    assert_eq!(store.state(REV).unwrap(), "rolled_back");
+    f.snapshot.verify_original_unchanged().unwrap();
+}
+#[test]
+fn interrupted_multi_file_apply_survives_restart_and_recovers_only_with_explicit_state() {
+    let f = Fixture::new();
+    {
+        let store = f.store();
+        f.propose(&store);
+        assert!(
+            store
+                .apply(&f.snapshot, REV, TX, |kind, _, i| {
+                    if kind == "file_applied" && i == 0 {
+                        Err(RpcError::new(ErrorCode::UnknownOutcome, "simulated crash"))
+                    } else {
+                        Ok(())
+                    }
+                })
+                .is_err()
+        );
+    }
+    let store = f.store();
+    let status = store.status().unwrap();
+    assert_eq!(status.state, "recovery_required");
+    assert_eq!(
+        fs::read_to_string(f.original.join("a.txt")).unwrap(),
+        "proposed a\n"
+    );
+    assert!(f.original.join("b.txt").exists());
+    assert!(
+        store
+            .recover(TX, &"0".repeat(64), "rollback", |_, _, _| Ok(()))
+            .is_err()
+    );
+    store
+        .recover(TX, &status.observed_state_digest, "rollback", |_, _, _| {
+            Ok(())
+        })
+        .unwrap();
+    f.snapshot.verify_original_unchanged().unwrap();
+}
+#[test]
+fn recovery_refuses_drift_and_preserves_both_manual_edits_and_backups() {
+    let f = Fixture::new();
+    let store = f.store();
+    f.propose(&store);
+    let _ = store.apply(&f.snapshot, REV, TX, |kind, _, i| {
+        if kind == "file_applied" && i == 0 {
+            Err(RpcError::new(ErrorCode::UnknownOutcome, "simulated crash"))
+        } else {
+            Ok(())
+        }
+    });
+    fs::write(f.original.join("a.txt"), "manual edit\n").unwrap();
+    let status = store.status().unwrap();
+    assert!(
+        store
+            .recover(TX, &status.observed_state_digest, "rollback", |_, _, _| Ok(
+                ()
+            ))
+            .is_err()
+    );
+    assert_eq!(
+        fs::read_to_string(f.original.join("a.txt")).unwrap(),
+        "manual edit\n"
+    );
+    assert_eq!(
+        fs::read_to_string(f.original.join("b.txt")).unwrap(),
+        "original b\n"
+    );
+    assert!(store.pending().unwrap().is_some());
+}
+#[test]
+fn new_revision_and_changed_base_refuse_old_apply_and_scope_omissions() {
+    let f = Fixture::new();
+    let store = f.store();
+    f.propose(&store);
+    PatchStore::edit_scratch(&f.snapshot, "a.txt", Some("new revision\n")).unwrap();
+    assert!(
+        store
+            .capture(
+                &f.snapshot,
+                "00000000-0000-4000-8000-000000000016",
+                PATCH,
+                SESSION,
+                vec!["a.txt".into()],
+                vec![]
+            )
+            .is_err()
+    );
+    store
+        .capture(
+            &f.snapshot,
+            "00000000-0000-4000-8000-000000000016",
+            PATCH,
+            SESSION,
+            vec!["a.txt".into(), "b.txt".into(), "c.txt".into()],
+            vec![],
+        )
+        .unwrap();
+    assert_eq!(store.state(REV).unwrap(), "superseded");
+    assert!(store.apply(&f.snapshot, REV, TX, |_, _, _| Ok(())).is_err());
+    fs::write(f.original.join("a.txt"), "manual\n").unwrap();
+    assert!(
+        store
+            .apply(
+                &f.snapshot,
+                "00000000-0000-4000-8000-000000000016",
+                TX,
+                |_, _, _| Ok(())
+            )
+            .is_err()
+    );
+    assert_eq!(
+        fs::read_to_string(f.original.join("a.txt")).unwrap(),
+        "manual\n"
+    );
+}
+#[test]
+fn scratch_binary_symlink_and_permission_changes_are_rejected() {
+    let f = Fixture::new();
+    let store = f.store();
+    assert!(PatchStore::edit_scratch(&f.snapshot, "a.txt", Some("bad\0binary")).is_err());
+    symlink("/etc/passwd", f.snapshot.root().join("link")).unwrap();
+    assert!(
+        store
+            .capture(
+                &f.snapshot,
+                REV,
+                PATCH,
+                SESSION,
+                vec!["link".into()],
+                vec![]
+            )
+            .is_err()
+    );
+    fs::remove_file(f.snapshot.root().join("link")).unwrap();
+    fs::set_permissions(f.original.join("a.txt"), fs::Permissions::from_mode(0o4644)).unwrap();
+    PatchStore::edit_scratch(&f.snapshot, "a.txt", Some("changed\n")).unwrap();
+    assert!(
+        store
+            .capture(
+                &f.snapshot,
+                REV,
+                PATCH,
+                SESSION,
+                vec!["a.txt".into()],
+                vec![]
+            )
+            .is_err()
+    );
+}
+
+#[test]
+fn revisions_keep_session_base_and_mandatory_verification_contract() {
+    let f = Fixture::new();
+    let store = f.store();
+    PatchStore::edit_scratch(&f.snapshot, "a.txt", Some("first\n")).unwrap();
+    store
+        .capture(
+            &f.snapshot,
+            REV,
+            PATCH,
+            SESSION,
+            vec!["a.txt".into()],
+            vec![TX.into()],
+        )
+        .unwrap();
+    let next = "00000000-0000-4000-8000-000000000016";
+    assert!(
+        store
+            .capture(
+                &f.snapshot,
+                next,
+                PATCH,
+                SESSION,
+                vec!["a.txt".into()],
+                vec![]
+            )
+            .is_err()
+    );
+    assert!(
+        store
+            .capture(
+                &f.snapshot,
+                next,
+                PATCH,
+                TX,
+                vec!["a.txt".into()],
+                vec![TX.into()]
+            )
+            .is_err()
+    );
+    // A different clean checkout cannot be spliced into this patch's baseline.
+    let other = Fixture::new();
+    let other_store = PatchStore::open(&f.private, &other.original, "ws").unwrap();
+    assert!(
+        other_store
+            .apply(&f.snapshot, REV, TX, |_, _, _| Ok(()))
+            .is_err()
+    );
+    fs::write(other.original.join("a.txt"), "changed base\n").unwrap();
+    for args in [
+        vec!["add", "a.txt"],
+        vec![
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "commit",
+            "-qm",
+            "next base",
+        ],
+    ] {
+        assert!(
+            Command::new("/usr/bin/git")
+                .args(["-C", other.original.to_str().unwrap()])
+                .args(args)
+                .env_clear()
+                .status()
+                .unwrap()
+                .success()
+        );
+    }
+    let snapshot = WorkspaceSnapshot::create(&other.original, &other.private).unwrap();
+    PatchStore::edit_scratch(&snapshot, "a.txt", Some("other\n")).unwrap();
+    assert!(
+        other_store
+            .capture(
+                &snapshot,
+                next,
+                PATCH,
+                SESSION,
+                vec!["a.txt".into()],
+                vec![TX.into()]
+            )
+            .is_err()
+    );
+    assert_eq!(store.revisions().unwrap().len(), 1);
+}
+
+#[test]
+fn pending_and_failed_tests_block_apply_and_success_binds_exact_scratch() {
+    let f = Fixture::new();
+    let store = f.store();
+    PatchStore::edit_scratch(&f.snapshot, "a.txt", Some("first\n")).unwrap();
+    let revision = store
+        .capture(
+            &f.snapshot,
+            REV,
+            PATCH,
+            SESSION,
+            vec!["a.txt".into()],
+            vec![TX.into()],
+        )
+        .unwrap();
+    assert!(store.require_tests(&revision).is_err());
+    assert!(store.apply(&f.snapshot, REV, TX, |_, _, _| Ok(())).is_err());
+    let started = PatchStore::scratch_digest(&f.snapshot).unwrap();
+    assert!(
+        store
+            .record_test(
+                &f.snapshot,
+                REV,
+                TX,
+                &"0".repeat(64),
+                &"1".repeat(64),
+                TestOutcome {
+                    passed: true,
+                    exit_code: Some(0)
+                }
+            )
+            .is_err()
+    );
+    store
+        .record_test(
+            &f.snapshot,
+            REV,
+            TX,
+            &started,
+            &"1".repeat(64),
+            TestOutcome {
+                passed: false,
+                exit_code: Some(1),
+            },
+        )
+        .unwrap();
+    assert!(store.require_tests(&revision).is_err());
+    assert!(
+        store
+            .record_test(
+                &f.snapshot,
+                REV,
+                TX,
+                &started,
+                &"1".repeat(64),
+                TestOutcome {
+                    passed: true,
+                    exit_code: Some(0)
+                }
+            )
+            .is_err()
+    );
+    assert!(store.apply(&f.snapshot, REV, TX, |_, _, _| Ok(())).is_err());
+    f.snapshot.verify_original_unchanged().unwrap();
+}
+
+#[test]
+fn recovery_observation_binds_all_permission_bits_and_refuses_leaf_symlink() {
+    let f = Fixture::new();
+    let store = f.store();
+    f.propose(&store);
+    let _ = store.apply(&f.snapshot, REV, TX, |kind, _, _| {
+        if kind == "prepared" {
+            Err(RpcError::new(ErrorCode::UnknownOutcome, "pause"))
+        } else {
+            Ok(())
+        }
+    });
+    let before = store.status().unwrap().observed_state_digest;
+    let mode = fs::metadata(f.original.join("a.txt"))
+        .unwrap()
+        .permissions()
+        .mode();
+    fs::set_permissions(
+        f.original.join("a.txt"),
+        fs::Permissions::from_mode(mode ^ 0o020),
+    )
+    .unwrap();
+    assert_ne!(before, store.status().unwrap().observed_state_digest);
+    fs::remove_file(f.original.join("a.txt")).unwrap();
+    symlink("/etc/passwd", f.original.join("a.txt")).unwrap();
+    assert!(store.status().is_err());
+    assert!(
+        store
+            .recover(TX, &before, "rollback", |_, _, _| Ok(()))
+            .is_err()
+    );
+    assert!(
+        fs::symlink_metadata(f.original.join("a.txt"))
+            .unwrap()
+            .file_type()
+            .is_symlink()
+    );
+    assert!(store.pending().unwrap().is_some());
+}
+
+#[test]
+fn cancelling_untouched_rollback_is_metadata_only_and_never_abandons_partial_apply() {
+    let f = Fixture::new();
+    let store = f.store();
+    f.propose(&store);
+    let _ = store.apply(&f.snapshot, REV, TX, |kind, _, _| {
+        if kind == "prepared" {
+            Err(RpcError::new(ErrorCode::UnknownOutcome, "pause"))
+        } else {
+            Ok(())
+        }
+    });
+    assert!(!store.cancel_prepared_rollback(TX).unwrap());
+    let status = store.status().unwrap();
+    store
+        .recover(TX, &status.observed_state_digest, "finalize", |_, _, _| {
+            Ok(())
+        })
+        .unwrap_err();
+    store
+        .recover(TX, &status.observed_state_digest, "rollback", |_, _, _| {
+            Ok(())
+        })
+        .unwrap();
+    // New group is needed after the aborted immutable transaction.
+    let next = "00000000-0000-4000-8000-000000000016";
+    store
+        .capture(
+            &f.snapshot,
+            next,
+            SESSION,
+            SESSION,
+            vec!["a.txt".into(), "b.txt".into(), "c.txt".into()],
+            vec![],
+        )
+        .unwrap();
+    store
+        .apply(
+            &f.snapshot,
+            next,
+            "00000000-0000-4000-8000-000000000017",
+            |_, _, _| Ok(()),
+        )
+        .unwrap();
+    let rollback = "00000000-0000-4000-8000-000000000018";
+    store.prepare_rollback(next, rollback).unwrap();
+    assert!(store.cancel_prepared_rollback(rollback).unwrap());
+    assert_eq!(store.state(next).unwrap(), "applied");
+    assert_eq!(store.status().unwrap().state, "idle");
+    assert_eq!(
+        fs::read_to_string(f.original.join("a.txt")).unwrap(),
+        "proposed a\n"
+    );
+    // A second cancellation does not imply it changed source or a transaction.
+    assert!(!store.cancel_prepared_rollback(rollback).unwrap());
+    assert!(store.prepare_rollback(next, TX).is_err());
+    assert!(store.pending().unwrap().is_none());
+    let resume = "00000000-0000-4000-8000-000000000019";
+    store.prepare_rollback(next, resume).unwrap();
+    assert!(
+        store
+            .recover(
+                resume,
+                &store.status().unwrap().observed_state_digest,
+                "rollback",
+                |kind, _, _| {
+                    if kind == "file_rolled_back" {
+                        Err(RpcError::new(ErrorCode::UnknownOutcome, "pause rollback"))
+                    } else {
+                        Ok(())
+                    }
+                }
+            )
+            .is_err()
+    );
+    assert!(!store.cancel_prepared_rollback(resume).unwrap());
+    assert_eq!(store.status().unwrap().state, "recovery_required");
+    store
+        .recover(
+            resume,
+            &store.status().unwrap().observed_state_digest,
+            "rollback",
+            |_, _, _| Ok(()),
+        )
+        .unwrap();
+    f.snapshot.verify_original_unchanged().unwrap();
+}
+
+#[test]
+fn verification_rejects_changed_scratch_and_cannot_reuse_previous_revision_pass() {
+    let f = Fixture::new();
+    let store = f.store();
+    PatchStore::edit_scratch(&f.snapshot, "a.txt", Some("first\n")).unwrap();
+    let first = store
+        .capture(
+            &f.snapshot,
+            REV,
+            PATCH,
+            SESSION,
+            vec!["a.txt".into()],
+            vec![TX.into()],
+        )
+        .unwrap();
+    let started = PatchStore::scratch_digest(&f.snapshot).unwrap();
+    PatchStore::edit_scratch(&f.snapshot, "a.txt", Some("test changed proposed bytes\n")).unwrap();
+    assert!(
+        store
+            .record_test(
+                &f.snapshot,
+                REV,
+                TX,
+                &started,
+                &"1".repeat(64),
+                TestOutcome {
+                    passed: true,
+                    exit_code: Some(0)
+                }
+            )
+            .is_err()
+    );
+    PatchStore::edit_scratch(&f.snapshot, "a.txt", Some("first\n")).unwrap();
+    assert!(
+        store
+            .record_test(
+                &f.snapshot,
+                REV,
+                TX,
+                &started,
+                &"1".repeat(64),
+                TestOutcome {
+                    passed: true,
+                    exit_code: Some(1)
+                }
+            )
+            .is_err()
+    );
+    store
+        .record_test(
+            &f.snapshot,
+            REV,
+            TX,
+            &started,
+            &"1".repeat(64),
+            TestOutcome {
+                passed: true,
+                exit_code: Some(0),
+            },
+        )
+        .unwrap();
+    store.require_tests(&first).unwrap();
+    PatchStore::edit_scratch(&f.snapshot, "a.txt", Some("second\n")).unwrap();
+    let second = store
+        .capture(
+            &f.snapshot,
+            "00000000-0000-4000-8000-000000000016",
+            PATCH,
+            SESSION,
+            vec!["a.txt".into()],
+            vec![TX.into()],
+        )
+        .unwrap();
+    assert!(store.require_tests(&second).is_err());
+    assert!(store.apply(&f.snapshot, REV, TX, |_, _, _| Ok(())).is_err());
+    f.snapshot.verify_original_unchanged().unwrap();
+}
+
+#[test]
+fn apply_and_rollback_preserve_exact_original_permissions_and_detect_mode_drift() {
+    let f = Fixture::new();
+    let store = f.store();
+    fs::set_permissions(f.original.join("a.txt"), fs::Permissions::from_mode(0o664)).unwrap();
+    PatchStore::edit_scratch(&f.snapshot, "a.txt", Some("change\n")).unwrap();
+    store
+        .capture(
+            &f.snapshot,
+            REV,
+            PATCH,
+            SESSION,
+            vec!["a.txt".into()],
+            vec![],
+        )
+        .unwrap();
+    fs::set_permissions(f.original.join("a.txt"), fs::Permissions::from_mode(0o644)).unwrap();
+    assert!(store.apply(&f.snapshot, REV, TX, |_, _, _| Ok(())).is_err());
+    assert!(store.pending().unwrap().is_none());
+    fs::set_permissions(f.original.join("a.txt"), fs::Permissions::from_mode(0o664)).unwrap();
+    store.apply(&f.snapshot, REV, TX, |_, _, _| Ok(())).unwrap();
+    assert_eq!(
+        fs::metadata(f.original.join("a.txt"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o7777,
+        0o664
+    );
+    let status = store
+        .prepare_rollback(REV, "00000000-0000-4000-8000-000000000016")
+        .unwrap();
+    store
+        .recover(
+            status.transaction_id.as_ref().unwrap(),
+            &status.observed_state_digest,
+            "rollback",
+            |_, _, _| Ok(()),
+        )
+        .unwrap();
+    assert_eq!(
+        fs::metadata(f.original.join("a.txt"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o7777,
+        0o664
+    );
+    f.snapshot.verify_original_unchanged().unwrap();
+}

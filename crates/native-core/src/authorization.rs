@@ -7,6 +7,11 @@ use sha2::{Digest, Sha256};
 
 use crate::protocol::{ErrorCode, RpcError};
 
+pub mod harness_launch;
+pub mod mcp;
+pub mod mcp_launch;
+pub mod patch;
+
 pub const SAFETY_PROTOCOL_VERSION: u64 = 2;
 const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
 const MAX_ACTION_BYTES: usize = 32 * 1024;
@@ -135,6 +140,29 @@ fn hex32(value: &str) -> bool {
     value.len() == 64 && value.bytes().all(lower_hex)
 }
 
+/// Constant-time equality for secret tokens: the running time does not depend on where the first
+/// mismatching byte is. Lengths are not secret (receipt tokens are always 64 hex chars).
+fn ct_eq(a: &[u8], b: &[u8]) -> bool {
+    if a.len() != b.len() {
+        return false;
+    }
+    a.iter().zip(b).fold(0_u8, |acc, (x, y)| acc | (x ^ y)) == 0
+}
+
+#[cfg(test)]
+mod ct_eq_tests {
+    use super::ct_eq;
+
+    #[test]
+    fn compares_whole_values() {
+        assert!(ct_eq(b"abcd", b"abcd"));
+        assert!(!ct_eq(b"abcd", b"abce"));
+        assert!(!ct_eq(b"abcd", b"xbcd"));
+        assert!(!ct_eq(b"abcd", b"abc"));
+        assert!(ct_eq(b"", b""));
+    }
+}
+
 fn uuid(value: &str) -> bool {
     value.len() == 36
         && value
@@ -179,6 +207,8 @@ impl fmt::Debug for ApprovalReceipt {
 struct Record {
     digest: String,
     state: ReceiptState,
+    tool_scope: Option<(String, String)>,
+    outcome: Option<mcp::McpOutcome>,
 }
 
 enum ReceiptState {
@@ -192,6 +222,7 @@ enum ReceiptState {
 pub struct Authorization {
     authority: Authority,
     records: HashMap<String, Record>,
+    tools: HashMap<(String, String), mcp::ToolPolicy>,
 }
 
 impl Authorization {
@@ -207,6 +238,7 @@ impl Authorization {
         Ok(Self {
             authority,
             records: HashMap::new(),
+            tools: HashMap::new(),
         })
     }
 
@@ -265,12 +297,31 @@ impl Authorization {
         now_ms: u64,
     ) -> Result<Option<ApprovalReceipt>, RpcError> {
         let digest = self.check(request, now_ms)?;
+        self.decide_record(
+            &request.id,
+            digest,
+            request.expires_at,
+            shown_digest,
+            decision,
+            None,
+        )
+    }
+
+    fn decide_record(
+        &mut self,
+        id: &str,
+        digest: String,
+        expires_at: u64,
+        shown_digest: &str,
+        decision: UserDecision,
+        tool_scope: Option<(String, String)>,
+    ) -> Result<Option<ApprovalReceipt>, RpcError> {
         if digest != shown_digest {
             return Err(denied(
                 "displayed approval digest does not match the action",
             ));
         }
-        if let Some(record) = self.records.get_mut(&request.id) {
+        if let Some(record) = self.records.get_mut(id) {
             if record.digest == digest
                 && decision == UserDecision::Deny
                 && matches!(record.state, ReceiptState::Approved(_))
@@ -300,14 +351,21 @@ impl Authorization {
                 let receipt = ApprovalReceipt {
                     token: token.clone(),
                     request_digest: digest.clone(),
-                    expires_at: request.expires_at,
+                    expires_at,
                     single_use: true,
                 };
                 (ReceiptState::Approved(token), Some(receipt))
             }
         };
-        self.records
-            .insert(request.id.clone(), Record { digest, state });
+        self.records.insert(
+            id.to_owned(),
+            Record {
+                digest,
+                state,
+                tool_scope,
+                outcome: None,
+            },
+        );
         Ok(receipt)
     }
 
@@ -319,10 +377,14 @@ impl Authorization {
         now_ms: u64,
     ) -> Result<(), RpcError> {
         let digest = self.check(request, now_ms)?;
+        self.consume_record(&request.id, &digest, token)
+    }
+
+    fn consume_record(&mut self, id: &str, digest: &str, token: &str) -> Result<(), RpcError> {
         if !hex32(token) {
             return Err(denied("invalid approval token"));
         }
-        let record = self.records.get_mut(&request.id).ok_or_else(|| {
+        let record = self.records.get_mut(id).ok_or_else(|| {
             RpcError::new(
                 ErrorCode::ApprovalRequired,
                 "no broker approval for this action",
@@ -332,7 +394,7 @@ impl Authorization {
             return Err(denied("action does not match the approved request"));
         }
         match &record.state {
-            ReceiptState::Approved(approved) if token == approved => {
+            ReceiptState::Approved(approved) if ct_eq(token.as_bytes(), approved.as_bytes()) => {
                 record.state = ReceiptState::Consumed;
                 Ok(())
             }

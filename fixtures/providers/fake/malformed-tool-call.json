@@ -1,0 +1,13 @@
+{
+  "description": "One truncated (malformed) tool call, one array-valued call, and one well-formed call. All are recorded only; none is executed.",
+  "modelId": "fake-script-tool-calls",
+  "displayName": "Fake script: tool calls",
+  "capabilities": { "streaming": "supported", "toolCalling": "supported" },
+  "steps": [
+    { "type": "text_delta", "text": "I will read the file." },
+    { "type": "tool_request", "id": "call_1", "name": "read_file", "argumentsJson": "{\"path\": \"src/a.ts\", ", "valid": false, "error": "unterminated JSON" },
+    { "type": "tool_request", "id": "call_2", "name": "read_file", "argumentsJson": "[\"src/a.ts\"]", "valid": true, "error": null },
+    { "type": "tool_request", "id": "call_3", "name": "read_file", "argumentsJson": "{\"path\": \"src/a.ts\"}", "valid": true, "error": null },
+    { "type": "finish", "reason": "tool_calls" }
+  ]
+}

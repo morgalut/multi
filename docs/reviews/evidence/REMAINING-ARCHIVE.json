@@ -1,0 +1,9 @@
+{
+  "archive": "/tmp/agentstudio-followup-candidate-6457875f9c5c.tar.gz",
+  "sha256": "293d9d4ec3fd07002b77d2f7737078ea0602ae648c8d309cb1e34a5eb4be7c40",
+  "entries": 592,
+  "sourceEntriesVerified": 459,
+  "providedCredentialExclusion": "pass",
+  "documentationIncluded": true,
+  "externalDescriptorNotInsideArchive": true
+}

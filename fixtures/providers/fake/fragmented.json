@@ -1,0 +1,17 @@
+{
+  "description": "Text split into small and uneven fragments (including an empty delta and a surrogate pair kept whole), then provider usage and a normal stop.",
+  "modelId": "fake-script-fragmented",
+  "displayName": "Fake script: fragmented stream",
+  "steps": [
+    { "type": "text_delta", "text": "Hel" },
+    { "type": "text_delta", "text": "" },
+    { "type": "text_delta", "text": "lo, w" },
+    { "type": "delay", "ms": 1 },
+    { "type": "text_delta", "text": "orld " },
+    { "type": "text_delta", "text": "😀" },
+    { "type": "text_delta", "text": "!" },
+    { "type": "usage", "inputTokens": 12, "outputTokens": null },
+    { "type": "usage", "inputTokens": null, "outputTokens": 5 },
+    { "type": "finish", "reason": "stop" }
+  ]
+}

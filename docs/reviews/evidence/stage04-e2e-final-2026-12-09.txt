@@ -1,0 +1,47 @@
+Actual selected lines from /tmp/agentstudio-stage04-e2e-final.log; runner exit 0.
+[e2e] ---- launch 1 ----
+  Agent Studio E2E — launch 1
+    ✔ activation smoke: runtime worker ready, trusted workspace, fresh PLAN · MANUAL session
+    ✔ every contributed command is registered
+    ✔ mode commands update the status bar and bump policyVersion; togglePolicy switches MANUAL/AUTO
+    ✔ the sidebar webview view resolves and rejects malformed webview messages (119ms)
+    ✔ chat.send from the webview streams fake output to finished (153ms)
+    ✔ a mode change during a run leaves the run pinned to its starting mode; cancel works (53ms)
+    ✔ output channel has one structured JSON line per event
+    ✔ restartRuntime restores the same session with the same events (no duplicates) (90ms)
+    ✔ keybindings: no VS Code default binding uses the ctrl+alt+a chord prefix
+  9 passing (715ms)
+[e2e] ---- launch 2 ----
+  Agent Studio E2E — launch 2 (same user-data-dir and workspace)
+    ✔ a second VS Code launch restores the session, mode/policy and events (160ms)
+  1 passing (242ms)
+[e2e] ---- launch 3 ----
+  Agent Studio E2E — launch 3 (Stage 02 isolated command, clean Git workspace)
+    ✔ PLAN mode refuses before any argv prompt or approval
+    ✔ approve: the exact argv runs in the sandbox snapshot and its output is surfaced (415ms)
+    ✔ approve: writes and deletes happen only in scratch; the original workspace is unchanged (1219ms)
+    ✔ deny: the approval is shown and recorded as denied; nothing runs (63ms)
+    ✔ dismiss: closing the modal records no decision and runs nothing (61ms)
+    ✔ refusal: untracked or modified workspace content is refused before any approval (516ms)
+    ✔ every result surfaced in this launch came from an approved, digest-matched decision
+  7 passing (2s)
+[e2e] ---- launch 4 ----
+  Agent Studio E2E — launch 4 (Stage 03 model gateway, loopback mock provider)
+    ✔ runtime negotiated protocol v3 and the model status bar item is shown
+    ✔ add an OpenAI-compatible loopback connection through the real command (scripted answers)
+    ✔ select the mock model: status bar shows model and billing; selection renders cost unknown and capability states
+    ✔ chat streams through the mock: text and usage arrive (cost unknown, never $0) (55ms)
+    ✔ switch back to the offline fake model (model switching) and chat again (153ms)
+    ✔ a plain-http remote URL is refused and nothing is created
+    ✔ the API key never appears in the output channel, prompts or notifications
+    ✔ credentials are handed to a restarted worker from SecretStorage (163ms)
+  8 passing (641ms)
+[e2e] ---- launch 5 ----
+  Agent Studio E2E — launch 5 (MCP manager, approvals and tool loop)
+    ✔ adds an MCP server and scoped secret without connecting
+    ✔ connects through the real broker and treats readOnlyHint as untrusted (141ms)
+    ✔ an approved model tool request reaches MCP exactly once (99ms)
+    ✔ dismissed approval denies dispatch and PLAN hides unknown tools (175ms)
+    ✔ logs and prompts contain no stored credentials; removal clears connection
+  5 passing (633ms)
+[e2e] all launches passed

@@ -1,0 +1,22 @@
+{
+  "name": "stream-400",
+  "op": "stream",
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"error\":{\"message\":\"max_tokens is too large\",\"type\":\"invalid_request_error\"}}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "PROVIDER_UNAVAILABLE",
+      "message": "HTTP 400: invalid_request_error: max_tokens is too large",
+      "retryable": false,
+      "retryAfterMs": null
+    }
+  ]
+}

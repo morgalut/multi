@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "query": "tokenExpirySeconds",
+      "expected": [
+        "src/auth.ts"
+      ]
+    },
+    {
+      "query": "credit transaction lost update",
+      "expected": [
+        "src/balance.ts"
+      ]
+    },
+    {
+      "query": "embedding model version cache",
+      "expected": [
+        "src/vector.ts"
+      ]
+    }
+  ]
+}

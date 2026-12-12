@@ -9,6 +9,7 @@ describe("webview -> extension messages", () => {
     [{ type: "setMode", mode: "ORCHESTRATOR" }],
     [{ type: "togglePolicy" }],
     [{ type: "restartRuntime" }],
+    [{ type: "resumeHistory" }],
     [{ type: "showLogs" }],
   ])("accepts %j", (msg) => {
     expect(WebviewToExtension.safeParse(msg).success).toBe(true);
@@ -17,6 +18,7 @@ describe("webview -> extension messages", () => {
   it.each([
     ["unknown type", { type: "runShell", argv: ["rm", "-rf", "/"] }],
     ["extra field", { type: "send", text: "x", cwd: "/" }],
+    ["history resume cannot carry action authority", { type: "resumeHistory", approve: true }],
     ["empty text", { type: "send", text: "   " }],
     ["oversize text", { type: "send", text: "x".repeat(MAX_CHAT_TEXT + 1) }],
     ["invalid mode", { type: "setMode", mode: "ROOT" }],
@@ -34,12 +36,14 @@ describe("extension -> webview state", () => {
   const base: ViewState = {
     runtime: { status: "ready" },
     modelLabel: "Fake model (offline)",
+    model: null,
     session: { id: "s", mode: "CODE", policy: "AUTO", policyVersion: 2, status: "running" },
     transcript: [
       { kind: "user", key: "u-1", text: "<img src=x onerror=alert(1)>" },
       { kind: "assistant", key: "a-1", mode: "PLAN", policyVersion: 1, text: "", state: "streaming" },
       { kind: "notice", key: "n-3", text: "Mode PLAN → CODE (policy v2)" },
     ],
+    historyWindowed: false,
     activeRun: { runId: "r", mode: "PLAN", policyVersion: 1 },
   };
 

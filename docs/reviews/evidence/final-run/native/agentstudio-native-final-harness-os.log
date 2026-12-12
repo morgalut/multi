@@ -1,0 +1,10 @@
+   Compiling agentstudio-native-core v0.1.0 (/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/crates/native-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/harness_profile_security.rs (target/debug/build/agentstudio-native-core/915185b85c241ec0/out/harness_profile_security-915185b85c241ec0)
+
+running 2 tests
+test actual_harness_profile_excludes_original_tools_credentials_writes_and_host_network ... ok
+test actual_harness_relay_crosses_only_pinned_uds_from_isolated_loopback ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.31s
+

@@ -171,9 +171,26 @@ describe("worker process over fd 3", () => {
     expect(deltas).toBe(`[fake PLAN] ${text}`);
   }, 120_000);
 
+  it("negotiates v10 disabled harness inspection without permitting launch or account access", async () => {
+    const p = spawnWorker(["--db", tmp.db]); p.client.hello([10]); expect(await p.client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version: 10 });
+    const session = await call<Session>(p, "session.create", { workspaceId: "harness-isolated", mode: "REVIEWER", policy: "AUTO" });
+    const list = await call<{ items: { productionEnabled: boolean }[] }>(p, "harness.list", { sessionId: session.id }); expect(list.items).toHaveLength(3); expect(list.items.every(v => !v.productionEnabled)).toBe(true);
+    await call(p, "harness.inspect", { sessionId: session.id, kind: "codex_app_server" });
+    await expect(call(p, "harness.launch", { sessionId: session.id, kind: "codex_app_server" })).rejects.toThrow(/INVALID_MESSAGE/);
+    const events = await call<Event[]>(p, "events.replay", { sessionId: session.id, afterSeq: 0, limit: 100 }); expect(events.at(-1)?.payload).toMatchObject({ kind: "harness.compatibility_checked", productionEnabled: false }); expect(events.some(e => e.payload.kind === "model.stream_started")).toBe(false);
+  });
+  it("negotiates v9 context and refuses source capture without native isolation", async () => {
+    const p = spawnWorker(["--db", tmp.db]); p.client.hello([9]);
+    expect(await p.client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version: 9 });
+    const session = await call<Session>(p, "session.create", { workspaceId: "context-no-native", mode: "PLAN", policy: "MANUAL" });
+    const model = await call<{ modelDigest: string }>(p, "context.model", { sessionId: session.id });
+    await expect(call(p, "context.prepare", { sessionId: session.id, expectedModelDigest: model.modelDigest, scope: ["src/a.ts"] })).rejects.toThrow(/UNSUPPORTED_ISOLATION/);
+    const events = await call<Event[]>(p, "events.replay", { sessionId: session.id, afterSeq: 0, limit: 100 });
+    expect(events.at(-1)?.payload).toMatchObject({ kind: "context.refused", operation: "context.prepare", code: "UNSUPPORTED_ISOLATION" });
+  });
   it("rejects an incompatible version with hello_reject and exit 3", async () => {
     const p = spawnWorker(["--db", tmp.db]);
-    p.client.hello([9]);
+    p.client.hello([999]);
     await p.client.wait((m) => m["type"] === "hello_reject");
     expect(await p.exit).toBe(3);
   });

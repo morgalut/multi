@@ -1,0 +1,36 @@
+{
+  "name": "list",
+  "op": "list",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"data\":[{\"id\":\"vendor/model-a\",\"canonical_slug\":\"vendor/model-a-2026\",\"name\":\"Vendor: Model A\",\"created\":1,\"context_length\":128000,\"top_provider\":{\"max_completion_tokens\":16384,\"is_moderated\":false},\"supported_parameters\":[\"max_tokens\",\"tools\",\"tool_choice\"],\"pricing\":{\"prompt\":\"0.000001\",\"completion\":\"0.000002\"}},{\"id\":\"vendor/model-b:free\",\"canonical_slug\":\"vendor/model-b\",\"name\":\"Vendor: Model B (free)\",\"created\":1,\"context_length\":8192,\"top_provider\":{\"max_completion_tokens\":null,\"is_moderated\":true},\"supported_parameters\":[\"max_tokens\"],\"pricing\":{\"prompt\":\"0\",\"completion\":\"0\"}},{\"id\":\"vendor/model-c\",\"name\":\"Vendor: Model C\",\"context_length\":null,\"top_provider\":{},\"supported_parameters\":\"tools\"}]}"
+    ]
+  },
+  "expectModels": [
+    {
+      "modelId": "vendor/model-a",
+      "displayName": "Vendor: Model A",
+      "capabilities": {
+        "toolCalling": "supported",
+        "contextTokens": 128000,
+        "maxOutputTokens": 16384
+      }
+    },
+    {
+      "modelId": "vendor/model-b:free",
+      "displayName": "Vendor: Model B (free)",
+      "capabilities": {
+        "contextTokens": 8192
+      }
+    },
+    {
+      "modelId": "vendor/model-c",
+      "displayName": "Vendor: Model C",
+      "capabilities": {}
+    }
+  ]
+}

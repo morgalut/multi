@@ -1,0 +1,25 @@
+{
+  "name": "list",
+  "op": "list",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"models\":[{\"name\":\"llama3.2:latest\",\"model\":\"llama3.2:latest\",\"modified_at\":\"2026-01-01T00:00:00Z\",\"size\":1,\"digest\":\"abc\",\"details\":{\"family\":\"llama\",\"parameter_size\":\"3.2B\",\"quantization_level\":\"Q4_K_M\"}},{\"name\":\"qwen3:8b\",\"model\":\"qwen3:8b\",\"details\":{}}]}"
+    ]
+  },
+  "expectModels": [
+    {
+      "modelId": "llama3.2:latest",
+      "displayName": "llama3.2:latest",
+      "capabilities": {}
+    },
+    {
+      "modelId": "qwen3:8b",
+      "displayName": "qwen3:8b",
+      "capabilities": {}
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "stream-auth",
+  "op": "stream",
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"error\":{\"code\":400,\"message\":\"API key not valid. Please pass a valid API key.\",\"status\":\"INVALID_ARGUMENT\",\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"API_KEY_INVALID\",\"domain\":\"googleapis.com\"}]}}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "CREDENTIAL_MISSING",
+      "message": "HTTP 400: INVALID_ARGUMENT: API key not valid. Please pass a valid API key.",
+      "retryable": false,
+      "retryAfterMs": null
+    }
+  ]
+}

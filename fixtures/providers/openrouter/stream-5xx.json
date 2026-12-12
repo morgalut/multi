@@ -1,0 +1,22 @@
+{
+  "name": "stream-5xx",
+  "op": "stream",
+  "response": {
+    "status": 502,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"error\":{\"code\":502,\"message\":\"Provider returned error\"}}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "PROVIDER_UNAVAILABLE",
+      "message": "HTTP 502: Provider returned error",
+      "retryable": true,
+      "retryAfterMs": null
+    }
+  ]
+}

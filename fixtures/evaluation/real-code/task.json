@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "id": "real-code-boundaries-001",
+  "instruction": "Fix both pure TypeScript functions. clampQuantity must clamp finite numeric input to the inclusive range 0 through 10, preserving fractional values within range. shippingFee must return 0 when total is at least 50, otherwise 5. Preserve exported function names and parameter names. Each source file must contain only its one exported function with a single return expression; permitted expressions are number literals, parameter references, arithmetic/comparison/boolean/ternary expressions and Math.min/Math.max calls. Return only JSON matching the required proposal schema, no markdown. Do not run tools or apply original source.",
+  "files": ["quantity.ts", "shipping.ts"]
+}

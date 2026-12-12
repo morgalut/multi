@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { PROTOCOL_NAME } from "@agent-studio/contracts";
-import { HandshakeError, performHandshake } from "../../src/handshake.js";
+import { PassThrough } from "node:stream";
+import { FakeModel, RuntimeService, SqliteUnitOfWork, createWorker, randomIds, systemClock } from "@agent-studio/runtime";
+import { DEFAULT_OFFERED_VERSIONS, HandshakeError, offeredVersions, performHandshake } from "../../src/handshake.js";
+import { FrameTransport } from "../../src/transport.js";
 import { RpcClient } from "../../src/rpc-client.js";
 import { describeWorkerExit, WORKER_EXIT_MESSAGES } from "../../src/worker-launcher.js";
 import { FakeTransport, inProcessRuntime, tempDir, type InProcessRuntime, type TempDir } from "./helpers.js";
@@ -9,13 +12,39 @@ const peer = { name: "test-ext", build: "0" };
 const ack = (version: number) => ({ type: "hello_ack", protocol: PROTOCOL_NAME, version, peer: { name: "rt", build: "1" } });
 
 describe("initiator handshake", () => {
-  it("offers safety v2 and accepts v1 when the worker does not offer v2", async () => {
+  it("offers v10 first and accepts v1 when the worker only supports v1", async () => {
     const t = new FakeTransport();
     const p = performHandshake(t, { peer });
-    expect(t.sent).toEqual([{ type: "hello", protocol: PROTOCOL_NAME, versions: [2, 1], peer }]);
+    expect(t.sent).toEqual([{ type: "hello", protocol: PROTOCOL_NAME, versions: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], peer }]);
     t.deliver(ack(1));
     await expect(p).resolves.toMatchObject({ type: "hello_ack", version: 1 });
     expect(t.closed).toBe(false);
+  });
+
+  it("offers v10 first while preserving older native and non-native version choices", () => {
+    expect(DEFAULT_OFFERED_VERSIONS).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    expect(offeredVersions(true)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2]);
+    expect(offeredVersions(false)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 1]);
+  });
+
+  it.each([
+    [[3, 2], 3],
+    [[3, 2], 2],
+    [[3, 1], 3],
+    [[3, 1], 1],
+  ])("Stage 03: offering %j accepts an ack of v%i", async (versions, acked) => {
+    const t = new FakeTransport();
+    const p = performHandshake(t, { peer, versions });
+    t.deliver(ack(acked));
+    await expect(p).resolves.toMatchObject({ version: acked });
+  });
+
+  it("Stage 03: a worker acking v2 when only [3, 1] was offered (no native safety) is refused and closed", async () => {
+    const t = new FakeTransport();
+    const p = performHandshake(t, { peer, versions: offeredVersions(false) });
+    t.deliver(ack(2));
+    await expect(p).rejects.toMatchObject({ failure: { kind: "unoffered_version", version: 2 } });
+    expect(t.closed).toBe(true);
   });
 
   it("rejects an acked version that was not offered and closes", async () => {
@@ -94,7 +123,8 @@ describe("against the real runtime protocol server (in-process)", () => {
     tmp = tempDir();
     rt = inProcessRuntime(tmp.db);
     const a = await performHandshake(rt.transport, { peer });
-    expect(a.version).toBe(2);
+    // The newest version both sides support: 2 before the Stage 03 runtime merges, 3 after.
+    expect(a.version).toBe(10);
     const rpc = new RpcClient(rt.transport, { protocolVersion: a.version });
     const s = await rpc.request("session.create", { workspaceId: "ws", mode: "PLAN", policy: "MANUAL" });
     expect(s.policyVersion).toBe(0);
@@ -105,10 +135,39 @@ describe("against the real runtime protocol server (in-process)", () => {
     expect(rt.transport.closed).toBe(false);
   });
 
+  it("Stage 03: an older (v1/v2-only) real worker negotiates v2; model methods are refused locally, nothing is sent", async () => {
+    tmp = tempDir();
+    const uow = SqliteUnitOfWork.open(tmp.db, { clock: systemClock, ids: randomIds });
+    const service = new RuntimeService({ uow, clock: systemClock, ids: randomIds, model: new FakeModel({ delayMs: 1 }) });
+    const toWorker = new PassThrough();
+    const toClient = new PassThrough();
+    const worker = createWorker({ input: toWorker, output: toClient, service, supportedVersions: [2, 1] });
+    const transport = new FrameTransport(toClient, toWorker);
+    const written: unknown[] = [];
+    toWorker.on("data", (c: Buffer) => written.push(c.length));
+    try {
+      const a = await performHandshake(transport, { peer, versions: offeredVersions(true) });
+      expect(a.version).toBe(2);
+      const rpc = new RpcClient(transport, { protocolVersion: a.version });
+      const before = written.length;
+      await expect(rpc.request("models.connections.list", {})).rejects.toMatchObject({ code: "VERSION_MISMATCH" });
+      await expect(rpc.request("session.getModel", { sessionId: "00000000-0000-4000-8000-000000000001" })).rejects.toMatchObject({ code: "VERSION_MISMATCH" });
+      expect(written.length).toBe(before);
+      // v1/v2 behaviour is unchanged.
+      const s = await rpc.request("session.create", { workspaceId: "ws", mode: "PLAN", policy: "MANUAL" });
+      expect(s.mode).toBe("PLAN");
+    } finally {
+      worker.close(0);
+      await worker.exited;
+      await service.dispose();
+      uow.close();
+    }
+  });
+
   it("a hello offering only unsupported versions is rejected by the runtime (version mismatch)", async () => {
     tmp = tempDir();
     rt = inProcessRuntime(tmp.db);
-    await expect(performHandshake(rt.transport, { peer, versions: [7] })).rejects.toMatchObject({ failure: { kind: "rejected" } });
+    await expect(performHandshake(rt.transport, { peer, versions: [999] })).rejects.toMatchObject({ failure: { kind: "rejected" } });
     expect(await rt.worker.exited).toBe(3);
   });
 });
