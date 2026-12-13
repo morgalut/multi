@@ -40,6 +40,7 @@ describe("webview -> extension messages", () => {
 
 describe("extension -> webview state", () => {
   const base: ViewState = {
+    activity: [],
     runtime: { status: "ready" },
     modelLabel: "Fake model (offline)",
     model: null,

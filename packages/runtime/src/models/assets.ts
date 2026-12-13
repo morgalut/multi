@@ -100,7 +100,7 @@ export class ModelAssetManager {
         if (this.state?.phase === 'prepared')
             this.audit('superseded');
         this.prepared = prepared;
-        this.state = { id: randomUUID(), sessionId: request.sessionId, connectionId: request.connectionId, model: request.model, operation: request.operation, requestHash, phase: 'prepared', message: 'Waiting for explicit approval.', fileBytes: file?.bytes ?? null, expiresAt: Date.now() + TTL, error: null };
+        this.state = { id: randomUUID(), sessionId: request.sessionId, connectionId: request.connectionId, model: request.model, operation: request.operation, requestHash, phase: 'prepared', message: `Prepared ${request.operation} for ${request.model} on ${url.href}. Waiting for explicit approval.`, fileBytes: file?.bytes ?? null, expiresAt: Date.now() + TTL, error: null };
         this.audit('prepared');
         return { ...this.state };
     }

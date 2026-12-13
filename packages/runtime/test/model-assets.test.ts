@@ -28,6 +28,10 @@ async function terminal(f: ReturnType<typeof fixture>, id: string) { for (let i 
     await new Promise(r => setTimeout(r, 2));
 } throw Error('fixture deadline'); }
 describe('explicit model asset approval', () => {
+    it('returns the exact prepared endpoint for the human confirmation',async()=>{
+        const f=fixture();f.change();const p=f.m.prepare({sessionId:sid,connectionId:cid,operation:'pull',model:'example'});
+        expect(p.message).toContain('http://127.0.0.1:9999');expect(p.message).not.toContain('11434');await f.m.close();
+    });
     it('keeps failed terminal evidence unknown without an unhandled background rejection', async () => {
         const f=fixture();
         const ports=(f.m as unknown as {ports:{audit:(session:string,message:string)=>void}}).ports;

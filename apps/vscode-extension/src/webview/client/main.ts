@@ -3,6 +3,7 @@
  * user text is never interpreted as HTML. Messages from the extension are validated before rendering.
  */
 import { z } from "zod";
+import { createActivityView } from "./activity-view.js";
 import type { Mode } from "@agent-studio/contracts";
 import { ExtensionToWebview, HISTORY_REPLAY_RECOVERY_MESSAGE, isRunPinnedToOlderPolicy, MAX_CHAT_TEXT, assistantMeta, modelLine, toolRequestLines, type TranscriptEntry, type ViewState, type WebviewToExtension } from "../messages.js";
 
@@ -83,8 +84,9 @@ const cancelButton = el("button", undefined, "Cancel");
 cancelButton.type = "button";
 const actions = el("div", "bar");
 actions.append(sendButton, cancelButton);
+const activity = createActivityView(post);
 
-app.append(chatBar, modeBar, policyBar, model, banner, historyNotice, transcript, input, actions);
+app.append(chatBar, modeBar, policyBar, model, banner, historyNotice, transcript, activity.node, input, actions);
 
 function send(): void {
   const text = input.value.trim();
@@ -203,6 +205,7 @@ function render(state: ViewState): void {
   }
 
   renderTranscript(state.transcript);
+  activity.render(state);
   historyNotice.hidden = !state.historyWindowed;
   sendButton.disabled = !ready || state.activeRun !== null || state.model===null;
   input.disabled = !ready || state.model===null;

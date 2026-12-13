@@ -1,0 +1,27 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+ ❯ test/unit/activity.test.ts (8 tests | 1 failed) 14ms
+   ❯ readable bounded activity projection (8)
+     × marks an unanswered approved tool unconfirmed when its parent run ends, without inventing success or denial 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/activity.test.ts > readable bounded activity projection > marks an unanswered approved tool unconfirmed when its parent run ends, without inventing success or denial
+TypeError: updateActivity is not a function
+ ❯ test/unit/activity.test.ts:14:16
+     12|     const ended=event(2,{kind:"model.stream_cancelled",runId:rid});
+     13|     const pending=buildActivity([approved]);expect(pending[0]?.status)…
+     14|     const rows=updateActivity(pending,ended);expect(pending[0]?.status…
+       |                ^
+     15|     expect(rows.find(row=>row.id.startsWith("tool:"))).toMatchObject({…
+     16|     expect(buildActivity([approved,ended])).toEqual(rows);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  23:19:27
+   Duration  271ms (import 54%, transform 33%, tests 10%, worker 2%)
+

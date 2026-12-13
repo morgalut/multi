@@ -274,10 +274,10 @@ function errorText(e: unknown): string {
  * Add a connection: kind → label → base URL → allowlist confirmation → billing → data policy → pricing →
  * API key. Then upsert, provide the credential and probe. Returns undefined when the user cancels at any step.
  */
-export async function addModelConnection(deps: ModelFlowDeps): Promise<AddConnectionResult | undefined> {
+export async function addModelConnection(deps: ModelFlowDeps, selectedKind?: UserProviderKind): Promise<AddConnectionResult | undefined> {
   const { ui } = deps;
   const title = "Add model connection";
-  const spec = await ui.pick(PROVIDERS.map((p) => ({ label: p.name, description: p.defaultBaseUrl, detail: p.docs, value: p })), { title, placeHolder: "Provider kind" });
+  const spec = selectedKind === undefined ? await ui.pick(PROVIDERS.map((p) => ({ label: p.name, description: p.defaultBaseUrl, detail: p.docs, value: p })), { title, placeHolder: "Provider kind" }) : PROVIDERS.find(p=>p.kind===selectedKind);
   if (!spec) return undefined;
 
   const label = await ui.input({

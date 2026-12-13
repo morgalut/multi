@@ -183,6 +183,10 @@ export function registerPhase4(): void {
       assert.ok(entry && entry.kind === "assistant");
       assert.equal(entry.text, CHUNKS.join(""));
       assert.ok(mock.requests.some((r) => r.method === "POST" && r.path.endsWith("/chat/completions") && r.authorized), "inference reached the mock with the key");
+      const activity=api.viewState().activity;
+      assert.ok(activity.some(row=>row.runId===runId&&row.status==='success'&&row.title==='Response completed'));
+      assert.ok(activity.some(row=>row.runId===runId&&row.title==='Provider usage'));
+      assert.ok(!JSON.stringify(activity).includes(SENTINEL),'activity contains no credential');
     });
 
     test("switch back to the offline fake model (model switching) and chat again", async () => {
@@ -246,6 +250,23 @@ export function registerPhase4(): void {
       assert.equal(api.modelUiRemaining(),0);assert.equal(api.binding()?.modelId,'example:small');assert.equal(mock.requests.filter(r=>r.path.endsWith('/api/pull')).length,before+1);
       const path=join(process.env['AS_E2E_WORKSPACE']!,'fixture.gguf');writeFileSync(path,Buffer.from('GGUF-test-fixture-not-real-weights'));
       try{api.scriptModelUi(['Import local GGUF path','E2E local Ollama','imported:local',path,'Approve','imported:local']);await vscode.commands.executeCommand('agentStudio.modelSettings');assert.equal(api.modelUiRemaining(),0);assert.equal(api.binding()?.modelId,'imported:local');assert.ok(mock.requests.some(r=>r.path.includes('/api/blobs/sha256:')));assert.ok(api.events().some(e=>e.payload.kind==='log'&&e.payload.message.includes('Model asset')&&e.payload.message.includes('succeeded')));}finally{rmSync(path,{force:true});}
+    });
+    test('local-model dropdown installs only the approved catalog choice and activates it',async()=>{
+      const before=mock.requests.filter(r=>r.path.endsWith('/api/pull')).length;
+      api.scriptModelUi(['Browse local models','E2E local Ollama','Download qwen2.5-coder:1.5b','Deny']);
+      await api.postWebviewMessage({type:'openModelSettings'});
+      assert.equal(mock.requests.filter(r=>r.path.endsWith('/api/pull')).length,before);
+      api.scriptModelUi(['Browse local models','E2E local Ollama','Download qwen2.5-coder:1.5b','Approve','qwen2.5-coder:1.5b']);
+      await api.postWebviewMessage({type:'openModelSettings'});
+      assert.equal(api.modelUiRemaining(),0);assert.equal(api.binding()?.modelId,'qwen2.5-coder:1.5b');
+      assert.equal(mock.requests.filter(r=>r.path.endsWith('/api/pull')).length,before+1);
+      api.scriptModelUi(['Browse local models','E2E local Ollama','Use imported:local']);
+      await api.postWebviewMessage({type:'openModelSettings'});assert.equal(api.binding()?.modelId,'imported:local');
+    });
+    test('account availability stays visible without starting sign-in or replacing the model',async()=>{
+      const before=api.binding();api.scriptModelUi(['Accounts & sign-in','ChatGPT / Codex','Keep current connection']);
+      await api.postWebviewMessage({type:'openModelSettings'});assert.deepEqual(api.binding(),before);
+      assert.ok(api.viewState().activity.some(row=>row.category==='settings'&&row.title==='Account integration unavailable'));
     });
     test('chat New session starts a fresh conversation and Change model selects its real provider',async()=>{
       const previous=api.session();assert.ok(previous);

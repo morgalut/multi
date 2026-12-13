@@ -1,0 +1,9 @@
+{
+  "providedKeyExactMatches": 0,
+  "newProviderKeyPatterns": 0,
+  "baselineRedactionFixtures": [
+    "apps/vscode-extension/test/unit/credentials.test.ts"
+  ],
+  "privateEnvironmentCopied": false,
+  "buildOutputsCopied": false
+}

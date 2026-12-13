@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+ ❯ test/unit/model-settings.test.ts (7 tests | 1 failed) 11ms
+   ❯ gear model settings (7)
+     × keeps remote Ollama setup on model selection rather than entering the local download catalog 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/model-settings.test.ts > gear model settings > keeps remote Ollama setup on model selection rather than entering the local download catalog
+Error: Local catalog requires a local-only Ollama connection.
+ ❯ browseLocalModels src/model-settings.ts:195:87
+    193|
+    194| async function browseLocalModels(deps: ModelSettingsDeps, connection: …
+    195|     if (connection.kind !== 'ollama' || connection.dataPolicy !== 'loc…
+       |                                                                                       ^
+    196|     const models = knownModels ?? await deps.rpc.request('models.probe…
+    197|     deps.assertCurrent();
+ ❯ openModelSettings src/model-settings.ts:50:19
+ ❯ test/unit/model-settings.test.ts:33:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  23:13:15
+   Duration  278ms (import 55%, transform 35%, tests 7%, worker 2%)
+

@@ -156,6 +156,20 @@ button.primary, button[aria-pressed="true"] { color: var(--vscode-button-foregro
 button.primary:hover, button[aria-pressed="true"]:hover { background: var(--vscode-button-hoverBackground); }
 button:disabled { opacity: 0.5; cursor: default; }
 button:focus-visible, textarea:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
+.activity { margin: 10px 0; border: 1px solid var(--vscode-panel-border); border-radius: 4px; padding: 6px; }
+.activity > summary { cursor: pointer; font-weight: 600; }
+.activity-status { margin-top: 6px; color: var(--vscode-descriptionForeground); }
+.activity-list { max-height: 260px; overflow: auto; }
+.activity-card { border-left: 2px solid var(--vscode-panel-border); padding: 4px 6px; margin: 4px 0; }
+.activity-card > summary { cursor: pointer; overflow-wrap: anywhere; }
+.activity-badge { font-size: .85em; margin-right: 6px; color: var(--vscode-descriptionForeground); }
+.activity-card.error { border-color: var(--vscode-errorForeground); }
+.activity-card.error .activity-badge { color: var(--vscode-errorForeground); }
+.activity-card.warning, .activity-card.waiting { border-color: var(--vscode-editorWarning-foreground); }
+.activity-card.success { border-color: var(--vscode-testing-iconPassed); }
+.activity-card time { color: var(--vscode-descriptionForeground); font-size: .85em; margin-left: 8px; }
+.activity-detail { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; }
+.activity input { flex: 1; min-width: 90px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); padding: 3px; }
 .model { color: var(--vscode-descriptionForeground); margin: 2px 0 6px; }
 .banner { padding: 6px; margin: 6px 0; border-left: 3px solid var(--vscode-inputValidation-warningBorder); background: var(--vscode-inputValidation-warningBackground); }
 .banner.error { border-left-color: var(--vscode-inputValidation-errorBorder); background: var(--vscode-inputValidation-errorBackground); }

@@ -1,4 +1,5 @@
 import { contextNotice } from "./context/format.js";
+import { updateActivity } from "./activity.js";
 /**
  * Session controller (pure: no vscode import). Owns the extension's view of ONE session:
  * resume-or-create on start, full event replay (paged by last seq), live event.appended notifications
@@ -7,7 +8,7 @@ import { contextNotice } from "./context/format.js";
  */
 import type { Event, ExecutionPolicy, Mode, ModelBinding, ModelParams, ModelRef, ModelResult, ModelRuntimeMethod, RuntimeMethod, RuntimeParams, RuntimeResult, Session } from "@agent-studio/contracts";
 import { RpcRequestError, type RuntimeNotification } from "./rpc-client.js";
-import type { TranscriptEntry, ViewState } from "./webview/messages.js";
+import type { ActivityItem, TranscriptEntry, ViewState } from "./webview/messages.js";
 import {setTimeout as yieldReplay} from "node:timers/promises";
 import {performance} from "node:perf_hooks";
 
@@ -36,6 +37,8 @@ export const DEFAULT_POLICY: ExecutionPolicy = "MANUAL";
 export type EventSource = "replay" | "live";
 
 export interface SessionControllerOptions {
+  /** Registered-secret redaction for metadata before any display truncation. */
+  readonly redact?: (text: string) => string;
   /** May lower fixed production limits for constrained callers/tests; never raises them. */
   readonly replayBudget?:{readonly maxPages?:number;readonly maxBytes?:number;readonly timeoutMs?:number;readonly batchPages?:number};
   readonly log?: (level: "debug" | "info" | "warn" | "error", message: string) => void;
@@ -196,6 +199,8 @@ export class SessionController {
   private appliedBytes = 0;
   /** Private display projection only: coalescing never modifies durable/raw evidence. */
   private readonly displayEvents: Event[] = [];
+  /** Bounded, redacted metadata cache derived only from committed events; no writer or raw tool content. */
+  private activityItems: ActivityItem[] = [];
   private displayChars = 0;
   private displayWindowed = false;
   private readonly activeRuns = new Map<string, ActiveRun>();
@@ -349,6 +354,7 @@ export class SessionController {
       model: base.model,
       session: s ? { id: s.id, mode: s.mode, policy: s.policy, policyVersion: s.policyVersion, status: s.status } : null,
       transcript: [...buildTranscript(this.displayEvents),...(this.replayIncomplete&&!this.disposed?[{kind:"notice" as const,key:"history-replay-pending",text:"Saved history replay is incomplete. Session actions are blocked until replay resumes and catches up."}]:[])],
+      activity: this.activityItems.map(row=>({...row})),
       historyWindowed: this.firstRetainedSeq > 1 || this.displayWindowed,
       activeRun: this.activeRun,
     };
@@ -358,7 +364,7 @@ export class SessionController {
     this.disposed = true;
     this.unsubscribe();
     this.changeListeners.clear();
-    this.applied.length = 0; this.appliedSizes.length = 0; this.displayEvents.length = 0;
+    this.applied.length = 0; this.appliedSizes.length = 0; this.displayEvents.length = 0; this.activityItems.length = 0;
     this.activeRuns.clear(); this.appliedBytes = 0; this.displayChars = 0;
   }
 
@@ -407,7 +413,7 @@ export class SessionController {
     this.current = session;
     this.applied.length = 0;
     this.appliedSizes.length = 0; this.appliedBytes = 0;
-    this.displayEvents.length = 0; this.displayChars = 0; this.displayWindowed = false;
+    this.displayEvents.length = 0; this.activityItems.length = 0; this.displayChars = 0; this.displayWindowed = false;
     this.activeRuns.clear();
     this.firstRetainedSeq = 1;
     this.lastSeq = 0;
@@ -476,6 +482,7 @@ export class SessionController {
     if (event.payload.kind === "model.stream_started") this.activeRuns.set(event.payload.runId, { runId: event.payload.runId, mode: event.payload.mode, policyVersion: event.payload.policyVersion });
     else if (event.payload.kind === "model.stream_finished" || event.payload.kind === "model.stream_cancelled" || event.payload.kind === "model.stream_failed") this.activeRuns.delete(event.payload.runId);
     this.projectForDisplay(event);
+    this.activityItems = updateActivity(this.activityItems, event, this.opts.redact);
     if (event.payload.kind === "session.model_changed") { this.bindingReadGeneration++; this.bound = event.payload.to; }
     this.opts.onEvent?.(event, source);
     this.emitChange();

@@ -70,6 +70,7 @@ describe("transcript: Stage 03 model events", () => {
 
   it("the resulting state message validates (webview accepts it) and rejects smuggled fields", () => {
     const state: ViewState = {
+      activity: [],
       runtime: { status: "ready" }, modelLabel: "llama3 (Ollama)",
       model: { label: "llama3 (Ollama)", providerKind: "ollama", billing: "local", dataPolicy: "local_only", fallback: null },
       session: { id: SID, mode: "PLAN", policy: "MANUAL", policyVersion: 0, status: "active" }, transcript: t, historyWindowed: false, activeRun: null,

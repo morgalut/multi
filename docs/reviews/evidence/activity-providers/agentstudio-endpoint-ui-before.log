@@ -1,0 +1,26 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+ ❯ test/unit/model-settings.test.ts (6 tests | 1 failed) 12ms
+   ❯ gear model settings (6)
+     × shows the runtime-pinned endpoint rather than a potentially stale picker URL 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/model-settings.test.ts > gear model settings > shows the runtime-pinned endpoint rather than a potentially stale picker URL
+AssertionError: expected 'Ask http://127.0.0.1:11434 to downloa…' to contain 'http://127.0.0.1:9999'
+
+Expected: "http://127.0.0.1:9999"
+Received: "Ask http://127.0.0.1:11434 to download model weights from its registry using the server’s network policy. Ollama stores model files on disk and may replace this model name. Downloads may use many GiB of disk and bandwidth. The operation has a 20 minute deadline. No source edits or model inference. Cancellation may leave cached files. Request aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa."
+
+ ❯ test/unit/model-settings.test.ts:28:22
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  23:08:05
+   Duration  270ms (import 58%, transform 31%, tests 9%, worker 3%)
+

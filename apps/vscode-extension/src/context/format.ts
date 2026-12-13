@@ -1,7 +1,8 @@
 import type { EventPayload } from "@agent-studio/contracts";
 /** Plain text metadata only. Source, query and required-body text never enter the activity log. */
-export function contextNotice(p: EventPayload): string | undefined {
-  const text = formatContextNotice(p);
+export function contextNotice(p: EventPayload, redact: (text:string)=>string = text=>text): string | undefined {
+  const raw = formatContextNotice(p);
+  const text = raw === undefined ? undefined : redact(raw);
   return text && text.length > 4000 ? text.slice(0, 3850) + "\nSummary shortened; full metadata remains in the durable context event." : text;
 }
 function formatContextNotice(p: EventPayload): string | undefined {

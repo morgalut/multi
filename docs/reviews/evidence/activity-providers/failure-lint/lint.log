@@ -1,0 +1,12 @@
+$ eslint .
+
+/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/src/activity.ts
+  19:9   error  The value assigned to 'title' is not used in subsequent statements   no-useless-assignment
+  19:21  error  The value assigned to 'detail' is not used in subsequent statements  no-useless-assignment
+
+/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/src/webview/client/activity-view.ts
+  1:15  error  'ActivityItem' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 3 problems (3 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

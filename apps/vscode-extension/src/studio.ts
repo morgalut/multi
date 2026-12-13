@@ -75,6 +75,7 @@ export class AgentStudio implements vscode.Disposable {
     this.mcpSecrets = new McpSecrets(context.secrets, log.redactor);
     this.vault = new CredentialVault(context.secrets, log.redactor, (level, m) => log.log(level, m));
     this.disposables.push(
+      { dispose: log.onDiagnostic(() => this.changed.fire()) },
       vscode.workspace.onDidGrantWorkspaceTrust(() => {
         if (this.status === "restricted") void this.start();
       }),
@@ -139,8 +140,10 @@ export class AgentStudio implements vscode.Disposable {
       ? { label, providerKind: binding.providerKind, billing: binding.billing, dataPolicy: binding.dataPolicy, fallback: binding.fallback ? binding.fallback.modelId : null }
       : null;
     const base = { runtime: this.runtimeStatus, modelLabel: binding ? label : MODEL_LABEL, model };
-    if (this.controller && this.status === "ready") return this.controller.viewState(base);
-    return { ...base, session: null, transcript: [], historyWindowed: false, activeRun: null };
+    const state: ViewState = this.controller && this.status === "ready" ? this.controller.viewState(base) : { ...base, session: null, transcript: [], activity: [], historyWindowed: false, activeRun: null };
+    // Durable events retain sequence order even if the wall clock changes. App diagnostics follow separately.
+    state.activity = [...state.activity, ...this.log.diagnostics()].slice(-140).map(row=>({...row,title:this.log.redact(row.title),detail:this.log.redact(row.detail)}));
+    return state;
   }
 
   /** Starts (or returns the in-flight start of) the runtime. Never throws; failures set status "failed". */
@@ -507,6 +510,7 @@ export class AgentStudio implements vscode.Disposable {
       await this.syncModels(conn);
       if (gen !== this.generation) return;
       const controller = new SessionController(conn.rpc, this.workspaceId, {
+        redact: text => this.log.redact(text),
         log: (level, m) => this.log.log(level, m),
         onEvent: (e, source) => {
           this.log.event(e, source);

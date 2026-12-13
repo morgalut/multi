@@ -1,0 +1,11 @@
+Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.json && tsc -p src/webview/client/tsconfig.json && tsc -p test/tsconfig.json
+src/webview/client/activity-view.ts(46,175): error TS2345: Argument of type '"All" | "Issues" | "Approvals" | "Context"' is not assignable to parameter of type '"All"'.
+  Type '"Issues"' is not assignable to type '"All"'.
+[ELIFECYCLE] Command failed with exit code 2.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+

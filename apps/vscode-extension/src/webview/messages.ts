@@ -62,6 +62,16 @@ export type TranscriptEntry = z.infer<typeof TranscriptEntry>;
 export const RuntimeStatus = z.enum(["starting", "ready", "restricted", "failed", "stopped"]);
 export type RuntimeStatus = z.infer<typeof RuntimeStatus>;
 
+export const ActivityItem = z.strictObject({
+  id: z.string().max(400), timestamp: z.string().max(40),
+  seq: z.number().int().positive().nullable(), eventId: z.string().max(64).nullable(),
+  runId: z.string().max(64).nullable(),
+  category: z.enum(["request", "context", "tool", "approval", "workflow", "settings", "system"]),
+  status: z.enum(["info", "running", "waiting", "success", "warning", "error", "cancelled"]),
+  title: z.string().max(160), detail: z.string().max(2048),
+});
+export type ActivityItem = z.infer<typeof ActivityItem>;
+
 export const ViewState = z.strictObject({
   runtime: z.strictObject({ status: RuntimeStatus, message: z.string().max(4096).optional() }),
   modelLabel: z.string().max(128),
@@ -73,12 +83,25 @@ export const ViewState = z.strictObject({
     .strictObject({ id: z.string().max(64), mode: Mode, policy: ExecutionPolicy, policyVersion: z.number().int().nonnegative(), status: SessionStatus })
     .nullable(),
   transcript: z.array(TranscriptEntry).max(10_000),
+  activity: z.array(ActivityItem).max(140).default([]),
   /** True when older durable events are omitted from the bounded in-memory transcript. */
   historyWindowed: z.boolean().default(false),
   /** The active run, pinned to the mode/policy version it started with. */
   activeRun: z.strictObject({ runId: z.string().max(64), mode: Mode, policyVersion: z.number().int().nonnegative() }).nullable(),
 });
 export type ViewState = z.infer<typeof ViewState>;
+
+/** Active work is described by its committed binding, never the model selected for the next request. */
+export function activityStatus(state: Pick<ViewState,"activity"|"transcript"|"activeRun"|"runtime">): string {
+  const waiting=state.activity.filter(row=>row.status==="waiting").length;
+  if(waiting)return `${waiting} operation(s) awaiting approval. Review the native approval prompt or task dashboard.`;
+  if(state.activeRun){
+    const active=state.transcript.find(entry=>entry.kind==="assistant"&&entry.key===`a-${state.activeRun?.runId}`);
+    const model=active?.kind==="assistant"?active.model:undefined;
+    return model?`Generating a response with ${model}…`:"Generating a response · waiting for recorded model binding…";
+  }
+  return state.runtime.status!=="ready"?`Runtime ${state.runtime.status}. Inspect the status banner.`:"Ready. Outcomes and failures remain available below.";
+}
 
 export const ExtensionToWebview = z.discriminatedUnion("type", [z.strictObject({ type: z.literal("state"), state: ViewState })]);
 export type ExtensionToWebview = z.infer<typeof ExtensionToWebview>;

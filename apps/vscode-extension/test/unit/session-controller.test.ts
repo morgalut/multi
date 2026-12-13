@@ -44,6 +44,17 @@ function eventStore(events: Event[], pageSize = 2) {
 }
 
 describe("pure helpers", () => {
+  it("retains redacted failures through token floods and clears only the view cache on a fresh session",async()=>{
+    const rpc=new FakeRpc(method=>method==="session.list"?[mkSession()]:method==="session.create"?mkSession({id:uuid(2)}):[]);
+    const c=new SessionController(rpc,"ws",{redact:text=>text.replaceAll("private-fixture-value","[REDACTED]")});
+    await c.start();const runId=uuid(50);
+    rpc.push(mkEvent(1,{kind:"model.stream_failed",runId,code:"PROVIDER_UNAVAILABLE",message:"private-fixture-value"}));
+    for(let seq=2;seq<=1300;seq++)rpc.push(mkEvent(seq,{kind:"model.text_delta",runId,index:seq,text:"x"}));
+    const base={runtime:{status:"ready" as const},modelLabel:"real fixture",model:null};
+    const rows=c.viewState(base).activity;expect(rows).toHaveLength(1);expect(rows[0]?.status).toBe("error");expect(JSON.stringify(rows)).not.toContain("private-fixture-value");
+    await c.replay();expect(c.viewState(base).activity).toEqual(rows);
+    await c.newSession();expect(c.viewState(base).activity).toEqual([]);c.dispose();
+  });
   it("pickLatestSession takes the first non-closed session in runtime order (resumable first, newest first)", () => {
     const a = mkSession({ id: uuid(1), createdAt: "2026-12-08T10:00:00.000Z" });
     const b = mkSession({ id: uuid(2), createdAt: "2026-12-08T11:00:00.000Z" });
