@@ -1,5 +1,7 @@
 # Verification environment recovery
 
+**Publication and warning update:** the tested branch was subsequently pushed and verified at `764fcc6`. The precise external inventory refusal and independent63/0 reproduction are documented in [the completed warning investigation](EDITOR-WARNINGS-2026-12-13.md). Earlier pending-publication wording below records the state before the owner's follow-up instruction.
+
 Stage / task ID: resolve fresh integration/release and interrupted publication blockers.
 
 Status: **proposed**. Fresh release, integration, editor and installation verification passed. GitHub publication remains pending the owner's requested choice about an external editor warning. No production gate is self-accepted.

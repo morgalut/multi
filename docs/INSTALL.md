@@ -5,11 +5,15 @@ Check [PLATFORMS.md](PLATFORMS.md) and the exact candidate revision in [STATUS.m
 Build from the authorized development checkout after installing the locked dependencies and pinned toolchains described in [DEVELOPMENT.md](DEVELOPMENT.md):
 
 ```sh
+./scripts/pnpm.sh install --frozen-lockfile
+cargo fetch --locked
 node apps/vscode-extension/scripts/build.mjs --release
 node apps/vscode-extension/scripts/release-artifacts.mjs
 cd apps/vscode-extension
 sha256sum --check agent-studio-vscode-linux-x64.vsix.sha256
 ```
+
+The first dependency installation/fetch requires network access unless the locked caches are already populated. Release Cargo invocations are offline; omitting the fetch on a fresh machine leaves them unable to resolve dependencies. The installed VSIX uses VS Code's bundled runtime and does not require separate Node/Rust services. This installer is Linux x64 only; other environments are described in [PLATFORMS.md](PLATFORMS.md).
 
 The release command builds the extension/webview/worker sequentially, builds the Linux core and static shim offline with the Cargo lockfile, generates dependency notices, packages the fixed allowlist, verifies content and normalizes ZIP metadata. It writes a component manifest and SHA256 sidecar next to the VSIX. Verification against this checkout also requires each packaged product file to match the current build. The checksum detects changes relative to the reviewed checksum; obtain that checksum through the same trusted review channel as the candidate. A locally generated sidecar alone is not a signature or publisher attestation.
 

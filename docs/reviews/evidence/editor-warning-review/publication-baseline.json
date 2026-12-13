@@ -1,0 +1,26 @@
+{
+  "repository": "morgalut/multi",
+  "branch": "agent-studio-completion",
+  "verifiedHead": "764fcc6c539d102ad569478cff47ab692c0ba474",
+  "mainUnchangedAt": "5b52ba9fa91765f5509fc9f14639d4021c627bf2",
+  "pushExit": 0,
+  "lsRemoteExit": 0,
+  "publishedBeforeWarningInvestigation": true,
+  "hostedWorkflowRuns": [
+    {
+      "id": 49152911558,
+      "headSha": "764fcc6c539d102ad569478cff47ab692c0ba474",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/morgalut/multi/actions/runs/49152911558"
+    },
+    {
+      "id": 49152665182,
+      "headSha": "764fcc6c539d102ad569478cff47ab692c0ba474",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/morgalut/multi/actions/runs/49152665182"
+    }
+  ],
+  "hostedEvidenceSource": "gh run list --repo morgalut/multi --branch agent-studio-completion --limit 3 --json databaseId,headSha,status,conclusion,url,name; actual exit0 tool response"
+}

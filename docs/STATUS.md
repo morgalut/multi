@@ -1,5 +1,9 @@
 # Implementation ledger
 
+## Published working version and warning diagnosis — 2026-12-13
+
+Status: **proposed**. Pushed `agent-studio-completion` at `764fcc6c539d102ad569478cff47ab692c0ba474` before warning investigation, per owner instruction; remote readback confirms original `main` unchanged. Both hosted checks/release runs completed successfully. The [deep warning investigation](reviews/EDITOR-WARNINGS-2026-12-13.md) reproduces the installed VS Code Copilot inventory refusal without Agent Studio:63 missing-policy-context errors; a second disposable profile with built-in AI disabled logs0. No user settings/vendor code/auth gates changed. Chromium atom-cache messages are separately explained. README now states verified Linux x64 installation and all other environment limitations, and fetches Rust dependencies before offline builds. Documentation/evidence follow-up; production gates remain unaccepted.
+
 ## Verification recovery — 2026-12-13
 
 Status: **proposed**. The fresh integration/release blockers below are now resolved through approved host execution with pinned pnpm on PATH; no product policy/source weakening. Two reproducible release builds/package checks passed. Runtime/native integration13 passed/3 opt-in skipped; Electron integration4 passed; E2E61 passed over11 launches; install/uninstall passed. Durable [recovery report/results](reviews/VERIFICATION-UNBLOCK-2026-12-13.md) supersede earlier blocked verification notes. The installed VS Code SDK-receipt warning is external and did not fail tests; owner was asked whether to record it and finish GitHub upload or investigate it first. Upload remains pending that preference; no remote change claimed.
