@@ -1,0 +1,39 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+(node:1356612) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ test/code-service.test.ts (26 tests | 3 failed) 332ms
+   × allocates remaining output tokens without weakening the aggregate budget: first usage 3000 14ms
+   × allocates remaining output tokens without weakening the aggregate budget: first usage null 9ms
+   × allocates remaining output tokens without weakening the aggregate budget: first usage 4097 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/code-service.test.ts > allocates remaining output tokens without weakening the aggregate budget: first usage 3000
+ FAIL  test/code-service.test.ts > allocates remaining output tokens without weakening the aggregate budget: first usage null
+ FAIL  test/code-service.test.ts > allocates remaining output tokens without weakening the aggregate budget: first usage 4097
+AssertionError: expected 2048 to be 4096 // Object.is equality
+
+- Expected
++ Received
+
+- 4096
++ 2048
+
+ ❯ test/code-service.test.ts:230:50
+    228|  });
+    229|  const result=await settled((await start(plan)).id);
+    230|  expect(infer.mock.calls[0]![0].maxOutputTokens).toBe(4096);
+       |                                                  ^
+    231|  expect(infer.mock.calls.map(([input])=>input.maxOutputTokens)).toEqua…
+    232|  if(firstUsage===3000){expect(result.state).toBe("waiting_approval");e…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 23 passed (26)
+   Start at  00:35:50
+   Duration  937ms (tests 42%, import 39%, transform 19%)
+

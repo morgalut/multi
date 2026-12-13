@@ -1,0 +1,10 @@
+const {createRequire}=require('node:module');const fs=require('node:fs');const path=require('node:path');const cp=require('node:child_process');
+const root='/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension';
+const req=createRequire(path.join(root,'package.json'));const {runTests}=req('@vscode/test-electron');
+const tmp=fs.mkdtempSync('/tmp/agentstudio-hello-live-');const workspace=path.join(tmp,'workspace'),user=path.join(tmp,'user');
+fs.mkdirSync(workspace);fs.mkdirSync(path.join(user,'User'),{recursive:true});fs.writeFileSync(path.join(workspace,'README.md'),'Disposable owner-authorized Hello World test.\n');
+const env={PATH:'/usr/bin:/bin',HOME:tmp,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_AUTHOR_NAME:'Agent Studio test',GIT_AUTHOR_EMAIL:'test@invalid',GIT_COMMITTER_NAME:'Agent Studio test',GIT_COMMITTER_EMAIL:'test@invalid'};
+for(const args of [['init','--quiet','--initial-branch=main','--object-format=sha1'],['add','README.md'],['commit','--quiet','--no-gpg-sign','-m','hello test base']])cp.execFileSync('/usr/bin/git',args,{cwd:workspace,env});
+fs.writeFileSync(path.join(user,'User','settings.json'),JSON.stringify({'security.workspace.trust.enabled':false,'workbench.startupEditor':'none','update.mode':'none','extensions.autoUpdate':false,'extensions.autoCheckUpdates':false,'telemetry.telemetryLevel':'off','files.autoSave':'off'}));
+console.log('[hello-test] disposable workspace '+workspace);
+runTests({vscodeExecutablePath:'/usr/share/code/code',extensionDevelopmentPath:root,extensionTestsPath:'/tmp/agentstudio-hello-live-test.cjs',launchArgs:[workspace,'--user-data-dir',user,'--extensions-dir',path.join(tmp,'extensions'),'--disable-extensions','--disable-gpu','--skip-welcome','--skip-release-notes','--disable-workspace-trust','--password-store=basic','--new-window'],extensionTestsEnv:{AS_HELLO_WORKSPACE:workspace}}).then(()=>{console.log('[hello-test] editor passed');},error=>{console.error('[hello-test] editor failed',error.message);process.exitCode=1;});

@@ -1,0 +1,241 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Agent Studio CI checks — failed</title><style>body{font:16px system-ui;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#182230;background:#f5f7fa}section{background:white;padding:1rem;margin:1rem 0;border:1px solid #ccd3dc}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem;background:#eef1f5}.failed,.aborted{color:#a01824;font-weight:bold}.passed{color:#176b38}.not_run,.running{color:#705400}a{color:#174b9c}h2{font-size:1.1rem}</style></head><body><h1>checks: <span class="failed">failed</span></h1><p>This persistent local report does not close or hide failures. It executes no scripts and launches no browser.</p><p>Started 2026-12-13T22:36:46.200Z · finished 2026-12-13T22:37:23.119Z</p><pre class="failed">verification step failed: runtime-unit</pre><h2>Recorded source identity</h2><pre>{&quot;host&quot;:{&quot;platform&quot;:&quot;linux&quot;,&quot;arch&quot;:&quot;x64&quot;},&quot;node&quot;:&quot;22.22.1&quot;,&quot;sourceBefore&quot;:{&quot;algorithm&quot;:&quot;sha256-public-input-path-and-content-v1&quot;,&quot;fileCount&quot;:749,&quot;bytes&quot;:8018520,&quot;sha256&quot;:&quot;a6976d870fa3c8d737e24c2476f32b5eab48b4a1a3eb6aa58fcc6119bd1b466e&quot;}}</pre><p>Scope names are not pass counts. Actual counts/skips remain in the retained output.</p><nav><ul><li>Toolchain, build and static checks: <a href="#pnpm-version">pnpm-version (passed)</a> · <a href="#rustc-version">rustc-version (passed)</a> · <a href="#cargo-version">cargo-version (passed)</a> · <a href="#workspace-build">workspace-build (passed)</a> · <a href="#typecheck">typecheck (passed)</a> · <a href="#lint">lint (passed)</a> · <a href="#install-regressions">install-regressions (not_run)</a> · <a href="#rust-format">rust-format (not_run)</a> · <a href="#rust-clippy">rust-clippy (not_run)</a></li><li>Contract validation: <a href="#contracts-unit">contracts-unit (passed)</a></li><li>Runtime unit suites including orchestrator: <a href="#runtime-unit">runtime-unit (failed)</a></li><li>Extension UI, consent and replay unit suites: <a href="#extension-unit">extension-unit (not_run)</a></li><li>Release artifact validation: <a href="#release-regressions">release-regressions (not_run)</a></li><li>Developer process lifecycle: <a href="#ci-regressions">ci-regressions (not_run)</a></li><li>Persistent result reporting: <a href="#report-regressions">report-regressions (not_run)</a></li><li>Inference budget contracts: <a href="#budget-regressions">budget-regressions (not_run)</a></li><li>Authored real-code evaluator: <a href="#real-code-regressions">real-code-regressions (not_run)</a></li><li>Native default unit and conformance suites: <a href="#rust-unit">rust-unit (not_run)</a></li></ul></nav><section id="pnpm-version"><h2>Toolchain, build and static checks — pnpm-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 101</p><pre>[&quot;pnpm&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="pnpm-version.log">Private raw log</a>; final 8 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>12.26.0
+</pre></details></section>
+<section id="rustc-version"><h2>Toolchain, build and static checks — rustc-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 27</p><pre>[&quot;rustc&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="rustc-version.log">Private raw log</a>; final 37 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>rustc 1.100.1 (20ddd0171 2026-11-25)
+</pre></details></section>
+<section id="cargo-version"><h2>Toolchain, build and static checks — cargo-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 23</p><pre>[&quot;cargo&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="cargo-version.log">Private raw log</a>; final 37 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>cargo 1.100.1 (3acc79c0c 2026-11-05)
+</pre></details></section>
+<section id="workspace-build"><h2>Toolchain, build and static checks — workspace-build <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 4176</p><pre>[&quot;pnpm&quot;,&quot;-r&quot;,&quot;--workspace-concurrency=1&quot;,&quot;run&quot;,&quot;build&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="workspace-build.log">Private raw log</a>; final 110 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.build.json
+$ node scripts/build.mjs
+</pre></details></section>
+<section id="typecheck"><h2>Toolchain, build and static checks — typecheck <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 11060</p><pre>[&quot;pnpm&quot;,&quot;-r&quot;,&quot;--workspace-concurrency=1&quot;,&quot;run&quot;,&quot;typecheck&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="typecheck.log">Private raw log</a>; final 212 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json --noEmit &amp;&amp; tsc -p test/tsconfig.json
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.json &amp;&amp; tsc -p src/webview/client/tsconfig.json &amp;&amp; tsc -p test/tsconfig.json
+</pre></details></section>
+<section id="lint"><h2>Toolchain, build and static checks — lint <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 3286</p><pre>[&quot;pnpm&quot;,&quot;lint&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="lint.log">Private raw log</a>; final 11 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>$ eslint .
+</pre></details></section>
+<section id="contracts-unit"><h2>Contract validation — contracts-unit <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 1676</p><pre>[&quot;pnpm&quot;,&quot;--filter&quot;,&quot;@agent-studio/contracts&quot;,&quot;run&quot;,&quot;test&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="contracts-unit.log">Private raw log</a>; final 1762 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>$ vitest run
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/contracts
+
+ ✓ test/schemas.test.ts (108 tests) 38ms
+ ✓ test/generated-schemas.test.ts (24 tests) 53ms
+ ✓ test/framing.test.ts (30 tests) 22ms
+ ✓ test/messages.test.ts (41 tests) 20ms
+ ✓ test/workflow.test.ts (3 tests) 11ms
+ ✓ test/safety.test.ts (20 tests) 11ms
+ ✓ test/reviewer.test.ts (3 tests) 8ms
+ ✓ test/patch.test.ts (2 tests) 8ms
+ ✓ test/orchestrator.test.ts (3 tests) 8ms
+ ✓ test/mcp.test.ts (2 tests) 7ms
+ ✓ test/model-assets.test.ts (10 tests) 6ms
+
+ Test Files  11 passed (11)
+      Tests  246 passed (246)
+   Start at  00:37:05
+   Duration  1.28s (import 73%, tests 19%, transform 4%, worker 4%)
+
+    Isolate  11 workers spawned · ~119ms startup each (spawn + environment, per file)
+             at least ~538ms faster with isolate: false — reuses workers across files instead of one per file
+
+</pre></details></section>
+<section id="runtime-unit"><h2>Runtime unit suites including orchestrator — runtime-unit <span class="failed">failed</span></h2><p>Actual exit: 1 · signal: none · duration ms: 16557</p><pre>[&quot;pnpm&quot;,&quot;--filter&quot;,&quot;@agent-studio/runtime&quot;,&quot;run&quot;,&quot;test&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="runtime-unit.log">Private raw log</a>; final 16384 bytes; earlier output and first partial line omitted. Rendered text is redacted; the raw evidence is unchanged.</p><details open><summary>Retained output tail</summary><pre> ✓ test/service.test.ts (14 tests) 394ms
+stdout | test/orchestrator-scheduler.test.ts &gt; deterministic bounded orchestration scheduler &gt; records actual sequential versus parallel timed fixture observations with equal edits
+[orchestrator fixture measurements] {&quot;fixture&quot;:&quot;two authored timed fake writers and one independent fake judge; no provider/model quality benchmark&quot;,&quot;runs&quot;:[{&quot;maxConcurrency&quot;:1,&quot;elapsedMs&quot;:121.90403199999997,&quot;peakConcurrentCalls&quot;:1,&quot;calls&quot;:3,&quot;chargedTokens&quot;:60,&quot;edits&quot;:[{&quot;path&quot;:&quot;a.ts&quot;,&quot;beforeHash&quot;:&quot;ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb&quot;,&quot;text&quot;:&quot;a fixed&quot;},{&quot;path&quot;:&quot;b.ts&quot;,&quot;beforeHash&quot;:&quot;3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d&quot;,&quot;text&quot;:&quot;b fixed&quot;}]},{&quot;maxConcurrency&quot;:2,&quot;elapsedMs&quot;:81.16254300000003,&quot;peakConcurrentCalls&quot;:2,&quot;calls&quot;:3,&quot;chargedTokens&quot;:60,&quot;edits&quot;:[{&quot;path&quot;:&quot;a.ts&quot;,&quot;beforeHash&quot;:&quot;ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb&quot;,&quot;text&quot;:&quot;a fixed&quot;},{&quot;path&quot;:&quot;b.ts&quot;,&quot;beforeHash&quot;:&quot;3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d&quot;,&quot;text&quot;:&quot;b fixed&quot;}]}],&quot;rssSampleBytes&quot;:105385984,&quot;latencyGainGeneralized&quot;:false}
+
+ ✓ test/orchestrator-scheduler.test.ts (20 tests) 365ms
+(node:1362995) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/review-fixes.test.ts (14 tests) 258ms
+ ✓ test/mcp-tool-gateway.test.ts (6 tests) 235ms
+(node:1363042) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1363069) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/reviewer-service.test.ts (17 tests) 208ms
+ ✓ test/worker.test.ts (27 tests) 195ms
+ ✓ test/mcp-stdio.test.ts (6 tests) 165ms
+(node:1363103) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/catalog-regression.test.ts (1 test) 165ms
+ ✓ test/model-assets.test.ts (9 tests) 140ms
+(node:1363173) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1363184) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/mcp-host.test.ts (5 tests) 102ms
+ ✓ test/orchestration-models.test.ts (5 tests) 99ms
+ ✓ test/models-gateway.test.ts (34 tests) 95ms
+(node:1363233) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1363340) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/provider-chat-workflow.test.ts (6 tests) 94ms
+ ✓ test/reviewer-persistence.test.ts (11 tests) 90ms
+(node:1363347) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/review-service.test.ts (15 tests) 90ms
+ ✓ test/harness-native-turn.test.ts (22 tests) 89ms
+(node:1363373) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/model-context-memory.test.ts (3 tests) 68ms
+(node:1363407) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/persistence.test.ts (16 tests) 81ms
+ ✓ test/workflow-persistence.test.ts (10 tests) 66ms
+(node:1363447) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/context-invalidation.test.ts (5 tests) 59ms
+(node:1363454) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/models-worker.test.ts (7 tests) 58ms
+ ✓ test/models/adapters-fixtures.test.ts (117 tests) 55ms
+ ✓ test/mcp-oauth.test.ts (6 tests) 55ms
+(node:1363513) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | test/context-baseline.test.ts &gt; measures scoped orchestration reads with cache=false
+{&quot;capturedFilesDigest&quot;:&quot;2a0603670b8249bb04d58816b4bac71057165ac9eb136a6fa0d2bffcfd71e205&quot;,&quot;profile&quot;:&quot;authored eight-file orchestration capture plus three assessments; no inference&quot;,&quot;sourceReads&quot;:32,&quot;workspaceChecks&quot;:4,&quot;sourceBytesPerCapture&quot;:8425}
+
+stdout | test/context-baseline.test.ts &gt; measures scoped orchestration reads with cache=true
+{&quot;capturedFilesDigest&quot;:&quot;2a0603670b8249bb04d58816b4bac71057165ac9eb136a6fa0d2bffcfd71e205&quot;,&quot;profile&quot;:&quot;authored eight-file orchestration capture plus three assessments; no inference&quot;,&quot;sourceReads&quot;:8,&quot;workspaceChecks&quot;:4,&quot;sourceBytesPerCapture&quot;:8425}
+
+ ✓ test/context-baseline.test.ts (2 tests) 57ms
+(node:1363544) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/replay-regression.test.ts (3 tests) 52ms
+(node:1363551) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/context-benchmark.test.ts (1 test) 43ms
+ ✓ test/mcp-peer.test.ts (4 tests) 44ms
+ ✓ test/mcp-http.test.ts (4 tests) 45ms
+ ✓ test/harness-provider-relay.test.ts (3 tests) 45ms
+(node:1363637) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/context-service.test.ts (1 test) 41ms
+(node:1363712) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/context-persistence.test.ts (1 test) 32ms
+stdout | test/reviewer-analyzers.test.ts &gt; bounded read-only static candidates &gt; measures candidate precision and recall on the separate labeled synthetic set
+[reviewer fixture candidate metrics] {&quot;cases&quot;:9,&quot;tp&quot;:4,&quot;fp&quot;:0,&quot;fn&quot;:0,&quot;tn&quot;:5,&quot;precision&quot;:1,&quot;recall&quot;:1,&quot;limitation&quot;:&quot;nine authored synthetic cases; not general review accuracy&quot;}
+
+ ✓ test/reviewer-analyzers.test.ts (6 tests) 34ms
+ ✓ test/models/adapters-requests.test.ts (57 tests) 34ms
+ ✓ test/harness-rpc.test.ts (4 tests) 31ms
+(node:1363821) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1363801) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/model-probe-config.test.ts (4 tests) 31ms
+ ✓ test/orchestration-persistence.test.ts (3 tests) 30ms
+ ✓ test/workflow-fake.test.ts (5 tests) 28ms
+ ✓ test/reviewer-fake.test.ts (3 tests) 25ms
+(node:1363835) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/evaluation-adversarial.test.ts (4 tests) 26ms
+(node:1363928) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/reviewer-fixtures.test.ts (6 tests) 25ms
+(node:1363899) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/production-models.test.ts (2 tests) 27ms
+ ✓ test/bounded-wait.test.ts (3 tests) 22ms
+(node:1363950) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/mcp-persistence.test.ts (3 tests) 22ms
+ ✓ test/harness-codex.test.ts (13 tests) 19ms
+ ✓ test/models/parsers.test.ts (16 tests) 16ms
+ ✓ test/context-engine.test.ts (3 tests) 19ms
+(node:1364005) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/harness-service.test.ts (1 test) 18ms
+ ✓ test/model-tool-loop.test.ts (3 tests) 12ms
+ ✓ test/mcp-schema.test.ts (3 tests) 17ms
+(node:1364019) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/context-migration.test.ts (1 test) 11ms
+ ✓ test/context-cache.test.ts (6 tests) 14ms
+ ✓ test/mcp-config.test.ts (4 tests) 14ms
+ ✓ test/native-mcp.test.ts (5 tests) 14ms
+ ✓ test/native-harness.test.ts (7 tests) 14ms
+ ✓ test/models/adapters-tools.test.ts (5 tests) 10ms
+(node:1364114) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/orchestration-migration.test.ts (1 test) 10ms
+ ✓ test/review-comments.test.ts (3 tests) 8ms
+ ✓ test/safety-service.test.ts (4 tests) 12ms
+ ✓ test/domain.test.ts (8 tests) 9ms
+ ✓ test/harness-conformance.test.ts (3 tests) 9ms
+ ✓ test/context-dispatch.test.ts (2 tests) 9ms
+ ✓ test/harness-fixture.test.ts (1 test) 8ms
+ ✓ test/native-patch-transport.test.ts (7 tests) 8ms
+ ✓ test/mcp-credentials.test.ts (3 tests) 5ms
+ ✓ test/models/gemini-replay.test.ts (1 test) 6ms
+ ✓ test/harness-account.test.ts (6 tests) 6ms
+ ✓ test/reviewer-provenance.test.ts (3 tests) 6ms
+ ↓ test/live/live-provider.test.ts (1 test | 1 skipped)
+ ↓ test/live/live-tools.test.ts (1 test | 1 skipped)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/code-service.test.ts &gt; approved single-model coding workflow &gt; correlates proposal inference and every code round with the immutable plan and task
+AssertionError: expected &#39;failed&#39; to be &#39;waiting_approval&#39; // Object.is equality
+
+Expected: &quot;waiting_approval&quot;
+Received: &quot;failed&quot;
+
+ ❯ test/code-service.test.ts:214:113
+    212|       return input.phase === &quot;code&quot; &amp;&amp; ++rounds === 1 ? { ...result, t…
+    213|     });
+    214|     await toCode(); await approve(plan); const task = await settled((a…
+       |                                                                                                                 ^
+    215|     const events = uow.read(tx =&gt; tx.events.replay(session.id, 0, 100)…
+    216|     expect(events.find(p =&gt; p.phase === &quot;plan&quot;)).toMatchObject({ taskI…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 72 passed | 2 skipped (75)
+      Tests  1 failed | 709 passed | 2 skipped (712)
+   Start at  00:37:06
+   Duration  16.14s (import 62%, tests 35%, transform 2%, worker 1%)
+
+     Import  186 modules were evaluated 362 times · 14.00s total, 62% of tracked time
+             ~2.17s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × &quot;pnpm recursive run&quot; failed in /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+</pre></details></section>
+<section id="extension-unit"><h2>Extension UI, consent and replay unit suites — extension-unit <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;pnpm&quot;,&quot;--filter&quot;,&quot;agent-studio-vscode&quot;,&quot;run&quot;,&quot;test&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="release-regressions"><h2>Release artifact validation — release-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;apps/vscode-extension/scripts/release-artifacts.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="install-regressions"><h2>Toolchain, build and static checks — install-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;apps/vscode-extension/scripts/install.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="ci-regressions"><h2>Developer process lifecycle — ci-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;scripts/ci.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="report-regressions"><h2>Persistent result reporting — report-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;scripts/ci-report.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="budget-regressions"><h2>Inference budget contracts — budget-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;packages/runtime/test/live/api-test-budget.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="real-code-regressions"><h2>Authored real-code evaluator — real-code-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;packages/runtime/test/live/evaluation-real-code.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="rust-format"><h2>Toolchain, build and static checks — rust-format <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;cargo&quot;,&quot;fmt&quot;,&quot;--all&quot;,&quot;--&quot;,&quot;--check&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="rust-clippy"><h2>Toolchain, build and static checks — rust-clippy <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;cargo&quot;,&quot;clippy&quot;,&quot;--workspace&quot;,&quot;--all-targets&quot;,&quot;--locked&quot;,&quot;--offline&quot;,&quot;--&quot;,&quot;-D&quot;,&quot;warnings&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="rust-unit"><h2>Native default unit and conformance suites — rust-unit <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;cargo&quot;,&quot;test&quot;,&quot;--workspace&quot;,&quot;--locked&quot;,&quot;--offline&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section><h2>Unverified gates</h2><ul><li>hosted CI is not established by this local run</li><li>human security/release acceptance</li><li>live provider/model quality</li><li>other operating systems and Remote/WSL</li></ul></body></html>

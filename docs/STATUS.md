@@ -1,5 +1,11 @@
 # Implementation ledger
 
+## Real Hello World test and default coding budget — 0.1.3
+
+Status: **proposed / verified and installed**. Owner requested running the example in Agent Studio. Real local Ollama `qwen3:4b` returned correct JavaScript; Node syntax/execution passed with `Hello, world!`. The real workflow exposed first-round truncation:4096 tokens split over3 rounds gave1365. New UI plans now use1 complete coding round within the same4096 total; deterministic runtime allocation and saved approved budgets are unchanged. Final live editor test passed15 checks through exact plan/scratch approvals, native new-file capture and diff review; no original apply. No paid API calls or model downloads.
+
+Final serial checks/release/desktop each exited0 with unchanged source fingerprint `b3ee166f37a943bb6b2cae8370f6c4745d1da2413f6ca36b620f9a211d093899`:1277 TypeScript tests,112 default Rust tests,41 helper regressions,18 integrations and67 editor tests passed. Reproducible VSIX SHA256 `383e78fa754ab1c455fb622d4e6748598cd12a06c86ee2b463c429772e174b49`. Owner-profile updater installed/verified0.1.3 and skipped repeat installation; no automatic restart. README clarifies chat proposals versus file-generation workflow. Documentation/evidence added after executable-source verification. [Results, program and retained failures](reviews/HELLO-WORLD-LIVE-TEST.md). Human production/account gates remain unchanged; no dependent stage started.
+
 ## API chat, catalog framing and diagnostic repair — 0.1.2
 
 Status: **proposed / verified and installed on the owner host**. Fixed oversized model lists with additive bounded protocol-v12 pages, corrected Gemini streaming discovery, preserved/revalidated real-model selection on New session and made unbound chat actionable. Redacted diagnostic titles show errors; account settings give concise API guidance while production sign-in remains disabled. Extension and worker both report0.1.2; the misleading unconditional fake-broker startup diagnostic is removed.

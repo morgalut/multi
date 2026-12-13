@@ -1,0 +1,44 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+ ❯ test/unit/frontend-process-bounds.test.ts (5 tests | 1 failed) 116ms
+   × creates a single-round plan with the full existing output allowance 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/frontend-process-bounds.test.ts > creates a single-round plan with the full existing output allowance
+AssertionError: expected { …(8) } to match object { scope: [ 'hello-world.js' ], …(1) }
+(7 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  {
+    "budget": {
+      "maxEdits": 8,
+      "maxOutputTokens": 4096,
+-     "maxRounds": 1,
++     "maxRounds": 3,
+      "timeoutMs": 30000,
+    },
+    "scope": [
+      "hello-world.js",
+    ],
+
+ ❯ test/unit/frontend-process-bounds.test.ts:48:49
+     46|  }} as unknown as WorkflowContext;
+     47|  const editor=Object.create(WorkflowEditor.prototype) as WorkflowEdito…
+     48|  await editor.run("createPlan");expect(request).toMatchObject({scope:[…
+       |                                                 ^
+     49| });
+     50|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  00:38:53
+   Duration  410ms (tests 42%, import 31%, transform 26%, worker 1%)
+

@@ -21,7 +21,7 @@ export interface WorkflowContext extends WorkflowActionContext {
   readonly request: RuntimeRequester["request"];
 }
 const SCHEME = "agentstudio-plan";
-const DEFAULT_BUDGET = Object.freeze({ maxOutputTokens: 4096, maxContextBytes: 32768, timeoutMs: 30000, maxEdits: 8, maxRounds: 3 });
+const DEFAULT_BUDGET = Object.freeze({ maxOutputTokens: 4096, maxContextBytes: 32768, timeoutMs: 30000, maxEdits: 8, maxRounds: 1 });
 function scopeFrom(text: string): string[] {
   const value: unknown = JSON.parse(text);
   if (!Array.isArray(value) || value.length < 1 || value.length > 8 || value.some(p => !PatchPath.safeParse(p).success) || new Set(value).size !== value.length) throw new Error("Enter a JSON array of 1–8 unique portable relative paths.");

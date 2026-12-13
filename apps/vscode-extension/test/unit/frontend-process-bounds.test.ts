@@ -1,3 +1,4 @@
+import {ScriptedModelUi} from "../../src/scripted-model-ui.js";
 import {describe,expect,it,vi} from "vitest";
 import {PatchEditor} from "../../src/comments/editor.js";
 import {ReviewerEditor} from "../../src/diagnostics/editor.js";
@@ -34,4 +35,15 @@ describe("frontend process read bounds",()=>{
     const editor=Object.create(PatchEditor.prototype) as PatchEditor;Object.assign(editor,{context:()=>context,selected:{revision:{id}}});
     await expect(editor.comments()).rejects.toThrow("scope changed");
   });
+});
+
+it("creates a single-round plan with the full existing output allowance",async()=>{
+ const ui=new ScriptedModelUi();ui.enqueue(['Create hello-world.js','["hello-world.js"]','Print Hello, world!']);let request:unknown;
+ const context={session,model:null,workspaceRoot:"/fixture",assertCurrent(){},request:async(method:string,params:unknown)=>{
+  if(method==="workflow.model")return {model:null,modelDigest:"a".repeat(64)};
+  if(method==="workflow.plan.create"){request=params;return {revision:{revision:1},state:"proposed"};}
+  throw Error(method);
+ }} as unknown as WorkflowContext;
+ const editor=Object.create(WorkflowEditor.prototype) as WorkflowEditor;Object.assign(editor,{context:()=>context,ui});
+ await editor.run("createPlan");expect(request).toMatchObject({scope:["hello-world.js"],budget:{maxOutputTokens:4096,maxRounds:1,maxEdits:8,timeoutMs:30000}});
 });
