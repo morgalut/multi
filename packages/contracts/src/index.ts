@@ -12,6 +12,7 @@ export * from "./validate.js";
 export * from "./safety.js";
 export * from "./safety-wire.js";
 export * from "./models.js";
+export * from "./model-catalog.js";
 export * from "./model-assets.js";
 export * from "./mcp.js";
 

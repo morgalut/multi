@@ -5,7 +5,7 @@ import { FakeTransport } from "./helpers.js";
 const sessionId="00000000-0000-4000-8000-000000000001";
 describe("patch protocol v5",()=>{
  it("offers v5 and refuses patch methods on an older connection without sending",async()=>{
-  expect(offeredVersions(true)).toEqual([11,10,9,8,7,6,5,4,3,2]);const transport=new FakeTransport();const rpc=new RpcClient(transport,{protocolVersion:4});
+  expect(offeredVersions(true)).toEqual([12,11,10,9,8,7,6,5,4,3,2]);const transport=new FakeTransport();const rpc=new RpcClient(transport,{protocolVersion:4});
   await expect(rpc.request("patch.status",{sessionId})).rejects.toMatchObject({code:"VERSION_MISMATCH"});expect(transport.sent).toHaveLength(0);
  });
  it("does not retry an ambiguous apply and reports unknown outcome",async()=>{

@@ -48,7 +48,7 @@ describe('gear model settings', () => {
     it('account inspection never starts login, imports credentials or falls back automatically',async()=>{
         const f=fixture(false);f.deps.ui.enqueue(['Accounts & sign-in','Claude','Keep current connection']);
         const rpc={request:async(method:ClientMethod)=>{f.calls.push(method);if(method==='harness.inspect')return {productionEnabled:false,detail:'Provider approval and verified isolation required.'};throw Error(method);}} as RuntimeRequester;
-        await openModelSettings({...f.deps,rpc});expect(f.calls).toEqual(['harness.inspect']);expect(f.deps.ui.messages().join(' ')).toContain('unavailable');
+        await openModelSettings({...f.deps,rpc});expect(f.calls).toEqual(['harness.inspect']);expect(f.deps.ui.messages().join(' ')).toContain('Account sign-in is not enabled');
     });
     it('denial never starts a download', async () => { const f = fixture(false); await openModelSettings(f.deps); expect(f.calls).toEqual(['models.connections.list', 'modelAssets.prepare', 'modelAssets.cancel']); });
     it('starts only the explicitly approved operation and probes after confirmed completion', async () => { const f = fixture(true); await openModelSettings(f.deps); expect(f.calls).toEqual(['models.connections.list', 'modelAssets.prepare', 'modelAssets.start', 'models.probe']); });

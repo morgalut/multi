@@ -33,7 +33,7 @@ export function registerPhase6(): void {
     };
     suiteSetup(async () => {
       api = await getApi();
-      assert.equal(api.protocolVersion(), 11);
+      assert.equal(api.protocolVersion(), 12);
       await vscode.commands.executeCommand("agentStudio.setMode.code");
       unchanged();
     });

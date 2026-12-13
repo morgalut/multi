@@ -307,8 +307,14 @@ export class SessionController {
     if (this.activeRun) throw new RpcRequestError("remote", "INVALID_TRANSITION", "cancel the active run before starting a new session", "session.create");
     const mode = this.current?.mode ?? DEFAULT_MODE;
     const policy = this.current?.policy ?? DEFAULT_POLICY;
+    const previous = this.binding;
     const session = await this.rpc.request("session.create", { workspaceId: this.workspaceId, mode, policy });
     await this.switchTo(session);
+    if(this.current?.id!==session.id)throw new RpcRequestError("closed","UNKNOWN_OUTCOME","New session was superseded; inspect the current session before choosing a model.","session.create");
+    if(previous&&previous.providerKind!=="fake"){
+      try{await this.setModel({connectionId:previous.connectionId,modelId:previous.modelId},previous.fallback);}
+      catch(error){this.log("warn","New session created, but its previous model is no longer available. Use Change model; no substitute was selected.");throw error;}
+    }
     return session;
   }
 

@@ -32,7 +32,7 @@ export function registerPhase8(): void {
     };
     suiteSetup(async () => {
       api = await getApi();
-      assert.equal(api.protocolVersion(), 11);
+      assert.equal(api.protocolVersion(), 12);
       await vscode.commands.executeCommand("agentStudio.setMode.reviewer");
       await vscode.commands.executeCommand("agentStudio.togglePolicy");
       assert.equal(api.session()?.policy, "AUTO");

@@ -27,3 +27,4 @@ ADRs 0001–0007 accepted by the user on 2026-12-08 (Stage 00 acceptance).
 | [0021](0021-harness-virtual-address-envelope.md) | Explicit reference virtual-address envelope with mandatory aggregate physical limits | proposed |
 | [0022](0022-model-settings-assets.md) | Real-provider settings, bounded local model assets and stage model selection | proposed |
 | [0023](0023-activity-provider-access.md) | Readable activity, local catalog and explicit blocked account access | proposed |
+| [0024](0024-bounded-model-catalog.md) | Revision-pinned bounded model discovery and explicit real-model continuity | proposed |

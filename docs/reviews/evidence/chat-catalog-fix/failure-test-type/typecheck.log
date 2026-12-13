@@ -1,0 +1,9 @@
+Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json
+$ tsc -p tsconfig.json
+test/catalog-regression.test.ts(17,121): error TS2502: 'next' is referenced directly or indirectly in its own type annotation.
+[ELIFECYCLE] Command failed with exit code 2.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+

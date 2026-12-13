@@ -117,7 +117,7 @@ export function registerPhase4(): void {
 
     test("runtime negotiated protocol v3 and the model status bar item is shown", () => {
       assert.deepEqual(api.runtimeStatus(), { status: "ready" });
-      assert.equal(api.protocolVersion(), 11, "protocol v11 retains v3 model methods");
+      assert.equal(api.protocolVersion(), 12, "protocol v11 retains v3 model methods");
       assert.match(api.modelStatusBarText(), /^\$\(hubot\) /);
       const fake = api.models().find((m) => api.connections().find((c) => c.id === m.connectionId)?.kind === "fake");
       assert.ok(fake, "the runtime lists the offline fake model");
@@ -269,11 +269,11 @@ export function registerPhase4(): void {
       assert.ok(api.viewState().activity.some(row=>row.category==='settings'&&row.title==='Account integration unavailable'));
     });
     test('chat New session starts a fresh conversation and Change model selects its real provider',async()=>{
-      const previous=api.session();assert.ok(previous);
+      const previous=api.session(),previousBinding=api.binding();assert.ok(previous);
       assert.equal((await api.postWebviewMessage({type:'newSession'})).accepted,true);
       await waitFor(()=>api.session()?.id!==previous.id,'new session via chat');
       assert.equal(api.session()?.mode,previous.mode);assert.equal(api.session()?.policy,previous.policy);
-      assert.equal(api.binding(),null);assert.equal(api.viewState().transcript.length,0);
+      assert.deepEqual(api.binding(),previousBinding);assert.ok(api.viewState().transcript.every(t=>t.kind==="notice"));
       api.scriptModelUi([MOCK_MODEL,'No fallback']);
       assert.equal((await api.postWebviewMessage({type:'selectModel'})).accepted,true);
       assert.equal(api.binding()?.modelId,MOCK_MODEL);

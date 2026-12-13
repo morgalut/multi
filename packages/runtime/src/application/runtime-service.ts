@@ -1,5 +1,6 @@
 import {ModelAssetManager} from "../models/assets.js";
 import {ModelAssetRuntimeMethods} from "@agent-studio/contracts";
+import {ModelCatalogRuntimeMethods, type ModelRef} from "@agent-studio/contracts";
 import { dispatchContext } from "../context/dispatch.js";
 import {
   MAX_FRAME_BYTES,
@@ -311,6 +312,7 @@ export class RuntimeService {
 
   /** Validates params against the frozen contract, dispatches, validates the result. Throws DomainError. */
   async handle(method: string, params: unknown): Promise<unknown> {
+    if(Object.hasOwn(ModelCatalogRuntimeMethods,method))return this.catalogPage(method,params);
     if (Object.hasOwn(ModelAssetRuntimeMethods, method)) return this.modelAssets.handle(method,params);
     if (Object.hasOwn(ModelRuntimeMethods, method)) return this.handleModel(method as ModelRuntimeMethod, params);
     if (!Object.hasOwn(RuntimeMethods, method)) throw new DomainError("INVALID_MESSAGE", `unknown method: ${method.slice(0, 64)}`);
@@ -360,7 +362,7 @@ export class RuntimeService {
   private dispatchModel(m: ModelRuntimeMethod, p: unknown): Promise<unknown> | unknown {
     switch (m) {
       case "models.connections.list":
-        return this.deps.uow.read((tx) => tx.models.listConnections()).filter(c=>this.deps.allowTestModels||c.kind!=="fake");
+        return fitBudget(this.catalogConnections());
       case "models.connections.upsert":
         return this.upsertConnection(p as ModelParams<"models.connections.upsert">);
       case "models.connections.remove":
@@ -422,7 +424,7 @@ export class RuntimeService {
       if (!current) throw new DomainError("NOT_FOUND", "connection was removed during the probe");
       if (canonicalJson(current) !== canonicalJson(connection)) throw new DomainError("STALE_BASE", "connection configuration changed during the probe; discard old results and probe the current settings");
       tx.models.replaceModels(connectionId, infos);
-      return infos;
+      return fitBudget(infos);
     });
   }
 
@@ -435,7 +437,31 @@ export class RuntimeService {
 
   private async listModels(): Promise<ModelInfo[]> {
     await this.ensureBuiltinProbed();
-    return this.deps.uow.read((tx) => tx.models.listModels().filter(m=>this.deps.allowTestModels||tx.models.getConnection(m.connectionId)?.kind!=="fake")).slice(0, 2000);
+    return fitBudget(this.catalogModels().slice(0,2000));
+  }
+
+  private catalogConnections(): ModelConnection[] {return this.deps.uow.read(tx=>tx.models.listConnections()).filter(c=>this.deps.allowTestModels||c.kind!=="fake");}
+  private catalogModels(connectionId?:string|null): ModelInfo[] {
+    const allowed=new Set(this.catalogConnections().map(c=>c.id));
+    return this.deps.uow.read(tx=>tx.models.listModels(connectionId??undefined)).filter(m=>allowed.has(m.connectionId)).sort((a,b)=>{const x=a.connectionId+"\n"+a.modelId,y=b.connectionId+"\n"+b.modelId;return x<y?-1:x>y?1:0;});
+  }
+  private async catalogPage(method:string,raw:unknown): Promise<unknown> {
+    await this.ensureBuiltinProbed();
+    if(method==="models.connectionsPage"){
+      const spec=ModelCatalogRuntimeMethods["models.connectionsPage"],p=spec.params.safeParse(raw);if(!p.success)throw new DomainError("INVALID_MESSAGE","Invalid connection page.");
+      const rows=this.catalogConnections().sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0),revision=createHash("sha256").update(canonicalJson(rows)).digest("hex");
+      const index=this.catalogAfter(rows.map(r=>r.id),p.data.after,p.data.revision,revision),items=rows.slice(index,index+4);
+      return spec.result.parse({items,next:index+items.length<rows.length?items.at(-1)!.id:null,revision});
+    }
+    const spec=ModelCatalogRuntimeMethods["models.catalogPage"],p=spec.params.safeParse(raw);if(!p.success)throw new DomainError("INVALID_MESSAGE","Invalid model page.");
+    const rows=this.catalogModels(p.data.connectionId),revision=createHash("sha256").update(canonicalJson(rows)).digest("hex");
+    const key=(r:ModelRef)=>r.connectionId+"\n"+r.modelId,index=this.catalogAfter(rows.map(key),p.data.after?key(p.data.after):null,p.data.revision,revision),items=rows.slice(index,index+16),last=items.at(-1);
+    return spec.result.parse({items,next:index+items.length<rows.length&&last?{connectionId:last.connectionId,modelId:last.modelId}:null,revision});
+  }
+  private catalogAfter(keys:string[],after:string|null,expected:string|null,current:string):number {
+    if((after!==null&&expected===null)||(expected!==null&&expected!==current))throw new DomainError("STALE_BASE","Model catalog changed; reopen model selection or refresh explicitly.");
+    if(after===null)return 0;
+    const index=keys.indexOf(after);if(index<0)throw new DomainError("STALE_BASE","Catalog cursor is no longer available.");return index+1;
   }
 
   private async setModel(p: ModelParams<"session.setModel">): Promise<ModelBinding> {

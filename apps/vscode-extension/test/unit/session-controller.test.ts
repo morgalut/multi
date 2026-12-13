@@ -405,3 +405,10 @@ it("projects context activity into live and replayed transcripts instead of drop
     expect(c.viewState({ runtime: { status: "ready" }, modelLabel: "fake", model: null }).transcript.at(-1)).toMatchObject({ kind: "notice", text: expect.stringContaining("2 entries") });
   } finally { c.dispose(); }
 });
+
+it.each(["ollama","fake"] as const)("new session preserves only a real selected model: %s",async(providerKind)=>{
+ const binding={connectionId:uuid(3),modelId:"fixture",providerKind,capabilityVersion:"a".repeat(64),billing:"local",dataPolicy:"local_only",fallback:null};
+ const replacement=mkSession({id:uuid(2)}),rpc=new FakeRpc(method=>method==="session.list"?[mkSession()]:method==="session.create"?replacement:[]);
+ const selected:string[]=[];const models={request:async(method:string,p:{sessionId:string})=>{if(method==="session.setModel"){selected.push(p.sessionId);return binding;}return p.sessionId===SID?binding:null;}} as RuntimeRequester;
+ const c=new SessionController(rpc,"ws",{models});await c.start();await c.newSession();expect(selected).toEqual(providerKind==="fake"?[]:[replacement.id]);expect(c.binding).toEqual(providerKind==="fake"?null:binding);c.dispose();
+});

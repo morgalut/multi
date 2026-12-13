@@ -40,3 +40,9 @@ test("wrong post-install version or changed product bytes cannot pass verificati
 test("extension handshake build matches its release version",()=>{
   const pkg=JSON.parse(readFileSync(new URL("../package.json",import.meta.url),"utf8"));const studio=readFileSync(new URL("../src/studio.ts",import.meta.url),"utf8");assert.equal(studio.match(/export const EXTENSION_BUILD = "([^"]+)"/)?.[1],pkg.version);
 });
+
+test("runtime handshake build matches the extension release",()=>{
+ const pkg=JSON.parse(readFileSync(new URL("../package.json",import.meta.url),"utf8"));
+ const source=readFileSync(new URL("../../../packages/runtime/src/worker/main.ts",import.meta.url),"utf8");
+ assert.equal(source.match(/export const RUNTIME_BUILD = "([^"]+)"/)?.[1],pkg.version);
+});

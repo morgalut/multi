@@ -42,7 +42,8 @@ export class StructuredLog {
     this.recent.push(line);
     if (this.recent.length > 2000) this.recent.splice(0, this.recent.length - 2000);
     if(type==="log"&&(fields["level"]==="warn"||fields["level"]==="error")&&typeof fields["message"]==="string"){
-      this.issues.push({id:`diagnostic:${++this.diagnosticId}`,timestamp,seq:null,eventId:null,runId:null,category:"system",status:fields["level"]==="error"?"error":"warning",title:"Application diagnostic",detail:this.redact(fields["message"]).slice(0,1900)+"\nRetained in this app session; Show Logs contains the full diagnostic."});
+      const safe=this.redact(fields["message"]);
+      this.issues.push({id:`diagnostic:${++this.diagnosticId}`,timestamp,seq:null,eventId:null,runId:null,category:"system",status:fields["level"]==="error"?"error":"warning",title:safe.split("\n")[0]!.slice(0,160),detail:safe.slice(0,1900)+"\nRetained in this app session; Show Logs contains the full diagnostic."});
       if(this.issues.length>20)this.issues.shift();
       if(!this.notifyingDiagnostics){
         this.notifyingDiagnostics=true;

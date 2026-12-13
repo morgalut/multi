@@ -1,3 +1,4 @@
+import { listModelConnections, listModelCatalog } from "../model-catalog.js";
 import {stageModelChoices,assignTaskModels} from "../model-stages.js";
 import type {ModelRef} from "@agent-studio/contracts";
 /** Native task dashboard; model workers propose bounded text and never own editor/filesystem ports. */
@@ -103,7 +104,7 @@ export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode
   async refresh(): Promise<void> { await this.choose(); }
   private async create(guidedModels=false): Promise<void> {
     const c = this.checkedContext(); requireOrchestrator(c.session);
-    const connections=await c.request("models.connections.list",{}),available=await c.request("models.list",{});c.assertCurrent();
+    const connections=await listModelConnections(c),available=await listModelCatalog(c);c.assertCurrent();
     const first=stageModelChoices("coding",available,connections)[0]?.value;
     if(!first&&(guidedModels||!connections.some(c=>c.kind==="fake")))throw new Error("Configure real models in Model Settings before assigning task stages.");
     await promptOrchestrationConfig(c, () => this.ui.input({ title: "Configure bounded orchestration", prompt: "Review JSON task scopes, dependencies, explicit configured model references and budgets. All workers produce isolated text proposals; no tools or source writes.", value: sampleConfig(first?.model,first?.connection.dataPolicy??"local_only"), validate: value => { try { Config.parse(JSON.parse(value)); return undefined; } catch { return "Enter a valid bounded orchestration configuration; inspect task scopes, model references and limits."; } } }), async (value, pinned) => {

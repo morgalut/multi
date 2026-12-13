@@ -1,0 +1,33 @@
+Scope: 3 of 4 workspace projects
+$ vitest run
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/contracts
+
+
+ Test Files  11 passed (11)
+      Tests  246 passed (246)
+   Start at  00:19:18
+   Duration  1.35s (import 68%, tests 17%, transform 12%, worker 3%)
+
+    Isolate  11 workers spawned · ~124ms startup each (spawn + environment, per file)
+             at least ~558ms faster with isolate: false — reuses workers across files instead of one per file
+
+$ vitest run --config vitest.config.ts
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+ ❯ test/models-service.test.ts (20 tests | 2 failed) 10429ms
+   ❯ connections (3)
+     × validates egress at upsert: https for remote hosts, baseUrl host allowlisted, local_only loopback-only 11ms
+   ❯ secret leak (1)
+     × the secret appears in no persisted row, event, error message, result or log line 10002ms
+ ❯ test/harness-provider-relay.test.ts (3 tests | 3 failed) 9ms
+   ❯ isolated harness inference-only relay (3)
+     × revokes the socket and aborts in-flight inference synchronously when closed 7ms
+     × forwards only the pinned context through an injected existing gateway and accepts one turn 1ms
+     × never delivers a tool request and refuses changed authority before inference 1ms
+[ELIFECYCLE] Command failed with signal SIGTERM.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+

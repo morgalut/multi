@@ -57,3 +57,10 @@ describe("readable bounded activity projection", () => {
     const rows=buildActivity([waiting,approved]);expect(rows.filter(r=>r.category==="approval")).toHaveLength(1);expect(rows[0]?.status).toBe("success");
   });
 });
+
+it("puts the redacted error in the diagnostic title",()=>{
+ const log=new StructuredLog({appendLine:()=>{}});log.redactor.add("private-fixture-value");
+ log.log("warn","Model failed: private-fixture-value\nProvider details");
+ expect(log.diagnostics()[0]?.title).toBe("Model failed: [REDACTED]");
+ expect(log.diagnostics()[0]?.detail).toContain("Provider details");
+});

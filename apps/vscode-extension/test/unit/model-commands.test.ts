@@ -399,3 +399,11 @@ describe("refreshModels", () => {
     expect(h.ui.messages()[0]).toMatch(/^warn: .*down: PROVIDER_UNAVAILABLE/);
   });
 });
+
+it.each([true,false])("refreshes an old Gemini capability cache only with consent: %s",async(approved)=>{
+ const h=harness(),connection=conn(uuid(55),{kind:"gemini",label:"Gemini",dataPolicy:"cloud_allowed",billing:"metered"});
+ h.rpc.connections.set(connection.id,connection);h.rpc.models=[info(connection.id,"gemini-cached",{streaming:"unsupported"})];
+ h.rpc.probeResult=()=>[info(connection.id,"gemini-cached")];h.ui.enqueue(["gemini-cached",approved?"Refresh models":"Deny","No fallback"]);
+ let dispatches=0;const result=await selectModel({...h.deps,sessionId:SID,current:null,assertCurrent:()=>{},setModel:async(model,fallback)=>{dispatches++;return {...model,providerKind:"gemini",capabilityVersion:HASH,billing:"metered",dataPolicy:"cloud_allowed",fallback};}});
+ expect(h.rpc.calls.filter(c=>c.method==="models.probe")).toHaveLength(approved?1:0);expect(dispatches).toBe(approved?1:0);expect(result?.modelId).toBe(approved?"gemini-cached":undefined);
+});

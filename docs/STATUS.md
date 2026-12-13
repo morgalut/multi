@@ -1,5 +1,11 @@
 # Implementation ledger
 
+## API chat, catalog framing and diagnostic repair — 0.1.2
+
+Status: **proposed / verified and installed on the owner host**. Fixed oversized model lists with additive bounded protocol-v12 pages, corrected Gemini streaming discovery, preserved/revalidated real-model selection on New session and made unbound chat actionable. Redacted diagnostic titles show errors; account settings give concise API guidance while production sign-in remains disabled. Extension and worker both report0.1.2; the misleading unconditional fake-broker startup diagnostic is removed.
+
+Final pinned-host `node scripts/ci.mjs --checks`, `--release`, `--desktop` each exited0 with unchanged source fingerprint `874b85cbf1702503d9e544109c6b973f7c59ad9a1b1192d3b93f7776d17b87c6`:1276 TypeScript tests,112 default Rust tests,41 script regressions,18 integrations,67 editor tests/11 launches, reproducible package and disposable installation checks passed. Owner-profile updater installed/verified0.1.2, then skipped repeat installation with14 file hashes/timestamps unchanged. No automatic editor restart or live paid inference. VSIX SHA256 `e4743d7021ad4c2d74eb500ec8171f83e5241aef825d33d43bb9ed17ecdd6ff9`. Documentation/evidence added after verification; source unchanged. [Report, failures and evidence](reviews/CHAT-CATALOG-COMPLETION.md). Human account/security gates remain unaccepted; no dependent stage started.
+
 ## Version-aware installation and README correction — 0.1.1
 
 Status: **proposed / verified and installed on the owner's host**. Diagnosis found an older installed0.1.0 bundle without Settings despite newer0.1.0 packages; the unchanged SVG was not an update indicator. Bumped the extension and handshake build to0.1.1, corrected the stale Fake description, and changed README/INSTALL to a version-aware command. It installs only absent/newer stable versions, skips equal/older candidates, rechecks before mutation, snapshots the verified archive and verifies installed version/product bytes. The existing trusted developer VS Code CLI adapter is shared; process-spawn restrictions were not relaxed. No forced reinstallation, downgrade, retry or automatic editor restart.

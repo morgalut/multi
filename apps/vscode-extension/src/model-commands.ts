@@ -1,3 +1,4 @@
+import { listModelConnections, listModelCatalog, probeModelCatalog } from "./model-catalog.js";
 /**
  * Model connection and model selection flows (Stage 03, DESIGN §5, ADR 0012). Pure: no vscode import.
  * The VS Code quick pick / input box UI is injected as a ModelUi port; the E2E harness injects a scripted
@@ -380,7 +381,7 @@ export async function addModelConnection(deps: ModelFlowDeps, selectedKind?: Use
     if (credential === "failed") ui.warn(`The API key for "${connection.label}" could not be handed to the runtime. Run "Agent Studio: Restart Runtime" to retry.`);
   }
   try {
-    const models = await deps.rpc.request("models.probe", { connectionId: connection.id });
+    const models = await probeModelCatalog(deps.rpc, connection.id);
     ui.info(`Connection "${connection.label}" added: ${models.length} model(s) found. Billing ${connection.billing}, data ${connection.dataPolicy}, ${formatPricing(connection.pricing)}.`);
     return { connection, models, credential };
   } catch (e) {
@@ -392,7 +393,7 @@ export async function addModelConnection(deps: ModelFlowDeps, selectedKind?: Use
 }
 
 export async function removeModelConnection(deps: ModelFlowDeps): Promise<ModelConnection | undefined> {
-  const connections = (await deps.rpc.request("models.connections.list", {})).filter((c) => c.kind !== "fake");
+  const connections = (await listModelConnections(deps.rpc)).filter((c) => c.kind !== "fake");
   if (connections.length === 0) {
     deps.ui.info("There are no model connections to remove.");
     return undefined;
@@ -423,16 +424,24 @@ export const NO_FALLBACK_LABEL = "No fallback";
 
 export async function selectModel(deps: SelectModelDeps): Promise<ModelBinding | undefined> {
   deps.assertCurrent();
-  const [connections, models] = await Promise.all([deps.rpc.request("models.connections.list", {}), deps.rpc.request("models.list", {})]);
+  const [connections, models] = await Promise.all([listModelConnections(deps.rpc), listModelCatalog(deps.rpc)]);
   deps.assertCurrent();
   const items = modelPickItems(models, connections, deps.current);
   if (!items.some((i) => i.value)) {
     deps.ui.info("No models are available. Add a connection or run \"Agent Studio: Refresh Models\".");
     return undefined;
   }
-  const choice = await deps.ui.pick(items, { title: "Select model", placeHolder: "Applies to the next run; a running response keeps its model." });
+  let choice = await deps.ui.pick(items, { title: "Select model", placeHolder: "Applies to the next run; a running response keeps its model." });
   deps.assertCurrent();
   if (!choice) return undefined;
+  if(choice.connection.kind==="gemini"&&choice.info.capabilities.streaming==="unsupported"){
+    const refresh=await deps.ui.confirm("Refresh Gemini capabilities?","This cached result may come from an older build. Refresh lists models using this connection; it does not send a chat message.","Refresh models");
+    deps.assertCurrent();if(!refresh)return undefined;
+    const refreshed=await probeModelCatalog(deps.rpc,choice.connection.id);deps.assertCurrent();
+    const info=refreshed.find(row=>row.modelId===choice!.model.modelId);
+    if(!info)throw new Error("Selected model is no longer listed. Open Change model again.");
+    choice={...choice,info};
+  }
   if (choice.info.capabilities.streaming !== "supported") {
     deps.ui.warn(`${choice.info.displayName}: streaming is ${choice.info.capabilities.streaming}; responses may arrive only when complete.`);
   }
@@ -463,11 +472,11 @@ export interface RefreshResult {
 }
 
 export async function refreshModels(deps: ModelFlowDeps): Promise<RefreshResult[]> {
-  const connections = await deps.rpc.request("models.connections.list", {});
+  const connections = await listModelConnections(deps.rpc);
   const out: RefreshResult[] = [];
   for (const c of connections) {
     try {
-      const models = await deps.rpc.request("models.probe", { connectionId: c.id });
+      const models = await probeModelCatalog(deps.rpc, c.id);
       out.push({ connectionId: c.id, models: models.length });
     } catch (e) {
       out.push({ connectionId: c.id, models: null, error: errorText(e) });

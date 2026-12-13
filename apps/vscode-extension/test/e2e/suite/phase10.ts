@@ -12,7 +12,7 @@ export function registerPhase10(): void {
     const workspace = process.env["AS_E2E_WORKSPACE"]!, path = "src/context.ts", original = "export function normalizeEmailAddress(value: string) { return value.trim(); }\n";
     const config = (maxBytes = 8192) => JSON.stringify({ scope: [path], query: "normalizeEmailAddress", required: [{ id: "feedback-1", kind: "feedback", text: "Keep the user's requested behavior intact." }], requiredPaths: [path], budget: { maxContextTokens: 16384, reservedOutputTokens: 4096, reservedSystemTokens: 2048, maxBytes, maxItems: 4 } });
     const preview = async (answers: string[]) => { api.scriptModelUi(answers); await vscode.commands.executeCommand("agentStudio.context.preview"); assert.equal(api.modelUiRemaining(), 0, api.modelUiMessages().join("\n")); };
-    suiteSetup(async () => { api = await getApi(); assert.equal(api.protocolVersion(), 11); assert.equal(readFileSync(join(workspace, path), "utf8"), original); });
+    suiteSetup(async () => { api = await getApi(); assert.equal(api.protocolVersion(), 12); assert.equal(readFileSync(join(workspace, path), "utf8"), original); });
     test("requires local retention consent and displays immutable source and required feedback", async () => {
       await preview([config(), "Cancel"]); assert.equal(api.contextState().pack, null);
       await preview([config(), "Capture and preview"]);

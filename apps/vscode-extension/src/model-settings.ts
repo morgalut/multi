@@ -1,3 +1,4 @@
+import { listModelConnections, listModelCatalog, probeModelCatalog } from "./model-catalog.js";
 import { localModelChoices } from "./local-models.js";
 import { stageModelChoices, type ModelStage } from "./model-stages.js";
 /** Gear entry point. Secrets stay in native password prompts; webviews send no credentials or paths. */
@@ -61,8 +62,9 @@ export async function openModelSettings(deps: ModelSettingsDeps): Promise<void> 
         if (!account) return;
         const profile = await deps.rpc.request('harness.inspect', { sessionId: deps.sessionId, kind: account.kind });
         deps.assertCurrent();
-        const message = `Account sign-in is unavailable in this build. ${profile.detail}`;
-        ui.warn(message); deps.log('warn', message);
+        void profile;
+        const message = "Account sign-in is not enabled here. Your API-key connections remain available: choose a model with Change model. Full compatibility details are in Activity.";
+        ui.info(message); deps.log('info', message);
         const next = await ui.pick([{ label: 'Configure provider API key', value: 'api' }, { label: 'Keep current connection', value: 'keep' }], { title: 'Account connection unavailable', placeHolder: 'No browser, credential import or account request was started' });
         if (next === 'api') { const added = await addModelConnection(d, account.api); deps.assertCurrent(); if (added) await use(added.models); }
         return;
@@ -76,7 +78,7 @@ export async function openModelSettings(deps: ModelSettingsDeps): Promise<void> 
         const stage = await ui.pick<ModelStage>([{ label: 'Chat', value: 'chat' }, { label: 'Planning', value: 'planning' }, { label: 'Coding', value: 'coding' }, { label: 'Review', value: 'review' }], { title: 'Choose stage', placeHolder: 'Select the next stage; approved work keeps its original model' });
         if (!stage)
             return;
-        const connections = await deps.rpc.request('models.connections.list', {}), models = await deps.rpc.request('models.list', {});
+        const connections = await listModelConnections(deps.rpc), models = await listModelCatalog(deps.rpc);
         deps.assertCurrent();
         const choice = await ui.pick(stageModelChoices(stage, models, connections), { title: `Model for ${stage}`, placeHolder: 'Compare known capabilities and costs; quality and unknown capacities are not guaranteed' });
         if (!choice)
@@ -98,7 +100,7 @@ export async function openModelSettings(deps: ModelSettingsDeps): Promise<void> 
         await removeModelConnection(d);
         return;
     }
-    const connections = await deps.rpc.request('models.connections.list', {});
+    const connections = await listModelConnections(deps.rpc);
     deps.assertCurrent();
     if (action === 'key') {
         const selected = await ui.pick(connections.filter(c => c.kind !== 'fake').map(c => ({ label: c.label, value: c })), { title: 'Update API key', placeHolder: 'Connection whose credential should be replaced' });
@@ -107,7 +109,7 @@ export async function openModelSettings(deps: ModelSettingsDeps): Promise<void> 
         const secret = await ui.input({ title: 'Update API key', prompt: 'API key (stored only in VS Code SecretStorage)', password: true, validate: validateSecret });
         if (secret === undefined)
             return;
-        const current = (await deps.rpc.request('models.connections.list', {})).find(c => c.id === selected.id);
+        const current = (await listModelConnections(deps.rpc)).find(c => c.id === selected.id);
         deps.assertCurrent();
         if (JSON.stringify(current) !== JSON.stringify(selected))
             throw Error('Connection changed while entering the key; reopen settings.');
@@ -123,7 +125,7 @@ export async function openModelSettings(deps: ModelSettingsDeps): Promise<void> 
         if (provided.status !== 'provided')
             throw Error('Key was saved but could not be provided; restart the runtime before retrying.');
         deps.assertCurrent();
-        await use(await deps.rpc.request('models.probe', { connectionId: selected.id }));
+        await use(await probeModelCatalog(deps.rpc, selected.id));
         return;
     }
     const local = connections.filter(c => c.kind === 'ollama' && c.dataPolicy === 'local_only');
@@ -183,7 +185,7 @@ async function runLocalAsset(deps: ModelSettingsDeps, connection: ModelConnectio
             return;
         }
         ui.info('Local model operation completed. Refreshing the model list.');
-        await use(await deps.rpc.request('models.probe', { connectionId: connection.id }));
+        await use(await probeModelCatalog(deps.rpc, connection.id));
     }
     finally {
         if (!settled)
@@ -193,7 +195,7 @@ async function runLocalAsset(deps: ModelSettingsDeps, connection: ModelConnectio
 
 async function browseLocalModels(deps: ModelSettingsDeps, connection: ModelConnection, use: (models: readonly ModelInfo[]) => Promise<void>, knownModels?: readonly ModelInfo[]): Promise<void> {
     if (connection.kind !== 'ollama' || connection.dataPolicy !== 'local_only') throw Error('Local catalog requires a local-only Ollama connection.');
-    const models = knownModels ?? await deps.rpc.request('models.probe', { connectionId: connection.id });
+    const models = knownModels ?? await probeModelCatalog(deps.rpc, connection.id);
     deps.assertCurrent();
     const choice = await deps.ui.pick(localModelChoices(models, connection.id), { title: 'Local models', placeHolder: 'Use installed weights, or approve a model download into this Ollama server' });
     if (!choice) return;

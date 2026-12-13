@@ -13,6 +13,7 @@ export const WORKFLOW_COMMANDS = {
   resumeTask: "agentStudio.workflow.resumeTask", status: "agentStudio.workflow.status", timeline: "agentStudio.workflow.timeline", reviewPatch: "agentStudio.workflow.reviewPatch",
 } as const;
 export interface WorkflowContext extends WorkflowActionContext {
+  readonly version?: number;
   readonly session: Session;
   readonly workspaceRoot: string;
   readonly model: ModelBinding | null;

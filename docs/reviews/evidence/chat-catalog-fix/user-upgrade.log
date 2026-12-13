@@ -1,0 +1,2 @@
+{"action":"installed","candidateVersion":"0.1.2","installedVersion":"0.1.2","verified":true,"extensionId":"agent-studio-dev.agent-studio-vscode","activationVerified":false,"packageSha256":"e4743d7021ad4c2d74eb500ec8171f83e5241aef825d33d43bb9ed17ecdd6ff9","reloadRequired":true}
+Reload the VS Code window once to activate the new build. The activity-bar icon is unchanged.

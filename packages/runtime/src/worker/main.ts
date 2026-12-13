@@ -24,7 +24,6 @@ import { McpHost } from "../mcp/host.js";
 import { Socket } from "node:net";
 import { isAbsolute } from "node:path";
 import { parseArgs } from "node:util";
-import { FakeBroker } from "../adapters/fake-broker.js";
 import { randomIds, systemClock } from "../adapters/system.js";
 import { RuntimeService, type LogFn } from "../application/runtime-service.js";
 import { isDomainError } from "../domain/errors.js";
@@ -37,7 +36,7 @@ import { AdapterRegistry } from "../models/registry.js";
 import { SqliteUnitOfWork } from "../persistence/sqlite.js";
 import { ExitCode, createWorker } from "./protocol-server.js";
 
-export const RUNTIME_BUILD = "0.1.0";
+export const RUNTIME_BUILD = "0.1.2";
 const PROTOCOL_FD = 3;
 
 const log: LogFn = (level, message) => {
@@ -111,8 +110,7 @@ async function main(): Promise<void> {
   const service = new RuntimeService({ allowTestModels, uow, clock: systemClock, ids: randomIds, gateway, log, tools });
   const recovered = service.recover();
   if (recovered > 0) log("warn", `closed ${recovered} run(s) interrupted by a previous crash`);
-  const caps = await new FakeBroker().capabilities();
-  log("info", `native broker: fake=${caps.fake} strictExecution=${caps.strictExecution}`);
+  log("info", `model gateway: ${allowTestModels ? "explicit test fixtures enabled" : "real API/local models only"}; native command capabilities are checked per operation`);
 
   const socket = new Socket({ fd: PROTOCOL_FD, readable: true, writable: true });
   const safety = new SafetyService(service, safetyConfig);

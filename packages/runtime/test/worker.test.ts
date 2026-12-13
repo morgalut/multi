@@ -374,3 +374,12 @@ describe("session over the protocol", () => {
     expect(await worker.exited).toBe(ExitCode.OK);
   });
 });
+
+it("gates paged catalogs behind v12 before validating parameters",async()=>{
+ for(const version of [11,12]){
+  const {client,worker}=start();client.hello([version]);await client.wait(m=>m["type"]==="hello_ack");
+  client.send({type:"request",id:1,method:"models.catalogPage",params:{}});
+  expect(await client.response(1)).toMatchObject({error:{code:version===11?"VERSION_MISMATCH":"INVALID_MESSAGE"}});
+  worker.close(0);await worker.exited;
+ }
+});

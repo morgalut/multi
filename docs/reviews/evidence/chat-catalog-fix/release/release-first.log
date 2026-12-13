@@ -1,0 +1,27 @@
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+ INFO  Files included in the VSIX:
+agent-studio-vscode-linux-x64.vsix
+├─ [Content_Types].xml 
+├─ extension.vsixmanifest 
+└─ extension/
+   ├─ LICENSE.txt [11.09 KB]
+   ├─ package.json [14.82 KB]
+   ├─ dist/
+   │  ├─ extension.js [1.09 MB]
+   │  ├─ webview.js [509.4 KB]
+   │  └─ worker.js [11.52 MB]
+   ├─ licenses/
+   │  ├─ THIRD_PARTY_LICENSES.txt [363.4 KB]
+   │  ├─ THIRD_PARTY_MANIFEST.json [11.21 KB]
+   │  ├─ typescript-LICENSE.txt [8.98 KB]
+   │  └─ typescript-ThirdPartyNoticeText.txt [36.94 KB]
+   ├─ media/
+   │  └─ agent-studio.svg [0.24 KB]
+   └─ native/
+      ├─ agentstudio-core [2.39 MB]
+      ├─ agentstudio-exec-shim [1.89 MB]
+      └─ manifest.json [0.19 KB]
+
+ DONE  Packaged: /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/agent-studio-vscode-linux-x64.vsix (15 files, 3.94 MB)
+Verified 15 release entries; sha256=e4743d7021ad4c2d74eb500ec8171f83e5241aef825d33d43bb9ed17ecdd6ff9

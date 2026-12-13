@@ -1,3 +1,4 @@
+import { listModelConnections, listModelCatalog } from "./model-catalog.js";
 import type { HarnessContext } from "./harness-controls.js";
 /**
  * Extension-host composition root: runtime worker lifecycle, session controller and UI state.
@@ -43,7 +44,7 @@ import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worke
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 
 export const MODEL_LABEL = "Configure a real API or local model using ⚙";
-export const EXTENSION_BUILD = "0.1.1";
+export const EXTENSION_BUILD = "0.1.2";
 
 export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
 import { StructuredLog } from "./structured-log.js";
@@ -175,7 +176,7 @@ export class AgentStudio implements vscode.Disposable {
     try {
       guard();await controller.replay();guard();
       if(!controller.session)throw new RpcRequestError("closed","UNKNOWN_OUTCOME","Session history is still incomplete.","events.replay");
-      if(conn.ack.version>=MODEL_PROTOCOL_VERSION){await controller.refreshBinding();guard();const [connections,models]=await Promise.all([conn.rpc.request("models.connections.list",{}),conn.rpc.request("models.list",{})]);guard();this.connectionsCache=connections;this.modelsCache=models;}
+      if(conn.ack.version>=MODEL_PROTOCOL_VERSION){await controller.refreshBinding();guard();const [connections,models]=await Promise.all([listModelConnections(conn.rpc),listModelCatalog(conn.rpc)]);guard();this.connectionsCache=connections;this.modelsCache=models;}
       this.historyRecoveryGeneration=undefined;this.log.write("history_replay_resumed",{generation:gen,outcome:"caught_up"});this.setStatus("ready",undefined);
     } catch(error) {
       if(gen!==this.generation||this.connection!==conn||this.controller!==controller)throw error;
@@ -267,7 +268,7 @@ export class AgentStudio implements vscode.Disposable {
       if (this.session?.status !== base.session.status || canonicalJson({ model: this.binding, connections: this.connectionsCache, models: this.modelsCache }) !== modelState) throw new Error("The workflow model, capabilities or session state changed. Review the current plan again.");
     };
     assertCurrent();
-    return { ...base, model, assertCurrent, request: (method, params) => connection.rpc.request(method, params, method === "workflow.plan.create" ? 180000 : undefined) };
+    return { ...base, version: connection.rpc.version, model, assertCurrent, request: (method, params) => connection.rpc.request(method, params, method === "workflow.plan.create" ? 180000 : undefined) };
   }
 
   harnessContext(): HarnessContext {
@@ -338,7 +339,7 @@ export class AgentStudio implements vscode.Disposable {
   /** Re-reads connections and cached probe results (no network) and refreshes the UI. */
   async refreshModelCaches(): Promise<void> {
     const rpc = this.requireModels();
-    const [connections, models] = await Promise.all([rpc.request("models.connections.list", {}), rpc.request("models.list", {})]);
+    const [connections, models] = await Promise.all([listModelConnections(rpc), listModelCatalog(rpc)]);
     this.connectionsCache = connections;
     this.modelsCache = models;
     this.changed.fire();
@@ -357,10 +358,10 @@ export class AgentStudio implements vscode.Disposable {
   private async syncModels(conn: WorkerConnection): Promise<void> {
     if (conn.ack.version < MODEL_PROTOCOL_VERSION) return;
     try {
-      const connections = await conn.rpc.request("models.connections.list", {});
+      const connections = await listModelConnections(conn.rpc);
       this.connectionsCache = connections;
       this.lastProvide = await this.vault.provideAll(conn.rpc, connections);
-      this.modelsCache = await conn.rpc.request("models.list", {});
+      this.modelsCache = await listModelCatalog(conn.rpc);
       this.log.write("models_synced", {
         connections: connections.length,
         models: this.modelsCache.length,

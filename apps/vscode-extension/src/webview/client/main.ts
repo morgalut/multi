@@ -203,13 +203,18 @@ function render(state: ViewState): void {
     banner.hidden = true;
     bannerText.textContent = "";
   }
+  if(ready&&state.model===null&&state.activeRun===null){
+    banner.hidden=false;
+    bannerText.textContent="Choose a model to enable chat. Saved API keys stay in Settings; account sign-in is optional and separate.";
+    bannerActions.append(actionButton("Choose model",{type:"selectModel"}),actionButton("Model settings",{type:"openModelSettings"}));
+  }
 
   renderTranscript(state.transcript);
   activity.render(state);
   historyNotice.hidden = !state.historyWindowed;
   sendButton.disabled = !ready || state.activeRun !== null || state.model===null;
   input.disabled = !ready || state.model===null;
-  input.placeholder = state.model === null ? "Choose a real API or local model using ⚙ to enable chat" : "Ask the selected model… (Ctrl+Enter to send)";
+  input.placeholder = state.model === null ? "Use Choose model or Change model to enable chat with a saved API/local connection" : "Ask the selected model… (Ctrl+Enter to send)";
   settingsButton.disabled = !ready;
   newSessionButton.disabled = !ready || state.activeRun !== null;
   changeModelButton.disabled = !ready;
