@@ -1,0 +1,12 @@
+[install-smoke] vsix=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/agent-studio-vscode-linux-x64.vsix sha256=3dc79890d48f9b7f8a1b607a6327aa4b9febec63253584b7902e9f75178553bb
+[install-smoke] cli=/usr/share/code/bin/code (system install) version=1.147.0
+[install-smoke] profile=/tmp/agent-studio-install-Cxzaz0
+[install-smoke] install: Installing extensions... | Extension 'agent-studio-vscode-linux-x64.vsix' was successfully installed.
+[install-smoke] --list-extensions --show-versions: ["agent-studio-dev.agent-studio-vscode@0.1.0"]
+[install-smoke] installed at /tmp/agent-studio-install-Cxzaz0/extensions/agent-studio-dev.agent-studio-vscode-0.1.0
+[install-smoke] installed product bytes match; package fields match with validated installer metadata
+[install-smoke] agentstudio-core: sha256=ee21e68145817e46cedf072f55eda4133cb918e2c151f49eca3a196b9f57e7d4 manifest=ee21e68145817e46cedf072f55eda4133cb918e2c151f49eca3a196b9f57e7d4 mode=700
+[install-smoke] agentstudio-exec-shim: sha256=b3f03a43678dfac697d1a5c17a4987a723afdbb6613ce9253a0c67752655780a manifest=b3f03a43678dfac697d1a5c17a4987a723afdbb6613ce9253a0c67752655780a mode=700
+[install-smoke] uninstall: extension list is empty
+[install-smoke] removed /tmp/agent-studio-install-Cxzaz0: true
+[install-smoke] PASS

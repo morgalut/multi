@@ -1,5 +1,11 @@
 # Implementation ledger
 
+## In-chat session and model buttons — follow-up
+
+Status: **proposed / local verification passed**. Added a visible top chat toolbar with **New session**, **Change model**, and **⚙ Settings**. Strict intent-only messages reuse the existing session lifecycle and native model commands. Active responses block new sessions; history stays durable and model changes affect future work. No new provider registry, runtime method, credential channel or authority. Six new unit/conformance assertions first failed for missing intents/routing and now pass. Existing fixture model routing remains restricted to tests.
+
+Commands `PATH=/home/mor/.cache/node/corepack/pnpm/12.26.0:$PATH node scripts/ci.mjs --checks`, `--release`, `--desktop` each exited0 against fingerprint `80461add7616cd1c41bc5a47558c6d6082952c9f74af6b32bfe6330af8d8861d`:1,241 TypeScript tests,112 Rust tests,30 script regressions,18 integration tests,65 editor E2E tests, reproducible package and install/uninstall passed. Optional skips remain documented. VSIX SHA256 `3dc79890d48f9b7f8a1b607a6327aa4b9febec63253584b7902e9f75178553bb`. [Report, exact paths and retained evidence](reviews/CHAT-ACTIONS-COMPLETION.md). Documentation/evidence were added after frozen-source verification. Production gates remain proposed.
+
 ## Model settings gear and local assets — implementation follow-up
 
 Status: **proposed / local verification passed**. Implemented native gear settings for API keys, real chat model selection, bounded single-GGUF import and approved Ollama downloads. Production refuses Fake/unconfigured inference. Added capability comparison for the next planning/coding/review action and independent real-model assignments per orchestration task; approved work remains pinned. Existing SecretStorage, connection registry, egress transport and runtime event owner are reused; additive protocol v11, no database migration. No paid inference, real key imports or weight downloads during this follow-up.

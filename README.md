@@ -43,6 +43,8 @@ The package is **not a universal installer**. Use a verified local Linux x64 mac
 
 ### Model settings (gear)
 
+The chat's top row contains **New session**, **Change model**, and **⚙ Settings** buttons. Start a fresh conversation without deleting saved history, select a model for future messages, or configure providers directly from chat. New session is disabled during an active response; cancel it first. Each new session starts without a selected model—use **Change model** to select one of your saved connections.
+
 Click **⚙ Model settings** in Agent Studio (or run **Agent Studio: Model Settings**). Choose **Add API key or local server** to enter a provider endpoint/key, then select the model for chat. **Update API key** replaces a saved credential securely. Keys stay in VS Code SecretStorage and never enter chat or plaintext settings.
 
 **Choose model for a stage** compares real models for planning, coding or review using reported streaming/structured-output support, context limits and cost information. Select the model for your next action; this is not an automatic quality ranking or a saved per-stage scheduler. **Assign models to orchestration tasks** opens a new ORCHESTRATOR plan with a model picker for every reader/writer/judge task. Review the resulting assignments and budgets before approving the plan. Running jobs and already approved plans keep their pinned models; changing a plan's model requires a new reviewed plan.

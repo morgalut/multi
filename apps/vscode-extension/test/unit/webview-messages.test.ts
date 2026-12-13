@@ -12,12 +12,16 @@ describe("webview -> extension messages", () => {
     [{ type: "resumeHistory" }],
     [{ type: "showLogs" }],
     [{ type: "openModelSettings" }],
+    [{ type: "newSession" }],
+    [{ type: "selectModel" }],
   ])("accepts %j", (msg) => {
     expect(WebviewToExtension.safeParse(msg).success).toBe(true);
   });
 
   it.each([
     ["settings cannot supply keys or paths",{type:"openModelSettings",secret:"not-a-key",path:"/tmp/anything"}],
+    ["new session cannot supply authority", { type: "newSession", policy: "AUTO", sessionId: "other" }],
+    ["model changes cannot supply credentials or targets", { type: "selectModel", secret: "private", modelId: "unapproved" }],
     ["unknown type", { type: "runShell", argv: ["rm", "-rf", "/"] }],
     ["extra field", { type: "send", text: "x", cwd: "/" }],
     ["history resume cannot carry action authority", { type: "resumeHistory", approve: true }],

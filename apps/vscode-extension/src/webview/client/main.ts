@@ -46,10 +46,19 @@ const policyButton = el("button");
 policyButton.type = "button";
 policyButton.title = "Toggle Manual/Auto execution policy";
 policyButton.addEventListener("click", () => post({ type: "togglePolicy" }));
-const settingsButton=el("button",undefined,"⚙");
+const settingsButton=el("button",undefined,"⚙ Settings");
 settingsButton.type="button";settingsButton.title="Model settings";settingsButton.setAttribute("aria-label","Model settings");
 settingsButton.addEventListener("click",()=>post({type:"openModelSettings"}));
-policyBar.append(policyButton,settingsButton);
+policyBar.append(policyButton);
+const chatBar = el("div", "bar");
+chatBar.setAttribute("role", "toolbar");
+chatBar.setAttribute("aria-label", "Chat actions");
+const newSessionButton = actionButton("New session", { type: "newSession" });
+newSessionButton.title = "Start a fresh conversation; previous history stays saved. Cancel active work first.";
+const changeModelButton = actionButton("Change model", { type: "selectModel" });
+changeModelButton.title = "Choose the model for future messages; active work keeps its selected model.";
+for (const button of [newSessionButton, changeModelButton, settingsButton]) button.disabled = true;
+chatBar.append(newSessionButton, changeModelButton, settingsButton);
 
 const model = el("div", "model");
 const banner = el("div", "banner");
@@ -75,7 +84,7 @@ cancelButton.type = "button";
 const actions = el("div", "bar");
 actions.append(sendButton, cancelButton);
 
-app.append(modeBar, policyBar, model, banner, historyNotice, transcript, input, actions);
+app.append(chatBar, modeBar, policyBar, model, banner, historyNotice, transcript, input, actions);
 
 function send(): void {
   const text = input.value.trim();
@@ -199,6 +208,8 @@ function render(state: ViewState): void {
   input.disabled = !ready || state.model===null;
   input.placeholder = state.model === null ? "Choose a real API or local model using ⚙ to enable chat" : "Ask the selected model… (Ctrl+Enter to send)";
   settingsButton.disabled = !ready;
+  newSessionButton.disabled = !ready || state.activeRun !== null;
+  changeModelButton.disabled = !ready;
   cancelButton.disabled = !ready || state.activeRun === null;
 }
 

@@ -19,6 +19,8 @@ export const WebviewToExtension = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("resumeHistory") }),
   z.strictObject({ type: z.literal("showLogs") }),
   z.strictObject({ type: z.literal("openModelSettings") }),
+  z.strictObject({ type: z.literal("newSession") }),
+  z.strictObject({ type: z.literal("selectModel") }),
 ]);
 export type WebviewToExtension = z.infer<typeof WebviewToExtension>;
 
@@ -63,7 +65,7 @@ export type RuntimeStatus = z.infer<typeof RuntimeStatus>;
 export const ViewState = z.strictObject({
   runtime: z.strictObject({ status: RuntimeStatus, message: z.string().max(4096).optional() }),
   modelLabel: z.string().max(128),
-  /** Stage 03: the session's bound model (null: offline fake model / runtime without protocol v3). */
+  /** The session's selected model. Null requires real-provider setup in production. */
   model: z
     .strictObject({ label: z.string().max(128), providerKind: ProviderKind, billing: BillingClass, dataPolicy: DataPolicy, fallback: z.string().max(256).nullable() })
     .nullable(),

@@ -124,7 +124,7 @@ export function registerPhase4(): void {
     });
 
     test('settings gear opens the native setup menu and dismissal does not change the model',async()=>{
-      const before=api.binding();api.scriptModelUi([]);await vscode.commands.executeCommand('agentStudio.modelSettings');
+      const before=api.binding();api.scriptModelUi([]);await api.postWebviewMessage({type:'openModelSettings'});
       assert.deepEqual(api.binding(),before);assert.ok(api.modelUiPrompts().some(p=>p.title==='Agent Studio model settings'&&p.shown.some(s=>s.includes('Download local model'))));
     });
 
@@ -147,7 +147,7 @@ export function registerPhase4(): void {
 
     test("select the mock model: status bar shows model and billing; selection renders cost unknown and capability states", async () => {
       api.scriptModelUi([MOCK_MODEL, "No fallback"]);
-      await vscode.commands.executeCommand("agentStudio.selectModel");
+      assert.equal((await api.postWebviewMessage({ type: "selectModel" })).accepted, true);
       await waitFor(() => api.binding()?.modelId === MOCK_MODEL, "binding to the mock model");
       const b = api.binding();
       assert.equal(b?.providerKind, "openai_compatible");
@@ -246,6 +246,16 @@ export function registerPhase4(): void {
       assert.equal(api.modelUiRemaining(),0);assert.equal(api.binding()?.modelId,'example:small');assert.equal(mock.requests.filter(r=>r.path.endsWith('/api/pull')).length,before+1);
       const path=join(process.env['AS_E2E_WORKSPACE']!,'fixture.gguf');writeFileSync(path,Buffer.from('GGUF-test-fixture-not-real-weights'));
       try{api.scriptModelUi(['Import local GGUF path','E2E local Ollama','imported:local',path,'Approve','imported:local']);await vscode.commands.executeCommand('agentStudio.modelSettings');assert.equal(api.modelUiRemaining(),0);assert.equal(api.binding()?.modelId,'imported:local');assert.ok(mock.requests.some(r=>r.path.includes('/api/blobs/sha256:')));assert.ok(api.events().some(e=>e.payload.kind==='log'&&e.payload.message.includes('Model asset')&&e.payload.message.includes('succeeded')));}finally{rmSync(path,{force:true});}
+    });
+    test('chat New session starts a fresh conversation and Change model selects its real provider',async()=>{
+      const previous=api.session();assert.ok(previous);
+      assert.equal((await api.postWebviewMessage({type:'newSession'})).accepted,true);
+      await waitFor(()=>api.session()?.id!==previous.id,'new session via chat');
+      assert.equal(api.session()?.mode,previous.mode);assert.equal(api.session()?.policy,previous.policy);
+      assert.equal(api.binding(),null);assert.equal(api.viewState().transcript.length,0);
+      api.scriptModelUi([MOCK_MODEL,'No fallback']);
+      assert.equal((await api.postWebviewMessage({type:'selectModel'})).accepted,true);
+      assert.equal(api.binding()?.modelId,MOCK_MODEL);
     });
   });
 }
