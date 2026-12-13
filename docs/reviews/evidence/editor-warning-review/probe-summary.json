@@ -1,0 +1,63 @@
+{
+  "root": "/tmp/agentstudio-editor-warning-Smx6V0",
+  "agentStudioLoaded": false,
+  "results": [
+    {
+      "name": "baseline",
+      "profile": "/tmp/agentstudio-editor-warning-Smx6V0/baseline/profile",
+      "path": "/tmp/agentstudio-editor-warning-Smx6V0/baseline/console.log",
+      "code": null,
+      "signal": "SIGTRAP",
+      "scheduledStop": true,
+      "clipboardErrors": 0,
+      "bytes": 42433,
+      "sdkWarningsFromRenderer": 63,
+      "policyContextRefusals": 63,
+      "warningSeconds": {
+        "2026-12-13 21:22:49": 15,
+        "2026-12-13 21:22:50": 2,
+        "2026-12-13 21:22:51": 40,
+        "2026-12-13 21:22:52": 6
+      },
+      "agentStudioLoaded": false,
+      "shutdownArtifacts": "Probe terminated its owned process group after ten seconds; resulting GPU/agent-host killed messages are induced teardown artifacts, not the original warning.",
+      "sdkWarningsConsoleOnly": 0,
+      "sdkWarnings": 63,
+      "sourceRendererLogSha256": {
+        "logs/20261213T212247/window1/renderer.log": "44fa3cf1905e9b33573c9fed0a7a48dfd968428b6b8d2ce278df10ee1c08a5da"
+      },
+      "sourceAgentHostLogSha256": {
+        "logs/20261213T212247/agenthost.log": "e9fb427d83daeb4c10f5785a528d6b416e243f171a4cc42125aa30abc515da7c"
+      }
+    },
+    {
+      "name": "builtin-ai-disabled",
+      "profile": "/tmp/agentstudio-editor-warning-Smx6V0/builtin-ai-disabled/profile",
+      "path": "/tmp/agentstudio-editor-warning-Smx6V0/builtin-ai-disabled/console.log",
+      "code": null,
+      "signal": "SIGTRAP",
+      "scheduledStop": true,
+      "clipboardErrors": 0,
+      "bytes": 41717,
+      "sdkWarningsFromRenderer": 0,
+      "policyContextRefusals": 0,
+      "warningSeconds": {},
+      "agentStudioLoaded": false,
+      "shutdownArtifacts": "Probe terminated its owned process group after ten seconds; resulting GPU/agent-host killed messages are induced teardown artifacts, not the original warning.",
+      "sdkWarningsConsoleOnly": 0,
+      "sdkWarnings": 0,
+      "sourceRendererLogSha256": {
+        "logs/20261213T212301/window1/renderer.log": "b80db2e7f854a9fc8c8da534ecfd5234ae6c020b6195aa69b96426d2cb198beb"
+      },
+      "sourceAgentHostLogSha256": {}
+    }
+  ],
+  "interpretation": "Startup observations only. Both probes were deliberately group-terminated after ten seconds; their SIGTRAP/GPU shutdown artifacts are not product crash reproductions. Counts come from renderer.log, not the console, which omitted these messages.",
+  "installedHost": {
+    "vscode": "1.147.0",
+    "commit": "8a14f0cc1b08d531eb83255ea3764ae22aa932b5",
+    "electron": "43.8.9",
+    "chromium": "150.0.7871.250",
+    "node": "24.22.1"
+  }
+}

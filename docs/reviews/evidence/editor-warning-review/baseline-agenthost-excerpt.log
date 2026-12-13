@@ -1,0 +1,3 @@
+2026-12-13 21:22:49.530 [info] [Copilot] Created hidden customization policy session
+2026-12-13 21:22:49.652 [warning] [Copilot:c989212b-d1d3-4be0-9cf9-43f2e6d4d230] Connector MCP reconciliation skipped because the session account could not be resolved
+2026-12-13 21:22:49.656 [error] Error: Request session.model.list failed with message: Not authenticated
