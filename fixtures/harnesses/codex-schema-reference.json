@@ -1,0 +1,26 @@
+{
+  "referenceBinary": "codex-cli 0.175.0",
+  "generatedOffline": true,
+  "liveAccountUsed": false,
+  "command": "codex app-server generate-json-schema --out /tmp/agentstudio-stage10-codex-schema",
+  "schemas": {
+    "v2/ThreadStartParams.json": "83b1429d2753f68db9db344c5f50c7fc198482cda50b704af2dd0c16513743d9",
+    "v2/TurnStartParams.json": "606203c364ec1d37c2327a2109713bb581db2320ab7c862f870d765a57e54b0f",
+    "v2/ThreadStartResponse.json": "7689d635a574733f2cb67dfff053656f806906e95bfee0418f24440d0b43d97e",
+    "v2/TurnCompletedNotification.json": "a6af9794f1dd015d4a0c82d87e3e7a1c414d4f6fe62315936cd14e8d9961b049",
+    "ServerRequest.json": "6e980b6375042a4c33a9f3288270fa2d04677114ebbdf6774389a8f0f5cc1daa",
+    "ServerNotification.json": "160581a5ca0805c490648b0c56e9d9fae0743fe96a7531f4c20ab9dfc2d8dfa1",
+    "CommandExecutionRequestApprovalResponse.json": "6d0767113e22f311381809b6b236b0dde2b99b01992879c26bf7b1ea0e003cb7",
+    "FileChangeRequestApprovalResponse.json": "b95b03ee6be674e25cee2e863cc135a28620e1070addd2f34685aadee27cde08"
+  },
+  "readOnlyFields": [
+    "networkAccess",
+    "type"
+  ],
+  "experimentalCommand": "env -i HOME=<private temporary home> CODEX_HOME=<private temporary home> codex app-server generate-json-schema --experimental --out <temporary output>",
+  "experimentalSchemas": {
+    "v2/ThreadStartResponse.json": "94e9bb232414ed043108c4c8c35b99ca3bc34b0645294a8cdb98451e73f33a52",
+    "ServerNotification.json": "6f45b80f7f6211e26965c20a93dc8a1b10ab2af3e628b7dc72170ab5116173f3"
+  },
+  "experimentalResponseObservation": "Pinned binary emits additional safe defaults despite experimentalApi:false; runtime validates empty runtimeWorkspaceRoots, null activePermissionProfile and explicitRequestOnly multiAgentMode. Broader values remain denied."
+}

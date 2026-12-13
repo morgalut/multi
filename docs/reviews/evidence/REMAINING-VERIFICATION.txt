@@ -1,0 +1,96 @@
+COMMAND LOG: /tmp/agentstudio-followup-typecheck.log
+Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.json && tsc -p src/webview/client/tsconfig.json && tsc -p test/tsconfig.json
+
+COMMAND LOG: /tmp/agentstudio-followup-lint.log
+
+COMMAND LOG: /tmp/agentstudio-followup-unit.log
+Scope: 3 of 4 workspace projects
+$ vitest run
+ Test Files  10 passed (10)
+      Tests  233 passed (233)
+$ vitest run --config vitest.config.ts
+ Test Files  64 passed | 2 skipped (66)
+      Tests  623 passed | 2 skipped (625)
+$ vitest run --config vitest.config.mts
+ Test Files  24 passed (24)
+      Tests  235 passed (235)
+
+COMMAND LOG: /tmp/agentstudio-followup-rustfmt.log
+
+COMMAND LOG: /tmp/agentstudio-followup-clippy.log
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.62s
+
+COMMAND LOG: /tmp/agentstudio-followup-rust.log
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.70s
+test result: ok. 31 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.75s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: ok. 1 passed; 0 failed; 12 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+COMMAND LOG: /tmp/agentstudio-followup-runtime-integration.log
+ Test Files  4 passed | 1 skipped (5)
+      Tests  13 passed | 1 skipped (14)
+
+COMMAND LOG: /tmp/agentstudio-followup-extension-integration.log
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+
+COMMAND LOG: /tmp/agentstudio-followup-e2e.log
+  9 passing (1s)
+  1 passing (332ms)
+  7 passing (3s)
+  8 passing (913ms)
+  5 passing (846ms)
+  7 passing (2s)
+  6 passing (3s)
+  6 passing (3s)
+  5 passing (2s)
+  4 passing (1s)
+  3 passing (623ms)
+
+COMMAND LOG: /tmp/agentstudio-followup-budget-tests.log
+# tests 2
+# pass 2
+# fail 0
+# skipped 0
+
+COMMAND LOG: /tmp/agentstudio-followup-release-tests.log
+# tests 5
+# pass 5
+# fail 0
+# skipped 0
+
+COMMAND LOG: /tmp/agentstudio-followup-release-first.log
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+Verified 15 release entries; sha256=f1d7687fd92c59a365f129bbece222570207e1b1887dc95efcaef53ed510bf78
+	Maximum resident set size (kbytes): 211688
+	Exit status: 0
+
+COMMAND LOG: /tmp/agentstudio-followup-release-host.log
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+Verified 15 release entries; sha256=f1d7687fd92c59a365f129bbece222570207e1b1887dc95efcaef53ed510bf78
+	Maximum resident set size (kbytes): 206044
+	Exit status: 0
+
+COMMAND LOG: /tmp/agentstudio-followup-install.log
+[install-smoke] vsix=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/agent-studio-vscode-linux-x64.vsix sha256=f1d7687fd92c59a365f129bbece222570207e1b1887dc95efcaef53ed510bf78
+[install-smoke] agentstudio-core: sha256=c513a18d5a83b0975787e40e52170528ed7e100b8c3d5b23718a6cc13081fe54 manifest=c513a18d5a83b0975787e40e52170528ed7e100b8c3d5b23718a6cc13081fe54 mode=700
+[install-smoke] agentstudio-exec-shim: sha256=ab7f8fce807f63575b13bf7f4675653a43c4769a1805687d6c9c3f00d7c4393a manifest=ab7f8fce807f63575b13bf7f4675653a43c4769a1805687d6c9c3f00d7c4393a mode=700
+[install-smoke] uninstall: extension list is empty
+[install-smoke] PASS
+

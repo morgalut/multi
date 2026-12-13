@@ -1,3 +1,4 @@
+import { HarnessService } from "../models/harnesses/service.js";
 /**
  * Runtime worker entry point.
  *
@@ -13,14 +14,26 @@
 import { fstatSync } from "node:fs";
 import { NativeSafetyConfig } from "@agent-studio/contracts";
 import { SafetyService } from "../workflow/safety-service.js";
+import { ReviewService } from "../review/review-service.js";
+import { CodeService } from "../workflow/code-service.js";
+import { ReviewerService } from "../review/reviewer-service.js";
+import { ContextService } from "../context/service.js";
+import { ScopedReadCache } from "../context/read-cache.js";
+import { OrchestratorService } from "../workflow/orchestration/service.js";
+import { McpHost } from "../mcp/host.js";
 import { Socket } from "node:net";
 import { isAbsolute } from "node:path";
 import { parseArgs } from "node:util";
-import { FakeModel } from "../adapters/fake-model.js";
 import { FakeBroker } from "../adapters/fake-broker.js";
 import { randomIds, systemClock } from "../adapters/system.js";
 import { RuntimeService, type LogFn } from "../application/runtime-service.js";
 import { isDomainError } from "../domain/errors.js";
+import type { RuntimeToolGateway } from "../mcp/ports.js";
+import { defaultAdapters } from "../models/adapters/index.js";
+import { remoteAdapters } from "../models/adapters/remote.js";
+import { CredentialVault } from "../models/credentials.js";
+import { ModelGateway } from "../models/gateway.js";
+import { AdapterRegistry } from "../models/registry.js";
 import { SqliteUnitOfWork } from "../persistence/sqlite.js";
 import { ExitCode, createWorker } from "./protocol-server.js";
 
@@ -83,7 +96,18 @@ async function main(): Promise<void> {
   }
   log("info", `database ready: sqlite ${uow.info.sqliteVersion}, schema v${uow.info.schemaVersion}, journal ${uow.info.journalMode}`);
 
-  const service = new RuntimeService({ uow, clock: systemClock, ids: randomIds, model: new FakeModel({ delayMs: 30 }), log });
+  // Credentials live only in this process's memory (ADR 0012); the fake streams 8 chars / 30 ms as before.
+  const gateway = new ModelGateway({
+    registry: new AdapterRegistry([...defaultAdapters({ delayMs: 30 }), ...remoteAdapters]),
+    vault: new CredentialVault(),
+    onInternalError: (m) => log("error", m),
+  });
+  const tools: RuntimeToolGateway = {
+    // The callbacks run only after synchronous service/host construction has completed.
+    definitions: session => mcp.definitions(session),
+    call: (...args) => mcp.call(...args),
+  };
+  const service = new RuntimeService({ uow, clock: systemClock, ids: randomIds, gateway, log, tools });
   const recovered = service.recover();
   if (recovered > 0) log("warn", `closed ${recovered} run(s) interrupted by a previous crash`);
   const caps = await new FakeBroker().capabilities();
@@ -91,7 +115,20 @@ async function main(): Promise<void> {
 
   const socket = new Socket({ fd: PROTOCOL_FD, readable: true, writable: true });
   const safety = new SafetyService(service, safetyConfig);
-  const handle = createWorker({ input: socket, output: socket, service, safety, peer: { name: "agent-studio-runtime", build: RUNTIME_BUILD }, log });
+  const mcp = new McpHost({ uow, ids: randomIds, clock: systemClock, safety,
+    getSession: id => service.getSession(id), emit: (id, event) => service.recordEvent(id, event) });
+  const review = new ReviewService({ service, safety, uow, ids: randomIds });
+  const reads = new ScopedReadCache();
+  const harness = new HarnessService(service);
+  const context = new ContextService({ service, review, uow, reads, ids: randomIds, clock: systemClock });
+  const workflow = new CodeService({ service, review, uow, reads, ids: randomIds, clock: systemClock });
+  const reviewer = new ReviewerService({ service, review, workflow, uow, ids: randomIds, clock: systemClock });
+  const orchestrator = new OrchestratorService({ service, review, uow, reads, ids: randomIds, clock: systemClock });
+  orchestrator.recover();
+  reviewer.recover();
+  const interrupted = workflow.recover();
+  if (interrupted) log("warn", `marked ${interrupted} workflow task(s) interrupted; no operation replayed`);
+  const handle = createWorker({ input: socket, output: socket, service, safety, mcp, review, workflow, reviewer, orchestrator, context, harness, peer: { name: "agent-studio-runtime", build: RUNTIME_BUILD }, log });
 
   const onSignal = () => handle.close(ExitCode.OK);
   process.once("SIGTERM", onSignal);

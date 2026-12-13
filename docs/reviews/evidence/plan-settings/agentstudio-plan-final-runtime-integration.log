@@ -1,0 +1,164 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+ ❯ test/integration/worker-process.test.ts (9 tests | 8 failed) 42175ms
+   ❯ worker process over fd 3 (9)
+     × handshake, session.create, chat.send deltas; kill -9 and restart on the same DB keeps session and events 5010ms
+     × a run interrupted by SIGKILL is closed as failed on restart (never resumed) 5005ms
+     × R-01: a second worker on the same DB exits 75 without touching it; after the owner is killed a new worker takes over 5006ms
+     × R-02: the reviewer's 9,600-NUL message streams through the framed worker and replays after restart 5008ms
+     × negotiates v10 disabled harness inspection without permitting launch or account access 5008ms
+     × negotiates v9 context and refuses source capture without native isolation 5003ms
+     × rejects an incompatible version with hello_reject and exit 3 5008ms
+     × closes on an oversize frame header (exit 6) 5003ms
+ ❯ test/integration/worker-models.test.ts (2 tests | 2 failed) 10019ms
+   ❯ worker process: model gateway over protocol v3 (2)
+     × lists the built-in fake, binds it, streams offline with Stage 03 events, and keeps the binding across restart 5012ms
+     × a v1 client cannot call model methods 5004ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/integration/worker-models.test.ts > worker process: model gateway over protocol v3 > lists the built-in fake, binds it, streams offline with Stage 03 events, and keeps the binding across restart
+ FAIL  test/integration/worker-models.test.ts > worker process: model gateway over protocol v3 > a v1 client cannot call model methods
+ FAIL  test/integration/worker-process.test.ts > worker process over fd 3 > handshake, session.create, chat.send deltas; kill -9 and restart on the same DB keeps session and events
+ FAIL  test/integration/worker-process.test.ts > worker process over fd 3 > a run interrupted by SIGKILL is closed as failed on restart (never resumed)
+ FAIL  test/integration/worker-process.test.ts > worker process over fd 3 > R-01: a second worker on the same DB exits 75 without touching it; after the owner is killed a new worker takes over
+ FAIL  test/integration/worker-process.test.ts > worker process over fd 3 > R-02: the reviewer's 9,600-NUL message streams through the framed worker and replays after restart
+ FAIL  test/integration/worker-process.test.ts > worker process over fd 3 > negotiates v10 disabled harness inspection without permitting launch or account access
+ FAIL  test/integration/worker-process.test.ts > worker process over fd 3 > negotiates v9 context and refuses source capture without native isolation
+ FAIL  test/integration/worker-process.test.ts > worker process over fd 3 > rejects an incompatible version with hello_reject and exit 3
+ FAIL  test/integration/worker-process.test.ts > worker process over fd 3 > closes on an oversize frame header (exit 6)
+Error: timed out waiting for message
+ ❯ Timeout._onTimeout test/helpers.ts:74:41
+     72|     if (found !== undefined) return Promise.resolve(found as T);
+     73|     return new Promise<T>((resolve, reject) => {
+     74|       const t = setTimeout(() => reject(new Error("timed out waiting f…
+       |                                         ^
+     75|       this.waiters.push({
+     76|         pred: p,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 10 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: read ECONNRESET
+ ❯ Pipe.onStreamRead node:internal/stream_base_commons:216:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -104, code: 'ECONNRESET', syscall: 'read' }
+This error originated in "test/integration/worker-process.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "handshake, session.create, chat.send deltas; kill -9 and restart on the same DB keeps session and events". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: read ECONNRESET
+ ❯ Pipe.onStreamRead node:internal/stream_base_commons:216:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -104, code: 'ECONNRESET', syscall: 'read' }
+This error originated in "test/integration/worker-process.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "a run interrupted by SIGKILL is closed as failed on restart (never resumed)". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: read ECONNRESET
+ ❯ Pipe.onStreamRead node:internal/stream_base_commons:216:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -104, code: 'ECONNRESET', syscall: 'read' }
+This error originated in "test/integration/worker-process.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "R-01: a second worker on the same DB exits 75 without touching it; after the owner is killed a new worker takes over". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: read ECONNRESET
+ ❯ Pipe.onStreamRead node:internal/stream_base_commons:216:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -104, code: 'ECONNRESET', syscall: 'read' }
+This error originated in "test/integration/worker-process.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "R-02: the reviewer's 9,600-NUL message streams through the framed worker and replays after restart". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: read ECONNRESET
+ ❯ Pipe.onStreamRead node:internal/stream_base_commons:216:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -104, code: 'ECONNRESET', syscall: 'read' }
+This error originated in "test/integration/worker-process.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "negotiates v10 disabled harness inspection without permitting launch or account access". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: read ECONNRESET
+ ❯ Pipe.onStreamRead node:internal/stream_base_commons:216:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -104, code: 'ECONNRESET', syscall: 'read' }
+This error originated in "test/integration/worker-process.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "negotiates v9 context and refuses source capture without native isolation". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: read ECONNRESET
+ ❯ Pipe.onStreamRead node:internal/stream_base_commons:216:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -104, code: 'ECONNRESET', syscall: 'read' }
+This error originated in "test/integration/worker-process.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "rejects an incompatible version with hello_reject and exit 3". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: read ECONNRESET
+ ❯ Pipe.onStreamRead node:internal/stream_base_commons:216:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -104, code: 'ECONNRESET', syscall: 'read' }
+This error originated in "test/integration/worker-process.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "closes on an oversize frame header (exit 6)". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: read ECONNRESET
+ ❯ Pipe.onStreamRead node:internal/stream_base_commons:216:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -104, code: 'ECONNRESET', syscall: 'read' }
+This error originated in "test/integration/worker-models.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "lists the built-in fake, binds it, streams offline with Stage 03 events, and keeps the binding across restart". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: read ECONNRESET
+ ❯ Pipe.onStreamRead node:internal/stream_base_commons:216:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -104, code: 'ECONNRESET', syscall: 'read' }
+This error originated in "test/integration/worker-models.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "a v1 client cannot call model methods". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  2 failed | 4 skipped (6)
+      Tests  10 failed | 1 passed | 5 skipped (16)
+     Errors  10 errors
+   Start at  08:17:33
+   Duration  54.43s (tests 97%, import 2%)
+

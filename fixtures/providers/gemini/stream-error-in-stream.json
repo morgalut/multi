@@ -1,0 +1,23 @@
+{
+  "name": "stream-error-in-stream",
+  "op": "stream",
+  "response": {
+    "status": 200,
+    "chunks": [
+      "data: {\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"partial\"}],\"role\":\"model\"},\"index\":0}],\"modelVersion\":\"test-model\"}\r\n\r\ndata: {\"error\":{\"code\":500,\"message\":\"Internal error encountered.\",\"status\":\"INTERNAL\"}}\r\n\r\n"
+    ]
+  },
+  "expect": [
+    {
+      "type": "text_delta",
+      "text": "partial"
+    },
+    {
+      "type": "error",
+      "code": "PROVIDER_UNAVAILABLE",
+      "message": "INTERNAL: Internal error encountered.",
+      "retryable": false,
+      "retryAfterMs": null
+    }
+  ]
+}

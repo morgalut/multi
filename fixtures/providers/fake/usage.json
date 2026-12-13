@@ -1,0 +1,9 @@
+{
+  "description": "Provider-reported token usage (1,200 in / 345 out) for cost computation from user-entered prices.",
+  "modelId": "fake-script-usage",
+  "steps": [
+    { "type": "text_delta", "text": "Counted." },
+    { "type": "usage", "inputTokens": 1200, "outputTokens": 345 },
+    { "type": "finish", "reason": "stop" }
+  ]
+}

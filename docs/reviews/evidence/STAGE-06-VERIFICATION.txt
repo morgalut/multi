@@ -1,0 +1,54 @@
+Phase 06 lead-recorded verification summary; raw excerpts below are actual tool output.
+
+Actual exec session 49473, exit 0:
+(node:239381) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:239384) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:239383) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:239442) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  35 passed | 2 skipped (37)
+      Tests  460 passed | 2 skipped (462)
+   Start at  23:32:52
+   Duration  1.49s (import 43%, tests 42%, transform 13%, worker 2%)
+
+    Isolate  37 workers spawned · ~211ms startup each (spawn + environment, per file)
+             at least ~309ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+
+Actual exec session 58828, exit 0:
+
+ Test Files  17 passed (17)
+      Tests  202 passed (202)
+   Start at  23:33:06
+   Duration  1.08s (import 49%, transform 38%, tests 11%, worker 2%)
+
+
+
+Other observed checks: contracts209 passed; Rust workspace82 passed/15 ignored; explicit core_process13 and sandbox_security12 passed; root lint/all TS checks, Rust fmt/Clippy, builds/package/install and diff/manifest checks exit0. These are a summary, not fabricated stdout.
+
+
+Actual log excerpt: /tmp/agentstudio-stage06-e2e.log
+  9 passing (786ms)
+  1 passing (190ms)
+  7 passing (3s)
+  8 passing (683ms)
+  5 passing (617ms)
+  7 passing (2s)
+  6 passing (3s)
+[e2e] all launches passed
+
+Actual log excerpt: /tmp/agentstudio-stage06-runtime-integration.log
+ Test Files  4 passed | 1 skipped (5)
+      Tests  11 passed | 1 skipped (12)
+
+Actual log excerpt: /tmp/agentstudio-stage06-build.log
+    Finished `release` profile [optimized] target(s) in 0.03s
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+Actual log excerpt: /tmp/agentstudio-stage06-package.log
+ DONE  Packaged: agent-studio-vscode-linux-x64.vsix (11 files, 2.14 MB)

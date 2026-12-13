@@ -1,0 +1,21 @@
+{
+  "name": "stream-refusal",
+  "op": "stream",
+  "response": {
+    "status": 200,
+    "chunks": [
+      "event: message_start\ndata: {\"type\":\"message_start\",\"message\":{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"model\":\"test-model\",\"stop_reason\":null,\"stop_sequence\":null,\"usage\":{\"input_tokens\":5,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":1}}}\n\nevent: message_delta\ndata: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"refusal\",\"stop_sequence\":null},\"usage\":{\"output_tokens\":1}}\n\nevent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+    ]
+  },
+  "expect": [
+    {
+      "type": "usage",
+      "inputTokens": 5,
+      "outputTokens": 1
+    },
+    {
+      "type": "finish",
+      "reason": "content_filter"
+    }
+  ]
+}

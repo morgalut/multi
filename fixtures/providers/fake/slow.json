@@ -1,0 +1,20 @@
+{
+  "description": "A slow stream for cancellation tests: one delta every 20 ms.",
+  "modelId": "fake-script-slow",
+  "steps": [
+    { "type": "text_delta", "text": "one " },
+    { "type": "delay", "ms": 20 },
+    { "type": "text_delta", "text": "two " },
+    { "type": "delay", "ms": 20 },
+    { "type": "text_delta", "text": "three " },
+    { "type": "delay", "ms": 20 },
+    { "type": "text_delta", "text": "four " },
+    { "type": "delay", "ms": 20 },
+    { "type": "text_delta", "text": "five " },
+    { "type": "delay", "ms": 20 },
+    { "type": "text_delta", "text": "six " },
+    { "type": "delay", "ms": 2000 },
+    { "type": "text_delta", "text": "never" },
+    { "type": "finish", "reason": "stop" }
+  ]
+}

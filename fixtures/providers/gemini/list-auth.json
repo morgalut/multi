@@ -1,0 +1,16 @@
+{
+  "name": "list-auth",
+  "op": "list",
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"error\":{\"code\":403,\"message\":\"denied\",\"status\":\"PERMISSION_DENIED\"}}"
+    ]
+  },
+  "expectError": {
+    "code": "CREDENTIAL_MISSING"
+  }
+}

@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import type { Mode } from "@agent-studio/contracts";
-import { ExtensionToWebview, isRunPinnedToOlderPolicy, MAX_CHAT_TEXT, type TranscriptEntry, type ViewState, type WebviewToExtension } from "../messages.js";
+import { ExtensionToWebview, HISTORY_REPLAY_RECOVERY_MESSAGE, isRunPinnedToOlderPolicy, MAX_CHAT_TEXT, assistantMeta, modelLine, toolRequestLines, type TranscriptEntry, type ViewState, type WebviewToExtension } from "../messages.js";
 
 // The CSP forbids eval; keep zod off its Function()-based fast path.
 z.config({ jitless: true });
@@ -57,9 +57,12 @@ banner.append(bannerText, bannerActions);
 
 const transcript = el("div", "transcript");
 transcript.setAttribute("role", "log");
+const historyNotice = el("div", "notice");
+historyNotice.textContent = "Showing a bounded conversation view. Full events remain saved in session history.";
+historyNotice.hidden = true;
 
 const input = el("textarea");
-input.placeholder = "Ask the fake model… (Ctrl+Enter to send)";
+input.placeholder = "Ask the selected model… (Ctrl+Enter to send)";
 input.maxLength = MAX_CHAT_TEXT;
 input.setAttribute("aria-label", "Message");
 const sendButton = el("button", "primary", "Send");
@@ -69,7 +72,7 @@ cancelButton.type = "button";
 const actions = el("div", "bar");
 actions.append(sendButton, cancelButton);
 
-app.append(modeBar, policyBar, model, banner, transcript, input, actions);
+app.append(modeBar, policyBar, model, banner, historyNotice, transcript, input, actions);
 
 function send(): void {
   const text = input.value.trim();
@@ -103,9 +106,16 @@ function renderEntry(entry: TranscriptEntry, node: HTMLElement): void {
     node.append(el("span", "meta", "You"), document.createTextNode(entry.text));
   } else if (entry.kind === "assistant") {
     node.className = "msg assistant";
-    const state = entry.state === "streaming" ? "streaming…" : entry.state;
-    node.append(el("span", "meta", `${modelName} · ${entry.mode} · policy v${entry.policyVersion} · ${state}`), document.createTextNode(entry.text));
+    const meta = assistantMeta(entry, modelName);
+    node.append(el("span", "meta", meta.header), document.createTextNode(entry.text));
+    if (meta.usage) node.append(el("span", "meta usage", meta.usage));
     if (entry.error) node.append(el("span", "meta", entry.error));
+  } else if (entry.kind === "tool_request") {
+    // Direct providers never execute tools: shown as a request only, with arguments as inert text.
+    node.className = "msg tool";
+    const lines = toolRequestLines(entry);
+    node.append(el("span", "meta", lines.header), el("code", undefined, lines.args));
+    if (lines.problem) node.append(el("span", "meta", lines.problem));
   } else {
     node.className = "notice";
     node.textContent = entry.text;
@@ -154,7 +164,7 @@ function render(state: ViewState): void {
   policyButton.textContent = s ? (s.policy === "MANUAL" ? "Manual ⇄ Auto: MANUAL" : "Manual ⇄ Auto: AUTO") : "Manual ⇄ Auto";
   policyButton.setAttribute("aria-pressed", String(s?.policy === "AUTO"));
   policyButton.disabled = !ready;
-  model.textContent = `Model: ${state.modelLabel}`;
+  model.textContent = modelLine(state);
 
   bannerActions.replaceChildren();
   banner.classList.remove("error");
@@ -163,6 +173,7 @@ function render(state: ViewState): void {
     if (state.runtime.status === "failed") {
       banner.classList.add("error");
       bannerText.textContent = `Runtime unavailable: ${state.runtime.message ?? "unknown error"}`;
+      if(state.runtime.message===HISTORY_REPLAY_RECOVERY_MESSAGE)bannerActions.append(actionButton("Resume Session History",{type:"resumeHistory"}));
       bannerActions.append(actionButton("Restart Runtime", { type: "restartRuntime" }), actionButton("Show Logs", { type: "showLogs" }));
     } else if (state.runtime.status === "restricted") {
       bannerText.textContent = state.runtime.message ?? "Restricted Mode: Agent Studio is disabled.";
@@ -180,6 +191,7 @@ function render(state: ViewState): void {
   }
 
   renderTranscript(state.transcript);
+  historyNotice.hidden = !state.historyWindowed;
   sendButton.disabled = !ready || state.activeRun !== null;
   cancelButton.disabled = !ready || state.activeRun === null;
   input.disabled = !ready;

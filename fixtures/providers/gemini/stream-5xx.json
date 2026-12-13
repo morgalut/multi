@@ -1,0 +1,22 @@
+{
+  "name": "stream-5xx",
+  "op": "stream",
+  "response": {
+    "status": 503,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"error\":{\"code\":503,\"message\":\"The model is overloaded. Please try again later.\",\"status\":\"UNAVAILABLE\"}}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "PROVIDER_UNAVAILABLE",
+      "message": "HTTP 503: UNAVAILABLE: The model is overloaded. Please try again later.",
+      "retryable": true,
+      "retryAfterMs": null
+    }
+  ]
+}

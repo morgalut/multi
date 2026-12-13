@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "profile": "authored held-out syntactic candidate observations, not independently reproduced vulnerabilities",
+  "cases": [
+    {
+      "file": "reviewer/token-unsafe.ts",
+      "category": "token_expiration",
+      "expectedCandidate": true
+    },
+    {
+      "file": "reviewer/token-guarded.ts",
+      "category": "token_expiration",
+      "expectedCandidate": false
+    },
+    {
+      "file": "reviewer/balance-unsafe.ts",
+      "category": "lost_update",
+      "expectedCandidate": true
+    },
+    {
+      "file": "reviewer/balance-atomic.ts",
+      "category": "lost_update",
+      "expectedCandidate": false
+    },
+    {
+      "file": "reviewer/embedding-unsafe.ts",
+      "category": "repeated_embedding",
+      "expectedCandidate": true
+    },
+    {
+      "file": "reviewer/embedding-shared.ts",
+      "category": "repeated_embedding",
+      "expectedCandidate": false
+    },
+    {
+      "file": "reviewer/validation-identical.ts",
+      "category": "duplicated_validation",
+      "expectedCandidate": true
+    },
+    {
+      "file": "reviewer/validation-distinct.ts",
+      "category": "duplicated_validation",
+      "expectedCandidate": false
+    }
+  ]
+}

@@ -1,11 +1,35 @@
 import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
+import {performance} from "node:perf_hooks";
 import { ActionRequestV2, canonicalActionRequestV2, type SafetyParams, type SafetyResult, type SafetyRunState, type SafetyRuntimeMethod, type Session } from "@agent-studio/contracts";
 import { RpcRequestError } from "./rpc-client.js";
 
 const TIMEOUT_MS = 30_000;
 const MAX_OUTPUT_BYTES = 8192;
 const APPROVAL_WINDOW_MS = 120_000;
+
+/** One finite observer for an already approved native command; it grants no authority. */
+export async function pollApprovedSafetyRun(options: {
+  assertCurrent(): void; cancelled(): boolean; poll(): Promise<SafetyRunState>; cancel(): Promise<unknown>;
+  timeoutMs: number; intervalMs: number;
+}): Promise<SafetyRunState> {
+  if (!Number.isSafeInteger(options.timeoutMs) || options.timeoutMs < 1 || options.timeoutMs > 120000 || !Number.isSafeInteger(options.intervalMs) || options.intervalMs < 1 || options.intervalMs > 1000) throw new Error("Invalid native polling bounds.");
+  const deadline=performance.now()+options.timeoutMs+5000,maxPolls=Math.ceil((options.timeoutMs+5000)/options.intervalMs)+1;
+  let cancellationSent=false;
+  const cancelOnce=async()=>{if(cancellationSent)return;cancellationSent=true;options.assertCurrent();await options.cancel();options.assertCurrent();};
+  for(let polls=0;polls<maxPolls;polls++) {
+    options.assertCurrent();
+    if(performance.now()>=deadline) {await cancelOnce();throw new RpcRequestError("timeout","UNKNOWN_OUTCOME","Native command observation exceeded its deadline; inspect persisted state before another action.","safety.poll");}
+    if(options.cancelled()) await cancelOnce();
+    const state=await options.poll();options.assertCurrent();
+    if(performance.now()>=deadline){await cancelOnce();throw new RpcRequestError("timeout","UNKNOWN_OUTCOME","Native command terminal response arrived after its observation deadline; inspect persisted state.","safety.poll");}
+    if(state.state==="idle") throw new RpcRequestError("remote","UNKNOWN_OUTCOME","The broker returned no command state; reconcile before retrying.","safety.poll");
+    if(state.state!=="running") return state;
+    await delay(options.intervalMs);options.assertCurrent();
+  }
+  await cancelOnce();
+  throw new RpcRequestError("timeout","UNKNOWN_OUTCOME","Native command polling budget exhausted; inspect persisted state before another action.","safety.poll");
+}
 
 export interface SafetyCommandContext {
   readonly session: Session;
@@ -113,17 +137,8 @@ export async function runIsolatedCommand(context: SafetyCommandContext, ui: Safe
     if (cancellation.isCancellationRequested) return undefined;
     context.assertCurrent();
     await context.request("safety.start", { sessionId, request, token: receipt.token });
-    let cancellationSent = false;
-    for (;;) {
-      if (cancellation.isCancellationRequested && !cancellationSent) {
-        cancellationSent = true;
-        await context.request("safety.cancel", { sessionId });
-      }
-      const state = await context.request("safety.poll", { sessionId });
-      if (state.state === "idle") throw new RpcRequestError("remote", "UNKNOWN_OUTCOME", "The broker returned no command state.", "safety.poll");
-      if (state.state !== "running") return state;
-      await delay(300);
-    }
+    context.assertCurrent();
+    return pollApprovedSafetyRun({assertCurrent:()=>context.assertCurrent(),cancelled:()=>cancellation.isCancellationRequested,poll:()=>context.request("safety.poll",{sessionId}),cancel:()=>context.request("safety.cancel",{sessionId}),timeoutMs:request.timeoutMs,intervalMs:300});
   });
   if (result) ui.showResult(result, trace);
 }

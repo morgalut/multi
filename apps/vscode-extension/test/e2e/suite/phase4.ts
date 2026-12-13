@@ -1,0 +1,224 @@
+import * as assert from "node:assert/strict";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+import * as vscode from "vscode";
+import type { Event } from "@agent-studio/contracts";
+import type { AgentStudioTestApi } from "../../../src/extension.js";
+import { getApi, waitFor } from "./common.js";
+
+/**
+ * Launch 4 — Stage 03 model gateway, end to end through the real runtime worker:
+ * a loopback mock OpenAI-compatible server (inside this test process), a connection added through the real
+ * `agentStudio.addModelConnection` command with scripted answers (ExtensionMode.Test only), model selection,
+ * a streamed chat with usage, switching back to the offline fake model, secret redaction, and refusal of a
+ * plain-http remote URL.
+ */
+
+/** Must never appear in the output channel, prompts or notifications. Not a real key. */
+const SENTINEL = "sk-e2e-SENTINEL-5b1d7e0a-not-a-real-key";
+const MOCK_MODEL = "mock-model";
+const CHUNKS = ["Hello ", "from ", "the mock"];
+const USAGE = { prompt_tokens: 7, completion_tokens: 3, total_tokens: 10 };
+
+interface MockServer {
+  readonly port: number;
+  readonly requests: Array<{ method: string; path: string; authorized: boolean }>;
+  close(): Promise<void>;
+}
+
+/** Minimal OpenAI-compatible server on 127.0.0.1. Paths are matched by suffix so any base-path convention works. */
+async function startMockServer(): Promise<MockServer> {
+  const requests: MockServer["requests"] = [];
+  const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
+    const path = (req.url ?? "").split("?")[0] ?? "";
+    const authorized = req.headers.authorization === `Bearer ${SENTINEL}`;
+    requests.push({ method: req.method ?? "", path, authorized });
+    const chunks: Buffer[] = [];
+    req.on("data", (c: Buffer) => chunks.push(c));
+    req.on("end", () => {
+      if (!authorized) {
+        res.writeHead(401, { "content-type": "application/json" }).end(JSON.stringify({ error: { message: "missing or wrong API key", type: "invalid_request_error" } }));
+        return;
+      }
+      if (req.method === "GET" && path.endsWith("/models")) {
+        res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ object: "list", data: [{ id: MOCK_MODEL, object: "model", created: 1767225600, owned_by: "e2e" }] }));
+        return;
+      }
+      if (req.method === "POST" && path.endsWith("/chat/completions")) {
+        let body: { stream?: boolean } = {};
+        try {
+          body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { stream?: boolean };
+        } catch {
+          /* answered below */
+        }
+        const base = { id: "chatcmpl-e2e", object: "chat.completion.chunk", created: 1767225600, model: MOCK_MODEL };
+        if (body.stream !== true) {
+          res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({
+            id: "chatcmpl-e2e", object: "chat.completion", created: 1767225600, model: MOCK_MODEL,
+            choices: [{ index: 0, message: { role: "assistant", content: CHUNKS.join("") }, finish_reason: "stop" }], usage: USAGE,
+          }));
+          return;
+        }
+        res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
+        res.write(`data: ${JSON.stringify({ ...base, choices: [{ index: 0, delta: { role: "assistant", content: "" }, finish_reason: null }] })}\n\n`);
+        for (const c of CHUNKS) res.write(`data: ${JSON.stringify({ ...base, choices: [{ index: 0, delta: { content: c }, finish_reason: null }] })}\n\n`);
+        res.write(`data: ${JSON.stringify({ ...base, choices: [{ index: 0, delta: {}, finish_reason: "stop" }] })}\n\n`);
+        res.write(`data: ${JSON.stringify({ ...base, choices: [], usage: USAGE })}\n\n`);
+        res.end("data: [DONE]\n\n");
+        return;
+      }
+      res.writeHead(404, { "content-type": "application/json" }).end(JSON.stringify({ error: { message: "not found" } }));
+    });
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => resolve());
+  });
+  const port = (server.address() as AddressInfo).port;
+  return { port, requests, close: () => new Promise((r) => server.close(() => r())) };
+}
+
+function runEvents(api: AgentStudioTestApi, runId: string): Event[] {
+  return api.events().filter((e) => "runId" in e.payload && e.payload.runId === runId);
+}
+
+async function chat(api: AgentStudioTestApi, text: string): Promise<{ runId: string; events: Event[] }> {
+  const { runId } = await api.send(text);
+  await waitFor(() => runEvents(api, runId).some((e) => ["model.stream_finished", "model.stream_failed", "model.stream_cancelled"].includes(e.payload.kind)), `run ${runId} to end`, 30_000);
+  return { runId, events: runEvents(api, runId) };
+}
+
+function streamedText(events: readonly Event[]): string {
+  return events.map((e) => (e.payload.kind === "model.text_delta" ? e.payload.text : "")).join("");
+}
+
+export function registerPhase4(): void {
+  suite("Agent Studio E2E — launch 4 (Stage 03 model gateway, loopback mock provider)", function () {
+    this.timeout(90_000);
+    let api: AgentStudioTestApi;
+    let mock: MockServer;
+
+    suiteSetup(async () => {
+      api = await getApi();
+      mock = await startMockServer();
+      console.log(`[evidence] mock OpenAI-compatible server on 127.0.0.1:${mock.port}`);
+    });
+
+    suiteTeardown(async () => {
+      await mock?.close();
+    });
+
+    test("runtime negotiated protocol v3 and the model status bar item is shown", () => {
+      assert.deepEqual(api.runtimeStatus(), { status: "ready" });
+      assert.equal(api.protocolVersion(), 10, "protocol v10 retains v3 model methods");
+      assert.match(api.modelStatusBarText(), /^\$\(hubot\) /);
+      const fake = api.models().find((m) => api.connections().find((c) => c.id === m.connectionId)?.kind === "fake");
+      assert.ok(fake, "the runtime lists the offline fake model");
+    });
+
+    test("add an OpenAI-compatible loopback connection through the real command (scripted answers)", async () => {
+      const before = api.connections().length;
+      api.scriptModelUi(["OpenAI-compatible", "E2E mock", `http://127.0.0.1:${mock.port}/v1`, "Allow", "local", "local_only", "No pricing", SENTINEL]);
+      await vscode.commands.executeCommand("agentStudio.addModelConnection");
+      assert.equal(api.modelUiRemaining(), 0, "every scripted answer was consumed");
+      const added = api.connections().find((c) => c.label === "E2E mock");
+      assert.ok(added, `connection added (messages: ${JSON.stringify(api.modelUiMessages())})`);
+      assert.equal(api.connections().length, before + 1);
+      assert.deepEqual(
+        { kind: added.kind, allowedHosts: added.allowedHosts, billing: added.billing, dataPolicy: added.dataPolicy, pricing: added.pricing },
+        { kind: "openai_compatible", allowedHosts: ["127.0.0.1"], billing: "local", dataPolicy: "local_only", pricing: null },
+      );
+      assert.equal(added.credentialRef, `agentStudio.credential.${added.id}`);
+      assert.ok(mock.requests.some((r) => r.method === "GET" && r.path.endsWith("/models") && r.authorized), `probe reached the mock with the stored key: ${JSON.stringify(mock.requests)}`);
+      assert.ok(api.models().some((m) => m.connectionId === added.id && m.modelId === MOCK_MODEL), "probed model is listed");
+    });
+
+    test("select the mock model: status bar shows model and billing; selection renders cost unknown and capability states", async () => {
+      api.scriptModelUi([MOCK_MODEL, "No fallback"]);
+      await vscode.commands.executeCommand("agentStudio.selectModel");
+      await waitFor(() => api.binding()?.modelId === MOCK_MODEL, "binding to the mock model");
+      const b = api.binding();
+      assert.equal(b?.providerKind, "openai_compatible");
+      assert.equal(b?.billing, "local");
+      assert.equal(b?.fallback, null);
+      assert.equal(api.modelStatusBarText(), `$(hubot) ${MOCK_MODEL} · local`);
+      const picker = [...api.modelUiPrompts()].reverse().find((p) => p.title === "Select model");
+      const row = picker?.shown.find((s) => s.startsWith(MOCK_MODEL));
+      assert.ok(row, "mock model shown in the picker");
+      assert.match(row, /local · local_only · cost unknown/);
+      assert.match(row, /streaming/);
+      assert.equal(api.viewState().model?.billing, "local");
+    });
+
+    test("chat streams through the mock: text and usage arrive (cost unknown, never $0)", async () => {
+      const { runId, events } = await chat(api, "Say hello");
+      const kinds = events.map((e) => e.payload.kind);
+      console.log(`[evidence] mock run kinds: ${JSON.stringify(kinds)}`);
+      assert.ok(kinds.includes("model.stream_finished"), `run finished: ${JSON.stringify(events.map((e) => e.payload))}`);
+      assert.equal(streamedText(events), CHUNKS.join(""));
+      const bound = events.find((e) => e.payload.kind === "model.run_bound");
+      assert.ok(bound && bound.payload.kind === "model.run_bound");
+      assert.equal(bound.payload.binding.modelId, MOCK_MODEL);
+      assert.equal(bound.payload.usedFallback, false);
+      const usage = events.find((e) => e.payload.kind === "model.usage");
+      assert.ok(usage && usage.payload.kind === "model.usage", "usage reported");
+      assert.deepEqual(usage.payload.usage, { inputTokens: USAGE.prompt_tokens, outputTokens: USAGE.completion_tokens, costMicroUsd: null, billing: "local" });
+      const entry = api.viewState().transcript.find((t) => t.key === `a-${runId}`);
+      assert.ok(entry && entry.kind === "assistant");
+      assert.equal(entry.text, CHUNKS.join(""));
+      assert.ok(mock.requests.some((r) => r.method === "POST" && r.path.endsWith("/chat/completions") && r.authorized), "inference reached the mock with the key");
+    });
+
+    test("switch back to the offline fake model (model switching) and chat again", async () => {
+      const fakeConn = api.connections().find((c) => c.kind === "fake");
+      const fake = api.models().find((m) => m.connectionId === fakeConn?.id);
+      assert.ok(fake, "fake model listed");
+      const postsBefore = mock.requests.filter((r) => r.method === "POST").length;
+      api.scriptModelUi([fake.displayName, "No fallback"]);
+      await vscode.commands.executeCommand("agentStudio.selectModel");
+      await waitFor(() => api.binding()?.providerKind === "fake", "binding back to the fake model");
+      const { events } = await chat(api, "offline please");
+      assert.ok(events.some((e) => e.payload.kind === "model.stream_finished"), JSON.stringify(events.map((e) => e.payload)));
+      const bound = events.find((e) => e.payload.kind === "model.run_bound");
+      assert.ok(bound && bound.payload.kind === "model.run_bound" && bound.payload.binding.providerKind === "fake");
+      assert.ok(streamedText(events).length > 0);
+      assert.equal(mock.requests.filter((r) => r.method === "POST").length, postsBefore, "the fake run made no network request");
+      assert.ok(api.events().some((e) => e.payload.kind === "session.model_changed"), "model changes are recorded as events");
+    });
+
+    test("a plain-http remote URL is refused and nothing is created", async () => {
+      const before = api.connections().length;
+      const prompts = api.modelUiPrompts().length;
+      api.scriptModelUi(["OpenAI-compatible", "Insecure", "http://example.com/v1", "Allow", "metered", "No pricing", SENTINEL]);
+      await vscode.commands.executeCommand("agentStudio.addModelConnection");
+      const refused = api.modelUiPrompts().slice(prompts).find((p) => p.rejected);
+      assert.ok(refused, "the URL prompt refused the input");
+      assert.match(refused.rejected ?? "", /must use https/);
+      assert.equal(api.connections().length, before);
+      assert.ok(!api.connections().some((c) => c.label === "Insecure"));
+    });
+
+    test("the API key never appears in the output channel, prompts or notifications", () => {
+      const lines = api.outputLines();
+      assert.ok(lines.length > 0);
+      const visible = [...lines, ...api.modelUiPrompts().flatMap((p) => [p.title, ...p.shown, p.rejected ?? ""]), ...api.modelUiMessages(), api.modelStatusBarTooltip()].join("\n");
+      assert.ok(!visible.includes(SENTINEL), "sentinel key absent from every user-visible surface");
+      const synced = lines.map((l) => JSON.parse(l) as { type: string }).filter((l) => l.type === "models_synced");
+      console.log(`[evidence] models_synced lines: ${synced.length}; output lines scanned: ${lines.length}`);
+    });
+
+    test("credentials are handed to a restarted worker from SecretStorage", async () => {
+      const status = await vscode.commands.executeCommand<string>("agentStudio.restartRuntime");
+      assert.equal(status, "ready");
+      await waitFor(() => api.connections().some((c) => c.label === "E2E mock"), "connections reloaded after restart");
+      const added = api.connections().find((c) => c.label === "E2E mock");
+      assert.ok(added);
+      api.scriptModelUi([MOCK_MODEL, "No fallback"]);
+      await vscode.commands.executeCommand("agentStudio.selectModel");
+      await waitFor(() => api.binding()?.modelId === MOCK_MODEL, "binding to the mock model after restart");
+      const { events } = await chat(api, "after restart");
+      assert.equal(streamedText(events), CHUNKS.join(""), JSON.stringify(events.map((e) => e.payload)));
+      assert.ok(!api.outputLines().join("\n").includes(SENTINEL));
+    });
+  });
+}

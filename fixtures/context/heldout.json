@@ -1,0 +1,28 @@
+{
+  "tasks": [
+    {
+      "query": "normalizeEmailAddress",
+      "expected": [
+        "src/email.ts"
+      ]
+    },
+    {
+      "query": "revocation rotation family",
+      "expected": [
+        "src/refresh.ts"
+      ]
+    },
+    {
+      "query": "abort child cancellation",
+      "expected": [
+        "src/cancel.ts"
+      ]
+    },
+    {
+      "query": "credential audit secrets",
+      "expected": [
+        "src/logging.ts"
+      ]
+    }
+  ]
+}

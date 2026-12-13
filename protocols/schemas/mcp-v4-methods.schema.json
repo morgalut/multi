@@ -1,0 +1,2595 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "methods": {
+      "additionalProperties": false,
+      "properties": {
+        "mcp.connect": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "serverId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "sessionId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "serverId",
+                "sessionId"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "launch": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "request": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "argv": {
+                              "items": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "maxItems": 64,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "env": {
+                              "additionalProperties": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "propertyNames": {
+                                "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                                "type": "string"
+                              },
+                              "type": "object"
+                            },
+                            "expiresAt": {
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991,
+                              "type": "integer"
+                            },
+                            "id": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "mode": {
+                              "enum": [
+                                "PLAN",
+                                "CODE",
+                                "ORCHESTRATOR",
+                                "REVIEWER"
+                              ],
+                              "type": "string"
+                            },
+                            "mounts": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "hostPath": {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  "sandboxPath": {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "hostPath",
+                                  "sandboxPath"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 16,
+                              "type": "array"
+                            },
+                            "network": {
+                              "const": "denied",
+                              "type": "string"
+                            },
+                            "policyVersion": {
+                              "maximum": 9007199254740991,
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "secretEnvNames": {
+                              "items": {
+                                "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                                "type": "string"
+                              },
+                              "maxItems": 32,
+                              "type": "array"
+                            },
+                            "serverId": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "sessionId": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "workspaceAccess": {
+                              "enum": [
+                                "none",
+                                "snapshot_read_only"
+                              ],
+                              "type": "string"
+                            },
+                            "workspaceId": {
+                              "maxLength": 256,
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "sessionId",
+                            "serverId",
+                            "workspaceId",
+                            "mode",
+                            "policyVersion",
+                            "argv",
+                            "env",
+                            "secretEnvNames",
+                            "mounts",
+                            "workspaceAccess",
+                            "network",
+                            "expiresAt"
+                          ],
+                          "type": "object"
+                        },
+                        "requestDigest": {
+                          "pattern": "^[0-9a-f]{64}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "request",
+                        "requestDigest"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "lastError": {
+                      "anyOf": [
+                        {
+                          "maxLength": 1024,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "protocolVersion": {
+                      "anyOf": [
+                        {
+                          "maxLength": 64,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "serverId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "serverInfo": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "maxLength": 256,
+                              "type": "string"
+                            },
+                            "version": {
+                              "maxLength": 64,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "version"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "disconnected",
+                        "launch_approval_required",
+                        "connecting",
+                        "connected",
+                        "auth_required",
+                        "failed"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "serverId",
+                    "state",
+                    "protocolVersion",
+                    "serverInfo",
+                    "lastError"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "status",
+                "launch"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.credentials.provide": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "credentialRef": {
+                  "pattern": "^agentStudio\\.credential\\.[0-9a-f-]{36}$",
+                  "type": "string"
+                },
+                "secret": {
+                  "maxLength": 16384,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "serverId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "serverId",
+                "credentialRef",
+                "secret"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "accepted": {
+                  "const": true,
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "accepted"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.disconnect": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "serverId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "serverId"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "lastError": {
+                  "anyOf": [
+                    {
+                      "maxLength": 1024,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "protocolVersion": {
+                  "anyOf": [
+                    {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "serverId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "serverInfo": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "maxLength": 256,
+                          "type": "string"
+                        },
+                        "version": {
+                          "maxLength": 64,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "version"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "state": {
+                  "enum": [
+                    "disconnected",
+                    "launch_approval_required",
+                    "connecting",
+                    "connected",
+                    "auth_required",
+                    "failed"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "serverId",
+                "state",
+                "protocolVersion",
+                "serverInfo",
+                "lastError"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.import.preview": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "content": {
+                  "maxLength": 262144,
+                  "type": "string"
+                },
+                "sourcePath": {
+                  "maxLength": 1024,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sourcePath",
+                "content"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "errors": {
+                  "items": {
+                    "maxLength": 512,
+                    "type": "string"
+                  },
+                  "maxItems": 16,
+                  "type": "array"
+                },
+                "items": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "server": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "enabled": {
+                            "type": "boolean"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "label": {
+                            "maxLength": 128,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "name": {
+                            "pattern": "^[a-z0-9][a-z0-9-]{0,23}$",
+                            "type": "string"
+                          },
+                          "source": {
+                            "enum": [
+                              "user",
+                              "imported"
+                            ],
+                            "type": "string"
+                          },
+                          "transport": {
+                            "oneOf": [
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "argv": {
+                                    "items": {
+                                      "maxLength": 4096,
+                                      "type": "string"
+                                    },
+                                    "maxItems": 64,
+                                    "minItems": 1,
+                                    "type": "array"
+                                  },
+                                  "env": {
+                                    "additionalProperties": {
+                                      "maxLength": 4096,
+                                      "type": "string"
+                                    },
+                                    "propertyNames": {
+                                      "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                                      "type": "string"
+                                    },
+                                    "type": "object"
+                                  },
+                                  "kind": {
+                                    "const": "stdio",
+                                    "type": "string"
+                                  },
+                                  "mounts": {
+                                    "items": {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "hostPath": {
+                                          "maxLength": 1024,
+                                          "type": "string"
+                                        },
+                                        "sandboxPath": {
+                                          "maxLength": 1024,
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "hostPath",
+                                        "sandboxPath"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    "maxItems": 16,
+                                    "type": "array"
+                                  },
+                                  "secretEnv": {
+                                    "additionalProperties": {
+                                      "pattern": "^agentStudio\\.credential\\.[0-9a-f-]{36}$",
+                                      "type": "string"
+                                    },
+                                    "propertyNames": {
+                                      "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                                      "type": "string"
+                                    },
+                                    "type": "object"
+                                  },
+                                  "workspaceAccess": {
+                                    "enum": [
+                                      "none",
+                                      "snapshot_read_only"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "argv",
+                                  "env",
+                                  "secretEnv",
+                                  "mounts",
+                                  "workspaceAccess"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "allowLoopback": {
+                                    "type": "boolean"
+                                  },
+                                  "allowedHosts": {
+                                    "items": {
+                                      "maxLength": 253,
+                                      "minLength": 1,
+                                      "pattern": "^[a-z0-9.-]+$|^\\[[0-9a-f:]+\\]$",
+                                      "type": "string"
+                                    },
+                                    "maxItems": 8,
+                                    "minItems": 1,
+                                    "type": "array"
+                                  },
+                                  "auth": {
+                                    "oneOf": [
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "kind": {
+                                            "const": "none",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "credentialRef": {
+                                            "pattern": "^agentStudio\\.credential\\.[0-9a-f-]{36}$",
+                                            "type": "string"
+                                          },
+                                          "kind": {
+                                            "const": "bearer",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "credentialRef"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "credentialRef": {
+                                            "pattern": "^agentStudio\\.credential\\.[0-9a-f-]{36}$",
+                                            "type": "string"
+                                          },
+                                          "kind": {
+                                            "const": "oauth",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "credentialRef"
+                                        ],
+                                        "type": "object"
+                                      }
+                                    ]
+                                  },
+                                  "kind": {
+                                    "const": "http",
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "maxLength": 2048,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "url",
+                                  "allowedHosts",
+                                  "allowLoopback",
+                                  "auth"
+                                ],
+                                "type": "object"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "label",
+                          "source",
+                          "transport",
+                          "enabled"
+                        ],
+                        "type": "object"
+                      },
+                      "warnings": {
+                        "items": {
+                          "maxLength": 512,
+                          "type": "string"
+                        },
+                        "maxItems": 16,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "server",
+                      "warnings"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 64,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "items",
+                "errors"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.launch.decide": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "decision": {
+                  "enum": [
+                    "approve",
+                    "deny"
+                  ],
+                  "type": "string"
+                },
+                "request": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "argv": {
+                      "items": {
+                        "maxLength": 4096,
+                        "type": "string"
+                      },
+                      "maxItems": 64,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "env": {
+                      "additionalProperties": {
+                        "maxLength": 4096,
+                        "type": "string"
+                      },
+                      "propertyNames": {
+                        "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                        "type": "string"
+                      },
+                      "type": "object"
+                    },
+                    "expiresAt": {
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991,
+                      "type": "integer"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "mode": {
+                      "enum": [
+                        "PLAN",
+                        "CODE",
+                        "ORCHESTRATOR",
+                        "REVIEWER"
+                      ],
+                      "type": "string"
+                    },
+                    "mounts": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "hostPath": {
+                            "maxLength": 1024,
+                            "type": "string"
+                          },
+                          "sandboxPath": {
+                            "maxLength": 1024,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "hostPath",
+                          "sandboxPath"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 16,
+                      "type": "array"
+                    },
+                    "network": {
+                      "const": "denied",
+                      "type": "string"
+                    },
+                    "policyVersion": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "secretEnvNames": {
+                      "items": {
+                        "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                        "type": "string"
+                      },
+                      "maxItems": 32,
+                      "type": "array"
+                    },
+                    "serverId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "sessionId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "workspaceAccess": {
+                      "enum": [
+                        "none",
+                        "snapshot_read_only"
+                      ],
+                      "type": "string"
+                    },
+                    "workspaceId": {
+                      "maxLength": 256,
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sessionId",
+                    "serverId",
+                    "workspaceId",
+                    "mode",
+                    "policyVersion",
+                    "argv",
+                    "env",
+                    "secretEnvNames",
+                    "mounts",
+                    "workspaceAccess",
+                    "network",
+                    "expiresAt"
+                  ],
+                  "type": "object"
+                },
+                "shownDigest": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "request",
+                "shownDigest",
+                "decision"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "lastError": {
+                  "anyOf": [
+                    {
+                      "maxLength": 1024,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "protocolVersion": {
+                  "anyOf": [
+                    {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "serverId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "serverInfo": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "maxLength": 256,
+                          "type": "string"
+                        },
+                        "version": {
+                          "maxLength": 64,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "version"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "state": {
+                  "enum": [
+                    "disconnected",
+                    "launch_approval_required",
+                    "connecting",
+                    "connected",
+                    "auth_required",
+                    "failed"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "serverId",
+                "state",
+                "protocolVersion",
+                "serverInfo",
+                "lastError"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.oauth.begin": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "redirectUrl": {
+                  "maxLength": 4096,
+                  "type": "string"
+                },
+                "serverId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "sessionId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "serverId",
+                "sessionId",
+                "redirectUrl"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "authorizationUrl": {
+                  "maxLength": 4096,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "authorizationUrl"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.oauth.complete": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "callbackUrl": {
+                  "maxLength": 4096,
+                  "type": "string"
+                },
+                "serverId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "serverId",
+                "callbackUrl"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "status": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "lastError": {
+                      "anyOf": [
+                        {
+                          "maxLength": 1024,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "protocolVersion": {
+                      "anyOf": [
+                        {
+                          "maxLength": 64,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "serverId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "serverInfo": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "maxLength": 256,
+                              "type": "string"
+                            },
+                            "version": {
+                              "maxLength": 64,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "version"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "disconnected",
+                        "launch_approval_required",
+                        "connecting",
+                        "connected",
+                        "auth_required",
+                        "failed"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "serverId",
+                    "state",
+                    "protocolVersion",
+                    "serverInfo",
+                    "lastError"
+                  ],
+                  "type": "object"
+                },
+                "tokenSet": {
+                  "maxLength": 16384,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "status",
+                "tokenSet"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.oauth.refresh": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "redirectUrl": {
+                  "maxLength": 4096,
+                  "type": "string"
+                },
+                "serverId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "sessionId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "serverId",
+                "sessionId",
+                "redirectUrl"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "status": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "lastError": {
+                      "anyOf": [
+                        {
+                          "maxLength": 1024,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "protocolVersion": {
+                      "anyOf": [
+                        {
+                          "maxLength": 64,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "serverId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "serverInfo": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "name": {
+                              "maxLength": 256,
+                              "type": "string"
+                            },
+                            "version": {
+                              "maxLength": 64,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "version"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "disconnected",
+                        "launch_approval_required",
+                        "connecting",
+                        "connected",
+                        "auth_required",
+                        "failed"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "serverId",
+                    "state",
+                    "protocolVersion",
+                    "serverInfo",
+                    "lastError"
+                  ],
+                  "type": "object"
+                },
+                "tokenSet": {
+                  "maxLength": 16384,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "status",
+                "tokenSet"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.prompts.list": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "serverId": {
+                  "anyOf": [
+                    {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "serverId"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "arguments": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "name": {
+                          "maxLength": 128,
+                          "type": "string"
+                        },
+                        "required": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "required"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 32,
+                    "type": "array"
+                  },
+                  "description": {
+                    "maxLength": 4096,
+                    "type": "string"
+                  },
+                  "name": {
+                    "maxLength": 256,
+                    "type": "string"
+                  },
+                  "serverId": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "serverId",
+                  "name",
+                  "description",
+                  "arguments"
+                ],
+                "type": "object"
+              },
+              "maxItems": 2000,
+              "type": "array"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.resources.list": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "serverId": {
+                  "anyOf": [
+                    {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "serverId"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "mimeType": {
+                    "anyOf": [
+                      {
+                        "maxLength": 128,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "name": {
+                    "maxLength": 256,
+                    "type": "string"
+                  },
+                  "serverId": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "uri": {
+                    "maxLength": 2048,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "serverId",
+                  "uri",
+                  "name",
+                  "mimeType"
+                ],
+                "type": "object"
+              },
+              "maxItems": 2000,
+              "type": "array"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.servers.list": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            },
+            "result": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "createdAt": {
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                    "type": "string"
+                  },
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "id": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "label": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "name": {
+                    "pattern": "^[a-z0-9][a-z0-9-]{0,23}$",
+                    "type": "string"
+                  },
+                  "source": {
+                    "enum": [
+                      "user",
+                      "imported"
+                    ],
+                    "type": "string"
+                  },
+                  "transport": {
+                    "oneOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "argv": {
+                            "items": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "maxItems": 64,
+                            "minItems": 1,
+                            "type": "array"
+                          },
+                          "env": {
+                            "additionalProperties": {
+                              "maxLength": 4096,
+                              "type": "string"
+                            },
+                            "propertyNames": {
+                              "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                              "type": "string"
+                            },
+                            "type": "object"
+                          },
+                          "kind": {
+                            "const": "stdio",
+                            "type": "string"
+                          },
+                          "mounts": {
+                            "items": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "hostPath": {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                },
+                                "sandboxPath": {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "hostPath",
+                                "sandboxPath"
+                              ],
+                              "type": "object"
+                            },
+                            "maxItems": 16,
+                            "type": "array"
+                          },
+                          "secretEnv": {
+                            "additionalProperties": {
+                              "pattern": "^agentStudio\\.credential\\.[0-9a-f-]{36}$",
+                              "type": "string"
+                            },
+                            "propertyNames": {
+                              "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                              "type": "string"
+                            },
+                            "type": "object"
+                          },
+                          "workspaceAccess": {
+                            "enum": [
+                              "none",
+                              "snapshot_read_only"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "argv",
+                          "env",
+                          "secretEnv",
+                          "mounts",
+                          "workspaceAccess"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "allowLoopback": {
+                            "type": "boolean"
+                          },
+                          "allowedHosts": {
+                            "items": {
+                              "maxLength": 253,
+                              "minLength": 1,
+                              "pattern": "^[a-z0-9.-]+$|^\\[[0-9a-f:]+\\]$",
+                              "type": "string"
+                            },
+                            "maxItems": 8,
+                            "minItems": 1,
+                            "type": "array"
+                          },
+                          "auth": {
+                            "oneOf": [
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "kind": {
+                                    "const": "none",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "kind"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "credentialRef": {
+                                    "pattern": "^agentStudio\\.credential\\.[0-9a-f-]{36}$",
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "const": "bearer",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "credentialRef"
+                                ],
+                                "type": "object"
+                              },
+                              {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "credentialRef": {
+                                    "pattern": "^agentStudio\\.credential\\.[0-9a-f-]{36}$",
+                                    "type": "string"
+                                  },
+                                  "kind": {
+                                    "const": "oauth",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "credentialRef"
+                                ],
+                                "type": "object"
+                              }
+                            ]
+                          },
+                          "kind": {
+                            "const": "http",
+                            "type": "string"
+                          },
+                          "url": {
+                            "maxLength": 2048,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "url",
+                          "allowedHosts",
+                          "allowLoopback",
+                          "auth"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "label",
+                  "source",
+                  "transport",
+                  "enabled",
+                  "createdAt"
+                ],
+                "type": "object"
+              },
+              "maxItems": 64,
+              "type": "array"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.servers.remove": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "serverId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "serverId"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "removed": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "removed"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.servers.upsert": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "server": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "label": {
+                      "maxLength": 128,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "name": {
+                      "pattern": "^[a-z0-9][a-z0-9-]{0,23}$",
+                      "type": "string"
+                    },
+                    "source": {
+                      "enum": [
+                        "user",
+                        "imported"
+                      ],
+                      "type": "string"
+                    },
+                    "transport": {
+                      "oneOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "argv": {
+                              "items": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "maxItems": 64,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "env": {
+                              "additionalProperties": {
+                                "maxLength": 4096,
+                                "type": "string"
+                              },
+                              "propertyNames": {
+                                "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                                "type": "string"
+                              },
+                              "type": "object"
+                            },
+                            "kind": {
+                              "const": "stdio",
+                              "type": "string"
+                            },
+                            "mounts": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "hostPath": {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  },
+                                  "sandboxPath": {
+                                    "maxLength": 1024,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "hostPath",
+                                  "sandboxPath"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 16,
+                              "type": "array"
+                            },
+                            "secretEnv": {
+                              "additionalProperties": {
+                                "pattern": "^agentStudio\\.credential\\.[0-9a-f-]{36}$",
+                                "type": "string"
+                              },
+                              "propertyNames": {
+                                "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                                "type": "string"
+                              },
+                              "type": "object"
+                            },
+                            "workspaceAccess": {
+                              "enum": [
+                                "none",
+                                "snapshot_read_only"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "argv",
+                            "env",
+                            "secretEnv",
+                            "mounts",
+                            "workspaceAccess"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "allowLoopback": {
+                              "type": "boolean"
+                            },
+                            "allowedHosts": {
+                              "items": {
+                                "maxLength": 253,
+                                "minLength": 1,
+                                "pattern": "^[a-z0-9.-]+$|^\\[[0-9a-f:]+\\]$",
+                                "type": "string"
+                              },
+                              "maxItems": 8,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "auth": {
+                              "oneOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "kind": {
+                                      "const": "none",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "credentialRef": {
+                                      "pattern": "^agentStudio\\.credential\\.[0-9a-f-]{36}$",
+                                      "type": "string"
+                                    },
+                                    "kind": {
+                                      "const": "bearer",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "credentialRef"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "credentialRef": {
+                                      "pattern": "^agentStudio\\.credential\\.[0-9a-f-]{36}$",
+                                      "type": "string"
+                                    },
+                                    "kind": {
+                                      "const": "oauth",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "kind",
+                                    "credentialRef"
+                                  ],
+                                  "type": "object"
+                                }
+                              ]
+                            },
+                            "kind": {
+                              "const": "http",
+                              "type": "string"
+                            },
+                            "url": {
+                              "maxLength": 2048,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "url",
+                            "allowedHosts",
+                            "allowLoopback",
+                            "auth"
+                          ],
+                          "type": "object"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "label",
+                    "source",
+                    "transport",
+                    "enabled"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "server"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "createdAt": {
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                  "type": "string"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "id": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "label": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "name": {
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,23}$",
+                  "type": "string"
+                },
+                "source": {
+                  "enum": [
+                    "user",
+                    "imported"
+                  ],
+                  "type": "string"
+                },
+                "transport": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "argv": {
+                          "items": {
+                            "maxLength": 4096,
+                            "type": "string"
+                          },
+                          "maxItems": 64,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        "env": {
+                          "additionalProperties": {
+                            "maxLength": 4096,
+                            "type": "string"
+                          },
+                          "propertyNames": {
+                            "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                            "type": "string"
+                          },
+                          "type": "object"
+                        },
+                        "kind": {
+                          "const": "stdio",
+                          "type": "string"
+                        },
+                        "mounts": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "hostPath": {
+                                "maxLength": 1024,
+                                "type": "string"
+                              },
+                              "sandboxPath": {
+                                "maxLength": 1024,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "hostPath",
+                              "sandboxPath"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 16,
+                          "type": "array"
+                        },
+                        "secretEnv": {
+                          "additionalProperties": {
+                            "pattern": "^agentStudio\\.credential\\.[0-9a-f-]{36}$",
+                            "type": "string"
+                          },
+                          "propertyNames": {
+                            "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+                            "type": "string"
+                          },
+                          "type": "object"
+                        },
+                        "workspaceAccess": {
+                          "enum": [
+                            "none",
+                            "snapshot_read_only"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "argv",
+                        "env",
+                        "secretEnv",
+                        "mounts",
+                        "workspaceAccess"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "allowLoopback": {
+                          "type": "boolean"
+                        },
+                        "allowedHosts": {
+                          "items": {
+                            "maxLength": 253,
+                            "minLength": 1,
+                            "pattern": "^[a-z0-9.-]+$|^\\[[0-9a-f:]+\\]$",
+                            "type": "string"
+                          },
+                          "maxItems": 8,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        "auth": {
+                          "oneOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "kind": {
+                                  "const": "none",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "credentialRef": {
+                                  "pattern": "^agentStudio\\.credential\\.[0-9a-f-]{36}$",
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "const": "bearer",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "credentialRef"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "credentialRef": {
+                                  "pattern": "^agentStudio\\.credential\\.[0-9a-f-]{36}$",
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "const": "oauth",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "credentialRef"
+                              ],
+                              "type": "object"
+                            }
+                          ]
+                        },
+                        "kind": {
+                          "const": "http",
+                          "type": "string"
+                        },
+                        "url": {
+                          "maxLength": 2048,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "url",
+                        "allowedHosts",
+                        "allowLoopback",
+                        "auth"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "label",
+                "source",
+                "transport",
+                "enabled",
+                "createdAt"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.status.list": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {},
+              "type": "object"
+            },
+            "result": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "lastError": {
+                    "anyOf": [
+                      {
+                        "maxLength": 1024,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "protocolVersion": {
+                    "anyOf": [
+                      {
+                        "maxLength": 64,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "serverId": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "serverInfo": {
+                    "anyOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "maxLength": 256,
+                            "type": "string"
+                          },
+                          "version": {
+                            "maxLength": 64,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "version"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "state": {
+                    "enum": [
+                      "disconnected",
+                      "launch_approval_required",
+                      "connecting",
+                      "connected",
+                      "auth_required",
+                      "failed"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "serverId",
+                  "state",
+                  "protocolVersion",
+                  "serverInfo",
+                  "lastError"
+                ],
+                "type": "object"
+              },
+              "maxItems": 64,
+              "type": "array"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.toolcall.decide": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "decision": {
+                  "enum": [
+                    "approve",
+                    "deny"
+                  ],
+                  "type": "string"
+                },
+                "request": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "argumentsDigest": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "classification": {
+                      "enum": [
+                        "unknown",
+                        "read_only",
+                        "mutating"
+                      ],
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991,
+                      "type": "integer"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "mode": {
+                      "enum": [
+                        "PLAN",
+                        "CODE",
+                        "ORCHESTRATOR",
+                        "REVIEWER"
+                      ],
+                      "type": "string"
+                    },
+                    "namespacedToolId": {
+                      "maxLength": 64,
+                      "pattern": "^mcp__[a-z0-9][a-z0-9-]{0,23}__[A-Za-z0-9_-]{1,64}$",
+                      "type": "string"
+                    },
+                    "policyVersion": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "runId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "schemaHash": {
+                      "pattern": "^[0-9a-f]{64}$",
+                      "type": "string"
+                    },
+                    "serverId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "sessionId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sessionId",
+                    "runId",
+                    "serverId",
+                    "namespacedToolId",
+                    "schemaHash",
+                    "argumentsDigest",
+                    "classification",
+                    "mode",
+                    "policyVersion",
+                    "expiresAt"
+                  ],
+                  "type": "object"
+                },
+                "shownDigest": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "request",
+                "shownDigest",
+                "decision"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "accepted": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "accepted"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.tools.classify": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "classification": {
+                  "enum": [
+                    "unknown",
+                    "read_only",
+                    "mutating"
+                  ],
+                  "type": "string"
+                },
+                "schemaHash": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "serverId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "toolName": {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "serverId",
+                "toolName",
+                "schemaHash",
+                "classification"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "annotations": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "destructiveHint": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "idempotentHint": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "openWorldHint": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "readOnlyHint": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "readOnlyHint",
+                    "destructiveHint",
+                    "idempotentHint",
+                    "openWorldHint"
+                  ],
+                  "type": "object"
+                },
+                "classification": {
+                  "enum": [
+                    "unknown",
+                    "read_only",
+                    "mutating"
+                  ],
+                  "type": "string"
+                },
+                "description": {
+                  "maxLength": 4096,
+                  "type": "string"
+                },
+                "inputSchemaJson": {
+                  "maxLength": 32768,
+                  "type": "string"
+                },
+                "namespacedId": {
+                  "maxLength": 64,
+                  "pattern": "^mcp__[a-z0-9][a-z0-9-]{0,23}__[A-Za-z0-9_-]{1,64}$",
+                  "type": "string"
+                },
+                "schemaHash": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                },
+                "serverId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "title": {
+                  "anyOf": [
+                    {
+                      "maxLength": 256,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "toolName": {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "serverId",
+                "toolName",
+                "namespacedId",
+                "title",
+                "description",
+                "inputSchemaJson",
+                "schemaHash",
+                "annotations",
+                "classification"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "mcp.tools.list": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "serverId": {
+                  "anyOf": [
+                    {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "serverId"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "annotations": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "destructiveHint": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "idempotentHint": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "openWorldHint": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "readOnlyHint": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "readOnlyHint",
+                      "destructiveHint",
+                      "idempotentHint",
+                      "openWorldHint"
+                    ],
+                    "type": "object"
+                  },
+                  "classification": {
+                    "enum": [
+                      "unknown",
+                      "read_only",
+                      "mutating"
+                    ],
+                    "type": "string"
+                  },
+                  "description": {
+                    "maxLength": 4096,
+                    "type": "string"
+                  },
+                  "inputSchemaJson": {
+                    "maxLength": 32768,
+                    "type": "string"
+                  },
+                  "namespacedId": {
+                    "maxLength": 64,
+                    "pattern": "^mcp__[a-z0-9][a-z0-9-]{0,23}__[A-Za-z0-9_-]{1,64}$",
+                    "type": "string"
+                  },
+                  "schemaHash": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "type": "string"
+                  },
+                  "serverId": {
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "type": "string"
+                  },
+                  "title": {
+                    "anyOf": [
+                      {
+                        "maxLength": 256,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "toolName": {
+                    "maxLength": 256,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "serverId",
+                  "toolName",
+                  "namespacedId",
+                  "title",
+                  "description",
+                  "inputSchemaJson",
+                  "schemaHash",
+                  "annotations",
+                  "classification"
+                ],
+                "type": "object"
+              },
+              "maxItems": 2000,
+              "type": "array"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "mcp.servers.list",
+        "mcp.servers.upsert",
+        "mcp.servers.remove",
+        "mcp.status.list",
+        "mcp.import.preview",
+        "mcp.connect",
+        "mcp.launch.decide",
+        "mcp.disconnect",
+        "mcp.credentials.provide",
+        "mcp.oauth.begin",
+        "mcp.oauth.refresh",
+        "mcp.oauth.complete",
+        "mcp.tools.list",
+        "mcp.resources.list",
+        "mcp.prompts.list",
+        "mcp.tools.classify",
+        "mcp.toolcall.decide"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "methods"
+  ],
+  "type": "object"
+}

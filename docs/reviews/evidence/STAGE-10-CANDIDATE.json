@@ -1,0 +1,18 @@
+{
+  "sourceFiles": 430,
+  "manifestSha256": "23bf3ad683d200b821ca38d0584eab10bc2079263942e84e7baf6023ee2d08e3",
+  "vsixPath": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/agent-studio-vscode-linux-x64.vsix",
+  "vsixSha256": "197ccb0a55745f964a0b47e072169b0ea7fd4bf0f2051d8fba37b7cb7409a9e9",
+  "archivePath": "/tmp/agentstudio-stage10-candidate-23bf3ad683d2.tar.gz",
+  "archiveSha256": "e13470689c1fd5f84fbbcc4647b28c539c060c4b06147925d5d03b5fd3a55da6",
+  "zipProductFilesCompared": 11,
+  "native": {
+    "target": "x86_64-unknown-linux-gnu",
+    "coreDigest": "549177c973f5e38e55ba4fcce205efc6a740fff4ef174753ec886ea4015d97bf",
+    "shimDigest": "98f9cb07abcea1f7b32f7055f17932d6fb72818b88e3e71410e052e0f6fda1b7"
+  },
+  "nativeModes": "0700",
+  "sourceDrift": 0,
+  "externalHarnessProductionEnabled": false,
+  "liveAccountTestsRun": false
+}

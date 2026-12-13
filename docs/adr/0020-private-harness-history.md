@@ -1,0 +1,11 @@
+# ADR0020 — Full terminal evidence in a private temporary harness home
+
+Status: proposed. Development experiment authorized by the owner's instruction to complete the remaining stages. Production activation remains subject to the security gate.
+
+Observed conflict: the pinned reference emits `turn/completed` with `itemsView:"summary"`. The verifier correctly refuses to treat a display summary as complete action evidence. The reference rejects both `thread/read(includeTurns:true)` and `thread/turns/list(itemsView:full)` for CLI-ephemeral threads. Upstream reports the same intentional restriction ([read](https://github.com/openai/codex/issues/16781), [turn list](https://github.com/openai/codex/issues/41888)). No full-history claim is inferred from those errors.
+
+Decision: only the broker-contained v2 profile may create a CLI-non-ephemeral thread so its bounded full journal can be read before accepting completion. Its `CODEX_HOME` stays the existing fresh `/tmp/home/.codex` on the sandbox's private tmpfs, with0700 directory/0600 config, no host-home/account mount and no reusable user profile. Closing the native process destroys that private home. Source remains a read-only neutral scoped bundle; this grants no original/source write, tools, network, billing fallback or subscription credential access. Native limits, approvals and exact reference/context pins remain unchanged. The generic offline/external `codexThreadParams` retains `ephemeral:true`; a separate native-only helper makes the distinction explicit.
+
+Completion still requires one scoped, bounded full-history read and reconciliation against every observed item and the summary's public output. Missing pages, another thread/turn, changed status, a hidden action or incomplete final evidence fail closed. Raw child journal/account/rate-limit data is not copied into the product log. The existing runtime remains the sole owner of the application database; the child journal is isolated harness implementation state, not a shared workflow writer.
+
+Recovery: close/cancel the native channel and relay, release its prepared context and discard the sandbox. Never switch to a persistent host home to obtain history. If this reference cannot return complete evidence under those constraints, it remains unavailable. No agent self-accepts a production gate.

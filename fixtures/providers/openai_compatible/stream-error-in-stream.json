@@ -1,0 +1,23 @@
+{
+  "name": "stream-error-in-stream",
+  "op": "stream",
+  "response": {
+    "status": 200,
+    "chunks": [
+      "data: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"created\":1765000000,\"model\":\"test-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"partial\"},\"finish_reason\":null}],\"usage\":null}\n\ndata: {\"error\":{\"message\":\"The server had an error while processing your request.\",\"type\":\"server_error\"}}\n\n"
+    ]
+  },
+  "expect": [
+    {
+      "type": "text_delta",
+      "text": "partial"
+    },
+    {
+      "type": "error",
+      "code": "PROVIDER_UNAVAILABLE",
+      "message": "server_error: The server had an error while processing your request.",
+      "retryable": false,
+      "retryAfterMs": null
+    }
+  ]
+}

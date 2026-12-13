@@ -1,0 +1,22 @@
+{
+  "name": "stream-404-model",
+  "op": "stream",
+  "response": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"error\":\"model \\\"test-model\\\" not found, try pulling it first\"}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "PROVIDER_UNAVAILABLE",
+      "message": "HTTP 404: model \"test-model\" not found, try pulling it first",
+      "retryable": false,
+      "retryAfterMs": null
+    }
+  ]
+}

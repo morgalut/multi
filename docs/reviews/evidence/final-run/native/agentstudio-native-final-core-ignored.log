@@ -1,0 +1,11 @@
+   Compiling agentstudio-native-core v0.1.0 (/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/crates/native-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/core_process.rs (target/debug/build/agentstudio-native-core/3e7dd60e8ce100dd/out/core_process-3e7dd60e8ce100dd)
+
+running 3 tests
+test mcp_dispatch_is_journaled_before_permission_and_rejects_replay_and_schema_drift ... ok
+test patch_workspace_rechecks_original_before_plan_approval ... ok
+test safety_v2_runs_only_after_digest_bound_approval_and_detects_journal_loss ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 3.64s
+

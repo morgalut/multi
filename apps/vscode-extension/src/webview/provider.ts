@@ -37,6 +37,8 @@ export async function handleWebviewMessage(studio: AgentStudio, raw: unknown): P
     case "restartRuntime":
       await vscode.commands.executeCommand("agentStudio.restartRuntime");
       return { accepted: true };
+    case "resumeHistory":
+      await runOp(studio,()=>studio.resumeHistory());return {accepted:true};
     case "showLogs":
       await vscode.commands.executeCommand("agentStudio.showLogs");
       return { accepted: true };
@@ -48,7 +50,8 @@ export async function runOp<T>(studio: AgentStudio, op: () => Promise<T>): Promi
   try {
     return await op();
   } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
+    // Redaction guard: an error message never carries an API key to the log or a notification.
+    const msg = studio.log.redact(e instanceof Error ? e.message : String(e));
     studio.log.log("warn", `operation failed: ${msg}`);
     void vscode.window.showErrorMessage(`Agent Studio: ${msg}`);
     return undefined;
@@ -153,6 +156,8 @@ button:focus-visible, textarea:focus { outline: 1px solid var(--vscode-focusBord
 .msg.user { background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); }
 .msg.assistant { border-left: 2px solid var(--vscode-textLink-foreground); }
 .msg .meta { display: block; color: var(--vscode-descriptionForeground); font-size: 0.9em; }
-.notice { color: var(--vscode-descriptionForeground); font-style: italic; }
+.notice { color: var(--vscode-descriptionForeground); font-style: italic; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.tool { border-left: 2px dashed var(--vscode-descriptionForeground); }
+.msg.tool code { display: block; white-space: pre-wrap; font-family: var(--vscode-editor-font-family); }
 textarea { width: 100%; box-sizing: border-box; min-height: 4em; resize: vertical; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); font: inherit; }
 `;

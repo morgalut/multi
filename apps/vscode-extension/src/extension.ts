@@ -1,13 +1,25 @@
+import { inspectHarness, HARNESS_INSPECT_COMMAND } from "./harness-controls.js";
+import { ContextEditor, CONTEXT_COMMANDS } from "./context/editor.js";
 /**
  * Agent Studio VS Code extension. Integrates through native VS Code features only:
  * an activity-bar webview view, a status bar item, commands/keybindings and an output channel.
  * The extension delegates isolated execution to its bundled runtime worker and native broker.
  */
 import * as vscode from "vscode";
-import type { Event, Mode, Session } from "@agent-studio/contracts";
+import type { Event, McpServerConfig, McpServerStatus, McpToolInfo, Mode, ModelBinding, ModelConnection, ModelInfo, SafetyRunState, Session } from "@agent-studio/contracts";
+import { addModelConnection, modelStatusText, modelStatusTooltip, refreshModels, removeModelConnection, selectModel, type ModelUi } from "./model-commands.js";
+import { McpTree } from "./mcp-tree.js";
+import { vscodeModelUi } from "./model-ui.js";
+import { ScriptedModelUi, type ScriptedAnswer, type ScriptedPrompt } from "./scripted-model-ui.js";
 import { AgentStudio, StructuredLog } from "./studio.js";
 import { CHAT_VIEW_ID, ChatViewProvider, handleWebviewMessage, runOp, type WebviewMessageResult } from "./webview/provider.js";
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
+import { ScriptedApprovals, type ScriptedIsolatedCommand } from "./scripted-approval.js";
+import { PatchEditor, PATCH_COMMANDS, type PatchThreadMetadata } from "./comments/editor.js";
+import type { ReviewComment } from "@agent-studio/contracts";
+import { WorkflowEditor, WORKFLOW_COMMANDS } from "./workflow/editor.js";
+import { ReviewerEditor, REVIEWER_COMMANDS } from "./diagnostics/editor.js";
+import { OrchestrationEditor, ORCHESTRATION_COMMANDS } from "./orchestration/editor.js";
 
 export const COMMANDS = {
   setMode: {
@@ -21,7 +33,31 @@ export const COMMANDS = {
   showLogs: "agentStudio.showLogs",
   newSession: "agentStudio.newSession",
   restartRuntime: "agentStudio.restartRuntime",
+  resumeHistory:"agentStudio.resumeHistory",
   runIsolatedCommand: "agentStudio.runIsolatedCommand",
+  // Stage 03 model gateway
+  addModelConnection: "agentStudio.addModelConnection",
+  removeModelConnection: "agentStudio.removeModelConnection",
+  selectModel: "agentStudio.selectModel",
+  refreshModels: "agentStudio.refreshModels",
+  mcpAdd: "agentStudio.mcp.add",
+  mcpConnect: "agentStudio.mcp.connect",
+  mcpDisconnect: "agentStudio.mcp.disconnect",
+  mcpRemove: "agentStudio.mcp.remove",
+  mcpCredential: "agentStudio.mcp.credential",
+  mcpClassify: "agentStudio.mcp.classify",
+  mcpImport: "agentStudio.mcp.import",
+  mcpToggle: "agentStudio.mcp.toggle",
+  mcpRefresh: "agentStudio.mcp.refresh",
+  mcpConfigure: "agentStudio.mcp.configure",
+  mcpSignIn: "agentStudio.mcp.signIn",
+  mcpRefreshAuth: "agentStudio.mcp.refreshAuth",
+  patch: PATCH_COMMANDS,
+  workflow: WORKFLOW_COMMANDS,
+  reviewer: REVIEWER_COMMANDS,
+  orchestrator: ORCHESTRATION_COMMANDS,
+  context: CONTEXT_COMMANDS,
+  harnessInspect: HARNESS_INSPECT_COMMAND,
 } as const;
 
 const MODE_DESCRIPTIONS: Record<Mode, string> = {
@@ -46,6 +82,33 @@ export interface AgentStudioTestApi {
   outputLines(): readonly string[];
   send(text: string): Promise<{ runId: string }>;
   postWebviewMessage(raw: unknown): Promise<WebviewMessageResult>;
+  /** Scripts the next agentStudio.runIsolatedCommand input box and modal answer (see scripted-approval.ts). */
+  scriptIsolatedCommand(answer: ScriptedIsolatedCommand): void;
+  isolatedCommandPrompts(): readonly string[];
+  isolatedCommandResults(): readonly SafetyRunState[];
+  /** Scripts the next model quick picks / input boxes / confirmations (see scripted-model-ui.ts). */
+  scriptModelUi(answers: readonly ScriptedAnswer[]): void;
+  modelUiPrompts(): readonly ScriptedPrompt[];
+  modelUiMessages(): readonly string[];
+  modelUiRemaining(): number;
+  modelStatusBarText(): string;
+  modelStatusBarTooltip(): string;
+  binding(): ModelBinding | null;
+  connections(): readonly ModelConnection[];
+  models(): readonly ModelInfo[];
+  protocolVersion(): number | undefined;
+  mcpState(): Promise<{ servers: McpServerConfig[]; statuses: McpServerStatus[]; tools: McpToolInfo[] }>;
+  patchState(): ReturnType<PatchEditor["state"]>;
+  patchRevisions(): ReturnType<PatchEditor["revisions"]>;
+  patchComments(): Promise<ReviewComment[]>;
+  patchThreads(): readonly PatchThreadMetadata[];
+  workflowState(): ReturnType<WorkflowEditor["state"]>;
+  workflowRefresh(): Promise<void>;
+  reviewerState(): ReturnType<ReviewerEditor["state"]>;
+  reviewerRefresh(): Promise<void>;
+  contextState(): ReturnType<ContextEditor["state"]>;
+  orchestrationState(): ReturnType<OrchestrationEditor["state"]>;
+  orchestrationRefresh(): Promise<void>;
 }
 
 let studio: AgentStudio | undefined;
@@ -62,31 +125,32 @@ function statusBarText(s: AgentStudio): { text: string; tooltip: string; command
     case "restricted":
       return { text: "$(shield) Agent Studio", tooltip: "Agent Studio is disabled in Restricted Mode.", command: COMMANDS.showLogs };
     case "failed":
+      if(s.canResumeHistory)return {text:"$(history) Agent Studio",tooltip:"Saved history is paused at its safety budget. Click to resume from the retained cursor.",command:COMMANDS.resumeHistory};
       return { text: "$(error) Agent Studio", tooltip: `Agent Studio runtime unavailable: ${rt.message ?? "unknown"}. Click to restart.`, command: COMMANDS.restartRuntime };
     default:
       return { text: "$(circle-slash) Agent Studio", tooltip: "Agent Studio runtime stopped. Click to restart.", command: COMMANDS.restartRuntime };
   }
 }
 
-async function selectMode(s: AgentStudio): Promise<Session | undefined> {
-  const current = s.session;
-  type Item = vscode.QuickPickItem & { mode?: Mode; toggle?: true };
-  const items: Item[] = (Object.keys(MODE_DESCRIPTIONS) as Mode[]).map((m) => ({
-    label: m,
-    description: current?.mode === m ? "(current)" : "",
-    detail: MODE_DESCRIPTIONS[m],
-    mode: m,
-  }));
-  items.push({ label: "", kind: vscode.QuickPickItemKind.Separator });
-  items.push({ label: `Execution policy: ${current?.policy ?? "?"} → ${current?.policy === "AUTO" ? "MANUAL" : "AUTO"}`, toggle: true });
-  const pick = await vscode.window.showQuickPick(items, { title: "Agent Studio mode", placeHolder: "Mode applies to the next action; running work stays pinned." });
-  if (!pick) return undefined;
-  if (pick.toggle) return runOp(s, () => s.togglePolicy());
-  if (pick.mode) {
-    const mode = pick.mode;
-    return runOp(s, () => s.setMode(mode));
-  }
-  return undefined;
+export async function selectMode(s: AgentStudio): Promise<Session | undefined> {
+  return runOp(s, async () => {
+    const scope = s.selectionContext(), current = scope.session;
+    type Item = vscode.QuickPickItem & { mode?: Mode; toggle?: true };
+    const items: Item[] = (Object.keys(MODE_DESCRIPTIONS) as Mode[]).map((m) => ({
+      label: m,
+      description: current?.mode === m ? "(current)" : "",
+      detail: MODE_DESCRIPTIONS[m],
+      mode: m,
+    }));
+    items.push({ label: "", kind: vscode.QuickPickItemKind.Separator });
+    items.push({ label: `Execution policy: ${current?.policy ?? "?"} → ${current?.policy === "AUTO" ? "MANUAL" : "AUTO"}`, toggle: true });
+    const pick = await vscode.window.showQuickPick(items, { title: "Agent Studio mode", placeHolder: "Mode applies to the next action; running work stays pinned." });
+    scope.assertCurrent();
+    if (!pick) return undefined;
+    const result = pick.toggle ? await s.setPolicy(current.policy === "AUTO" ? "MANUAL" : "AUTO") : pick.mode ? await s.setMode(pick.mode) : undefined;
+    scope.assertCurrent();
+    return result;
+  });
 }
 
 export function activate(context: vscode.ExtensionContext): AgentStudioTestApi | undefined {
@@ -96,6 +160,39 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
   const s = new AgentStudio(context, log);
   studio = s;
   const provider = new ChatViewProvider(context.extensionUri, s);
+  // Test-only replacement for the human's clicks. Never constructed outside ExtensionMode.Test, which VS Code
+  // sets only when a test runner loads the extension via --extensionTestsPath; an installed VSIX always runs in
+  // ExtensionMode.Production. The approval still flows through the runtime and the native broker's receipt.
+  const scripted = context.extensionMode === vscode.ExtensionMode.Test ? new ScriptedApprovals() : undefined;
+  // Same gate for the model connection / selection prompts: constructed only in ExtensionMode.Test.
+  const scriptedModels = context.extensionMode === vscode.ExtensionMode.Test ? new ScriptedModelUi() : undefined;
+  const modelUi: ModelUi = scriptedModels ?? vscodeModelUi((t) => log.redact(t));
+  const patchEditor = new PatchEditor(() => s.patchContext(), modelUi);
+  const workflowOutput = vscode.window.createOutputChannel("Agent Studio Workflow");
+  const workflowEditor = new WorkflowEditor(() => s.workflowContext(), modelUi, revisionId => patchEditor.openRevision(revisionId), workflowOutput, () => s.events);
+  const reviewer = new ReviewerEditor(() => s.reviewerContext(), modelUi, plan => workflowEditor.adoptPlan(plan), () => patchEditor.state().selected?.revision.id ?? null);
+  const contextEditor = new ContextEditor(() => s.contextContext(), modelUi);
+  const orchestration = new OrchestrationEditor(() => s.orchestrationContext(), modelUi, revisionId => patchEditor.openRevision(revisionId));
+
+  const mcpTree = new McpTree(() => s.mcpRpc);
+  let mcpReady = false;
+  const initializeMcp = () => {
+    if (!s.mcpRpc) { if (mcpReady) void mcpTree.refresh(); mcpReady = false; return; }
+    s.configureMcp(modelUi);
+    if (!mcpReady) { mcpReady = true; void mcpTree.refresh(); }
+  };
+  const mcpOp = (op: (controls: ReturnType<AgentStudio["configureMcp"]>) => Promise<void>) => runOp(s, async () => {
+    try { await op(s.configureMcp(modelUi)); } finally { await mcpTree.refresh(); }
+  });
+  const mcpEvents = new Set<string>();
+  const refreshMcp = () => {
+    initializeMcp();
+    const event = s.events.at(-1);
+    if (event?.payload.kind.startsWith("mcp.") && !mcpEvents.has(event.id)) {
+      if (mcpEvents.size >= 4096) mcpEvents.clear();
+      mcpEvents.add(event.id); void mcpTree.refresh();
+    }
+  };
 
   const status = vscode.window.createStatusBarItem("agentStudio.mode", vscode.StatusBarAlignment.Right, 100);
   status.name = "Agent Studio Mode";
@@ -108,13 +205,84 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
   refreshStatus();
   status.show();
 
+  // Current model and billing class; opens the model picker. Hidden unless the runtime speaks protocol v3.
+  const modelStatus = vscode.window.createStatusBarItem("agentStudio.model", vscode.StatusBarAlignment.Right, 99);
+  modelStatus.name = "Agent Studio Model";
+  modelStatus.command = COMMANDS.selectModel;
+  const refreshModelStatus = () => {
+    if (!s.modelsSupported) {
+      modelStatus.hide();
+      return;
+    }
+    modelStatus.text = modelStatusText(s.binding, s.models);
+    modelStatus.tooltip = modelStatusTooltip(s.binding, s.connections);
+    modelStatus.show();
+  };
+  refreshModelStatus();
+
+  /** Runs a model flow, then re-reads connections/models so the status bar and sidebar stay current. */
+  const modelOp = <T>(op: () => Promise<T>) => runOp(s, async () => {
+    try {
+      return await op();
+    } finally {
+      if (s.modelsSupported) await s.refreshModelCaches().catch(() => {});
+    }
+  });
+
   context.subscriptions.push(
     channel,
     commandOutput,
     s,
     provider,
     status,
+    modelStatus,
+    mcpTree,
+    patchEditor,
+    workflowEditor,
+    workflowOutput,
+    reviewer,
+    orchestration,
+    contextEditor,
+    vscode.commands.registerCommand(HARNESS_INSPECT_COMMAND, () => runOp(s, () => inspectHarness(s.harnessContext(), modelUi))),
+    ...Object.entries(CONTEXT_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, () => runOp(s, () => contextEditor.run(name as keyof typeof CONTEXT_COMMANDS)))),
+    vscode.window.registerTreeDataProvider("agentStudio.orchestrator", orchestration),
+    s.onDidChange(() => orchestration.contextChanged()),
+    ...Object.entries(ORCHESTRATION_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, () => runOp(s, () => orchestration.run(name as keyof typeof ORCHESTRATION_COMMANDS)))),
+    vscode.window.registerTreeDataProvider("agentStudio.reviewer", reviewer),
+    s.onDidChange(() => reviewer.contextChanged()),
+    ...Object.entries(REVIEWER_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, (findingId?: unknown) => runOp(s, () => reviewer.run(name as keyof typeof REVIEWER_COMMANDS, typeof findingId === "string" ? findingId : undefined)))),
+    ...Object.entries(WORKFLOW_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, () => runOp(s, () => workflowEditor.run(name as keyof typeof WORKFLOW_COMMANDS)))),
+    ...Object.entries(PATCH_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, () => runOp(s, () => patchEditor.run(name as keyof typeof PATCH_COMMANDS)))),
+    vscode.window.registerTreeDataProvider("agentStudio.mcp", mcpTree),
+    s.onDidChange(refreshMcp),
+    vscode.commands.registerCommand(COMMANDS.mcpAdd, () => mcpOp(c => c.addHttp())),
+    vscode.commands.registerCommand(COMMANDS.mcpConnect, () => mcpOp(c => c.connect())),
+    vscode.commands.registerCommand(COMMANDS.mcpDisconnect, () => mcpOp(c => c.disconnect())),
+    vscode.commands.registerCommand(COMMANDS.mcpRemove, () => mcpOp(c => c.remove())),
+    vscode.commands.registerCommand(COMMANDS.mcpCredential, () => mcpOp(c => c.setCredential())),
+    vscode.commands.registerCommand(COMMANDS.mcpClassify, () => mcpOp(c => c.classify())),
+    vscode.commands.registerCommand(COMMANDS.mcpToggle, () => mcpOp(c => c.toggleEnabled())),
+    vscode.commands.registerCommand(COMMANDS.mcpConfigure, () => mcpOp(c => c.configure())),
+    vscode.commands.registerCommand(COMMANDS.mcpSignIn, () => mcpOp(c => c.signIn())),
+    vscode.commands.registerCommand(COMMANDS.mcpRefreshAuth, () => mcpOp(c => c.signIn(true))),
+    vscode.window.registerUriHandler({ handleUri: async uri => {
+      const match = /^\/mcp-oauth\/([0-9a-f-]{36})$/.exec(uri.path);
+      if (!match || !s.mcpRpc) return;
+      // A callback cannot grant policy; the runtime requires the live PKCE/state/config binding.
+      await mcpOp(c => c.completeOAuth(match[1]!, uri.toString(true)));
+    } }),
+    vscode.commands.registerCommand(COMMANDS.mcpRefresh, () => mcpTree.refresh()),
+    vscode.commands.registerCommand(COMMANDS.mcpImport, () => mcpOp(async c => {
+      const files = await vscode.window.showOpenDialog({ canSelectMany: false, filters: { JSON: ["json"] }, title: "Preview MCP configuration import" });
+      const uri = files?.[0]; if (!uri) return;
+      const stat = await vscode.workspace.fs.stat(uri);
+      if (stat.size > 48 * 1024) throw new Error("MCP import exceeds the 48 KiB preview transport limit.");
+      const bytes = await vscode.workspace.fs.readFile(uri);
+      if (bytes.byteLength > 48 * 1024) throw new Error("MCP import exceeds the preview transport limit.");
+      await c.importPreview(uri.toString(), new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    })),
     s.onDidChange(refreshStatus),
+    s.onDidChange(refreshModelStatus),
     vscode.window.registerWebviewViewProvider(CHAT_VIEW_ID, provider),
     ...(Object.entries(COMMANDS.setMode) as [Mode, string][]).map(([mode, id]) => vscode.commands.registerCommand(id, () => runOp(s, () => s.setMode(mode)))),
     vscode.commands.registerCommand(COMMANDS.togglePolicy, () => runOp(s, () => s.togglePolicy())),
@@ -122,13 +290,14 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     vscode.commands.registerCommand(COMMANDS.showLogs, () => channel.show(true)),
     vscode.commands.registerCommand(COMMANDS.newSession, () => runOp(s, () => s.newSession())),
     vscode.commands.registerCommand(COMMANDS.runIsolatedCommand, () => runOp(s, () => s.runIsolatedCommand({
-      promptArgv: async () => vscode.window.showInputBox({
+      promptArgv: async () => scripted ? scripted.takeArgv() : vscode.window.showInputBox({
         title: "Isolated command arguments",
         prompt: "Enter a JSON array with the executable first and each argument as a separate string.",
         placeHolder: '["/usr/bin/printf", "hello"]',
         ignoreFocusOut: true,
       }),
       confirm: async (detail) => {
+        if (scripted) return scripted.takeDecision(detail);
         const answer = await vscode.window.showWarningMessage("Approve one isolated command?", { modal: true, detail }, "Approve Once", "Deny");
         return answer === "Approve Once" ? "approve" : answer === "Deny" ? "deny" : undefined;
       },
@@ -139,6 +308,7 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
         cancellable: true,
       }, (_progress, cancellation) => run(cancellation)),
       showResult: (result, trace) => {
+        scripted?.recordResult(result);
         log.write("isolated_command_result", {
           ...trace,
           state: result.state, exitCode: result.exitCode, cancelled: result.cancelled,
@@ -156,16 +326,28 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
         commandOutput.show(true);
       },
     }))),
+    vscode.commands.registerCommand(COMMANDS.addModelConnection, () => modelOp(() => addModelConnection(s.modelDeps(modelUi)))),
+    vscode.commands.registerCommand(COMMANDS.removeModelConnection, () => modelOp(() => removeModelConnection(s.modelDeps(modelUi)))),
+    vscode.commands.registerCommand(COMMANDS.refreshModels, () => modelOp(() => refreshModels(s.modelDeps(modelUi)))),
+    vscode.commands.registerCommand(COMMANDS.selectModel, () => modelOp(() => {
+      const deps = s.modelDeps(modelUi);
+      const scope = s.selectionContext();
+      return selectModel({ ...deps, sessionId: scope.session.id, current: s.binding, assertCurrent: scope.assertCurrent, setModel: (model, fallback) => {
+        scope.assertCurrent();
+        return s.setModel(model, fallback);
+      } });
+    })),
     vscode.commands.registerCommand(COMMANDS.restartRuntime, async () => {
       await s.restart();
       return s.runtimeStatus.status;
     }),
+    vscode.commands.registerCommand(COMMANDS.resumeHistory,()=>runOp(s,()=>s.resumeHistory())),
   );
 
   log.write("activated", { extensionMode: vscode.ExtensionMode[context.extensionMode], vscode: vscode.version, trusted: vscode.workspace.isTrusted });
   const started = s.start();
 
-  if (context.extensionMode !== vscode.ExtensionMode.Test) return undefined;
+  if (context.extensionMode !== vscode.ExtensionMode.Test || !scripted || !scriptedModels) return undefined;
   return {
     whenStarted: () => started,
     runtimeStatus: () => s.runtimeStatus,
@@ -180,6 +362,35 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     outputLines: () => log.lines(),
     send: (text) => s.send(text),
     postWebviewMessage: (raw) => handleWebviewMessage(s, raw),
+    scriptIsolatedCommand: (answer) => scripted.enqueue(answer),
+    isolatedCommandPrompts: () => scripted.prompts(),
+    isolatedCommandResults: () => scripted.results(),
+    scriptModelUi: (answers) => scriptedModels.enqueue(answers),
+    modelUiPrompts: () => scriptedModels.prompts(),
+    modelUiMessages: () => scriptedModels.messages(),
+    modelUiRemaining: () => scriptedModels.remaining(),
+    modelStatusBarText: () => (s.modelsSupported ? modelStatus.text : ""),
+    modelStatusBarTooltip: () => (s.modelsSupported ? String(modelStatus.tooltip ?? "") : ""),
+    binding: () => s.binding,
+    connections: () => s.connections,
+    models: () => s.models,
+    protocolVersion: () => s.protocolVersion,
+    patchState: () => patchEditor.state(),
+    patchRevisions: () => patchEditor.revisions(),
+    patchComments: () => patchEditor.comments(),
+    patchThreads: () => patchEditor.threadMetadata(),
+    workflowState: () => workflowEditor.state(),
+    workflowRefresh: () => workflowEditor.refresh(),
+    reviewerState: () => reviewer.state(),
+    reviewerRefresh: () => reviewer.refresh(),
+    contextState: () => contextEditor.state(),
+    orchestrationState: () => orchestration.state(),
+    orchestrationRefresh: () => orchestration.refresh(),
+    mcpState: async () => {
+      const rpc = s.mcpRpc;
+      if (!rpc) return { servers: [], statuses: [], tools: [] };
+      return { servers: await rpc.request("mcp.servers.list", {}), statuses: await rpc.request("mcp.status.list", {}), tools: await rpc.request("mcp.tools.list", { serverId: null }) };
+    },
   };
 }
 

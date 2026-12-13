@@ -1,0 +1,80 @@
+{
+  "name": "stream-tool",
+  "op": "stream",
+  "response": {
+    "status": 200,
+    "chunks": [
+      "event: message_start\ndata: {\"type\":\"message_start\"",
+      ",\"message\":{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"",
+      "assistant\",\"content\":[],\"model\":\"test-model\",\"stop",
+      "_reason\":null,\"stop_sequence\":null,\"usage\":{\"input",
+      "_tokens\":400,\"cache_creation_input_tokens\":0,\"cach",
+      "e_read_input_tokens\":100,\"output_tokens\":1}}}\n\neve",
+      "nt: content_block_start\ndata: {\"type\":\"content_blo",
+      "ck_start\",\"index\":0,\"content_block\":{\"type\":\"text\"",
+      ",\"text\":\"\"}}\n\nevent: content_block_delta\ndata: {\"t",
+      "ype\":\"content_block_delta\",\"index\":0,\"delta\":{\"typ",
+      "e\":\"text_delta\",\"text\":\"Let me check.\"}}\n\nevent: c",
+      "ontent_block_stop\ndata: {\"type\":\"content_block_sto",
+      "p\",\"index\":0}\n\nevent: content_block_start\ndata: {\"",
+      "type\":\"content_block_start\",\"index\":1,\"content_blo",
+      "ck\":{\"type\":\"tool_use\",\"id\":\"toolu_01\",\"name\":\"get",
+      "_weather\",\"input\":{}}}\n\nevent: content_block_delta",
+      "\ndata: {\"type\":\"content_block_delta\",\"index\":1,\"de",
+      "lta\":{\"type\":\"input_json_delta\",\"partial_json\":\"\"}",
+      "}\n\nevent: content_block_delta\ndata: {\"type\":\"conte",
+      "nt_block_delta\",\"index\":1,\"delta\":{\"type\":\"input_j",
+      "son_delta\",\"partial_json\":\"{\\\"location\\\":\"}}\n\neven",
+      "t: content_block_delta\ndata: {\"type\":\"content_bloc",
+      "k_delta\",\"index\":1,\"delta\":{\"type\":\"input_json_del",
+      "ta\",\"partial_json\":\" \\\"Paris\\\"}\"}}\n\nevent: content",
+      "_block_stop\ndata: {\"type\":\"content_block_stop\",\"in",
+      "dex\":1}\n\nevent: content_block_start\ndata: {\"type\":",
+      "\"content_block_start\",\"index\":2,\"content_block\":{\"",
+      "type\":\"tool_use\",\"id\":\"toolu_02\",\"name\":\"now\",\"inp",
+      "ut\":{}}}\n\nevent: content_block_stop\ndata: {\"type\":",
+      "\"content_block_stop\",\"index\":2}\n\nevent: content_bl",
+      "ock_start\ndata: {\"type\":\"content_block_start\",\"ind",
+      "ex\":3,\"content_block\":{\"type\":\"thinking\",\"thinking",
+      "\":\"\"}}\n\nevent: content_block_delta\ndata: {\"type\":\"",
+      "content_block_delta\",\"index\":3,\"delta\":{\"type\":\"th",
+      "inking_delta\",\"thinking\":\"hidden\"}}\n\nevent: conten",
+      "t_block_stop\ndata: {\"type\":\"content_block_stop\",\"i",
+      "ndex\":3}\n\nevent: message_delta\ndata: {\"type\":\"mess",
+      "age_delta\",\"delta\":{\"stop_reason\":\"tool_use\",\"stop",
+      "_sequence\":null},\"usage\":{\"output_tokens\":89}}\n\nev",
+      "ent: message_stop\ndata: {\"type\":\"message_stop\"}\n\n"
+    ]
+  },
+  "expect": [
+    {
+      "type": "text_delta",
+      "text": "Let me check."
+    },
+    {
+      "type": "tool_request",
+      "id": "toolu_01",
+      "name": "get_weather",
+      "argumentsJson": "{\"location\": \"Paris\"}",
+      "valid": true,
+      "error": null
+    },
+    {
+      "type": "tool_request",
+      "id": "toolu_02",
+      "name": "now",
+      "argumentsJson": "{}",
+      "valid": true,
+      "error": null
+    },
+    {
+      "type": "usage",
+      "inputTokens": 500,
+      "outputTokens": 89
+    },
+    {
+      "type": "finish",
+      "reason": "tool_calls"
+    }
+  ]
+}

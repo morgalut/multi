@@ -24,6 +24,32 @@ This stage exposes a manual command-palette route with a single command per brok
 - **`session.list` order:** resumable (non-closed) sessions first, newest first, ties broken by creation order. Truncation (row limit or response budget) keeps the session to resume; clients take the first non-closed entry and must not re-sort (review R-04).
 - **Runtime worker exit 75:** the workspace database is owned by another live runtime (review R-01).
 
+## Additive v5 patch review methods
+
+Runtime v5 adds the `patch.*` methods in `schemas/patch-v5-methods.schema.json`. Earlier negotiated versions cannot invoke them. The existing native private transport stays v2; the new patch endpoint contracts are generated separately in `schemas/patch-native-methods.schema.json` and validated by the runtime adapter. Privileged authority stays in the native receipt engine, and patch review adds metadata-only durable `patch.review_changed` events.
+
+Immutable revisions bind complete changed paths, before/after content hashes and permissions, base snapshot, session and mandatory test identities. Human apply/recovery decisions additionally bind revision, review/comment state, source editor versions, mode/policy and observed filesystem state. Native receipt tokens stay inside trusted runtime memory. Lost, malformed or uncertain native patch responses are `UNKNOWN_OUTCOME` with no automatic retry; reconcile revisions, comments and transaction status before another mutation. Missing successor metadata recovers prior feedback as blocking/outdated rather than silently dropping it.
+
+## Additive v6 PLAN/CODE workflow methods
+
+Runtime v6 adds `workflow.*`, generated in `schemas/workflow-v6-methods.schema.json`. Earlier negotiated connections cannot invoke these methods. Plans contain immutable scoped context hashes, model configuration/capability identity and bounded instructions/criteria/budgets. `workflow.plan.create` requires the UI's `expectedModelDigest`; the service pins it before any asynchronous context reads or provider dispatch. Plan/task histories use cursor-based bounded pages, never unbounded full-body arrays.
+
+Exact plan approvals and generated scratch-batch approvals are separate. Metadata-only `workflow.changed`, `workflow.decision` and `workflow.model_result` events share the existing durable pipeline. Decisions bind request and edit digests/current policy; model results correlate unique inference run IDs with immutable plan and nullable task IDs. Runtime SQLite remains the sole writer of workflow tables; native v2 owns the existing scratch, verification and source gateway. Every original apply still requires the v5 patch receipt flow.
+
+Starting a task consumes an exact plan approval once. Capture handoff is durable; a plan that already produced a patch requires a linked correction plan before another run. Restart marks in-flight tasks interrupted and never automatically replays provider calls or mutations. Explicit inspection/reconciliation can read retained task/patch state. Lost or uncertain mutation responses remain UNKNOWN_OUTCOME with no automatic retry.
+
+## Additive v7 standalone reviewer methods
+
+Runtime v7 adds the bounded `reviewer.*` contracts in `schemas/reviewer-v7-methods.schema.json`; earlier negotiated versions cannot invoke them. Reviews bind declared paths/sides/whole-line selection, source/base hashes and the expected selected-model configuration before capture. Selection content retains only selected bytes with global offsets and a separate slice hash; citations retain the opaque full-file hash.
+
+Finding identity, citation validity, semantic verification and human disposition are separate. Model assertions remain unverified, static candidates supported, and neither becomes reproduced from hashes. Re-review preserves old evidence and explicit reasons; only a current completed descendant with scoped absence supports explicit human resolution. Handoff creates a proposed v6 plan under PLAN and retains all existing generated-edit, verification and v5 original-apply gates. Memory promotion is disabled. Read-only metadata updates and model usage share the existing durable event writer and SQLite owner.
+
+## Additive v8 bounded orchestration methods
+
+Runtime v8 adds `orchestrator.*` in `schemas/orchestrator-v8-methods.schema.json`. Earlier negotiated versions cannot dispatch these methods. Immutable plans bind scoped source/base, explicit per-role model/configuration identities and budgets before capture. Exact human plan and merged-edit approvals are separate, expiring and consumed once even in Auto. Model workers only return bounded text proposals; no tools or approval authority. Native materialization holds the existing patch-service lock and never applies original source.
+
+Orchestration events and migration8 reuse the existing durable event/SQLite writer. Reservations precede every attempt; nullable actual usage remains unknown, and unknown usage consumes its explicit allowance. Cancellation stops dispatch and settles active evidence before publishing a terminal state. Restart marks active work interrupted without replay. A durably reserved patch group cannot pass native apply assessment/execution until an exact full-patch standalone review completes with zero findings, in addition to existing verification/comments/manual receipts. See ADR0017 for bounds and limitations.
+
 ## Conformance fixtures (shared by TS and Rust tests)
 
 - `fixtures/messages.json` — envelope-level cases: `{name, phase: "handshake"|"session", input, expect: "valid"|"invalid"}`. `phase: handshake` cases are the first message a responder receives (only `hello` is valid there). `phase: session` cases arrive after a successful handshake (`request`, `response`, `notification` valid; any `hello*` invalid).

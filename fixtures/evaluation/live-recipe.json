@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "executionEnabled": false,
+  "profile": "Explicit recipe only; parent integration owner supplies approved pinned provider/model and price validation",
+  "caseId": "hold-001",
+  "maxCloudCalls": 15,
+  "maxInputBytesPerCall": 8192,
+  "maxOutputTokensPerCall": 256,
+  "automaticRetries": 0,
+  "automaticFallback": false,
+  "combinedAuthorizationUsd": 3,
+  "canaryIncludedInCallCount": false,
+  "strategies": [
+    {
+      "strategy": "single",
+      "maxCalls": 2
+    },
+    {
+      "strategy": "sequential",
+      "maxCalls": 3
+    },
+    {
+      "strategy": "parallel",
+      "maxCalls": 3
+    },
+    {
+      "strategy": "escalation",
+      "maxCalls": 4,
+      "failure": "One explicit controlled primary failure; then pinned secondary"
+    },
+    {
+      "strategy": "shared-context",
+      "maxCalls": 3
+    },
+    {
+      "strategy": "local-only",
+      "maxCloudCalls": 0,
+      "missingLocalBackend": "not_run"
+    }
+  ],
+  "requirements": [
+    "Count prior canary/live costs against the same total",
+    "Verify current prices and reserve worst-case remaining spend before requests",
+    "Report unknown outcome and stop after ambiguous failure",
+    "No credentials or provider-private reasoning in artifacts"
+  ],
+  "currentIntegrationOverride": {
+    "maxPosts": 12,
+    "providers": 2,
+    "maxBodyBytesPerPost": 4096,
+    "maxOutputTokensPerPost": 512,
+    "reservedUsdPerPost": 0.25,
+    "refunds": false,
+    "cohort": "Reduced subset only; full strategy matrix not run"
+  }
+}

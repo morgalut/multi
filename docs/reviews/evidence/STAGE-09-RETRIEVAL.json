@@ -1,0 +1,123 @@
+{
+  "profile": "authored source/path relevance; no model inference; fixed budget; elapsed times are single-run observations",
+  "measurements": [
+    {
+      "split": "calibration",
+      "taskCount": 3,
+      "meanRecall": 1,
+      "meanPrecision": 1,
+      "baselineBytes": 36527,
+      "packedBytes": 5067,
+      "results": [
+        {
+          "query": "tokenExpirySeconds",
+          "expected": [
+            "src/auth.ts"
+          ],
+          "selected": [
+            "src/auth.ts"
+          ],
+          "recall": 1,
+          "precision": 1,
+          "baselineBytes": 12168,
+          "packedBytes": 1660,
+          "elapsedMs": 6.362347999999997
+        },
+        {
+          "query": "credit transaction lost update",
+          "expected": [
+            "src/balance.ts"
+          ],
+          "selected": [
+            "src/balance.ts"
+          ],
+          "recall": 1,
+          "precision": 1,
+          "baselineBytes": 12180,
+          "packedBytes": 1701,
+          "elapsedMs": 0.9271010000000501
+        },
+        {
+          "query": "embedding model version cache",
+          "expected": [
+            "src/vector.ts"
+          ],
+          "selected": [
+            "src/vector.ts"
+          ],
+          "recall": 1,
+          "precision": 1,
+          "baselineBytes": 12179,
+          "packedBytes": 1706,
+          "elapsedMs": 1.1150470000000041
+        }
+      ]
+    },
+    {
+      "split": "heldout",
+      "taskCount": 4,
+      "meanRecall": 1,
+      "meanPrecision": 1,
+      "baselineBytes": 48695,
+      "packedBytes": 6739,
+      "results": [
+        {
+          "query": "normalizeEmailAddress",
+          "expected": [
+            "src/email.ts"
+          ],
+          "selected": [
+            "src/email.ts"
+          ],
+          "recall": 1,
+          "precision": 1,
+          "baselineBytes": 12171,
+          "packedBytes": 1694,
+          "elapsedMs": 1.2587580000000003
+        },
+        {
+          "query": "revocation rotation family",
+          "expected": [
+            "src/refresh.ts"
+          ],
+          "selected": [
+            "src/refresh.ts"
+          ],
+          "recall": 1,
+          "precision": 1,
+          "baselineBytes": 12176,
+          "packedBytes": 1672,
+          "elapsedMs": 1.1143849999999702
+        },
+        {
+          "query": "abort child cancellation",
+          "expected": [
+            "src/cancel.ts"
+          ],
+          "selected": [
+            "src/cancel.ts"
+          ],
+          "recall": 1,
+          "precision": 1,
+          "baselineBytes": 12174,
+          "packedBytes": 1689,
+          "elapsedMs": 0.7726490000000013
+        },
+        {
+          "query": "credential audit secrets",
+          "expected": [
+            "src/logging.ts"
+          ],
+          "selected": [
+            "src/logging.ts"
+          ],
+          "recall": 1,
+          "precision": 1,
+          "baselineBytes": 12174,
+          "packedBytes": 1684,
+          "elapsedMs": 0.7166030000000205
+        }
+      ]
+    }
+  ]
+}

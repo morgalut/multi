@@ -1,0 +1,23 @@
+{
+  "name": "stream-429",
+  "op": "stream",
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "2"
+    },
+    "chunks": [
+      "{\"error\":{\"message\":\"Rate limit reached for requests\",\"type\":\"requests\",\"code\":\"rate_limit_exceeded\"}}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "RATE_LIMITED",
+      "message": "HTTP 429: requests: Rate limit reached for requests",
+      "retryable": true,
+      "retryAfterMs": 2000
+    }
+  ]
+}

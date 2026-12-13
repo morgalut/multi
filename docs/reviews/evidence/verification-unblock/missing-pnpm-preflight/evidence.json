@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "phase": "release",
+  "host": {
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "node": "22.22.1",
+  "sourceBefore": {
+    "algorithm": "sha256-public-input-path-and-content-v1",
+    "fileCount": 619,
+    "bytes": 6195864,
+    "sha256": "cc54a213b27caba70398eee3d4b5769ca2b6382003a5892a97ae9409ae736afe"
+  },
+  "startedAt": "2026-12-13T19:08:58.246Z",
+  "status": "failed",
+  "steps": [
+    {
+      "id": "pnpm-version",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": -2,
+      "signal": null,
+      "spawnFailed": true,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 4,
+      "log": "/tmp/agent-studio-ci-rZOsO8/pnpm-version.log"
+    }
+  ],
+  "unverified": [
+    "hosted CI is not established by this local run",
+    "human security/release acceptance",
+    "live provider/model quality",
+    "other operating systems and Remote/WSL"
+  ],
+  "plannedSteps": [
+    {
+      "id": "pnpm-version",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "rustc-version",
+      "group": "Toolchain, build and static checks",
+      "command": "rustc",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "cargo-version",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "release-first",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/build.mjs",
+        "--release"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "release-repeat",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/build.mjs",
+        "--release"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "release-verify",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/release-artifacts.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    }
+  ],
+  "failure": "verification step failed: pnpm-version",
+  "finishedAt": "2026-12-13T19:08:58.252Z"
+}

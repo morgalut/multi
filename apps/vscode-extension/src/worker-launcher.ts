@@ -6,10 +6,10 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import type { Readable, Writable } from "node:stream";
 import { isAbsolute } from "node:path";
-import { performHandshake, HandshakeError } from "./handshake.js";
+import { offeredVersions, performHandshake, HandshakeError } from "./handshake.js";
 import { RpcClient } from "./rpc-client.js";
 import { FrameTransport } from "./transport.js";
-import { SAFETY_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS, type HelloAck, type NativeSafetyConfig } from "@agent-studio/contracts";
+import type { HelloAck, NativeSafetyConfig } from "@agent-studio/contracts";
 
 /** Worker exit codes (contract with packages/runtime/src/worker/protocol-server.ts ExitCode). */
 export const WORKER_EXIT_MESSAGES: Readonly<Record<number, string>> = Object.freeze({
@@ -127,7 +127,7 @@ export async function launchWorker(opts: LaunchOptions): Promise<WorkerConnectio
   try {
     ack = await performHandshake(transport, {
       peer: opts.peer,
-      versions: opts.safety ? [SAFETY_PROTOCOL_VERSION] : SUPPORTED_PROTOCOL_VERSIONS,
+      versions: offeredVersions(opts.safety !== undefined),
       ...(opts.handshakeTimeoutMs !== undefined ? { timeoutMs: opts.handshakeTimeoutMs } : {}),
     });
   } catch (e) {

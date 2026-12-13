@@ -5,6 +5,7 @@ import { defineConfig } from "vitest/config";
 // so contracts must be built first (see README in the stage report / docs/DEVELOPMENT.md).
 export default defineConfig({
   test: {
+    maxWorkers: 1,
     include: ["test/integration/**/*.test.ts"],
     environment: "node",
     testTimeout: 30_000,

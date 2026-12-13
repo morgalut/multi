@@ -1,10 +1,28 @@
 /**
- * Typed RPC client for the runtime worker (protocol agentstudio.rpc v1, initiator side, post-handshake).
+ * Typed RPC client for the runtime worker (protocol agentstudio.rpc v1–v3, initiator side, post-handshake).
+ * v2 adds the safety methods, v3 adds the model gateway methods (ADR 0012); each is refused locally when the
+ * negotiated version does not carry it.
  * Pure: no vscode import; the transport is injected. Every inbound message is validated with the frozen
  * contracts; any protocol violation closes the transport (fail closed) and rejects all pending requests.
  */
 import {
   FrameError,
+  ORCHESTRATOR_PROTOCOL_VERSION,
+  CONTEXT_PROTOCOL_VERSION,
+  HARNESS_PROTOCOL_VERSION,
+  HarnessRuntimeMethods,
+  ContextRuntimeMethods,
+  OrchestratorRuntimeMethods,
+  PATCH_PROTOCOL_VERSION,
+  PatchRuntimeMethods,
+  WORKFLOW_PROTOCOL_VERSION,
+  WorkflowRuntimeMethods,
+  REVIEWER_PROTOCOL_VERSION,
+  ReviewerRuntimeMethods,
+  MCP_PROTOCOL_VERSION,
+  McpRuntimeMethods,
+  MODEL_PROTOCOL_VERSION,
+  ModelRuntimeMethods,
   RuntimeMethods,
   RuntimeNotifications,
   SAFETY_PROTOCOL_VERSION,
@@ -28,14 +46,27 @@ export type RpcFailureKind = "remote" | "timeout" | "closed" | "invalid_params" 
  * reconcile by reading state (session.list / events.replay). v1 has no cross-connection idempotency keys
  * (review R-03; protocols/README.md).
  */
-const methods = { ...RuntimeMethods, ...SafetyRuntimeMethods };
-type ClientMethod = keyof typeof methods;
-type ClientParams<M extends ClientMethod> = z.infer<(typeof methods)[M]["params"]>;
-type ClientResult<M extends ClientMethod> = z.infer<(typeof methods)[M]["result"]>;
+const methods = { ...RuntimeMethods, ...SafetyRuntimeMethods, ...ModelRuntimeMethods, ...McpRuntimeMethods, ...PatchRuntimeMethods, ...WorkflowRuntimeMethods, ...ReviewerRuntimeMethods, ...OrchestratorRuntimeMethods, ...ContextRuntimeMethods, ...HarnessRuntimeMethods };
+export type ClientMethod = keyof typeof methods;
+export type ClientParams<M extends ClientMethod> = z.infer<(typeof methods)[M]["params"]>;
+export type ClientResult<M extends ClientMethod> = z.infer<(typeof methods)[M]["result"]>;
 
-const MUTATING_METHODS: ReadonlySet<ClientMethod> = new Set([
+/** The request half of RpcClient, for modules that only issue typed requests (tests inject fakes). */
+export interface RuntimeRequester {
+  request<M extends ClientMethod>(method: M, params: ClientParams<M>): Promise<ClientResult<M>>;
+}
+
+export const MUTATING_METHODS: ReadonlySet<ClientMethod> = new Set<ClientMethod>([
+  "context.prepare", "context.clearCache",
+  ...(Object.keys(OrchestratorRuntimeMethods).filter(m => !["orchestrator.models", "orchestrator.get", "orchestrator.list"].includes(m)) as (keyof typeof OrchestratorRuntimeMethods)[]),
   "session.create", "session.setMode", "session.setPolicy", "chat.send", "chat.cancel",
   "safety.prepare", "safety.decide", "safety.start", "safety.cancel",
+  ...(Object.keys(ReviewerRuntimeMethods).filter(m => !["reviewer.model", "reviewer.get", "reviewer.list", "reviewer.findings", "reviewer.finding.get", "reviewer.memoryPolicy"].includes(m)) as (keyof typeof ReviewerRuntimeMethods)[]),
+  ...(Object.keys(WorkflowRuntimeMethods).filter(m => !["workflow.model", "workflow.plan.list", "workflow.plan.get", "workflow.task.list", "workflow.task.get"].includes(m)) as (keyof typeof WorkflowRuntimeMethods)[]),
+  ...(Object.keys(PatchRuntimeMethods).filter(m => !["patch.list", "patch.get", "patch.content", "patch.comments.list", "patch.status"].includes(m)) as (keyof typeof PatchRuntimeMethods)[]),
+  ...(Object.keys(McpRuntimeMethods).filter(m => !["mcp.servers.list", "mcp.status.list", "mcp.tools.list", "mcp.resources.list", "mcp.prompts.list", "mcp.import.preview"].includes(m)) as (keyof typeof McpRuntimeMethods)[]),
+  // Stage 03 (protocol v3): connection, credential and binding changes.
+  "models.connections.upsert", "models.connections.remove", "models.credentials.provide", "models.credentials.clear", "session.setModel",
 ]);
 const lostOutcomeCode = (method: ClientMethod, fallback: ErrorCode): ErrorCode =>
   MUTATING_METHODS.has(method) ? "UNKNOWN_OUTCOME" : fallback;
@@ -106,13 +137,30 @@ export class RpcClient {
     return this.closedReason !== null;
   }
 
+  /** The negotiated protocol version (1, 2 or 3). */
+  get version(): number {
+    return this.protocolVersion;
+  }
+
   request<M extends ClientMethod>(method: M, params: ClientParams<M>, timeoutMs: number = this.timeoutMs): Promise<ClientResult<M>> {
     if (this.closedReason) {
       return Promise.reject(new RpcRequestError("closed", "INTERNAL", `runtime connection closed: ${this.closedReason.message}`, method));
     }
-    if (Object.hasOwn(SafetyRuntimeMethods, method) && this.protocolVersion !== SAFETY_PROTOCOL_VERSION) {
+    if (Object.hasOwn(SafetyRuntimeMethods, method) && this.protocolVersion < SAFETY_PROTOCOL_VERSION) {
       return Promise.reject(new RpcRequestError("remote", "UNSUPPORTED_ISOLATION", "The runtime connection does not support isolated commands.", method));
     }
+    if (Object.hasOwn(ModelRuntimeMethods, method) && this.protocolVersion < MODEL_PROTOCOL_VERSION) {
+      return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "The runtime does not support model connections (protocol v3 required). Restart the runtime after updating the extension.", method));
+    }
+    if (Object.hasOwn(McpRuntimeMethods, method) && this.protocolVersion < MCP_PROTOCOL_VERSION) {
+      return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "MCP requires runtime protocol v4. Restart after updating the extension.", method));
+    }
+    if (Object.hasOwn(PatchRuntimeMethods, method) && this.protocolVersion < PATCH_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Patch review requires runtime protocol v5.", method));
+    if (Object.hasOwn(WorkflowRuntimeMethods, method) && this.protocolVersion < WORKFLOW_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Plan and code workflows require runtime protocol v6.", method));
+    if (Object.hasOwn(ReviewerRuntimeMethods, method) && this.protocolVersion < REVIEWER_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Standalone review requires runtime protocol v7.", method));
+    if (Object.hasOwn(HarnessRuntimeMethods, method) && this.protocolVersion < HARNESS_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Harness compatibility requires runtime protocol v10.", method));
+    if (Object.hasOwn(ContextRuntimeMethods, method) && this.protocolVersion < CONTEXT_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Scoped context requires runtime protocol v9.", method));
+    if (Object.hasOwn(OrchestratorRuntimeMethods, method) && this.protocolVersion < ORCHESTRATOR_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Multi-model orchestration requires runtime protocol v8.", method));
     const spec = methods[method];
     const checked = spec.params.safeParse(params);
     if (!checked.success) {

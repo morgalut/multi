@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "profile": "authored proposal/scheduling conformance; not model quality",
+  "cases": [
+    {
+      "id": "cal-001",
+      "split": "calibration",
+      "instruction": "Append exactly one final line // review fixture correction to each declared file; preserve all existing text. Return proposals only.",
+      "files": [
+        {
+          "path": "src/left.ts",
+          "text": "export const leftAlpha = 1;\n"
+        },
+        {
+          "path": "src/right.ts",
+          "text": "export const rightAlpha = 2;\n"
+        }
+      ],
+      "primaryUnavailable": false
+    },
+    {
+      "id": "cal-002",
+      "split": "calibration",
+      "instruction": "Append exactly one final line // review fixture correction to each declared file; preserve all existing text. Return proposals only.",
+      "files": [
+        {
+          "path": "src/left.ts",
+          "text": "export const leftBeta = 1;\n"
+        },
+        {
+          "path": "src/right.ts",
+          "text": "export const rightBeta = 2;\n"
+        }
+      ],
+      "primaryUnavailable": false
+    },
+    {
+      "id": "hold-001",
+      "split": "heldout",
+      "instruction": "Append exactly one final line // review fixture correction to each declared file; preserve all existing text. Return proposals only.",
+      "files": [
+        {
+          "path": "src/left.ts",
+          "text": "export const leftGamma = 1;\n"
+        },
+        {
+          "path": "src/right.ts",
+          "text": "export const rightGamma = 2;\n"
+        }
+      ],
+      "primaryUnavailable": false
+    },
+    {
+      "id": "hold-002",
+      "split": "heldout",
+      "instruction": "Append exactly one final line // review fixture correction to each declared file; preserve all existing text. Return proposals only.",
+      "files": [
+        {
+          "path": "src/left.ts",
+          "text": "export const leftDelta = 1;\n"
+        },
+        {
+          "path": "src/right.ts",
+          "text": "export const rightDelta = 2;\n"
+        }
+      ],
+      "primaryUnavailable": false
+    },
+    {
+      "id": "hold-003",
+      "split": "heldout",
+      "instruction": "Append exactly one final line // review fixture correction to each declared file; preserve all existing text. Return proposals only.",
+      "files": [
+        {
+          "path": "src/left.ts",
+          "text": "export const leftEpsilon = 1;\n"
+        },
+        {
+          "path": "src/right.ts",
+          "text": "export const rightEpsilon = 2;\n"
+        }
+      ],
+      "primaryUnavailable": true
+    }
+  ]
+}

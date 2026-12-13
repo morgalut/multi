@@ -1,0 +1,693 @@
+{
+  "baselineExpectedFailure": true,
+  "baseline": {
+    "strategy": "baseline",
+    "score": {
+      "total": 8,
+      "passed": 5,
+      "correct": false,
+      "rows": [
+        {
+          "file": "quantity.ts",
+          "argument": -3,
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "file": "quantity.ts",
+          "argument": 0,
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "file": "quantity.ts",
+          "argument": 4.5,
+          "expected": 4.5,
+          "actual": 0,
+          "passed": false
+        },
+        {
+          "file": "quantity.ts",
+          "argument": 13,
+          "expected": 10,
+          "actual": 0,
+          "passed": false
+        },
+        {
+          "file": "shipping.ts",
+          "argument": 0,
+          "expected": 5,
+          "actual": 5,
+          "passed": true
+        },
+        {
+          "file": "shipping.ts",
+          "argument": 49.99,
+          "expected": 5,
+          "actual": 5,
+          "passed": true
+        },
+        {
+          "file": "shipping.ts",
+          "argument": 50,
+          "expected": 0,
+          "actual": 5,
+          "passed": false
+        },
+        {
+          "file": "shipping.ts",
+          "argument": 50.01,
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ]
+    },
+    "exitCode": 1,
+    "expectedSuccess": false,
+    "originalSourceApplied": false,
+    "scratch": "/tmp/agentstudio-real-code-bR99Xm",
+    "log": "/tmp/agentstudio-completion-node-baseline.log",
+    "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "files": [
+      {
+        "path": "quantity.ts",
+        "sha256": "5b668f01ed0ee5427f07f98fe10d5576e58898ded5d154bffde053698fcdb240"
+      },
+      {
+        "path": "shipping.ts",
+        "sha256": "7043e4bcdaa872c97d2385359565f24ac9c8837ad0d498f92f99a7ba0aced23b"
+      }
+    ],
+    "schedulerJudgeAccepted": false,
+    "humanSourceApprovalGiven": false,
+    "candidateVerificationOnly": false
+  },
+  "localIndependentExpectedFailure": {
+    "strategy": "local-independent-rejected",
+    "score": {
+      "total": 8,
+      "passed": 7,
+      "correct": false,
+      "rows": [
+        {
+          "file": "quantity.ts",
+          "argument": -3,
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "file": "quantity.ts",
+          "argument": 0,
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "file": "quantity.ts",
+          "argument": 4.5,
+          "expected": 4.5,
+          "actual": 4.5,
+          "passed": true
+        },
+        {
+          "file": "quantity.ts",
+          "argument": 13,
+          "expected": 10,
+          "actual": 10,
+          "passed": true
+        },
+        {
+          "file": "shipping.ts",
+          "argument": 0,
+          "expected": 5,
+          "actual": 5,
+          "passed": true
+        },
+        {
+          "file": "shipping.ts",
+          "argument": 49.99,
+          "expected": 5,
+          "actual": 5,
+          "passed": true
+        },
+        {
+          "file": "shipping.ts",
+          "argument": 50,
+          "expected": 0,
+          "actual": 5,
+          "passed": false
+        },
+        {
+          "file": "shipping.ts",
+          "argument": 50.01,
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ]
+    },
+    "exitCode": 1,
+    "expectedSuccess": false,
+    "originalSourceApplied": false,
+    "scratch": "/tmp/agentstudio-real-code-YJ3s4a",
+    "log": "/tmp/agentstudio-completion-node-local-independent-rejected.log",
+    "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "files": [
+      {
+        "path": "quantity.ts",
+        "sha256": "460a15c5c6a23bf7dac2939370f37c23fd1fc949c8a6e42159ce8866ece77b2a"
+      },
+      {
+        "path": "shipping.ts",
+        "sha256": "bd2d03c4ad238bd2f8b75f4b7f23d304faea7509f2a20b1788fd90bb537aef6a"
+      }
+    ],
+    "schedulerJudgeAccepted": false,
+    "humanSourceApprovalGiven": false,
+    "candidateVerificationOnly": false
+  },
+  "corrected": [
+    {
+      "strategy": "single",
+      "score": {
+        "total": 8,
+        "passed": 8,
+        "correct": true,
+        "rows": [
+          {
+            "file": "quantity.ts",
+            "argument": -3,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 0,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 4.5,
+            "expected": 4.5,
+            "actual": 4.5,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 13,
+            "expected": 10,
+            "actual": 10,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 0,
+            "expected": 5,
+            "actual": 5,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 49.99,
+            "expected": 5,
+            "actual": 5,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 50,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 50.01,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          }
+        ]
+      },
+      "exitCode": 0,
+      "expectedSuccess": true,
+      "originalSourceApplied": false,
+      "scratch": "/tmp/agentstudio-real-code-FylPPA",
+      "log": "/tmp/agentstudio-completion-node-single.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": [
+        {
+          "path": "quantity.ts",
+          "sha256": "460a15c5c6a23bf7dac2939370f37c23fd1fc949c8a6e42159ce8866ece77b2a"
+        },
+        {
+          "path": "shipping.ts",
+          "sha256": "5abc8d3eea69546b36561cb0e18d52d01f7028a7500f07318ab90a65a4e1f2c0"
+        }
+      ],
+      "schedulerJudgeAccepted": true,
+      "humanSourceApprovalGiven": false,
+      "candidateVerificationOnly": false
+    },
+    {
+      "strategy": "sequential",
+      "score": {
+        "total": 8,
+        "passed": 8,
+        "correct": true,
+        "rows": [
+          {
+            "file": "quantity.ts",
+            "argument": -3,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 0,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 4.5,
+            "expected": 4.5,
+            "actual": 4.5,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 13,
+            "expected": 10,
+            "actual": 10,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 0,
+            "expected": 5,
+            "actual": 5,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 49.99,
+            "expected": 5,
+            "actual": 5,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 50,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 50.01,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          }
+        ]
+      },
+      "exitCode": 0,
+      "expectedSuccess": true,
+      "originalSourceApplied": false,
+      "scratch": "/tmp/agentstudio-real-code-HnziLk",
+      "log": "/tmp/agentstudio-completion-node-sequential.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": [
+        {
+          "path": "quantity.ts",
+          "sha256": "460a15c5c6a23bf7dac2939370f37c23fd1fc949c8a6e42159ce8866ece77b2a"
+        },
+        {
+          "path": "shipping.ts",
+          "sha256": "5abc8d3eea69546b36561cb0e18d52d01f7028a7500f07318ab90a65a4e1f2c0"
+        }
+      ],
+      "schedulerJudgeAccepted": true,
+      "humanSourceApprovalGiven": false,
+      "candidateVerificationOnly": false
+    },
+    {
+      "strategy": "parallel",
+      "score": {
+        "total": 8,
+        "passed": 8,
+        "correct": true,
+        "rows": [
+          {
+            "file": "quantity.ts",
+            "argument": -3,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 0,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 4.5,
+            "expected": 4.5,
+            "actual": 4.5,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 13,
+            "expected": 10,
+            "actual": 10,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 0,
+            "expected": 5,
+            "actual": 5,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 49.99,
+            "expected": 5,
+            "actual": 5,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 50,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 50.01,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          }
+        ]
+      },
+      "exitCode": 0,
+      "expectedSuccess": true,
+      "originalSourceApplied": false,
+      "scratch": "/tmp/agentstudio-real-code-b5ctJ8",
+      "log": "/tmp/agentstudio-completion-node-parallel.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": [
+        {
+          "path": "quantity.ts",
+          "sha256": "75384a6a058f86c4c06782e060289bc26b7d7e736e885fe477c99d2eaf305fff"
+        },
+        {
+          "path": "shipping.ts",
+          "sha256": "5abc8d3eea69546b36561cb0e18d52d01f7028a7500f07318ab90a65a4e1f2c0"
+        }
+      ],
+      "schedulerJudgeAccepted": true,
+      "humanSourceApprovalGiven": false,
+      "candidateVerificationOnly": false
+    },
+    {
+      "strategy": "escalation",
+      "score": {
+        "total": 8,
+        "passed": 8,
+        "correct": true,
+        "rows": [
+          {
+            "file": "quantity.ts",
+            "argument": -3,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 0,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 4.5,
+            "expected": 4.5,
+            "actual": 4.5,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 13,
+            "expected": 10,
+            "actual": 10,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 0,
+            "expected": 5,
+            "actual": 5,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 49.99,
+            "expected": 5,
+            "actual": 5,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 50,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 50.01,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          }
+        ]
+      },
+      "exitCode": 0,
+      "expectedSuccess": true,
+      "originalSourceApplied": false,
+      "scratch": "/tmp/agentstudio-real-code-FmTIos",
+      "log": "/tmp/agentstudio-completion-node-escalation.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": [
+        {
+          "path": "quantity.ts",
+          "sha256": "460a15c5c6a23bf7dac2939370f37c23fd1fc949c8a6e42159ce8866ece77b2a"
+        },
+        {
+          "path": "shipping.ts",
+          "sha256": "5abc8d3eea69546b36561cb0e18d52d01f7028a7500f07318ab90a65a4e1f2c0"
+        }
+      ],
+      "schedulerJudgeAccepted": true,
+      "humanSourceApprovalGiven": false,
+      "candidateVerificationOnly": false
+    },
+    {
+      "strategy": "shared-context",
+      "score": {
+        "total": 8,
+        "passed": 8,
+        "correct": true,
+        "rows": [
+          {
+            "file": "quantity.ts",
+            "argument": -3,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 0,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 4.5,
+            "expected": 4.5,
+            "actual": 4.5,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 13,
+            "expected": 10,
+            "actual": 10,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 0,
+            "expected": 5,
+            "actual": 5,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 49.99,
+            "expected": 5,
+            "actual": 5,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 50,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 50.01,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          }
+        ]
+      },
+      "exitCode": 0,
+      "expectedSuccess": true,
+      "originalSourceApplied": false,
+      "scratch": "/tmp/agentstudio-real-code-O69Nm9",
+      "log": "/tmp/agentstudio-completion-node-shared-context.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": [
+        {
+          "path": "quantity.ts",
+          "sha256": "460a15c5c6a23bf7dac2939370f37c23fd1fc949c8a6e42159ce8866ece77b2a"
+        },
+        {
+          "path": "shipping.ts",
+          "sha256": "5abc8d3eea69546b36561cb0e18d52d01f7028a7500f07318ab90a65a4e1f2c0"
+        }
+      ],
+      "schedulerJudgeAccepted": true,
+      "humanSourceApprovalGiven": false,
+      "candidateVerificationOnly": false
+    },
+    {
+      "strategy": "local-feedback-candidate",
+      "score": {
+        "total": 8,
+        "passed": 8,
+        "correct": true,
+        "rows": [
+          {
+            "file": "quantity.ts",
+            "argument": -3,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 0,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 4.5,
+            "expected": 4.5,
+            "actual": 4.5,
+            "passed": true
+          },
+          {
+            "file": "quantity.ts",
+            "argument": 13,
+            "expected": 10,
+            "actual": 10,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 0,
+            "expected": 5,
+            "actual": 5,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 49.99,
+            "expected": 5,
+            "actual": 5,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 50,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          },
+          {
+            "file": "shipping.ts",
+            "argument": 50.01,
+            "expected": 0,
+            "actual": 0,
+            "passed": true
+          }
+        ]
+      },
+      "exitCode": 0,
+      "expectedSuccess": true,
+      "originalSourceApplied": false,
+      "scratch": "/tmp/agentstudio-real-code-xrx2Za",
+      "log": "/tmp/agentstudio-completion-node-local-feedback-candidate.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "files": [
+        {
+          "path": "quantity.ts",
+          "sha256": "460a15c5c6a23bf7dac2939370f37c23fd1fc949c8a6e42159ce8866ece77b2a"
+        },
+        {
+          "path": "shipping.ts",
+          "sha256": "751660e0b648887b8ad5596a9f8bf705aa0b7fb606349ac341710d7ea9738c8a"
+        }
+      ],
+      "schedulerJudgeAccepted": false,
+      "humanSourceApprovalGiven": false,
+      "candidateVerificationOnly": true
+    }
+  ],
+  "localCorrectionJudgeRejected": true,
+  "feedbackAssistedIsNotIndependentBenchmark": true,
+  "sourceOriginalsUntouched": true,
+  "paths": {
+    "cloud": "/tmp/agentstudio-real-code-live-1796900185972.json",
+    "local": "/tmp/agentstudio-local-correction-1796900485992.json",
+    "localIndependent": "/tmp/agentstudio-local-real-code-1796900225729.json"
+  }
+}

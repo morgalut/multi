@@ -1,0 +1,51 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+ ❯ test/unit/model-view.test.ts (14 tests | 5 failed) 31ms
+   ❯ SessionController model binding (7)
+     × rejects a delayed binding refresh after selection 6ms
+     × rejects a delayed binding refresh after event 1ms
+     × rejects a delayed binding refresh after newer-refresh 1ms
+     × rejects a delayed binding refresh after dispose 0ms
+     × rejects a delayed binding refresh after same-session-restart 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/model-view.test.ts > SessionController model binding > rejects a delayed binding refresh after selection
+ FAIL  test/unit/model-view.test.ts > SessionController model binding > rejects a delayed binding refresh after event
+ FAIL  test/unit/model-view.test.ts > SessionController model binding > rejects a delayed binding refresh after newer-refresh
+ FAIL  test/unit/model-view.test.ts > SessionController model binding > rejects a delayed binding refresh after dispose
+ FAIL  test/unit/model-view.test.ts > SessionController model binding > rejects a delayed binding refresh after same-session-restart
+AssertionError: promise resolved "{ …(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "billing": "local",
++   "capabilityVersion": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++   "connectionId": "00000000-0000-4000-8000-00000000003c",
++   "dataPolicy": "local_only",
++   "fallback": null,
++   "modelId": "obsolete",
++   "providerKind": "ollama",
+  }
+
+ ❯ test/unit/model-view.test.ts:181:33
+    179|     defer = true;
+    180|     const work = c.refreshBinding();
+    181|     const refusal = expect(work).rejects.toMatchObject({ code: change …
+       |                                 ^
+    182|     if (change === "selection") await c.setModel({ connectionId: CID, …
+    183|     if (change === "event") rpc.push(ev(2, { kind: "session.model_chan…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 9 passed (14)
+   Start at  13:25:54
+   Duration  288ms (import 49%, transform 29%, tests 20%, worker 2%)
+

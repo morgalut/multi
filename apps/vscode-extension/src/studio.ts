@@ -1,3 +1,4 @@
+import type { HarnessContext } from "./harness-controls.js";
 /**
  * Extension-host composition root: runtime worker lifecycle, session controller and UI state.
  * Fails closed: if the worker cannot be started or the handshake fails, every feature is disabled and
@@ -6,10 +7,37 @@
 import * as vscode from "vscode";
 import { mkdir } from "node:fs/promises";
 import { release } from "node:os";
-import { NativeSafetyConfig, SAFETY_PROTOCOL_VERSION, type Event, type ExecutionPolicy, type Mode, type Session } from "@agent-studio/contracts";
+import { randomUUID } from "node:crypto";
+import {
+  MCP_PROTOCOL_VERSION,
+  ORCHESTRATOR_PROTOCOL_VERSION,
+  CONTEXT_PROTOCOL_VERSION,
+  HARNESS_PROTOCOL_VERSION,
+  PATCH_PROTOCOL_VERSION,
+  WORKFLOW_PROTOCOL_VERSION,
+  REVIEWER_PROTOCOL_VERSION,
+  canonicalJson,
+  MODEL_PROTOCOL_VERSION,
+  NativeSafetyConfig,
+  SAFETY_PROTOCOL_VERSION,
+  type Event,
+  type ExecutionPolicy,
+  type Mode,
+  type ModelBinding,
+  type ModelConnection,
+  type ModelInfo,
+  type ModelRef,
+  type Session,
+} from "@agent-studio/contracts";
+import { McpControls, McpSecrets } from "./mcp-controls.js";
+import type { PatchContext } from "./comments/controls.js";
+import type { WorkflowContext } from "./workflow/editor.js";
+import { CredentialVault, type ProvideOutcome } from "./credentials.js";
+import { bindingLabel, type ModelFlowDeps, type ModelUi } from "./model-commands.js";
 import { RpcRequestError } from "./rpc-client.js";
 import { requireCommandSession, runIsolatedCommand, type SafetyCommandUi } from "./safety-command.js";
-import { SessionController, type EventSource } from "./session-controller.js";
+import { SessionController,SessionReplayBudgetError } from "./session-controller.js";
+import {HISTORY_REPLAY_RECOVERY_MESSAGE} from "./webview/messages.js";
 import { ensureSessionDir, sessionDbPath, workspaceKey } from "./storage.js";
 import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worker-launcher.js";
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
@@ -17,51 +45,8 @@ import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 export const MODEL_LABEL = "Fake model (offline)";
 export const EXTENSION_BUILD = "0.1.0";
 
-export type LogLevel = "debug" | "info" | "warn" | "error";
-
-/** One structured JSON line per entry in the "Agent Studio" output channel. */
-export class StructuredLog {
-  private readonly recent: string[] = [];
-  constructor(private readonly channel: vscode.OutputChannel) {}
-
-  write(type: string, fields: Record<string, unknown>): void {
-    const line = JSON.stringify({ ts: new Date().toISOString(), type, ...fields });
-    this.channel.appendLine(line);
-    this.recent.push(line);
-    if (this.recent.length > 2000) this.recent.splice(0, this.recent.length - 2000);
-  }
-
-  log(level: LogLevel, message: string): void {
-    this.write("log", { level, message });
-  }
-
-  event(e: Event, source: EventSource): void {
-    const p = e.payload;
-    const fields: Record<string, unknown> = { source, sessionId: e.sessionId, seq: e.seq, kind: p.kind, eventId: e.id, traceId: e.traceId };
-    if ("runId" in p) fields["runId"] = p.runId;
-    // Chat text is user/model content: log sizes, not content.
-    if (p.kind === "chat.user_message" || p.kind === "model.text_delta") fields["chars"] = p.text.length;
-    if (p.kind === "session.mode_changed" || p.kind === "session.policy_changed") Object.assign(fields, { from: p.from, to: p.to, policyVersion: p.policyVersion });
-    if (p.kind === "model.stream_started") Object.assign(fields, { mode: p.mode, policyVersion: p.policyVersion, providerId: p.providerId, modelId: p.modelId });
-    if (p.kind === "model.stream_failed") Object.assign(fields, { code: p.code });
-    if (p.kind === "log") Object.assign(fields, { level: p.level, message: p.message });
-    this.write("event", fields);
-  }
-
-  worker(line: string): void {
-    let parsed: unknown = line;
-    try {
-      parsed = JSON.parse(line);
-    } catch {
-      /* keep raw */
-    }
-    this.write("worker", { line: parsed });
-  }
-
-  lines(): readonly string[] {
-    return this.recent;
-  }
-}
+export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
+import { StructuredLog } from "./structured-log.js";
 
 export class AgentStudio implements vscode.Disposable {
   private status: RuntimeStatus = "stopped";
@@ -72,6 +57,13 @@ export class AgentStudio implements vscode.Disposable {
   private isolatedCommandActive = false;
   private generation = 0;
   private starting: Promise<void> | undefined;
+  private historyRecoveryGeneration:number|undefined;
+  private connectionsCache: ModelConnection[] = [];
+  private modelsCache: ModelInfo[] = [];
+  private lastProvide: ProvideOutcome[] = [];
+  readonly vault: CredentialVault;
+  readonly mcpSecrets: McpSecrets;
+  private mcpControls: McpControls | undefined;
   private readonly changed = new vscode.EventEmitter<void>();
   private readonly disposables: vscode.Disposable[] = [this.changed];
   readonly onDidChange = this.changed.event;
@@ -80,6 +72,8 @@ export class AgentStudio implements vscode.Disposable {
     private readonly context: vscode.ExtensionContext,
     readonly log: StructuredLog,
   ) {
+    this.mcpSecrets = new McpSecrets(context.secrets, log.redactor);
+    this.vault = new CredentialVault(context.secrets, log.redactor, (level, m) => log.log(level, m));
     this.disposables.push(
       vscode.workspace.onDidGrantWorkspaceTrust(() => {
         if (this.status === "restricted") void this.start();
@@ -102,6 +96,7 @@ export class AgentStudio implements vscode.Disposable {
   get workerPid(): number | undefined {
     return this.connection?.pid;
   }
+  get canResumeHistory():boolean{return this.status==="failed"&&this.historyRecoveryGeneration===this.generation&&!!this.connection&&!this.connection.rpc.closed&&!!this.controller?.historyReplayCanResume;}
 
   get dbPath(): string {
     return sessionDbPath(this.context.globalStorageUri.fsPath, this.workspaceId);
@@ -111,15 +106,47 @@ export class AgentStudio implements vscode.Disposable {
     return workspaceKey(vscode.workspace.workspaceFolders?.[0]?.uri.toString());
   }
 
+  /** Negotiated protocol version of the running worker (undefined when not running). */
+  get protocolVersion(): number | undefined {
+    return this.connection?.ack.version;
+  }
+
+  get modelsSupported(): boolean {
+    return this.status === "ready" && (this.connection?.ack.version ?? 0) >= MODEL_PROTOCOL_VERSION;
+  }
+
+  get binding(): ModelBinding | null {
+    return this.controller?.binding ?? null;
+  }
+
+  get connections(): readonly ModelConnection[] {
+    return this.connectionsCache;
+  }
+
+  get models(): readonly ModelInfo[] {
+    return this.modelsCache;
+  }
+
+  /** Outcome of the last credential hand-off (ids and statuses only; never secrets). */
+  get credentialOutcomes(): readonly ProvideOutcome[] {
+    return this.lastProvide;
+  }
+
   viewState(): ViewState {
-    const base = { runtime: this.runtimeStatus, modelLabel: MODEL_LABEL };
+    const binding = this.binding;
+    const label = bindingLabel(binding, this.connectionsCache, this.modelsCache);
+    const model: ViewState["model"] = binding
+      ? { label, providerKind: binding.providerKind, billing: binding.billing, dataPolicy: binding.dataPolicy, fallback: binding.fallback ? binding.fallback.modelId : null }
+      : null;
+    const base = { runtime: this.runtimeStatus, modelLabel: binding ? label : MODEL_LABEL, model };
     if (this.controller && this.status === "ready") return this.controller.viewState(base);
-    return { ...base, session: null, transcript: [], activeRun: null };
+    return { ...base, session: null, transcript: [], historyWindowed: false, activeRun: null };
   }
 
   /** Starts (or returns the in-flight start of) the runtime. Never throws; failures set status "failed". */
   start(): Promise<void> {
     if (this.starting) return this.starting;
+    if(this.canResumeHistory)return Promise.resolve(); // Only the explicit recovery action advances its cursor.
     this.starting = this.doStart().finally(() => (this.starting = undefined));
     return this.starting;
   }
@@ -130,13 +157,42 @@ export class AgentStudio implements vscode.Disposable {
     await this.start();
   }
 
+  /** Explicit read-only recovery on the retained healthy worker; never replays an action. */
+  resumeHistory():Promise<void>{
+    if(!this.canResumeHistory||this.starting)return Promise.reject(new RpcRequestError("closed","UNKNOWN_OUTCOME","Retained session history is not available for resume; inspect the runtime state.","events.replay"));
+    const gen=this.generation,conn=this.connection!,controller=this.controller!;
+    this.starting=this.doResumeHistory(gen,conn,controller).finally(()=>{this.starting=undefined;});return this.starting;
+  }
+  private pauseHistory(gen:number,afterSeq:number):void{
+    this.historyRecoveryGeneration=gen;this.log.write("history_replay_paused",{generation:gen,afterSeq,code:"UNKNOWN_OUTCOME"});this.setStatus("failed",HISTORY_REPLAY_RECOVERY_MESSAGE);this.reportFailure(HISTORY_REPLAY_RECOVERY_MESSAGE);
+  }
+  private async doResumeHistory(gen:number,conn:WorkerConnection,controller:SessionController):Promise<void>{
+    const guard=()=>{if(gen!==this.generation||this.connection!==conn||this.controller!==controller||conn.rpc.closed||!vscode.workspace.isTrusted)throw new RpcRequestError("closed","UNKNOWN_OUTCOME","Runtime connection or workspace changed during history resume.","events.replay");};
+    this.setStatus("starting","Resuming saved session history from its retained cursor.");
+    try {
+      guard();await controller.replay();guard();
+      if(!controller.session)throw new RpcRequestError("closed","UNKNOWN_OUTCOME","Session history is still incomplete.","events.replay");
+      if(conn.ack.version>=MODEL_PROTOCOL_VERSION){await controller.refreshBinding();guard();const [connections,models]=await Promise.all([conn.rpc.request("models.connections.list",{}),conn.rpc.request("models.list",{})]);guard();this.connectionsCache=connections;this.modelsCache=models;}
+      this.historyRecoveryGeneration=undefined;this.log.write("history_replay_resumed",{generation:gen,outcome:"caught_up"});this.setStatus("ready",undefined);
+    } catch(error) {
+      if(gen!==this.generation||this.connection!==conn||this.controller!==controller)throw error;
+      if(error instanceof SessionReplayBudgetError&&!conn.rpc.closed&&controller.historyReplayCanResume){this.pauseHistory(gen,error.afterSeq);return;}
+      await this.stop("history resume failed");this.setStatus("failed","Session history recovery failed; inspect the logs before restarting.");throw error;
+    }
+  }
+
   async stop(reason: string): Promise<void> {
+    this.historyRecoveryGeneration=undefined;
     this.generation++;
     const conn = this.connection;
     this.connection = undefined;
     this.safetyConfig = undefined;
     this.controller?.dispose();
     this.controller = undefined;
+    this.connectionsCache = [];
+    this.modelsCache = [];
+    this.lastProvide = [];
+    this.mcpControls = undefined;
     if (conn) {
       this.log.log("info", `stopping runtime (${reason})`);
       const exit = await conn.stop();
@@ -171,13 +227,154 @@ export class AgentStudio implements vscode.Disposable {
     return this.require().newSession();
   }
 
+  // ---- Stage 03 model gateway ----
+
+  get mcpRpc(): WorkerConnection["rpc"] | undefined {
+    return this.status === "ready" && (this.connection?.ack.version ?? 0) >= MCP_PROTOCOL_VERSION ? this.connection?.rpc : undefined;
+  }
+
+  /** Bound trusted UI port; model/webview messages never receive native patch authority. */
+  patchContext(): PatchContext {
+    const connection = this.connection;
+    const config = this.safetyConfig;
+    const session = this.session;
+    if (this.status !== "ready" || !connection || !config || !session || connection.ack.version < PATCH_PROTOCOL_VERSION) {
+      throw new Error("Patch review requires a trusted local workspace and runtime protocol v5 with the native broker.");
+    }
+    const assertCurrent = () => {
+      const current = this.session;
+      if (this.status !== "ready" || this.connection !== connection || this.localSafetyFolder()?.uri.fsPath !== config.workspaceRoot || !current || current.id !== session.id || current.mode !== session.mode || current.policy !== session.policy || current.policyVersion !== session.policyVersion) {
+        throw new Error("The patch workspace, runtime, session or policy changed. Review the current revision again.");
+      }
+    };
+    assertCurrent();
+    return { session, workspaceRoot: config.workspaceRoot, request: connection.rpc.request.bind(connection.rpc), assertCurrent,
+      editorDigest: () => { throw new Error("Patch actions require the editor version guard."); } };
+  }
+
+  /** Single-model workflow UI scope, including model/endpoint/capability cache identity. */
+  workflowContext(): WorkflowContext {
+    const base = this.patchContext();
+    if ((this.connection?.ack.version ?? 0) < WORKFLOW_PROTOCOL_VERSION) throw new Error("Plan and code workflows require runtime protocol v6.");
+    const connection = this.connection!;
+    const model = this.binding;
+    const modelState = canonicalJson({ model, connections: this.connectionsCache, models: this.modelsCache });
+    const assertCurrent = () => {
+      base.assertCurrent();
+      if (this.session?.status !== base.session.status || canonicalJson({ model: this.binding, connections: this.connectionsCache, models: this.modelsCache }) !== modelState) throw new Error("The workflow model, capabilities or session state changed. Review the current plan again.");
+    };
+    assertCurrent();
+    return { ...base, model, assertCurrent, request: (method, params) => connection.rpc.request(method, params, method === "workflow.plan.create" ? 180000 : undefined) };
+  }
+
+  harnessContext(): HarnessContext {
+    const connection = this.connection, session = this.session;
+    if (this.status !== "ready" || !connection || !session || connection.ack.version < HARNESS_PROTOCOL_VERSION) throw new Error("Harness compatibility requires runtime protocol v10 and an open session.");
+    return { sessionId: session.id, request: connection.rpc.request.bind(connection.rpc), assertCurrent: () => {
+      const current = this.session;
+      if (this.status !== "ready" || this.connection !== connection || !current || current.id !== session.id || current.mode !== session.mode || current.policy !== session.policy || current.policyVersion !== session.policyVersion) throw new Error("The harness inspection session or policy changed.");
+    } };
+  }
+
+  contextContext(): WorkflowContext {
+    const context = this.workflowContext();
+    if ((this.connection?.ack.version ?? 0) < CONTEXT_PROTOCOL_VERSION) throw new Error("Context preview requires runtime protocol v9.");
+    return context;
+  }
+
+  /** Dedicated review keeps the same trusted workspace/model/session pin and exposes no writer to a model. */
+  reviewerContext(): WorkflowContext {
+    const context = this.workflowContext();
+    if ((this.connection?.ack.version ?? 0) < REVIEWER_PROTOCOL_VERSION) throw new Error("Standalone review requires runtime protocol v7.");
+    return context;
+  }
+
+  /** Multi-model orchestration retains the same immutable UI scope across prompts and approvals. */
+  orchestrationContext(): WorkflowContext {
+    const context = this.workflowContext();
+    if ((this.connection?.ack.version ?? 0) < ORCHESTRATOR_PROTOCOL_VERSION) throw new Error("Multi-model orchestration requires runtime protocol v8.");
+    return context;
+  }
+
+  configureMcp(ui: ModelUi): McpControls {
+    const rpc = this.mcpRpc;
+    if (!rpc) throw new Error("MCP requires a trusted workspace and runtime protocol v4.");
+    if (!this.mcpControls) this.mcpControls = new McpControls({ rpc, secrets: this.mcpSecrets, ui,
+      session: () => this.session,
+      redirectUrl: id => `${vscode.env.uriScheme}://agent-studio-dev.agent-studio-vscode/mcp-oauth/${id}`,
+      openExternal: async url => vscode.env.openExternal(vscode.Uri.parse(url)),
+      assertCurrent: () => {
+        if (this.mcpRpc !== rpc || !vscode.workspace.isTrusted) throw new Error("MCP worker or workspace changed.");
+      } });
+    return this.mcpControls;
+  }
+
+  /** Lightweight picker scope; available in PLAN without native execution configuration. */
+  selectionContext(): {session: Session; assertCurrent: () => void} {
+    const controller = this.require(), connection = this.connection, generation = this.generation;
+    const scope = controller.captureSessionScope();
+    return {session: scope.session, assertCurrent: () => {
+      if (this.status !== "ready" || this.controller !== controller || this.connection !== connection || this.generation !== generation || !connection || connection.rpc.closed || !vscode.workspace.isTrusted) {
+        throw new RpcRequestError("closed", "UNKNOWN_OUTCOME", "Session or runtime changed while a selection was pending. Inspect the persisted outcome and reopen the control.", "session.selection");
+      }
+      scope.assertCurrent();
+    }};
+  }
+
+  /** Dependencies for the model flows in model-commands.ts, bound to the running worker. */
+  modelDeps(ui: ModelUi): ModelFlowDeps {
+    const rpc = this.requireModels();
+    return { rpc, vault: this.vault, ui, newId: randomUUID, log: (level, m) => this.log.log(level, m) };
+  }
+
+  async setModel(model: ModelRef, fallback: ModelRef | null): Promise<ModelBinding> {
+    this.requireModels();
+    return this.require().setModel(model, fallback);
+  }
+
+  /** Re-reads connections and cached probe results (no network) and refreshes the UI. */
+  async refreshModelCaches(): Promise<void> {
+    const rpc = this.requireModels();
+    const [connections, models] = await Promise.all([rpc.request("models.connections.list", {}), rpc.request("models.list", {})]);
+    this.connectionsCache = connections;
+    this.modelsCache = models;
+    this.changed.fire();
+  }
+
+  private requireModels(): WorkerConnection["rpc"] {
+    this.require();
+    const conn = this.connection;
+    if (!conn || conn.ack.version < MODEL_PROTOCOL_VERSION) {
+      throw new RpcRequestError("remote", "VERSION_MISMATCH", "The running Agent Studio runtime does not support model connections (protocol v3). Run 'Agent Studio: Restart Runtime'.", "models.connections.list");
+    }
+    return conn.rpc;
+  }
+
+  /** After a v3 handshake: load connections, hand stored keys to the worker, load cached models. Never fatal. */
+  private async syncModels(conn: WorkerConnection): Promise<void> {
+    if (conn.ack.version < MODEL_PROTOCOL_VERSION) return;
+    try {
+      const connections = await conn.rpc.request("models.connections.list", {});
+      this.connectionsCache = connections;
+      this.lastProvide = await this.vault.provideAll(conn.rpc, connections);
+      this.modelsCache = await conn.rpc.request("models.list", {});
+      this.log.write("models_synced", {
+        connections: connections.length,
+        models: this.modelsCache.length,
+        credentials: this.lastProvide.map((o) => ({ connectionId: o.connectionId, status: o.status, ...("code" in o ? { code: o.code } : {}) })),
+      });
+    } catch (e) {
+      this.log.log("warn", `model connections unavailable: ${e instanceof RpcRequestError ? e.code : "INTERNAL"}`);
+    }
+  }
+
   /** Only the extension's command palette route supplies UI callbacks for human approval. */
   async runIsolatedCommand(ui: SafetyCommandUi): Promise<void> {
     if (this.isolatedCommandActive) throw new Error("An isolated command is already being reviewed or run.");
     const connection = this.connection;
     const config = this.safetyConfig;
     const session = requireCommandSession(this.session);
-    if (this.status !== "ready" || !config || connection?.ack.version !== SAFETY_PROTOCOL_VERSION) {
+    if (this.status !== "ready" || !config || !connection || connection.ack.version < SAFETY_PROTOCOL_VERSION) {
       throw new RpcRequestError("remote", "UNSUPPORTED_ISOLATION", "Isolated commands require a trusted single-folder local Linux workspace and a build with the native broker.", "safety.prepare");
     }
     const assertCurrent = () => {
@@ -233,7 +430,12 @@ export class AgentStudio implements vscode.Disposable {
 
   private async loadSafetyConfig(): Promise<NativeSafetyConfig | undefined> {
     const folder = this.localSafetyFolder();
-    if (!folder || this.context.extensionUri.scheme !== "file" || this.context.globalStorageUri.scheme !== "file") return undefined;
+    // Desktop VS Code (verified 1.147.0) reports global storage as `vscode-userdata:<absolute local path>`, the same
+    // local directory the session DB already uses via fsPath. localSafetyFolder() has excluded remote hosts, and
+    // the native broker independently requires a supported local filesystem for the scratch parent. Other
+    // schemes (virtual or remote file systems) still disable strict execution.
+    const storageScheme = this.context.globalStorageUri.scheme;
+    if (!folder || this.context.extensionUri.scheme !== "file" || (storageScheme !== "file" && storageScheme !== "vscode-userdata")) return undefined;
     const native = vscode.Uri.joinPath(this.context.extensionUri, "native");
     try {
       const raw = await vscode.workspace.fs.readFile(vscode.Uri.joinPath(native, "manifest.json"));
@@ -255,6 +457,7 @@ export class AgentStudio implements vscode.Disposable {
   }
 
   private async doStart(): Promise<void> {
+    this.historyRecoveryGeneration=undefined;
     if (!vscode.workspace.isTrusted) {
       this.log.log("warn", "workspace is not trusted: runtime not started (Restricted Mode)");
       this.setStatus("restricted", "Trust this workspace to enable Agent Studio.");
@@ -291,23 +494,36 @@ export class AgentStudio implements vscode.Disposable {
         const msg = describeWorkerExit(exit);
         this.log.write("runtime_exit", { code: exit.code, signal: exit.signal, expected: false });
         this.connection = undefined;
+        this.historyRecoveryGeneration=undefined;
+        this.mcpControls = undefined;
         this.safetyConfig = undefined;
         this.controller?.dispose();
         this.controller = undefined;
         this.setStatus("failed", msg);
         this.reportFailure(msg);
       });
+      // Keys first: a resumed session may run against a keyed connection right away.
+      await this.syncModels(conn);
+      if (gen !== this.generation) return;
       const controller = new SessionController(conn.rpc, this.workspaceId, {
         log: (level, m) => this.log.log(level, m),
-        onEvent: (e, source) => this.log.event(e, source),
+        onEvent: (e, source) => {
+          this.log.event(e, source);
+          void this.mcpControls?.onEvent(e, source).catch(() => this.log.log("warn", "MCP approval could not complete; check current state before retrying."));
+        },
+        ...(conn.ack.version >= MODEL_PROTOCOL_VERSION ? { models: conn.rpc } : {}),
       });
-      controller.onDidChange(() => this.changed.fire());
+      controller.onDidChange(() => {
+        if(this.status==="ready"&&gen===this.generation&&this.connection===conn&&this.controller===controller&&!conn.rpc.closed&&controller.historyReplayCanResume)this.pauseHistory(gen,controller.events.at(-1)?.seq??0);
+        else this.changed.fire();
+      });
       this.controller = controller;
       await controller.start();
       if (gen !== this.generation) return;
       this.setStatus("ready", undefined);
     } catch (e) {
       if (gen !== this.generation) return;
+      if(e instanceof SessionReplayBudgetError&&this.connection&&!this.connection.rpc.closed&&this.controller?.historyReplayCanResume){this.pauseHistory(gen,e.afterSeq);return;}
       const msg = e instanceof Error ? e.message : String(e);
       this.log.log("error", `runtime start failed: ${msg}`);
       const conn = this.connection;
@@ -322,7 +538,8 @@ export class AgentStudio implements vscode.Disposable {
   }
 
   private reportFailure(message: string): void {
-    void vscode.window.showErrorMessage(`Agent Studio is disabled: ${message}`, "Restart Runtime", "Show Logs").then((choice) => {
+    void vscode.window.showErrorMessage(`Agent Studio is disabled: ${message}`, ...(this.canResumeHistory?["Resume Session History"]:[]),"Restart Runtime", "Show Logs").then((choice) => {
+      if(choice==="Resume Session History"&&this.canResumeHistory)void vscode.commands.executeCommand("agentStudio.resumeHistory");
       if (choice === "Restart Runtime") void vscode.commands.executeCommand("agentStudio.restartRuntime");
       else if (choice === "Show Logs") void vscode.commands.executeCommand("agentStudio.showLogs");
     });

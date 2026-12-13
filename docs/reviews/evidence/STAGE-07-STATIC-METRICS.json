@@ -1,0 +1,10 @@
+{
+  "cases": 9,
+  "tp": 4,
+  "fp": 0,
+  "fn": 0,
+  "tn": 5,
+  "precision": 1.0,
+  "recall": 1.0,
+  "limitation": "nine authored synthetic cases; not held-out or general review accuracy"
+}

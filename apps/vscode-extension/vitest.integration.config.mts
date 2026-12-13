@@ -9,5 +9,5 @@ export default defineConfig({
       "@agent-studio/runtime": fileURLToPath(new URL("../../packages/runtime/src/index.ts", import.meta.url)),
     },
   },
-  test: { include: ["test/integration/**/*.test.ts"], environment: "node", testTimeout: 30_000, hookTimeout: 30_000 },
+  test: { include: ["test/integration/**/*.test.ts"], environment: "node", maxWorkers: 1, testTimeout: 30_000, hookTimeout: 30_000 },
 });

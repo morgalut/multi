@@ -1,0 +1,64 @@
+name: Linux x64 candidate checks
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: linux-candidate-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CARGO_BUILD_JOBS: '1'
+      SOURCE_DATE_EPOCH: '315532800'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.22.1'
+      - name: Install pinned toolchains and locked dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.26.0 --activate
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+          pnpm install --frozen-lockfile
+          cargo fetch --locked
+      - name: Static and unit checks (sequential workspace execution)
+        id: checks
+        run: node scripts/ci.mjs --checks
+      - name: Build and verify two deterministic candidate archives
+        id: release
+        run: node scripts/ci.mjs --release
+      - name: Retain check evidence, including failures
+        if: always() && steps.checks.outputs.evidence != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-x64-check-evidence-${{ github.sha }}
+          path: ${{ steps.checks.outputs.evidence }}/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain packaging evidence, including failures
+        if: always() && steps.release.outputs.evidence != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-x64-release-evidence-${{ github.sha }}
+          path: ${{ steps.release.outputs.evidence }}/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Retain candidate artifacts (no marketplace publication)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-x64-candidate-${{ github.sha }}
+          path: |
+            apps/vscode-extension/agent-studio-vscode-linux-x64.vsix
+            apps/vscode-extension/agent-studio-vscode-linux-x64.vsix.sha256
+            apps/vscode-extension/agent-studio-vscode-linux-x64.vsix.manifest.json
+          if-no-files-found: error
+          retention-days: 14

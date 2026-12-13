@@ -18,6 +18,11 @@ export const ErrorCode = z.enum([
   "INVALID_TRANSITION",
   "PERSISTENCE_UNAVAILABLE",
   "INTERNAL",
+  // Stage 03 (model gateway); append-only.
+  "RATE_LIMITED",
+  "EGRESS_DENIED",
+  "CAPABILITY_UNSUPPORTED",
+  "CREDENTIAL_MISSING",
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;
 

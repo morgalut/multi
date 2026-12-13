@@ -1,0 +1,7 @@
+{
+  "description": "Every attempt is rejected with 429 before any output (Retry-After 1 s): retried at most twice, then surfaced as RATE_LIMITED.",
+  "modelId": "fake-script-rate-limited",
+  "steps": [
+    { "type": "error", "code": "RATE_LIMITED", "message": "429 Too Many Requests", "retryable": true, "retryAfterMs": 1000 }
+  ]
+}

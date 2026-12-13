@@ -4,8 +4,18 @@ import {
   FrameDecoder,
   FrameError,
   HANDSHAKE_TIMEOUT_MS,
+  MODEL_PROTOCOL_VERSION,
+  MCP_PROTOCOL_VERSION,
+  PATCH_PROTOCOL_VERSION,
+  WORKFLOW_PROTOCOL_VERSION,
+  REVIEWER_PROTOCOL_VERSION,
+  ORCHESTRATOR_PROTOCOL_VERSION,
+  CONTEXT_PROTOCOL_VERSION,
+  HARNESS_PROTOCOL_VERSION,
+  ModelRuntimeMethods,
   PROTOCOL_NAME,
   RuntimeNotifications,
+  SAFETY_PROTOCOL_VERSION,
   SUPPORTED_PROTOCOL_VERSIONS,
   encodeFrame,
   negotiateVersion,
@@ -48,6 +58,13 @@ export interface WorkerOptions {
   readonly output: Writable;
   readonly service: RuntimeService;
   readonly safety?: { handle(method: string, params: unknown): Promise<unknown>; dispose(): void };
+  readonly review?: { handle(method: string, params: unknown): Promise<unknown>; close(): void };
+  readonly workflow?: { handle(method: string, params: unknown): Promise<unknown>; close(): Promise<void> };
+  readonly harness?: { handle(method: string, params: unknown): Promise<unknown> };
+  readonly context?: { handle(method: string, params: unknown): Promise<unknown>; close(): Promise<void> };
+  readonly orchestrator?: { handle(method: string, params: unknown): Promise<unknown>; close(): Promise<void> };
+  readonly reviewer?: { handle(method: string, params: unknown): Promise<unknown>; close(): Promise<void> };
+  readonly mcp?: { handle(method: string, params: unknown): Promise<unknown>; close(): Promise<void> };
   readonly peer?: { readonly name: string; readonly build: string };
   readonly handshakeTimeoutMs?: number;
   readonly supportedVersions?: readonly number[];
@@ -60,6 +77,12 @@ export interface WorkerHandle {
   /** Closes the transport (idempotent). */
   close(code: number): void;
 }
+
+/**
+ * Versions this worker speaks, highest preferred: v3 = v2 + model gateway methods (ADR 0012),
+ * v2 = v1 + safety methods, v1 = sessions/chat/events. Lower versions never reach higher-version methods.
+ */
+export const WORKER_PROTOCOL_VERSIONS: readonly number[] = Object.freeze([HARNESS_PROTOCOL_VERSION, CONTEXT_PROTOCOL_VERSION, ORCHESTRATOR_PROTOCOL_VERSION, REVIEWER_PROTOCOL_VERSION, WORKFLOW_PROTOCOL_VERSION, PATCH_PROTOCOL_VERSION, MCP_PROTOCOL_VERSION, MODEL_PROTOCOL_VERSION, SAFETY_PROTOCOL_VERSION, ...SUPPORTED_PROTOCOL_VERSIONS]);
 
 type State = "awaiting_hello" | "ready" | "closed";
 const MAX_SPARSE_REQUEST_IDS = 4096;
@@ -109,9 +132,16 @@ export function createWorker(opts: WorkerOptions): WorkerHandle {
     }
   }
 
+  /** Versioned wire projection only; durable evidence is never rewritten or dropped. */
+  function wireEvent(event: Event): Event {
+    const required = event.payload.kind.startsWith("harness.") ? HARNESS_PROTOCOL_VERSION : event.payload.kind.startsWith("context.") ? CONTEXT_PROTOCOL_VERSION : 0;
+    if (negotiatedVersion >= required) return event;
+    return { ...event, payload: { kind: "log", level: "info", message: `${event.payload.kind.startsWith("harness.") ? "Harness" : "Context"} activity ${event.payload.kind}; full metadata requires protocol v${required}. The original event is retained under the same ID and sequence.` } };
+  }
+
   function notifyEvent(event: Event): void {
     if (state !== "ready") return;
-    const params = RuntimeNotifications["event.appended"].parse({ event });
+    const params = RuntimeNotifications["event.appended"].parse({ event: wireEvent(event) });
     const n: Notification = { type: "notification", method: "event.appended", params };
     if (!write(n)) log("error", `event ${event.id} notification exceeds frame cap`);
   }
@@ -121,13 +151,26 @@ export function createWorker(opts: WorkerOptions): WorkerHandle {
     state = "closed";
     clearTimeout(timer);
     unsubscribe?.();
-    opts.safety?.dispose();
     opts.input.off("data", onData);
     opts.input.off("end", onEnd);
     opts.input.off("close", onEnd);
     opts.input.off("error", onError);
     opts.output.end();
-    resolveExit(code);
+    // The private broker must outlive MCP cancellation/outcome journaling. Resolve process exit only
+    // after that cleanup, before the entry point closes the sole runtime database owner.
+    void (async () => {
+      try { if (opts.context) await opts.context.close(); }
+      catch { log("error", "context shutdown failed"); }
+      try { if (opts.orchestrator) await opts.orchestrator.close(); }
+      catch { log("error", "orchestrator shutdown failed; operations were not retried"); }
+      try { if (opts.reviewer) await opts.reviewer.close(); }
+      catch { log("error", "reviewer shutdown failed; operations were not retried"); }
+      try { if (opts.workflow) await opts.workflow.close(); }
+      catch { log("error", "workflow shutdown failed; operations were not retried"); }
+      try { if (opts.mcp) await opts.mcp.close(); }
+      catch { log("error", "MCP shutdown failed; operations were not retried"); }
+      finally { opts.review?.close(); opts.safety?.dispose(); resolveExit(code); }
+    })();
   }
 
   function reject(reason: string, code: number): void {
@@ -141,7 +184,7 @@ export function createWorker(opts: WorkerOptions): WorkerHandle {
       log("warn", `handshake: invalid first message: ${parsed.error.message}`);
       return reject(`expected hello: ${parsed.error.message}`, ExitCode.HANDSHAKE_PROTOCOL_ERROR);
     }
-    const version = negotiateVersion(parsed.value.versions, opts.supportedVersions ?? [2, ...SUPPORTED_PROTOCOL_VERSIONS]);
+    const version = negotiateVersion(parsed.value.versions, opts.supportedVersions ?? WORKER_PROTOCOL_VERSIONS);
     if (version === null) {
       log("warn", `handshake: no common version (offered ${parsed.value.versions.join(",")})`);
       return reject("no common protocol version", ExitCode.VERSION_MISMATCH);
@@ -181,18 +224,54 @@ export function createWorker(opts: WorkerOptions): WorkerHandle {
       }
       sparseRequestIds.add(id);
     }
-    const operation = msg.method.startsWith("safety.")
-      ? negotiatedVersion !== 2
-        ? Promise.reject(new DomainError("VERSION_MISMATCH", "safety methods require negotiated protocol v2"))
+    // Request params are never logged. models.credentials.provide carries a secret: not even an error stack is logged for it.
+    const sensitive = msg.method === "models.credentials.provide" || msg.method.startsWith("mcp.") || msg.method.startsWith("patch.") || msg.method.startsWith("workflow.") || msg.method.startsWith("reviewer.") || msg.method.startsWith("orchestrator.") || msg.method.startsWith("context.") || msg.method.startsWith("harness.");
+    const operation = msg.method.startsWith("harness.")
+      ? negotiatedVersion < HARNESS_PROTOCOL_VERSION
+        ? Promise.reject(new DomainError("VERSION_MISMATCH", "harness compatibility requires negotiated protocol v10"))
+        : opts.harness ? opts.harness.handle(msg.method, msg.params) : Promise.reject(new DomainError("CAPABILITY_UNSUPPORTED", "harness assessment is unavailable"))
+      : msg.method.startsWith("context.")
+      ? negotiatedVersion < CONTEXT_PROTOCOL_VERSION
+        ? Promise.reject(new DomainError("VERSION_MISMATCH", "context methods require negotiated protocol v9"))
+        : opts.context ? opts.context.handle(msg.method, msg.params) : Promise.reject(new DomainError("UNSUPPORTED_ISOLATION", "context service is unavailable"))
+      : msg.method.startsWith("orchestrator.")
+      ? negotiatedVersion < ORCHESTRATOR_PROTOCOL_VERSION
+        ? Promise.reject(new DomainError("VERSION_MISMATCH", "orchestration methods require negotiated protocol v8"))
+        : opts.orchestrator ? opts.orchestrator.handle(msg.method, msg.params) : Promise.reject(new DomainError("UNSUPPORTED_ISOLATION", "orchestrator is unavailable"))
+      : msg.method.startsWith("reviewer.")
+      ? negotiatedVersion < REVIEWER_PROTOCOL_VERSION
+        ? Promise.reject(new DomainError("VERSION_MISMATCH", "reviewer methods require negotiated protocol v7"))
+        : opts.reviewer ? opts.reviewer.handle(msg.method, msg.params) : Promise.reject(new DomainError("UNSUPPORTED_ISOLATION", "reviewer is unavailable"))
+      : msg.method.startsWith("workflow.")
+      ? negotiatedVersion < WORKFLOW_PROTOCOL_VERSION
+        ? Promise.reject(new DomainError("VERSION_MISMATCH", "workflow methods require negotiated protocol v6"))
+        : opts.workflow ? opts.workflow.handle(msg.method, msg.params) : Promise.reject(new DomainError("UNSUPPORTED_ISOLATION", "workflow is unavailable"))
+      : msg.method.startsWith("patch.")
+      ? negotiatedVersion < PATCH_PROTOCOL_VERSION
+        ? Promise.reject(new DomainError("VERSION_MISMATCH", "patch methods require negotiated protocol v5"))
+        : opts.review ? opts.review.handle(msg.method, msg.params) : Promise.reject(new DomainError("UNSUPPORTED_ISOLATION", "patch gateway is unavailable"))
+      : msg.method.startsWith("mcp.")
+      ? negotiatedVersion < MCP_PROTOCOL_VERSION
+        ? Promise.reject(new DomainError("VERSION_MISMATCH", "MCP methods require negotiated protocol v4"))
+        : opts.mcp
+          ? opts.mcp.handle(msg.method, msg.params)
+          : Promise.reject(new DomainError("UNSUPPORTED_ISOLATION", "MCP host is not configured"))
+      : msg.method.startsWith("safety.")
+      ? negotiatedVersion < SAFETY_PROTOCOL_VERSION
+        ? Promise.reject(new DomainError("VERSION_MISMATCH", "safety methods require negotiated protocol v2 or later"))
         : opts.safety
           ? opts.safety.handle(msg.method, msg.params)
           : Promise.reject(new DomainError("UNSUPPORTED_ISOLATION", "native broker not configured"))
-      : opts.service.handle(msg.method, msg.params);
+      : Object.hasOwn(ModelRuntimeMethods, msg.method) && negotiatedVersion < MODEL_PROTOCOL_VERSION
+        ? Promise.reject(new DomainError("VERSION_MISMATCH", "model methods require negotiated protocol v3"))
+        : opts.service.handle(msg.method, msg.params);
     operation.then(
-        (result) => sendResponse({ type: "response", id, result }),
+        (result) => sendResponse({ type: "response", id, result: msg.method === "events.replay" && Array.isArray(result) ? (result as Event[]).map(wireEvent) : result }),
         (e: unknown) => {
           const error = toRpcError(e);
-          if (error.code === "INTERNAL") log("error", `request ${id} (${msg.method}) failed: ${e instanceof Error ? e.stack ?? e.message : String(e)}`);
+          if (error.code === "INTERNAL") {
+            log("error", sensitive ? `request ${id} (${msg.method}) failed` : `request ${id} (${msg.method}) failed: ${e instanceof Error ? e.stack ?? e.message : String(e)}`);
+          }
           sendResponse({ type: "response", id, error });
         },
       );

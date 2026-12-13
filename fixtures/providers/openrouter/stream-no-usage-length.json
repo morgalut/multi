@@ -1,0 +1,20 @@
+{
+  "name": "stream-no-usage-length",
+  "op": "stream",
+  "response": {
+    "status": 200,
+    "chunks": [
+      "data: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"created\":1765000000,\"model\":\"test-model\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"ok\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"created\":1765000000,\"model\":\"test-model\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"length\"}]}\n\ndata: [DONE]\n\n"
+    ]
+  },
+  "expect": [
+    {
+      "type": "text_delta",
+      "text": "ok"
+    },
+    {
+      "type": "finish",
+      "reason": "length"
+    }
+  ]
+}

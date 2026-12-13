@@ -1,0 +1,49 @@
+{
+  "harness": {
+    "agentId": "reviewer",
+    "taskId": "00000000-0000-4000-8000-000000000004",
+    "modelId": "reference-model",
+    "providerId": "approved-provider",
+    "harnessVersion": "0.175.0",
+    "schemaDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "snapshotDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "contextDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "executableDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "profileVersion": 1,
+    "timeoutMs": 1000,
+    "maxOutputBytes": 32768,
+    "launch": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "sessionId": "00000000-0000-4000-8000-000000000002",
+      "serverId": "00000000-0000-4000-8000-000000000003",
+      "workspaceId": "ws",
+      "mode": "PLAN",
+      "policyVersion": 0,
+      "argv": [
+        "/tools/harness",
+        "app-server",
+        "--listen",
+        "stdio://"
+      ],
+      "env": {
+        "CODEX_EXEC_SERVER_URL": "none",
+        "CODEX_HOME": "/tmp/home/.codex"
+      },
+      "secretEnvNames": [],
+      "mounts": [
+        {
+          "hostPath": "/tmp/reference",
+          "sandboxPath": "/tools/harness"
+        }
+      ],
+      "workspaceAccess": "snapshot_read_only",
+      "network": "denied",
+      "expiresAt": 2000
+    }
+  },
+  "relaySocketPath": "/tmp/agentstudio-relay/provider.sock",
+  "syntheticTokenDigest": "df0790f236013511e91fa4532fb7761f62320a51a3868dabf4a13fe5f53e3263",
+  "turnInputDigest": "8a93a039522af05c15f6361ab95c23328ed6709454e918189c470e7543882d45",
+  "addressSpaceBytes": 1073741824
+}

@@ -35,6 +35,10 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let safety = args.iter().any(|arg| arg == "--safety");
     let args: Vec<String> = args.into_iter().filter(|arg| arg != "--safety").collect();
+    if let Err(e) = unix::seal_inherited_descriptors() {
+        log(format_args!("{e}; refusing to start"));
+        return ExitCode::from(69);
+    }
     match unix::adopt_protocol_fd() {
         #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
         Ok(stream) if safety => {
@@ -77,6 +81,39 @@ mod unix {
     use super::log;
 
     const PROTOCOL_FD: RawFd = 3;
+
+    /// Mark every inherited descriptor except stdio (0-2) and the protocol socket (3)
+    /// close-on-exec. Parents such as the VS Code extension host leak non-CLOEXEC descriptors
+    /// (log files, IPC sockets) through the runtime worker; Rust's `Command` does not close them,
+    /// and Bubblewrap passes them into the sandboxed command. Sealing them here, before anything
+    /// is spawned, keeps them out of every child. Fails closed if the table cannot be read.
+    pub fn seal_inherited_descriptors() -> Result<(), String> {
+        // Collect first so the directory's own descriptor is closed before any flag changes.
+        let table = if cfg!(target_os = "linux") {
+            "/proc/self/fd"
+        } else {
+            "/dev/fd"
+        };
+        let numbers: Vec<RawFd> = std::fs::read_dir(table)
+            .map_err(|e| format!("cannot list inherited descriptors ({e})"))?
+            .filter_map(|entry| entry.ok()?.file_name().to_str()?.parse().ok())
+            .filter(|&fd: &RawFd| fd > PROTOCOL_FD)
+            .collect();
+        for fd in numbers {
+            // SAFETY: single-threaded start of `main`, nothing else owns or closes descriptors
+            // yet; the borrow is used only for fcntl, which reports EBADF itself (the listing
+            // descriptor, already closed, is the only expected one).
+            let borrowed = unsafe { BorrowedFd::borrow_raw(fd) };
+            match rustix::io::fcntl_getfd(borrowed) {
+                Ok(flags) if flags.contains(FdFlags::CLOEXEC) => {}
+                Ok(flags) => rustix::io::fcntl_setfd(borrowed, flags | FdFlags::CLOEXEC)
+                    .map_err(|e| format!("cannot seal inherited fd {fd} ({e})"))?,
+                Err(rustix::io::Errno::BADF) => {}
+                Err(e) => return Err(format!("cannot inspect inherited fd {fd} ({e})")),
+            }
+        }
+        Ok(())
+    }
 
     /// Validate fd 3 and take ownership of it.
     pub fn adopt_protocol_fd() -> Result<UnixStream, String> {

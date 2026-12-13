@@ -1,0 +1,310 @@
+Agent Studio CI — desktop: failed
+Started: 2026-12-10T10:13:25.579Z; finished: 2026-12-10T10:14:22.990Z
+Source identity: {"host":{"platform":"linux","arch":"x64"},"node":"22.22.1","sourceBefore":{"algorithm":"sha256-public-input-path-and-content-v1","fileCount":579,"bytes":5498786,"sha256":"8e83aced85e8db97b3471d7faede5386d46797ac6851ae6d0bb7a4f61653854d"}}
+Failure: verification step failed: desktop-e2e
+Step names describe scope, not test pass counts. Read the retained log for actual counts/skips.
+
+passed | Toolchain, build and static checks | pnpm-version | exit=0 signal=none durationMs=95
+command=["pnpm","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=pnpm-version.log; final 8 bytes
+12.26.0
+
+
+passed | Toolchain, build and static checks | rustc-version | exit=0 signal=none durationMs=23
+command=["rustc","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=rustc-version.log; final 37 bytes
+rustc 1.100.1 (20ddd0171 2026-11-25)
+
+
+passed | Toolchain, build and static checks | cargo-version | exit=0 signal=none durationMs=23
+command=["cargo","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=cargo-version.log; final 37 bytes
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+
+
+passed | Toolchain, build and static checks | desktop-build | exit=0 signal=none durationMs=628
+command=["/usr/bin/node","scripts/build.mjs","--e2e","--native"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+log=desktop-build.log; final 124 bytes
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+
+passed | Runtime ↔ native/protocol layer integration | runtime-integration | exit=0 signal=none durationMs=51415
+command=["/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/node_modules/.bin/vitest","run","--config","vitest.integration.config.ts"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+log=runtime-integration.log; final 3700 bytes
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+ ✓ test/integration/worker-process.test.ts (9 tests) 44531ms
+   ✓ worker process over fd 3 (9)
+     ✓ handshake, session.create, chat.send deltas; kill -9 and restart on the same DB keeps session and events 1048ms
+     ✓ a run interrupted by SIGKILL is closed as failed on restart (never resumed) 917ms
+     ✓ R-01: a second worker on the same DB exits 75 without touching it; after the owner is killed a new worker takes over 1336ms
+     ✓ R-02: the reviewer's 9,600-NUL message streams through the framed worker and replays after restart 37335ms
+     ✓ negotiates v10 disabled harness inspection without permitting launch or account access 457ms
+     ✓ negotiates v9 context and refuses source capture without native isolation 449ms
+     ✓ rejects an incompatible version with hello_reject and exit 3 430ms
+     ✓ closes on an oversize frame header (exit 6) 439ms
+     ✓ exits 64 without fd 3 or with a non-absolute --db; 69 when persistence is unavailable 2118ms
+(node:3343175) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/integration/patch-native.test.ts (1 test) 1915ms
+   ✓ native review-before-apply (1)
+     ✓ retains comments across revision, applies only after approval and rolls back after broker restart 1914ms
+ ↓ test/integration/harness-native.test.ts (2 tests | 2 skipped)
+ ✓ test/integration/worker-models.test.ts (2 tests) 1468ms
+   ✓ worker process: model gateway over protocol v3 (2)
+     ✓ lists the built-in fake, binds it, streams offline with Stage 03 events, and keeps the binding across restart 1017ms
+     ✓ a v1 client cannot call model methods 448ms
+(node:3343598) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/integration/mcp-stdio-native.test.ts (1 test) 983ms
+   ✓ native sandboxed MCP STDIO (1)
+     ✓ does not launch before approval, calls through broker authorization and denies receipt replay 982ms
+ ↓ test/integration/mcp-live.test.ts (1 test | 1 skipped)
+(node:3343733) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  4 passed | 2 skipped (6)
+      Tests  13 passed | 3 skipped (16)
+   Start at  12:13:26
+   Duration  51.12s (tests 97%, import 3%)
+
+
+
+passed | Extension ↔ bundled-worker layer integration | extension-integration | exit=0 signal=none durationMs=2264
+command=["/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/node_modules/.bin/vitest","run","--config","vitest.integration.config.mts"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+log=extension-integration.log; final 1131 bytes
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+(node:3343911) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/integration/worker-bundle.test.ts (4 tests) 1405ms
+   ✓ bundled worker under VS Code's Electron (ELECTRON_RUN_AS_NODE=1) (4)
+     ✓ handshakes (v3 with the Stage 03 runtime), creates a session, streams the fake model to finished and restores after restart 547ms
+     ✓ R-01: a second worker for the same workspace DB is refused (exit 75) while the first lives; a restart after the first stops succeeds 648ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  12:14:18
+   Duration  1.98s (tests 76%, import 17%, transform 7%)
+
+
+
+failed | Real editor workflows including orchestration | desktop-e2e | exit=1 signal=none durationMs=2960
+command=["/usr/bin/node","out/e2e/run.js"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+log=desktop-e2e.log; final 16384 bytes (earlier output omitted)
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[RemoteAgentHost] Reconciling: desired=[], current=[]
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="agent-host-copilotcli" conversationKey="agent-host-copilotcli:/untitled-c8f41ee0-9c4d-44a2-a8d7-1a945f5d7785" modelTarget="agent-host-copilotcli" storageKey="chat.currentLanguageModel.panel.agent-host-copilotcli" widgetViewKind="view"
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="agent-host-copilotcli" conversationKey="agent-host-copilotcli:/untitled-c8f41ee0-9c4d-44a2-a8d7-1a945f5d7785" modelTarget="agent-host-copilotcli" storageKey="chat.currentLanguageModel.panel.agent-host-copilotcli" widgetViewKind="view"
+[ChatModelSelection] event=no-model-at-toolbar-build surface="workbench" sessionKey="agent-host-copilotcli" conversationKey="agent-host-copilotcli:/untitled-c8f41ee0-9c4d-44a2-a8d7-1a945f5d7785" modelTarget="agent-host-copilotcli" storageKey="chat.currentLanguageModel.panel.agent-host-copilotcli" widgetViewKind="view"
+Settings Sync: Account status changed from uninitialized to unavailable
+[evidence] {"vscode":"1.147.0","node":"24.22.1","electron":"43.8.9","trusted":true,"folder":"file"}
+    ✔ activation smoke: runtime worker ready, trusted workspace, fresh PLAN · MANUAL session
+    1) every contributed command is registered
+    ✔ mode commands update the status bar and bump policyVersion; togglePolicy switches MANUAL/AUTO
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+    ✔ the sidebar webview view resolves and rejects malformed webview messages (138ms)
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+    ✔ chat.send from the webview streams fake output to finished (154ms)
+    ✔ a mode change during a run leaves the run pinned to its starting mode; cancel works (53ms)
+    ✔ output channel has one structured JSON line per event
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+    ✔ restartRuntime restores the same session with the same events (no duplicates) (236ms)
+[evidence] keybindings parsed: 1207; ours: [{"key":"ctrl+alt+a p","command":"agentStudio.setMode.plan"},{"key":"ctrl+alt+a c","command":"agentStudio.setMode.code"},{"key":"ctrl+alt+a o","command":"agentStudio.setMode.orchestrator"},{"key":"ctrl+alt+a r","command":"agentStudio.setMode.reviewer"},{"key":"ctrl+alt+a m","command":"agentStudio.selectMode"}]; other entries using ctrl+alt+a: []
+    ✔ keybindings: no VS Code default binding uses the ctrl+alt+a chord prefix
+  8 passing (1s)
+  1 failing
+  1) Agent Studio E2E — launch 1
+       every contributed command is registered:
+
+      AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+78 !== 77
+
+      + expected - actual
+
+      -78
+      +77
+      
+  	at Context.<anonymous> (out/e2e/suite/index.js:20757:15)
+  	at process.processImmediate (node:internal/timers:574:21)
+
+Error: 1 test(s) failed
+	at /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/out/e2e/suite/index.js:22005:53
+	at done (/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/node_modules/.pnpm/mocha@12.0.3/node_modules/mocha/lib/mocha.cjs:1030:7)
+Extension host test runner error Error: 1 test(s) failed
+	at /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/out/e2e/suite/index.js:22005:53
+	at done (/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/node_modules/.pnpm/mocha@12.0.3/node_modules/mocha/lib/mocha.cjs:1030:7)
+Asking native host service to exit with code 1.
+[main 2026-12-10T10:14:22.922Z] Extension host with pid 3344461 exited with code: 0, signal: unknown.
+Exit code:   1
+[e2e] launch 1 FAILED: Test run failed with code 1
+[e2e] keeping /tmp/agent-studio-e2e-DTiaJ2 for inspection
+
+
+not_run | Package install and uninstall | install-uninstall | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","scripts/install-smoke.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+No completed command evidence; this step is not counted as passing.
+
+Unverified gates:
+- hosted CI is not established by this local run
+- human security/release acceptance
+- live provider/model quality
+- other operating systems and Remote/WSL

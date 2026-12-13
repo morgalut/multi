@@ -6,12 +6,23 @@ import { PROTOCOLS_DIR } from "./fixtures.js";
 
 const SCHEMAS_DIR = `${PROTOCOLS_DIR}schemas/`;
 const EXPECTED_FILES = [
+  "context-v9-methods.schema.json",
   "event.schema.json",
+  "harness-native-v1-methods.schema.json",
+  "harness-v10-methods.schema.json",
+  "mcp-native-methods.schema.json",
+  "mcp-v4-methods.schema.json",
   "message.schema.json",
+  "model-v3-methods.schema.json",
   "native-methods.schema.json",
+  "orchestrator-v8-methods.schema.json",
+  "patch-native-methods.schema.json",
+  "patch-v5-methods.schema.json",
+  "reviewer-v7-methods.schema.json",
   "runtime-methods.schema.json",
   "safety-v2-methods.schema.json",
   "session.schema.json",
+  "workflow-v6-methods.schema.json",
 ];
 
 describe("generated JSON Schemas (protocols/schemas)", () => {

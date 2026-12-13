@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { Event, EventPayload, RuntimeMethod, RuntimeParams, RuntimeResult, Session } from "@agent-studio/contracts";
 import { performHandshake } from "../../src/handshake.js";
-import { RpcClient, RpcRequestError, type RuntimeNotification } from "../../src/rpc-client.js";
+import { RpcClient, RpcRequestError, type RuntimeNotification, type RuntimeRequester } from "../../src/rpc-client.js";
 import { SessionController, buildTranscript, findActiveRun, pickLatestSession, type RuntimeRpc } from "../../src/session-controller.js";
 import { inProcessRuntime, tempDir, waitFor, type InProcessRuntime, type TempDir } from "./helpers.js";
 
@@ -79,6 +79,25 @@ describe("pure helpers", () => {
 });
 
 describe("SessionController with a scripted runtime", () => {
+  it("bounds a growing replay, keeps its cursor untrusted, then resumes every persisted event",async()=>{
+    const stored:Event[]=[],observed:number[]=[];let growing=true,reads=0;
+    const rpc=new FakeRpc((method,raw)=>{
+      if(method==="session.list")return [mkSession()];
+      if(method==="events.replay") {if(++reads>8)throw Error("fixture fail-safe");if(growing)stored.push(mkEvent(stored.length+1,{kind:"chat.user_message",runId:uuid(70),text:"retained"}));return eventStore(stored,1)((raw as {afterSeq:number}).afterSeq);}
+      throw Error(`unexpected ${method}`);
+    });
+    const c=new SessionController(rpc,"ws",{onEvent:event=>observed.push(event.seq),replayBudget:{maxPages:3,batchPages:1,maxBytes:4096,timeoutMs:1000}} as ConstructorParameters<typeof SessionController>[2]);
+    await expect(c.start()).rejects.toMatchObject({code:"UNKNOWN_OUTCOME"});expect(reads).toBe(3);expect(c.session).toBeNull();expect(c.activeRun).toBeNull();
+    await expect(c.send("must not dispatch")).rejects.toMatchObject({code:"UNKNOWN_OUTCOME"});expect(rpc.calls.some(call=>call.method==="chat.send")).toBe(false);
+    const original=structuredClone(stored);growing=false;stored.push(mkEvent(4,{kind:"chat.user_message",runId:uuid(71),text:"remaining4"}),mkEvent(5,{kind:"chat.user_message",runId:uuid(71),text:"remaining5"}));
+    await c.replay();expect(c.session?.id).toBe(SID);expect(observed).toEqual([1,2,3,4,5]);expect(stored.slice(0,3)).toEqual(original);expect(c.events.map(event=>event.seq)).toEqual([1,2,3,4,5]);c.dispose();
+  });
+  it("yields between replay batches rather than monopolizing a growing microtask stream",async()=>{
+    const markers:string[]=[],events=[mkEvent(1,{kind:"session.created",session:mkSession()}),mkEvent(2,{kind:"session.mode_changed",from:"PLAN",to:"CODE",policyVersion:1})];
+    const rpc=new FakeRpc((method,raw)=>{if(method==="session.list")return [mkSession()];markers.push("page");return eventStore(events,1)((raw as {afterSeq:number}).afterSeq);});
+    const c=new SessionController(rpc,"ws",{replayBudget:{maxPages:4,batchPages:1,maxBytes:4096,timeoutMs:1000}} as ConstructorParameters<typeof SessionController>[2]);
+    const timer=setTimeout(()=>markers.push("yield"),0);await c.start();clearTimeout(timer);expect(markers.indexOf("yield")).toBeGreaterThan(0);expect(markers.indexOf("yield")).toBeLessThan(markers.lastIndexOf("page"));c.dispose();
+  });
   it("creates a PLAN/MANUAL session when the workspace has none", async () => {
     const created = mkSession();
     const events = [mkEvent(1, { kind: "session.created", session: created })];
@@ -141,6 +160,91 @@ describe("SessionController with a scripted runtime", () => {
     expect(c.events.map((e) => e.seq)).toEqual([1, 2, 3, 4]);
   });
 
+  it("bounds retained event memory and marks the view when older durable history is omitted", async () => {
+    const rpc = new FakeRpc((m) => {
+      if (m === "session.list") return [mkSession()];
+      if (m === "events.replay") return [];
+      throw new Error(m);
+    });
+    const c = new SessionController(rpc, "ws");
+    await c.start();
+    rpc.push(mkEvent(1, { kind: "session.created", session: mkSession() }));
+    for (let seq = 2; seq <= 600; seq++) rpc.push(mkEvent(seq, { kind: "log", level: "info", message: `event-${seq}` }));
+    expect(c.events).toHaveLength(512);
+    expect(c.events[0]?.seq).toBe(89);
+    expect(c.viewState({ runtime: { status: "ready" }, modelLabel: "fake", model: null }).historyWindowed).toBe(true);
+  });
+
+  it("keeps active-run state after the start event leaves the transcript window", async () => {
+    const rpc = new FakeRpc((m) => {
+      if (m === "session.list") return [mkSession()];
+      if (m === "events.replay") return [];
+      throw new Error(m);
+    });
+    const c = new SessionController(rpc, "ws");
+    await c.start();
+    const runId = uuid(88);
+    rpc.push(mkEvent(1, { kind: "model.stream_started", runId, providerId: "fake", modelId: "m", mode: "PLAN", policyVersion: 0 }));
+    for (let seq = 2; seq <= 600; seq++) rpc.push(mkEvent(seq, { kind: "log", level: "info", message: "x" }));
+    expect(c.events[0]?.seq).toBe(89);
+    expect(c.activeRun).toEqual({ runId, mode: "PLAN", policyVersion: 0 });
+  });
+
+  it("keeps the complete active answer when raw streamed events leave the memory window", async () => {
+    const rpc = new FakeRpc(m => m === "session.list" ? [mkSession()] : []);
+    const c = new SessionController(rpc, "ws"); await c.start();
+    const runId = uuid(81);
+    rpc.push(mkEvent(1, { kind: "chat.user_message", runId, text: "question" }));
+    rpc.push(mkEvent(2, { kind: "model.stream_started", runId, providerId: "fake", modelId: "fixture", mode: "PLAN", policyVersion: 0 }));
+    for (let index = 0; index < 1500; index++) rpc.push(mkEvent(index + 3, { kind: "model.text_delta", runId, index, text: "a" }));
+    const base = { runtime: { status: "ready" as const }, modelLabel: "fake", model: null };
+    expect(c.events.length).toBeLessThanOrEqual(512);
+    expect(c.activeRun?.runId).toBe(runId);
+    expect(c.viewState(base).transcript.find(e => e.kind === "assistant")).toMatchObject({ text: "a".repeat(1500), state: "streaming" });
+    rpc.push(mkEvent(1503, { kind: "model.stream_finished", runId, outputChars: 1500 }));
+    expect(c.activeRun).toBeNull();
+    expect(c.viewState(base).transcript.find(e => e.kind === "assistant")).toMatchObject({ text: "a".repeat(1500), state: "finished" });
+    c.dispose();
+  });
+
+  it("caps retained event bytes as well as event count", async () => {
+    const rpc = new FakeRpc(m => m === "session.list" ? [mkSession()] : []);
+    const c = new SessionController(rpc, "ws"); await c.start();
+    for (let seq = 1; seq <= 150; seq++) rpc.push(mkEvent(seq, { kind: "log", level: "info", message: "x".repeat(16000) }));
+    expect(JSON.stringify(c.events).length).toBeLessThan(1100000);
+    expect(c.viewState({ runtime: { status: "ready" }, modelLabel: "fake", model: null }).historyWindowed).toBe(true);
+    c.dispose();
+  });
+
+  it("bounds completed display turns independently of raw event retention and releases them on disposal", async () => {
+    const rpc = new FakeRpc(m => m === "session.list" ? [mkSession()] : []);
+    const c = new SessionController(rpc, "ws"); await c.start(); let seq = 0;
+    for (let n = 0; n < 200; n++) {
+      const runId = uuid(100 + n);
+      rpc.push(mkEvent(++seq, { kind: "chat.user_message", runId, text: `q${n}` + "u".repeat(1000) }));
+      rpc.push(mkEvent(++seq, { kind: "model.stream_started", runId, providerId: "fake", modelId: "fixture", mode: "PLAN", policyVersion: 0 }));
+      rpc.push(mkEvent(++seq, { kind: "model.text_delta", runId, index: 0, text: "a".repeat(1000) }));
+      rpc.push(mkEvent(++seq, { kind: "model.stream_finished", runId, outputChars: 1000 }));
+    }
+    const base = { runtime: { status: "ready" as const }, modelLabel: "fake", model: null }, view = c.viewState(base);
+    expect(view.historyWindowed).toBe(true); expect(view.transcript.length).toBeLessThan(400);
+    expect(JSON.stringify(view.transcript).length).toBeLessThan(280000);
+    expect(view.transcript.at(-1)).toMatchObject({ kind: "assistant", text: "a".repeat(1000), state: "finished" });
+    c.dispose(); expect(c.events).toEqual([]); expect(c.viewState(base).transcript).toEqual([]);
+  });
+
+  it("does not refill disposed session memory when a pending replay response arrives", async () => {
+    let release!: (events: Event[]) => void;
+    const page = new Promise<Event[]>(resolve => { release = resolve; });
+    const rpc = new FakeRpc(m => m === "session.list" ? [mkSession()] : page);
+    const c = new SessionController(rpc, "ws");
+    const starting = c.start(); await new Promise(resolve => setTimeout(resolve, 0));
+    c.dispose(); release([mkEvent(1, { kind: "chat.user_message", runId: uuid(87), text: "late replay" })]);
+    await starting;
+    expect(c.events).toEqual([]);
+    expect(c.viewState({ runtime: { status: "stopped" }, modelLabel: "fake", model: null }).transcript).toEqual([]);
+  });
+
   it("setMode sends expectedPolicyVersion and retries once after CONFLICT", async () => {
     let version = 3;
     let failNext = true;
@@ -169,6 +273,30 @@ describe("SessionController with a scripted runtime", () => {
     const before = rpc.calls.length;
     await c.setMode("REVIEWER");
     expect(rpc.calls.length).toBe(before);
+  });
+  it.each(["mode-PLAN","policy-AUTO","toggle-policy"] as const)("pins %s intent to its original session across conflict/success responses",async operation=>{
+    for(const response of ["conflict","success"] as const){
+      const original=mkSession({mode:"CODE"}),replacement=mkSession({id:uuid(2),mode:"CODE"});let resolve!:(value:Session)=>void,reject!:(error:Error)=>void,dispatches=0;
+      const pending=new Promise<Session>((yes,no)=>{resolve=yes;reject=no;});
+      const rpc=new FakeRpc((method,raw)=>{if(method==="session.list")return [original];if(method==="events.replay")return [];if(method==="session.create")return replacement;if(method==="session.get")return {...original,policyVersion:1};if(method==="session.setMode"||method==="session.setPolicy"){if(++dispatches===1)return pending;const p=raw as {mode?:Session["mode"];policy?:Session["policy"]};return {...replacement,mode:p.mode??replacement.mode,policy:p.policy??replacement.policy,policyVersion:2};}throw Error(method);});
+      const c=new SessionController(rpc,"ws");await c.start();
+      const work=operation==="mode-PLAN"?c.setMode("PLAN"):operation==="policy-AUTO"?c.setPolicy("AUTO"):c.togglePolicy();const refusal=expect(work).rejects.toMatchObject({code:"UNKNOWN_OUTCOME"});
+      await c.newSession();if(response==="conflict")reject(new RpcRequestError("remote","CONFLICT","old scope conflict",operation));else resolve({...original,mode:operation==="mode-PLAN"?"PLAN":"CODE",policy:operation==="mode-PLAN"?"MANUAL":"AUTO",policyVersion:1});
+      await refusal;expect(dispatches).toBe(1);expect(rpc.calls.some(call=>call.method==="session.get")).toBe(false);expect(c.session).toEqual(replacement);c.dispose();
+    }
+  });
+  it.each(["replay-epoch","disposed"] as const)("does not report mode applied after %s invalidates its scope",async invalidation=>{
+    const original=mkSession({mode:"CODE"});let resolve!:(value:Session)=>void;const pending=new Promise<Session>(yes=>{resolve=yes;});
+    const rpc=new FakeRpc(method=>method==="session.list"?[original]:method==="events.replay"?[]:pending);const c=new SessionController(rpc,"ws");await c.start();const work=c.setMode("PLAN"),refusal=expect(work).rejects.toMatchObject({code:"UNKNOWN_OUTCOME"});
+    if(invalidation==="disposed")c.dispose();else await c.start();resolve({...original,mode:"PLAN",policyVersion:1});await refusal;expect(rpc.calls.filter(call=>call.method==="session.setMode")).toHaveLength(1);c.dispose();
+  });
+
+  it("does not report an old-session model response as an applied binding",async()=>{
+    const original=mkSession(),replacement=mkSession({id:uuid(2)});let resolve!:(value:unknown)=>void;const pending=new Promise(yes=>{resolve=yes;});
+    const rpc=new FakeRpc(method=>method==="session.list"?[original]:method==="events.replay"?[]:method==="session.create"?replacement:null);
+    let modelDispatches=0;const models={request:async(method:string)=>{if(method==="session.setModel"){modelDispatches++;return pending;}return null;}} as RuntimeRequester;
+    const c=new SessionController(rpc,"ws",{models});await c.start();const work=c.setModel({connectionId:uuid(3),modelId:"local"},null),refusal=expect(work).rejects.toMatchObject({code:"UNKNOWN_OUTCOME"});
+    await c.newSession();resolve({connectionId:uuid(3),modelId:"local",providerKind:"ollama",capabilityVersion:"a".repeat(64),billing:"local",dataPolicy:"local_only",fallback:null});await refusal;expect(c.session).toEqual(replacement);expect(c.binding).toBeNull();expect(modelDispatches).toBe(1);c.dispose();
   });
 
   it("refuses a new session while a run is active", async () => {
@@ -254,4 +382,15 @@ describe("SessionController against the real runtime (in-process, real SQLite fi
     const { c } = await connect();
     expect(c.session?.id, `newest open session (shares its timestamp with ${tied - 1} others)`).toBe(created.at(-4)!.id);
   }, 60_000);
+});
+it("projects context activity into live and replayed transcripts instead of dropping it", async () => {
+  const s = mkSession(), events = [mkEvent(1, { kind: "session.created", session: s }), mkEvent(2, { kind: "context.refused", operation: "context.pack", code: "BUDGET_EXCEEDED" })];
+  const rpc = new FakeRpc((m, p) => { if (m === "session.list") return [s]; if (m === "events.replay") return eventStore(events)((p as { afterSeq: number }).afterSeq); throw Error(m); });
+  const c = new SessionController(rpc, "ws");
+  try {
+    await c.start();
+    expect(c.viewState({ runtime: { status: "ready" }, modelLabel: "fake", model: null }).transcript).toEqual([expect.objectContaining({ kind: "notice", text: expect.stringContaining("cannot be silently truncated") })]);
+    const next = mkEvent(3, { kind: "context.cache_cleared", invalidatedReads: 2 }); events.push(next); rpc.push(next);
+    expect(c.viewState({ runtime: { status: "ready" }, modelLabel: "fake", model: null }).transcript.at(-1)).toMatchObject({ kind: "notice", text: expect.stringContaining("2 entries") });
+  } finally { c.dispose(); }
 });

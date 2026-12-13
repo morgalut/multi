@@ -1,0 +1,286 @@
+import type { ScopedReadPort } from "../context/read-cache.js";
+/** Single-model plan/code orchestration. Models propose bounded JSON; only trusted UI approves scratch batches. */
+import { createHash } from "node:crypto";
+import { canonicalJson, WorkflowRuntimeMethods, WorkflowPlanRevision, WorkflowPlanView, WorkflowPlanOutput, WorkflowCodeOutput, WorkflowTask, PatchRuntimeMethods, type WorkflowRuntimeMethod, type WorkflowApprovalRequest, type WorkflowEditApprovalRequest, type WorkflowEdit, type Session, type Usage, type EventPayload, type PatchView, type ReviewComment } from "@agent-studio/contracts";
+import type { RuntimeService } from "../application/runtime-service.js";
+import type { ReviewService } from "../review/review-service.js";
+import type { UnitOfWork, Clock, IdGenerator } from "../ports/index.js";
+import { DomainError, isDomainError } from "../domain/errors.js";
+
+const hash = (v: unknown) => createHash("sha256").update(canonicalJson(v)).digest("hex");
+const textHash = (v: string) => createHash("sha256").update(v).digest("hex");
+const sum = (a: number | null, b: number | null) => a === null || b === null || !Number.isSafeInteger(a + b) ? null : a + b;
+export interface CodeServiceDeps { reads?: ScopedReadPort; service: RuntimeService; review: Pick<ReviewService, "handle">; uow: UnitOfWork; ids: IdGenerator; clock: Clock }
+type Active = { pin: Session; controller: AbortController; done: Promise<void>; mutationStarted: boolean };
+export class CodeService {
+  private readonly active = new Map<string, Active>();
+  private readonly planRequests = new Map<string, { request: WorkflowApprovalRequest; digest: string }>();
+  private readonly editRequests = new Map<string, { request: WorkflowEditApprovalRequest; digest: string }>();
+  private readonly planners = new Set<AbortController>();
+  private readonly controls = new Set<Promise<unknown>>();
+  private readonly unsubscribe: () => void;
+  private disposed = false;
+  private busy = false;
+  constructor(private readonly deps: CodeServiceDeps) {
+    this.unsubscribe = deps.service.subscribe(() => { for (const job of this.active.values()) { try { this.assertPin(job.pin); } catch { job.controller.abort(); } } });
+  }
+  private session(id: string, writer = false): Session {
+    const s = this.deps.service.getSession(id);
+    if (s.status !== "active" || writer && !["CODE", "ORCHESTRATOR"].includes(s.mode)) throw new DomainError("POLICY_DENIED", "workflow requires an active session and CODE for execution/approval");
+    return s;
+  }
+  private assertPin(pin: Session, modelDigest?: string): void {
+    const now = this.deps.service.getSession(pin.id);
+    if (this.disposed || now.status !== "active" || now.workspaceId !== pin.workspaceId || now.mode !== pin.mode || now.policyVersion !== pin.policyVersion || now.policy !== pin.policy) throw new DomainError("CONFLICT", "workflow session/workspace/mode/policy changed");
+    if (modelDigest && this.deps.service.workflowModel(pin.id).modelDigest !== modelDigest) throw new DomainError("STALE_BASE", "workflow selected model/configuration changed");
+  }
+  private event(planRevisionId: string, taskId: string | null, state: Extract<EventPayload, { kind: "workflow.changed" }>["state"], digest: string): EventPayload { return { kind: "workflow.changed", planRevisionId, taskId, state, digest }; }
+  private saveTask(task: WorkflowTask, event: EventPayload = this.event(task.planRevisionId, task.id, task.state, task.planDigest)): WorkflowTask {
+    return this.deps.service.reviewTransaction(task.sessionId, event, tx => { tx.workflow.saveTask(task); return task; });
+  }
+  private plan(session: Session, id: string): WorkflowPlanView {
+    const view = this.deps.uow.read(tx => tx.workflow.plan(id));
+    if (!view || view.revision.sessionId !== session.id || view.revision.workspaceId !== session.workspaceId) throw new DomainError("POLICY_DENIED", "plan belongs to another session/workspace or is missing");
+    const newer = this.deps.uow.read(tx => tx.workflow.plans(session.id)).some(v => v.revision.planId === view.revision.planId && v.revision.revision > view.revision.revision);
+    const approval = this.deps.uow.read(tx => tx.workflow.approval(id));
+    return { ...view, state: newer ? "superseded" : approval && approval.request.expiresAt > Date.now() && approval.consumedAt === null ? "approved" : "proposed" };
+  }
+  private task(session: Session, id: string): WorkflowTask {
+    const value = this.deps.uow.read(tx => tx.workflow.task(id));
+    if (!value || value.sessionId !== session.id) throw new DomainError("POLICY_DENIED", "task belongs to another session or is missing");
+    return value;
+  }
+  private async review<T extends keyof typeof PatchRuntimeMethods>(pin: Session, method: T, params: Parameters<(typeof PatchRuntimeMethods)[T]["params"]["parse"]>[0], modelDigest?: string): Promise<ReturnType<(typeof PatchRuntimeMethods)[T]["result"]["parse"]>> {
+    this.assertPin(pin, modelDigest);
+    const result = await this.deps.review.handle(method, params);
+    try { this.assertPin(pin, modelDigest); } catch (error) {
+      if (["patch.edit", "patch.capture"].includes(method)) throw new DomainError("UNKNOWN_OUTCOME", "workflow context changed after scratch dispatch; reconcile without retrying");
+      throw error;
+    }
+    return PatchRuntimeMethods[method].result.parse(result) as ReturnType<(typeof PatchRuntimeMethods)[T]["result"]["parse"]>;
+  }
+  private async feedback(pin: Session, parentRevisionId: string | null) {
+    if (!parentRevisionId) return [];
+    let afterId: string | null = null;
+    const result = [];
+    do {
+      const page: { comments: ReviewComment[]; nextCursor: string | null } = await this.review(pin, "patch.comments.list", { sessionId: pin.id, revisionId: parentRevisionId, afterId, limit: 32 });
+      result.push(...page.comments.map(c => ({ commentId: c.id, path: c.path, side: c.side, selectedText: c.selectedText, body: c.body, status: c.status })));
+      afterId = page.nextCursor;
+      if (result.length > 32) throw new DomainError("BUDGET_EXCEEDED", "workflow feedback exceeds32 comments; narrow the task explicitly");
+    } while (afterId);
+    return result;
+  }
+  private async checkPlan(pin: Session, view: WorkflowPlanView): Promise<void> {
+    this.assertPin(pin, view.revision.modelDigest);
+    if (view.state === "superseded") throw new DomainError("STALE_BASE", "plan was superseded");
+    const prepared = await this.review(pin, "patch.workspace", { sessionId: pin.id }, view.revision.modelDigest);
+    if (!prepared?.strictExecution || prepared.snapshotDigest !== view.revision.baseManifestHash || prepared.baseCommit !== view.revision.baseCommit) throw new DomainError("STALE_BASE", "workflow snapshot changed");
+    if (canonicalJson(await this.feedback(pin, view.revision.parentRevisionId)) !== canonicalJson(view.revision.feedback)) throw new DomainError("STALE_BASE", "workflow feedback changed; create a fresh plan revision");
+    this.assertPin(pin, view.revision.modelDigest);
+  }
+  private page<T>(values: T[], afterId: string | null, limit: number, id: (v: T) => string) {
+    const index = afterId === null ? -1 : values.findIndex(v => id(v) === afterId);
+    if (afterId !== null && index < 0) throw new DomainError("STALE_BASE", "workflow cursor is stale");
+    const remaining = values.slice(index + 1); const items: T[] = []; let bytes = 128;
+    for (const value of remaining.slice(0, limit)) { const size = Buffer.byteLength(JSON.stringify(value)) + 1; if (bytes + size > 56 * 1024) break; items.push(value); bytes += size; }
+    if (remaining.length && !items.length) throw new DomainError("BUDGET_EXCEEDED", "workflow item exceeds response budget");
+    return { items, nextCursor: remaining.length > items.length ? id(items[items.length - 1]!) : null };
+  }
+  async handle(method: string, raw: unknown): Promise<unknown> {
+    if (this.disposed) throw new DomainError("CANCELLED", "workflow stopped");
+    if (!Object.hasOwn(WorkflowRuntimeMethods, method)) throw new DomainError("INVALID_MESSAGE", "unknown workflow method");
+    const key = method as WorkflowRuntimeMethod; const parsed = WorkflowRuntimeMethods[key].params.safeParse(raw);
+    if (!parsed.success) throw new DomainError("INVALID_MESSAGE", "invalid workflow parameters");
+    if (this.busy && !["workflow.task.get", "workflow.task.list", "workflow.task.cancel"].includes(method)) throw new DomainError("CONFLICT", "another workflow control operation is active");
+    const ownBusy = !this.busy; if (ownBusy) this.busy = true;
+    const operation = this.execute(key, parsed.data); this.controls.add(operation);
+    try { return WorkflowRuntimeMethods[key].result.parse(await operation); } finally { this.controls.delete(operation); if (ownBusy) this.busy = false; }
+  }
+  private async execute(method: WorkflowRuntimeMethod, raw: unknown): Promise<unknown> {
+    const p = WorkflowRuntimeMethods[method].params.parse(raw);
+    const pin = this.session(p.sessionId, ["workflow.plan.assess", "workflow.plan.decide", "workflow.task.start", "workflow.task.assess", "workflow.task.decide"].includes(method));
+    switch (method) {
+      case "workflow.model": return this.deps.service.workflowModel(pin.id);
+      case "workflow.plan.create": return this.createPlan(pin, WorkflowRuntimeMethods[method].params.parse(raw));
+      case "workflow.plan.get": return this.plan(pin, WorkflowRuntimeMethods[method].params.parse(raw).planRevisionId);
+      case "workflow.plan.list": {
+        const input = WorkflowRuntimeMethods[method].params.parse(raw);
+        const values = this.deps.uow.read(tx => tx.workflow.plans(pin.id)).sort((a, b) => b.revision.createdAt.localeCompare(a.revision.createdAt) || b.revision.id.localeCompare(a.revision.id)).map(v => this.plan(pin, v.revision.id));
+        return this.page(values, input.afterId, input.limit, v => v.revision.id);
+      }
+      case "workflow.plan.assess": {
+        const view = this.plan(pin, WorkflowRuntimeMethods[method].params.parse(raw).planRevisionId); await this.checkPlan(pin, view);
+        this.prune(); if (this.planRequests.size >= 128) throw new DomainError("BUDGET_EXCEEDED", "pending workflow approval limit reached");
+        const request: WorkflowApprovalRequest = { id: this.deps.ids.uuid(), sessionId: pin.id, workspaceId: pin.workspaceId, planRevisionId: view.revision.id, planDigest: view.planDigest, mode: pin.mode, policyVersion: pin.policyVersion, modelDigest: view.revision.modelDigest, baseManifestHash: view.revision.baseManifestHash, expiresAt: Date.now() + 120000 };
+        const requestDigest = hash(request); this.planRequests.set(request.id, { request, digest: requestDigest }); return { request, requestDigest, view };
+      }
+      case "workflow.plan.decide": {
+        const input = WorkflowRuntimeMethods[method].params.parse(raw); const pending = this.planRequests.get(input.request.id);
+        if (!pending || pending.digest !== input.shownDigest || hash(input.request) !== pending.digest) throw new DomainError("APPROVAL_REQUIRED", "review the exact plan before deciding");
+        this.checkRequest(pin, pending.request); const view = this.plan(pin, pending.request.planRevisionId); await this.checkPlan(pin, view); this.planRequests.delete(input.request.id);
+        this.assertPin(pin, view.revision.modelDigest);
+        const event: EventPayload = { kind: "workflow.decision", planRevisionId: view.revision.id, taskId: null, phase: "plan", requestDigest: pending.digest, editsDigest: null, decision: input.decision, policyVersion: pin.policyVersion };
+        if (input.decision === "deny") {
+          this.deps.service.reviewTransaction(pin.id, event, tx => { const previous = tx.workflow.approval(view.revision.id); if (previous && previous.consumedAt === null) tx.workflow.saveApproval({ ...previous, consumedAt: this.deps.clock.nowIso() }); });
+          return { accepted: false };
+        }
+        this.deps.service.reviewTransaction(pin.id, event, tx => { tx.workflow.savePlan({ ...view, state: "approved" }); tx.workflow.saveApproval({ request: pending.request, requestDigest: pending.digest, approvedAt: this.deps.clock.nowIso(), consumedAt: null }); });
+        return { accepted: true };
+      }
+      case "workflow.task.start": return this.start(pin, WorkflowRuntimeMethods[method].params.parse(raw));
+      case "workflow.task.get": return this.task(pin, WorkflowRuntimeMethods[method].params.parse(raw).taskId);
+      case "workflow.task.list": {
+        const input = WorkflowRuntimeMethods[method].params.parse(raw); const values = this.deps.uow.read(tx => tx.workflow.tasks(pin.id)).sort((a, b) => b.startedAt.localeCompare(a.startedAt) || b.id.localeCompare(a.id));
+        return this.page(values, input.afterId, input.limit, v => v.id);
+      }
+      case "workflow.task.cancel": {
+        const task = this.task(pin, WorkflowRuntimeMethods[method].params.parse(raw).taskId); const job = this.active.get(task.id); job?.controller.abort();
+        if (!["running", "waiting_approval"].includes(task.state)) return task;
+        return this.saveTask({ ...task, state: "cancelled", finishedAt: this.deps.clock.nowIso(), error: { code: job?.mutationStarted ? "UNKNOWN_OUTCOME" : "CANCELLED", message: job?.mutationStarted ? "cancelled after scratch dispatch; inspect patch revisions before a new task; originals were not applied" : "cancelled by the user; original source unchanged" } });
+      }
+      case "workflow.task.resume": {
+        const task = this.task(pin, WorkflowRuntimeMethods[method].params.parse(raw).taskId);
+        if (task.state === "running" && !this.active.has(task.id)) return this.saveTask({ ...task, state: "interrupted", finishedAt: this.deps.clock.nowIso(), error: { code: "UNKNOWN_OUTCOME", message: "interrupted workflow; inspect revisions and create a fresh approved task, no operation replayed" } });
+        return task;
+      }
+      case "workflow.task.assess": {
+        const task = this.task(pin, WorkflowRuntimeMethods[method].params.parse(raw).taskId); const view = this.plan(pin, task.planRevisionId);
+        await this.checkTask(pin, task, view); this.prune(); if (this.editRequests.size >= 128) throw new DomainError("BUDGET_EXCEEDED", "pending edit approval limit reached");
+        const request: WorkflowEditApprovalRequest = { id: this.deps.ids.uuid(), taskId: task.id, sessionId: pin.id, workspaceId: pin.workspaceId, planRevisionId: task.planRevisionId, planDigest: task.planDigest, editsDigest: task.editsDigest!, mode: pin.mode, policyVersion: pin.policyVersion, modelDigest: task.modelDigest, baseManifestHash: view.revision.baseManifestHash, expiresAt: Date.now() + 120000 };
+        const requestDigest = hash(request); this.editRequests.set(request.id, { request, digest: requestDigest }); return { request, requestDigest, task };
+      }
+      case "workflow.task.decide": {
+        const input = WorkflowRuntimeMethods[method].params.parse(raw); const pending = this.editRequests.get(input.request.id);
+        if (!pending || pending.digest !== input.shownDigest || hash(input.request) !== pending.digest) throw new DomainError("APPROVAL_REQUIRED", "review exact proposed scratch edits before deciding");
+        this.checkRequest(pin, pending.request); const task = this.task(pin, pending.request.taskId); const view = this.plan(pin, task.planRevisionId); await this.checkTask(pin, task, view);
+        if (pending.request.editsDigest !== task.editsDigest) throw new DomainError("STALE_BASE", "scratch proposal changed");
+        this.editRequests.delete(input.request.id);
+        const event: EventPayload = { kind: "workflow.decision", planRevisionId: task.planRevisionId, taskId: task.id, phase: "edits", requestDigest: pending.digest, editsDigest: task.editsDigest, decision: input.decision, policyVersion: pin.policyVersion };
+        if (input.decision === "deny") return { accepted: false, task: this.saveTask({ ...task, state: "cancelled", finishedAt: this.deps.clock.nowIso(), error: { code: "CANCELLED", message: "scratch edit batch denied" } }, event) };
+        if (this.active.size) throw new DomainError("CONFLICT", "another workflow operation is running");
+        const running = this.saveTask({ ...task, state: "running" }, event); this.launch(running, pin, job => this.applyBatch(running, view, job)); return { accepted: true, task: running };
+      }
+    }
+  }
+  private checkRequest(pin: Session, request: WorkflowApprovalRequest): void {
+    if (request.sessionId !== pin.id || request.workspaceId !== pin.workspaceId || request.mode !== pin.mode || request.policyVersion !== pin.policyVersion || request.expiresAt <= Date.now()) throw new DomainError("STALE_BASE", "workflow approval context changed or expired");
+  }
+  private async checkTask(pin: Session, task: WorkflowTask, view: WorkflowPlanView): Promise<void> {
+    if (task.state !== "waiting_approval" || task.mode !== pin.mode || task.policyVersion !== pin.policyVersion || task.editsDigest !== hash(task.proposedEdits) || task.planDigest !== view.planDigest || task.modelDigest !== view.revision.modelDigest) throw new DomainError("STALE_BASE", "workflow task or edit proposal changed");
+    await this.checkPlan(pin, view);
+  }
+  private prune(): void { for (const map of [this.planRequests, this.editRequests]) for (const [id, value] of map) if (value.request.expiresAt <= Date.now()) map.delete(id); }
+  private async createPlan(pin: Session, input: ReturnType<(typeof WorkflowRuntimeMethods)["workflow.plan.create"]["params"]["parse"]>): Promise<WorkflowPlanView> {
+    const model = this.deps.service.workflowModel(pin.id);
+    if (model.modelDigest !== input.expectedModelDigest) throw new DomainError("STALE_BASE", "workflow model changed since context selection; review its egress policy before planning");
+    if (!["PLAN", "CODE", "ORCHESTRATOR"].includes(pin.mode)) throw new DomainError("POLICY_DENIED", "REVIEWER does not create coding plans");
+    if (this.active.size) throw new DomainError("CONFLICT", "wait for the running workflow");
+    const all = this.deps.uow.read(tx => tx.workflow.plans(pin.id)); if (all.length >= 128) throw new DomainError("BUDGET_EXCEEDED", "plan history limit reached");
+    if (new Set(input.scope).size !== input.scope.length) throw new DomainError("INVALID_MESSAGE", "duplicate workflow scope");
+    const parent = input.parentPlanId ? this.plan(pin, input.parentPlanId) : null;
+    if (parent?.state === "superseded") throw new DomainError("STALE_BASE", "revise the latest plan rather than a superseded revision");
+    let patch: PatchView | null = null;
+    if (input.parentRevisionId) { patch = await this.review(pin, "patch.get", { sessionId: pin.id, revisionId: input.parentRevisionId }); if (!["review_pending", "changes_requested"].includes(patch.state) || patch.revision.files.some(f => !input.scope.includes(f.path))) throw new DomainError("STALE_BASE", "correction must retain the current patch's full scope"); }
+    await this.review(pin, "patch.prepare", { sessionId: pin.id }); const prepared = await this.review(pin, "patch.workspace", { sessionId: pin.id });
+    if (!prepared?.strictExecution) throw new DomainError("UNSUPPORTED_ISOLATION", "trusted workflow snapshot unavailable");
+    if (patch && (patch.revision.baseCommit !== prepared.baseCommit || patch.revision.baseManifestHash !== prepared.snapshotDigest)) throw new DomainError("STALE_BASE", "parent patch belongs to a different workspace base; do not restore stale patch bytes");
+    if (parent && (parent.revision.baseManifestHash !== prepared.snapshotDigest || parent.revision.modelDigest !== this.deps.service.workflowModel(pin.id).modelDigest)) throw new DomainError("STALE_BASE", "parent plan model/base changed");
+    const contextFiles = [];
+    for (const path of input.scope) {
+      const f = patch?.revision.files.find(f => f.path === path);
+      const load = async () => { const result = await this.review(pin, "patch.base.content", { sessionId: pin.id, path }); return { path, text: result.text, hash: textHash(result.text) }; };
+      if (f) { const result = await this.review(pin, "patch.content", { sessionId: pin.id, revisionId: patch!.revision.id, path, side: "new" }); contextFiles.push({ path, text: result.text, hash: textHash(result.text) }); }
+      else contextFiles.push(this.deps.reads ? await this.deps.reads.get({ workspaceId: pin.workspaceId, sessionId: pin.id, mode: pin.mode, policy: pin.policy, policyVersion: pin.policyVersion, modelDigest: model.modelDigest, baseCommit: prepared.baseCommit, snapshotDigest: prepared.snapshotDigest, scope: input.scope, path }, load) : await load());
+      this.assertPin(pin, model.modelDigest);
+    }
+    const feedback = await this.feedback(pin, input.parentRevisionId); this.assertPin(pin, model.modelDigest);
+    if (feedback.some(c => !input.scope.includes(c.path))) throw new DomainError("POLICY_DENIED", "include every retained feedback path in the explicit workflow scope before sharing its excerpts");
+    const packet = { instruction: input.instruction, scope: input.scope, acceptance: input.acceptance, files: contextFiles, feedback };
+    if (Buffer.byteLength(JSON.stringify(packet)) > input.budget.maxContextBytes) throw new DomainError("BUDGET_EXCEEDED", "required plan context exceeds budget");
+    const planRevisionId = this.deps.ids.uuid();
+    const controller = new AbortController(); this.planners.add(controller); const timer = setTimeout(() => controller.abort(), input.budget.timeoutMs);
+    let output;
+    try { const result = await this.deps.service.workflowInfer({ sessionId: pin.id, phase: "plan", planRevisionId, taskId: null, modelDigest: model.modelDigest, packet, maxOutputTokens: input.budget.maxOutputTokens, maxContextBytes: input.budget.maxContextBytes }, controller.signal); this.assertPin(pin, model.modelDigest); output = WorkflowPlanOutput.parse(JSON.parse(result.text)); }
+    catch (error) { if (!isDomainError(error)) throw new DomainError("INVALID_MESSAGE", "model plan was not valid bounded JSON"); throw error; } finally { clearTimeout(timer); this.planners.delete(controller); }
+    const parsedRevision = WorkflowPlanRevision.safeParse({ id: planRevisionId, planId: parent?.revision.planId ?? this.deps.ids.uuid(), sessionId: pin.id, workspaceId: pin.workspaceId, revision: parent ? Math.max(...all.filter(p => p.revision.planId === parent.revision.planId).map(p => p.revision.revision)) + 1 : 1, baseCommit: prepared.baseCommit, baseManifestHash: prepared.snapshotDigest, instruction: input.instruction, ...output, scope: input.scope, acceptance: input.acceptance, ...model, budget: input.budget, contextFiles, feedback, parentPlanId: input.parentPlanId, parentRevisionId: input.parentRevisionId, createdAt: this.deps.clock.nowIso() });
+    if (!parsedRevision.success) throw new DomainError("BUDGET_EXCEEDED", "immutable plan exceeds revision or transport bounds");
+    const revision = parsedRevision.data;
+    const view: WorkflowPlanView = { revision, planDigest: hash(revision), state: "proposed" };
+    return this.deps.service.reviewTransaction(pin.id, this.event(revision.id, null, "proposed", view.planDigest), tx => { for (const older of all.filter(v => v.revision.planId === revision.planId)) tx.workflow.savePlan({ ...older, state: "superseded" }); tx.workflow.savePlan(view); return view; });
+  }
+  private async start(pin: Session, input: ReturnType<(typeof WorkflowRuntimeMethods)["workflow.task.start"]["params"]["parse"]>): Promise<WorkflowTask> {
+    if (this.deps.uow.read(tx => tx.workflow.tasks(pin.id)).some(t => t.planRevisionId === input.planRevisionId && t.patchRevisionId !== null)) throw new DomainError("CONFLICT", "this plan already produced a review patch; create a correction plan linked to that patch so its feedback is retained");
+    if (this.active.size || this.deps.uow.read(tx => tx.workflow.tasks(pin.id)).some(t => t.state === "waiting_approval" || t.state === "running")) throw new DomainError("CONFLICT", "finish, cancel or inspect the existing workflow task");
+    const view = this.plan(pin, input.planRevisionId); if (view.planDigest !== input.planDigest) throw new DomainError("STALE_BASE", "plan digest changed"); await this.checkPlan(pin, view);
+    if (this.deps.uow.read(tx => tx.workflow.tasks(pin.id)).length >= 128) throw new DomainError("BUDGET_EXCEEDED", "task history limit reached");
+    const approval = this.deps.uow.read(tx => tx.workflow.approval(view.revision.id));
+    if (!approval || approval.consumedAt !== null || approval.request.planDigest !== view.planDigest || approval.request.modelDigest !== view.revision.modelDigest) throw new DomainError("APPROVAL_REQUIRED", "approve the exact plan before starting");
+    this.checkRequest(pin, approval.request);
+    let patchId = this.deps.ids.uuid(); if (view.revision.parentRevisionId) patchId = (await this.review(pin, "patch.get", { sessionId: pin.id, revisionId: view.revision.parentRevisionId })).revision.patchId;
+    const task = WorkflowTask.parse({ id: this.deps.ids.uuid(), sessionId: pin.id, planRevisionId: view.revision.id, planDigest: view.planDigest, approvalId: approval.request.id, mode: pin.mode, policyVersion: pin.policyVersion, model: view.revision.model, modelDigest: view.revision.modelDigest, patchId, patchRevisionId: null, state: "running", contextDigest: hash({ files: view.revision.contextFiles, feedback: view.revision.feedback }), startedAt: this.deps.clock.nowIso(), finishedAt: null, error: null, usage: null, editCount: 0, proposedEdits: [], editsDigest: null });
+    this.assertPin(pin, view.revision.modelDigest);
+    this.deps.service.reviewTransaction(pin.id, this.event(view.revision.id, task.id, "running", task.planDigest), tx => { tx.workflow.saveApproval({ ...approval, consumedAt: this.deps.clock.nowIso() }); tx.workflow.saveTask(task); });
+    this.launch(task, pin, job => this.generate(task, view, job)); return task;
+  }
+  private launch(task: WorkflowTask, pin: Session, work: (active: Active) => Promise<void>): void {
+    const job: Active = { pin, controller: new AbortController(), done: Promise.resolve(), mutationStarted: false }; this.active.set(task.id, job);
+    job.done = Promise.resolve().then(() => work(job)).catch(error => {
+      const current = this.deps.uow.read(tx => tx.workflow.task(task.id));
+      if (!current || !["running", "waiting_approval"].includes(current.state)) return;
+      const code = job.mutationStarted ? "UNKNOWN_OUTCOME" : isDomainError(error) ? error.code : "INVALID_MESSAGE";
+      this.saveTask({ ...current, state: job.controller.signal.aborted && code !== "UNKNOWN_OUTCOME" ? "cancelled" : "failed", finishedAt: this.deps.clock.nowIso(), error: { code, message: isDomainError(error) ? error.message.slice(0, 1024) : "workflow output/state validation failed" } });
+    }).finally(() => this.active.delete(task.id));
+  }
+  private guard(job: Active, digest: string): void { if (job.controller.signal.aborted) throw new DomainError("CANCELLED", "workflow cancelled"); this.assertPin(job.pin, digest); }
+  private async generate(task: WorkflowTask, view: WorkflowPlanView, job: Active): Promise<void> {
+    const plan = view.revision; let remaining = plan.budget.maxOutputTokens; let usage: Usage | null = null; let calls = 0;
+    const virtual = new Map(plan.contextFiles.map(f => [f.path, { ...f }])); const final = new Map<string, WorkflowEdit>();
+    const timer = setTimeout(() => job.controller.abort(), plan.budget.timeoutMs);
+    try {
+      for (let round = 1; round <= plan.budget.maxRounds; round++) {
+        this.guard(job, plan.modelDigest);
+        const packet = { plan, files: [...virtual.values()], feedback: plan.feedback, round };
+        if (Buffer.byteLength(JSON.stringify(packet)) > plan.budget.maxContextBytes || remaining < 1) throw new DomainError("BUDGET_EXCEEDED", "required workflow context/token budget exhausted");
+        const cap = Math.min(remaining, Math.max(256, Math.floor(plan.budget.maxOutputTokens / plan.budget.maxRounds)));
+        const result = await this.deps.service.workflowInfer({ sessionId: task.sessionId, phase: "code", planRevisionId: plan.id, taskId: task.id, modelDigest: plan.modelDigest, packet, maxOutputTokens: cap, maxContextBytes: plan.budget.maxContextBytes }, job.controller.signal);
+        this.guard(job, plan.modelDigest); const output = WorkflowCodeOutput.parse(JSON.parse(result.text));
+        remaining -= result.usage.outputTokens ?? cap;
+        if (remaining < 0) throw new DomainError("BUDGET_EXCEEDED", "reported model usage exceeds workflow reservation");
+        usage = usage === null ? result.usage : { inputTokens: sum(usage.inputTokens, result.usage.inputTokens), outputTokens: sum(usage.outputTokens, result.usage.outputTokens), costMicroUsd: sum(usage.costMicroUsd, result.usage.costMicroUsd), billing: usage.billing === result.usage.billing ? usage.billing : "unknown" };
+        for (const edit of output.edits) {
+          calls++; const previous = virtual.get(edit.path);
+          if (calls > plan.budget.maxEdits || !previous || previous.hash !== edit.beforeHash) throw new DomainError("POLICY_DENIED", "model edit is outside scope, stale or over budget");
+          const text = edit.text ?? ""; virtual.set(edit.path, { path: edit.path, text, hash: textHash(text) });
+          final.set(edit.path, { ...edit, beforeHash: plan.contextFiles.find(f => f.path === edit.path)!.hash });
+        }
+        if (!output.done) continue;
+        const proposedEdits = [...final.values()].sort((a, b) => a.path.localeCompare(b.path));
+        if (!proposedEdits.length) throw new DomainError("INVALID_MESSAGE", "workflow proposed no edits");
+        if (Buffer.byteLength(JSON.stringify(proposedEdits)) > 24 * 1024) throw new DomainError("BUDGET_EXCEEDED", "proposed edit batch exceeds immutable approval frame budget");
+        this.saveTask(WorkflowTask.parse({ ...task, state: "waiting_approval", usage, editCount: calls, proposedEdits, editsDigest: hash(proposedEdits) })); return;
+      }
+      throw new DomainError("BUDGET_EXCEEDED", "workflow JSON edit round limit reached");
+    } finally { clearTimeout(timer); }
+  }
+  private async applyBatch(task: WorkflowTask, view: WorkflowPlanView, job: Active): Promise<void> {
+    const pin = job.pin; const plan = view.revision; this.guard(job, plan.modelDigest); await this.checkPlan(pin, view);
+    await this.review(pin, "patch.close", { sessionId: pin.id }, plan.modelDigest); await this.review(pin, "patch.prepare", { sessionId: pin.id }, plan.modelDigest);
+    let parent: PatchView | null = null;
+    if (plan.parentRevisionId) {
+      parent = await this.review(pin, "patch.get", { sessionId: pin.id, revisionId: plan.parentRevisionId }, plan.modelDigest);
+      for (const file of parent.revision.files) { this.guard(job, plan.modelDigest); const text = file.afterHash === null ? null : (await this.review(pin, "patch.content", { sessionId: pin.id, revisionId: parent.revision.id, path: file.path, side: "new" }, plan.modelDigest)).text; job.mutationStarted = true; await this.review(pin, "patch.edit", { sessionId: pin.id, path: file.path, text }, plan.modelDigest); }
+    }
+    for (const edit of task.proposedEdits) { this.guard(job, plan.modelDigest); job.mutationStarted = true; await this.review(pin, "patch.edit", { sessionId: pin.id, path: edit.path, text: edit.text }, plan.modelDigest); }
+    this.guard(job, plan.modelDigest);
+    const requiredTests = Array.from({ length: Math.max(1, parent?.revision.requiredTests.length ?? 0) }, () => this.deps.ids.uuid());
+    const patch = await this.review(pin, "patch.capture", { sessionId: pin.id, patchId: task.patchId, scope: plan.scope, requiredTests }, plan.modelDigest);
+    this.guard(job, plan.modelDigest); this.saveTask({ ...task, state: "review_pending", patchRevisionId: patch.revision.id, finishedAt: this.deps.clock.nowIso() });
+  }
+  recover(): number {
+    let count = 0;
+    for (const session of this.deps.uow.read(tx => ["active", "running", "closed"].flatMap(status => tx.sessions.listByStatus(status as Session["status"])))) for (const task of this.deps.uow.read(tx => tx.workflow.tasks(session.id))) if (task.state === "running") { this.saveTask({ ...task, state: "interrupted", finishedAt: this.deps.clock.nowIso(), error: { code: "UNKNOWN_OUTCOME", message: "worker restarted; no model, scratch edit or apply replayed" } }); count++; }
+    return count;
+  }
+  async close(): Promise<void> { this.disposed = true; this.unsubscribe(); for (const controller of this.planners) controller.abort(); for (const job of this.active.values()) job.controller.abort(); await Promise.allSettled([...this.active.values()].map(job => job.done).concat([...this.controls].map(p => p.then(() => {})))); this.planRequests.clear(); this.editRequests.clear(); }
+}

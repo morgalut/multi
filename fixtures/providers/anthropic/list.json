@@ -1,0 +1,40 @@
+{
+  "name": "list",
+  "op": "list",
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "chunks": [
+      "{\"data\":[{\"type\":\"model\",\"id\":\"claude-test-1\",\"display_name\":\"Claude Test 1\",\"created_at\":\"2026-01-01T00:00:00Z\",\"max_input_tokens\":200000,\"max_tokens\":64000,\"capabilities\":{\"structured_outputs\":{\"supported\":true},\"batch\":{\"supported\":true}}},{\"type\":\"model\",\"id\":\"claude-test-2\",\"display_name\":\"Claude Test 2\",\"created_at\":\"2026-01-01T00:00:00Z\",\"max_input_tokens\":null,\"max_tokens\":null,\"capabilities\":{\"structured_outputs\":{\"supported\":false}}},{\"type\":\"model\",\"id\":\"claude-old\",\"display_name\":\"\",\"created_at\":\"2026-01-01T00:00:00Z\",\"capabilities\":null}],\"has_more\":false,\"first_id\":\"claude-test-1\",\"last_id\":\"claude-old\"}"
+    ]
+  },
+  "expectModels": [
+    {
+      "modelId": "claude-test-1",
+      "displayName": "Claude Test 1",
+      "capabilities": {
+        "streaming": "supported",
+        "structuredOutput": "supported",
+        "contextTokens": 200000,
+        "maxOutputTokens": 64000
+      }
+    },
+    {
+      "modelId": "claude-test-2",
+      "displayName": "Claude Test 2",
+      "capabilities": {
+        "streaming": "supported",
+        "structuredOutput": "unsupported"
+      }
+    },
+    {
+      "modelId": "claude-old",
+      "displayName": "claude-old",
+      "capabilities": {
+        "streaming": "supported"
+      }
+    }
+  ]
+}

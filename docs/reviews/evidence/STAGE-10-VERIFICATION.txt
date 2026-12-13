@@ -1,0 +1,62 @@
+unit final command exit0:
+ Test Files  10 passed (10)
+      Tests  233 passed (233)
+   Start at  03:15:33
+   Duration  1.15s (import 69%, tests 19%, transform 8%, worker 3%)
+ Test Files  62 passed | 2 skipped (64)
+      Tests  615 passed | 2 skipped (617)
+   Start at  03:15:35
+   Duration  13.04s (import 64%, tests 33%, transform 2%, worker 1%)
+ Test Files  24 passed (24)
+      Tests  235 passed (235)
+   Start at  03:15:48
+   Duration  4.28s (import 83%, tests 11%, transform 4%, worker 1%)
+
+runtime-integration final command exit0:
+ Test Files  4 passed | 1 skipped (5)
+      Tests  13 passed | 1 skipped (14)
+   Start at  03:17:44
+   Duration  50.46s (tests 97%, import 2%)
+
+extension-integration final command exit0:
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  03:20:21
+   Duration  2.04s (tests 76%, import 16%, transform 7%)
+
+e2e final command exit0:
+[e2e] ---- launch 1 ----
+  9 passing (1s)
+[e2e] ---- launch 2 ----
+  1 passing (365ms)
+[e2e] ---- launch 3 ----
+  7 passing (3s)
+[e2e] ---- launch 4 ----
+  8 passing (886ms)
+[e2e] ---- launch 5 ----
+  5 passing (795ms)
+[e2e] ---- launch 6 ----
+  7 passing (2s)
+[e2e] ---- launch 7 ----
+  6 passing (3s)
+[e2e] ---- launch 8 ----
+  6 passing (3s)
+[e2e] ---- launch 9 ----
+  5 passing (3s)
+[e2e] ---- launch 10 ----
+  4 passing (1s)
+[e2e] ---- launch 11 ----
+  3 passing (606ms)
+[e2e] all launches passed
+
+typecheck/eslint/build/schemas: each exit0; lint no diagnostics
+
+package/install: exit0; disposable profile removed
+
+ZIP comparison/archive verification: exit0 /11 product files, matching430 source members and VSIX; VSCE LICENSE.txt maps to source LICENSE
+
+native:38 unchanged Rust/config files and matching Stage09 core/shim; default/security Rust suites reused from accepted09/08; deliberate OOM test not rerun
+
+source freeze430: no drift; git diff --check exit0
+
+Live account/harness execution: not run; production launch disabled independently of protocol fixtures

@@ -11,7 +11,9 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "error",
       "no-restricted-imports": ["error", { "paths": [
         { "name": "child_process", "message": "Process spawning is restricted; only the worker launcher may spawn (see docs/adr/0003)." },
-        { "name": "node:child_process", "message": "Process spawning is restricted; only the worker launcher may spawn (see docs/adr/0003)." }
+        { "name": "node:child_process", "message": "Process spawning is restricted; only the worker launcher may spawn (see docs/adr/0003)." },
+        { "name": "@modelcontextprotocol/client/stdio", "message": "The SDK stdio transport spawns servers outside the native sandbox. Local MCP servers launch only through the broker (ADR 0013)." },
+        { "name": "cross-spawn", "message": "Process spawning is restricted (ADR 0003/0013)." }
       ] }]
     }
   },
@@ -26,8 +28,9 @@ export default tseslint.config(
     rules: { "no-restricted-imports": "off" }
   },
   {
-    // Packaging invokes fixed Cargo build arguments; this script never runs user or model commands.
-    files: ["apps/vscode-extension/scripts/build.mjs"],
+    // Packaging invokes fixed Cargo build arguments and the install smoke test invokes the VS Code CLI with fixed
+    // arguments in a disposable profile; these scripts never run user or model commands.
+    files: ["apps/vscode-extension/scripts/build.mjs", "apps/vscode-extension/scripts/install-smoke.mjs", "scripts/ci.mjs"],
     rules: { "no-restricted-imports": "off" }
   },
   {

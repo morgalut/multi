@@ -1,0 +1,59 @@
+{
+  "name": "stream-tool",
+  "op": "stream",
+  "response": {
+    "status": 200,
+    "chunks": [
+      "data: {\"id\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"creat",
+      "ed\":1765000000,\"model\":\"test-model\",\"choices\":[{\"index\":0,\"delta",
+      "\":{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"index\":0,\"i",
+      "d\":\"call_A\",\"type\":\"function\",\"function\":{\"name\":\"read_file\",\"ar",
+      "guments\":\"\"}}]},\"finish_reason\":null}],\"usage\":null}\n\ndata: {\"id",
+      "\":\"chatcmpl-1\",\"object\":\"chat.completion.chunk\",\"created\":176500",
+      "0000,\"model\":\"test-model\",\"choices\":[{\"index\":0,\"delta\":{\"tool_c",
+      "alls\":[{\"index\":0,\"function\":{\"arguments\":\"{\\\"pa\"}}]},\"finish_re",
+      "ason\":null}],\"usage\":null}\n\ndata: {\"id\":\"chatcmpl-1\",\"object\":\"c",
+      "hat.completion.chunk\",\"created\":1765000000,\"model\":\"test-model\",",
+      "\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":1,\"id\":\"ca",
+      "ll_B\",\"type\":\"function\",\"function\":{\"name\":\"list_dir\",\"arguments",
+      "\":\"{}\"}}]},\"finish_reason\":null}],\"usage\":null}\n\ndata: {\"id\":\"ch",
+      "atcmpl-1\",\"object\":\"chat.completion.chunk\",\"created\":1765000000,",
+      "\"model\":\"test-model\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\"",
+      ":[{\"index\":0,\"function\":{\"arguments\":\"th\\\":\\\"a.txt\\\"}\"}}]},\"fini",
+      "sh_reason\":null}],\"usage\":null}\n\ndata: {\"id\":\"chatcmpl-1\",\"objec",
+      "t\":\"chat.completion.chunk\",\"created\":1765000000,\"model\":\"test-mo",
+      "del\",\"choices\":[{\"index\":0,\"delta\":{},\"finish_reason\":\"tool_call",
+      "s\"}],\"usage\":null}\n\ndata: {\"id\":\"chatcmpl-1\",\"object\":\"chat.comp",
+      "letion.chunk\",\"created\":1765000000,\"model\":\"test-model\",\"choices",
+      "\":[],\"usage\":{\"prompt_tokens\":40,\"completion_tokens\":22,\"total_t",
+      "okens\":62}}\n\ndata: [DONE]\n\n"
+    ]
+  },
+  "expect": [
+    {
+      "type": "tool_request",
+      "id": "call_A",
+      "name": "read_file",
+      "argumentsJson": "{\"path\":\"a.txt\"}",
+      "valid": true,
+      "error": null
+    },
+    {
+      "type": "tool_request",
+      "id": "call_B",
+      "name": "list_dir",
+      "argumentsJson": "{}",
+      "valid": true,
+      "error": null
+    },
+    {
+      "type": "usage",
+      "inputTokens": 40,
+      "outputTokens": 22
+    },
+    {
+      "type": "finish",
+      "reason": "tool_calls"
+    }
+  ]
+}

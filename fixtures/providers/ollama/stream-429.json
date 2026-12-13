@@ -1,0 +1,23 @@
+{
+  "name": "stream-429",
+  "op": "stream",
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "1"
+    },
+    "chunks": [
+      "{\"error\":\"too many requests\"}"
+    ]
+  },
+  "expect": [
+    {
+      "type": "error",
+      "code": "RATE_LIMITED",
+      "message": "HTTP 429: too many requests",
+      "retryable": true,
+      "retryAfterMs": 1000
+    }
+  ]
+}

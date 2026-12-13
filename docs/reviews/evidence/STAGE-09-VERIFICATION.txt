@@ -1,0 +1,73 @@
+unit-host (final command exit0):
+ Test Files  10 passed (10)
+      Tests  231 passed (231)
+   Start at  02:39:32
+   Duration  1.10s (import 72%, tests 20%, transform 5%, worker 4%)
+ Test Files  56 passed | 2 skipped (58)
+      Tests  589 passed | 2 skipped (591)
+   Start at  02:39:34
+   Duration  12.37s (import 63%, tests 34%, transform 2%, worker 1%)
+ Test Files  23 passed (23)
+      Tests  233 passed (233)
+   Start at  02:39:46
+   Duration  4.08s (import 83%, tests 11%, transform 4%, worker 1%)
+
+runtime-integration (final command exit0):
+ Test Files  4 passed | 1 skipped (5)
+      Tests  12 passed | 1 skipped (13)
+   Start at  02:40:14
+   Duration  50.08s (tests 97%, import 2%)
+
+extension-integration (final command exit0):
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  02:42:37
+   Duration  1.95s (tests 77%, import 17%, transform 6%)
+
+e2e (final command exit0):
+[e2e] ---- launch 1 ----
+  9 passing (1s)
+[e2e] ---- launch 2 ----
+  1 passing (365ms)
+[e2e] ---- launch 3 ----
+  7 passing (3s)
+[e2e] ---- launch 4 ----
+  8 passing (881ms)
+[e2e] ---- launch 5 ----
+  5 passing (819ms)
+[e2e] ---- launch 6 ----
+  7 passing (2s)
+[e2e] ---- launch 7 ----
+  6 passing (3s)
+[e2e] ---- launch 8 ----
+  6 passing (3s)
+[e2e] ---- launch 9 ----
+  5 passing (2s)
+[e2e] ---- launch 10 ----
+  4 passing (1s)
+[e2e] all launches passed
+
+context-e2e (final command exit0):
+[e2e] ---- launch 10 ----
+  4 passing (1s)
+[e2e] all launches passed
+
+typecheck: exit0
+
+eslint: exit0, no diagnostics
+
+build: exit0
+
+schemas: exit0; drift assertions pass
+
+package: exit0,13 VSIX entries (11 product files)
+
+install smoke: exit0; disposable profile removed
+
+ZIP comparison: exit0 /11 product files; VSCE LICENSE.txt maps to source LICENSE
+
+frozen source:410 hashes, no drift; archive source/package hashes verified
+
+Rust:38 unchanged source/config paths + identical core/shim hashes against accepted Stage08; default/security Rust suites reused from accepted08, not rerun; intentional OOM test not rerun
+
+git diff --check: exit0

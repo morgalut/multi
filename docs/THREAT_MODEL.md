@@ -47,6 +47,7 @@ Rules: data crossing into the trusted side is validated against frozen schemas w
 | T14 | IPC tampering / version skew | Malformed or oversized message; old native binary | Version negotiation, reject mismatch, size caps, schema validation, private transport separate from tool stdout | 01 | see feasibility/vscode.md |
 | T15 | Comment / finding loss | Model claims comment resolved; ambiguous remap | Models cannot resolve human comments; ambiguous anchors → `outdated` (blocking) | 05, 07 | design only |
 | T16 | Log/evidence secret persistence | Tool output with tokens stored in SQLite/blobs | Redact before persistence; payload retention opt-in; export redacted only | 01, 11 | design only |
+| T17 | Evidence journal rollback | Another process running as the same OS account deletes or restores an older journal + head-checkpoint pair | Out of scope per §4 (ADR 0011, proposed). Sandboxed commands, agents and accidental loss are detected by the head checkpoint and fail closed | 02 | implemented (scoped) |
 
 ## 4. Explicit non-guarantees
 

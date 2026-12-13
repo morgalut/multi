@@ -1,0 +1,40 @@
+{
+  "name": "list-paginated",
+  "op": "list",
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "chunks": [
+        "{\"models\":[{\"name\":\"models/gemini-a\",\"displayName\":\"A\",\"supportedGenerationMethods\":[\"streamGenerateContent\"]}],\"nextPageToken\":\"tok+1\"}"
+      ]
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "chunks": [
+        "{\"models\":[{\"name\":\"models/gemini-b\",\"displayName\":\"B\",\"supportedGenerationMethods\":[\"streamGenerateContent\"]}]}"
+      ]
+    }
+  ],
+  "expectModels": [
+    {
+      "modelId": "gemini-a",
+      "displayName": "A",
+      "capabilities": {
+        "streaming": "supported"
+      }
+    },
+    {
+      "modelId": "gemini-b",
+      "displayName": "B",
+      "capabilities": {
+        "streaming": "supported"
+      }
+    }
+  ]
+}

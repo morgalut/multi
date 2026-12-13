@@ -1,0 +1,8 @@
+{
+  "description": "A transient-looking failure AFTER partial output: must not be retried (the partial answer is kept and the run fails).",
+  "modelId": "fake-script-error-after-output",
+  "steps": [
+    { "type": "text_delta", "text": "Partial ans" },
+    { "type": "error", "code": "PROVIDER_UNAVAILABLE", "message": "upstream connection reset (HTTP 502)", "retryable": true, "retryAfterMs": null }
+  ]
+}

@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+ ❯ test/models-service.test.ts (20 tests | 1 failed | 19 skipped) 433ms
+   × records unresponsive cancellation as one unknown outcome and discards all late state and usage 432ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/models-service.test.ts > records unresponsive cancellation as one unknown outcome and discards all late state and usage
+AssertionError: unresponsive provider must not retain a running session indefinitely: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/models-service.test.ts:491:93
+    489|     let settled = false;
+    490|     await Promise.race([service.settled(runId).then(() => { settled = …
+    491|     expect(settled, "unresponsive provider must not retain a running s…
+       |                                                                                             ^
+    492|     const before = await events(service, s.id);
+    493|     expect(before.filter(event => event.payload.kind === "model.stream…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 skipped (20)
+   Start at  11:45:48
+   Duration  1.01s (tests 49%, import 37%, transform 13%)
+

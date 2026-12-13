@@ -17,6 +17,7 @@ function verifyBinary(path: string, expected: string): void {
 }
 
 export class NativeSafetyConnection {
+  get isClosed(): boolean { return this.closed; }
   private id = 1;
   private readonly pending = new Map<number, { method: string; resolve: (v: unknown) => void; reject: (e: Error) => void; timer: ReturnType<typeof setTimeout> }>();
   private closed = false;
@@ -92,7 +93,10 @@ export class NativeSafetyConnection {
     this.ackReject?.(error);
     for (const p of this.pending.values()) {
       clearTimeout(p.timer);
-      const uncertain = p.method === "broker.decide" || p.method === "process.start";
+      const uncertain = p.method === "broker.decide" || p.method === "process.start"
+        || p.method.startsWith("patch.")
+        || p.method.startsWith("harness.")
+        || (p.method.startsWith("mcp.") && p.method !== "mcp.assess");
       p.reject(uncertain && error instanceof DomainError && error.code !== "UNKNOWN_OUTCOME"
         ? new DomainError("UNKNOWN_OUTCOME", "native response was lost or invalid; reconcile broker state before retrying")
         : error);
