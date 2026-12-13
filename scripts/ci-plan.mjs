@@ -47,6 +47,7 @@ export function buildCiPlan(phase, root, nodePath) {
       step("runtime-unit","pnpm",["--filter","@agent-studio/runtime","run","test"]),
       step("extension-unit","pnpm",["--filter","agent-studio-vscode","run","test"]),
       node("release-regressions","apps/vscode-extension/scripts/release-artifacts.test.mjs"),
+      node("install-regressions","apps/vscode-extension/scripts/install.test.mjs"),
       node("ci-regressions","scripts/ci.test.mjs"),
       node("report-regressions","scripts/ci-report.test.mjs"),
       node("budget-regressions","packages/runtime/test/live/api-test-budget.test.mjs"),

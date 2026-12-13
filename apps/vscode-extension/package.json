@@ -1,8 +1,8 @@
 {
   "name": "agent-studio-vscode",
   "displayName": "Agent Studio",
-  "description": "Review-first multi-agent coding studio with an offline fake model and optional isolated commands.",
-  "version": "0.1.0",
+  "description": "Review-first coding studio with real local/API models, readable activity and approved isolated commands.",
+  "version": "0.1.1",
   "private": true,
   "publisher": "agent-studio-dev",
   "license": "Apache-2.0",

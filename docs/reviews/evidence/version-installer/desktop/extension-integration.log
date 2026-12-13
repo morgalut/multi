@@ -1,0 +1,15 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension[39m
+
+(node:1140989) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/integration/worker-bundle.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 1631[2mms[22m[39m
+   [32m✓[39m bundled worker under VS Code's Electron (ELECTRON_RUN_AS_NODE=1) [2m(5)[22m
+     [33m[2m✓[22m[39m handshakes (v3 with the Stage 03 runtime), creates a session, streams the fake model to finished and restores after restart[33m 539[2mms[22m[39m
+     [33m[2m✓[22m[39m R-01: a second worker for the same workspace DB is refused (exit 75) while the first lives; a restart after the first stops succeeds[33m 640[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 23:51:04
+[2m   Duration [22m 2.17s[2m (tests 80%, import 16%, transform 4%)[22m
+

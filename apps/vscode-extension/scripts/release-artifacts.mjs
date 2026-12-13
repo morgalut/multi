@@ -71,6 +71,26 @@ export function normalizeZip(bytes, epoch = 315532800) {
   return Buffer.concat([...chunks,index,end]);
 }
 function parseJson(entry) { try { return JSON.parse(entry.bytes.toString("utf8")); } catch { return bad("invalid packaged JSON"); } }
+export function verifyInstalledProduct(entries,installed) {
+  const root=lstatSync(installed);
+  if(!root.isDirectory()||root.isSymbolicLink())bad("installed extension root must be a regular directory");
+  let files=0;const seen=new Set();
+  for(const entry of entries){
+    if(!entry.name.startsWith("extension/"))continue;
+    if(!RELEASE_FILES.includes(entry.name))bad("unexpected installed product path");
+    if(seen.has(entry.name))bad("duplicate installed product entry");seen.add(entry.name);
+    const relative=entry.name.slice(10),path=join(installed,relative),stat=lstatSync(path);
+    if(!stat.isFile()||stat.isSymbolicLink())bad("installed product must be a regular file");
+    if(relative==="package.json"?stat.size>Math.min(MAX_ENTRY,entry.bytes.length*2+65536):stat.size!==entry.bytes.length)bad(`installed bytes differ: ${relative}`);
+    const bytes=readFileSync(path);
+    if(relative==="package.json")verifyInstalledPackage(entry.bytes,bytes);
+    else if(!bytes.equals(entry.bytes))bad(`installed bytes differ: ${relative}`);
+    if(/^native\/agentstudio-(?:core|exec-shim)$/.test(relative)&&((stat.mode&0o022)!==0||(stat.mode&0o100)===0))bad("installed native binary permissions");
+    files++;
+  }
+  if(files!==product.length)bad("incomplete installed product");
+  return {files};
+}
 export function verifyInstalledPackage(packagedBytes, installedBytes) {
   const original = parseJson({ bytes: packagedBytes }), installed = parseJson({ bytes: installedBytes });
   if (!original || !installed || Array.isArray(original) || Array.isArray(installed) || typeof original !== "object" || typeof installed !== "object" || Object.hasOwn(original,"__metadata")) bad("unexpected package manifest shape/embedded installer metadata");

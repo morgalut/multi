@@ -30,16 +30,17 @@ The package is **not a universal installer**. Use a verified local Linux x64 mac
    node apps/vscode-extension/scripts/release-artifacts.mjs
    ```
    Initial dependency installation needs network access; release Cargo builds use the fetched cache offline. Keep both lockfiles unchanged.
-4. Verify the checksum and install:
+4. Verify the checksum and install only if the candidate is newer:
    ```sh
-   cd apps/vscode-extension
-   sha256sum --check agent-studio-vscode-linux-x64.vsix.sha256
-   code --install-extension agent-studio-vscode-linux-x64.vsix
-   cd ../..
+   (cd apps/vscode-extension && sha256sum --check agent-studio-vscode-linux-x64.vsix.sha256)
+   node apps/vscode-extension/scripts/install.mjs
    ```
-   With an existing reviewed VSIX, use **Extensions: Install from VSIX...** instead; building is optional. The installed extension uses VS Code's Node runtime, so Node/Rust are build tools, not separate installed-app services.
+   The installer checks the installed version first. It installs when Agent Studio is absent or the candidate version is higher; an equal or newer installed version is skipped. It verifies the package before installing and checks installed files afterward. Reload the VS Code window once after an actual update. The activity-bar icon is unchanged across these builds; check the extension version, not its icon. Current candidate: **0.1.1**.
+   With a matching reviewed VSIX already built, skip step3 and run step4. Node is needed for this updater; the installed extension uses VS Code's bundled runtime. Rust is needed only to build the native package.
 5. Open a disposable, trusted, single-folder Git project, then **Agent Studio** in the activity bar. Click **⚙ Model settings**, add an API connection or local model server, and select a real model. Chat remains disabled until configured; production never replies through Fake. API keys are optional for a local server that does not require authentication.
 6. Use CODE/ORCHESTRATOR to propose scratch edits. Review the diff and approve the exact revision before applying it to original files. REVIEWER stays read-only.
+
+For later updates, pull the reviewed branch with `git pull --ff-only`, rebuild using step3, then rerun step4. Every distinct release must have a new version number. Running the installer again with version0.1.1 already installed skips reinstallation and does not restart VS Code. Existing sessions and keys are retained. Set `VSCODE_CLI` to your installed VS Code CLI path if `code` is not on PATH.
 
 ### Model settings (gear)
 
@@ -79,4 +80,4 @@ If startup fails, inspect **Output → Agent Studio**. `EPERM`/unsupported proto
 
 Uninstall: `code --uninstall-extension agent-studio-dev.agent-studio-vscode`. Local session data is retained separately; follow [Recovery](docs/RECOVERY.md) for deliberate backup/removal.
 
-See [installation](docs/INSTALL.md), [current status](docs/STATUS.md) and [activity/provider/release verification](docs/reviews/ACTIVITY-PROVIDERS-COMPLETION.md). External account harnesses remain disabled; the independent local-model quality failure is documented and is not a validated default.
+See [installation](docs/INSTALL.md), [current status](docs/STATUS.md) and [latest installation/release verification](docs/reviews/VERSION-INSTALLER-COMPLETION.md). External account harnesses remain disabled; the independent local-model quality failure is documented and is not a validated default.
