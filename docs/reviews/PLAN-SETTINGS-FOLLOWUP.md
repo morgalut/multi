@@ -1,5 +1,7 @@
 # PLAN/model settings follow-up
 
+**Superseded verification status, 2026-12-13:** approved host release/integration/desktop/install reruns now pass. Earlier failures below are historical evidence. See [verification recovery and current remaining warning](VERIFICATION-UNBLOCK-2026-12-13.md). GitHub upload remains pending the owner's requested warning-handling preference.
+
 Stage / task ID: remaining configuration race, startup README and GitHub publication.
 
 Status: **proposed; fresh integration/release/desktop gates blocked**. The exact outside-app performance setting remains unidentified. This report fixes a reproduced model-binding defect, without claiming an unspecified control is repaired.

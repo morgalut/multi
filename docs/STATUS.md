@@ -1,5 +1,9 @@
 # Implementation ledger
 
+## Verification recovery — 2026-12-13
+
+Status: **proposed**. The fresh integration/release blockers below are now resolved through approved host execution with pinned pnpm on PATH; no product policy/source weakening. Two reproducible release builds/package checks passed. Runtime/native integration13 passed/3 opt-in skipped; Electron integration4 passed; E2E61 passed over11 launches; install/uninstall passed. Durable [recovery report/results](reviews/VERIFICATION-UNBLOCK-2026-12-13.md) supersede earlier blocked verification notes. The installed VS Code SDK-receipt warning is external and did not fail tests; owner was asked whether to record it and finish GitHub upload or investigate it first. Upload remains pending that preference; no remote change claimed.
+
 ## Latest follow-up: PLAN/model settings and publication — 2026-12-12
 
 Publication update 2026-12-13: connected GitHub tree upload was interrupted by another daemon restart without a returned result; no commit/ref mutation requested. Code, README and exact passing/failing evidence are prepared in the separate local `agent-studio-completion` branch. **Push remains blocked/unconfirmed**, not complete.

@@ -1,0 +1,23 @@
+{
+  "status": "proposed",
+  "codeChangedDuringUnblock": false,
+  "releaseEvidence": "release/evidence.json",
+  "desktopEvidence": "desktop/evidence.json",
+  "publicInputSha256": "cc54a213b27caba70398eee3d4b5769ca2b6382003a5892a97ae9409ae736afe",
+  "vsixSha256": "f253f6476da53c7c2e5046b771b6602d3d5d9ab901a919de026380deef330bfc",
+  "runtimeIntegration": {
+    "passed": 13,
+    "skipped": 3
+  },
+  "electronIntegration": {
+    "passed": 4
+  },
+  "desktopE2E": {
+    "passed": 61,
+    "launches": 11
+  },
+  "releaseReproducible": true,
+  "installUninstallPassed": true,
+  "githubUpload": "pending user preference on external editor warning",
+  "warningOwner": "installed VS Code AgentHostCustomizationMarketplace; session-bound SDK list call caught with cached/plugin-installation fallback"
+}
