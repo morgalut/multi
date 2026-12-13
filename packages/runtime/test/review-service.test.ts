@@ -18,7 +18,7 @@ let native: { request: ReturnType<typeof vi.fn<NativeRequest>>; close: ReturnTyp
 beforeEach(async () => {
   tmp = tempDir();
   uow = SqliteUnitOfWork.open(tmp.db, { ids, clock: fixedClock() });
-  service = new RuntimeService({ uow, ids, clock: fixedClock(), model: new FakeModel() });
+  service = new RuntimeService({allowTestModels:true, uow, ids, clock: fixedClock(), model: new FakeModel() });
   session = await service.handle("session.create", { workspaceId: "fixture", mode: "CODE", policy: "MANUAL" }) as Session;
   const revision = { id: ids.uuid(), patchId: ids.uuid(), sessionId: session.id, revision: 1, workspaceId: session.workspaceId,
     baseCommit: "a".repeat(40), baseManifestHash: "b".repeat(64), scope: ["a.ts"], requiredTests: [],

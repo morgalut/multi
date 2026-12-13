@@ -10,6 +10,8 @@ import {
   ORCHESTRATOR_PROTOCOL_VERSION,
   CONTEXT_PROTOCOL_VERSION,
   HARNESS_PROTOCOL_VERSION,
+  MODEL_ASSET_PROTOCOL_VERSION,
+  ModelAssetRuntimeMethods,
   HarnessRuntimeMethods,
   ContextRuntimeMethods,
   OrchestratorRuntimeMethods,
@@ -46,7 +48,7 @@ export type RpcFailureKind = "remote" | "timeout" | "closed" | "invalid_params" 
  * reconcile by reading state (session.list / events.replay). v1 has no cross-connection idempotency keys
  * (review R-03; protocols/README.md).
  */
-const methods = { ...RuntimeMethods, ...SafetyRuntimeMethods, ...ModelRuntimeMethods, ...McpRuntimeMethods, ...PatchRuntimeMethods, ...WorkflowRuntimeMethods, ...ReviewerRuntimeMethods, ...OrchestratorRuntimeMethods, ...ContextRuntimeMethods, ...HarnessRuntimeMethods };
+const methods = { ...ModelAssetRuntimeMethods, ...RuntimeMethods, ...SafetyRuntimeMethods, ...ModelRuntimeMethods, ...McpRuntimeMethods, ...PatchRuntimeMethods, ...WorkflowRuntimeMethods, ...ReviewerRuntimeMethods, ...OrchestratorRuntimeMethods, ...ContextRuntimeMethods, ...HarnessRuntimeMethods };
 export type ClientMethod = keyof typeof methods;
 export type ClientParams<M extends ClientMethod> = z.infer<(typeof methods)[M]["params"]>;
 export type ClientResult<M extends ClientMethod> = z.infer<(typeof methods)[M]["result"]>;
@@ -57,6 +59,7 @@ export interface RuntimeRequester {
 }
 
 export const MUTATING_METHODS: ReadonlySet<ClientMethod> = new Set<ClientMethod>([
+  "modelAssets.prepare", "modelAssets.start", "modelAssets.cancel",
   "context.prepare", "context.clearCache",
   ...(Object.keys(OrchestratorRuntimeMethods).filter(m => !["orchestrator.models", "orchestrator.get", "orchestrator.list"].includes(m)) as (keyof typeof OrchestratorRuntimeMethods)[]),
   "session.create", "session.setMode", "session.setPolicy", "chat.send", "chat.cancel",
@@ -158,6 +161,7 @@ export class RpcClient {
     if (Object.hasOwn(PatchRuntimeMethods, method) && this.protocolVersion < PATCH_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Patch review requires runtime protocol v5.", method));
     if (Object.hasOwn(WorkflowRuntimeMethods, method) && this.protocolVersion < WORKFLOW_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Plan and code workflows require runtime protocol v6.", method));
     if (Object.hasOwn(ReviewerRuntimeMethods, method) && this.protocolVersion < REVIEWER_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Standalone review requires runtime protocol v7.", method));
+    if (Object.hasOwn(ModelAssetRuntimeMethods,method) && this.protocolVersion < MODEL_ASSET_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote","VERSION_MISMATCH","Model downloads/imports require runtime protocol v11.",method));
     if (Object.hasOwn(HarnessRuntimeMethods, method) && this.protocolVersion < HARNESS_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Harness compatibility requires runtime protocol v10.", method));
     if (Object.hasOwn(ContextRuntimeMethods, method) && this.protocolVersion < CONTEXT_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Scoped context requires runtime protocol v9.", method));
     if (Object.hasOwn(OrchestratorRuntimeMethods, method) && this.protocolVersion < ORCHESTRATOR_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Multi-model orchestration requires runtime protocol v8.", method));

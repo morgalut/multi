@@ -6,7 +6,7 @@ import { SqliteUnitOfWork } from "../src/persistence/sqlite.js";
 import { contextHash, createEvidence, snapshotIdentity } from "../src/context/engine.js";
 import { fixedClock, seqIds, tempDir } from "./helpers.js";
 const tmp = tempDir(), ids = seqIds(110), clock = fixedClock();
-const uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }), service = new RuntimeService({ uow, ids, clock });
+const uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }), service = new RuntimeService({allowTestModels:true, uow, ids, clock });
 afterEach(async () => { await service.dispose(); uow.close(); tmp.cleanup(); });
 it("atomically indexes scoped immutable evidence with actual FTS5 and exact symbols", async () => {
   const session = await service.handle("session.create", { workspaceId: "index-fixture", mode: "PLAN", policy: "MANUAL" }) as Session;

@@ -11,11 +11,13 @@ describe("webview -> extension messages", () => {
     [{ type: "restartRuntime" }],
     [{ type: "resumeHistory" }],
     [{ type: "showLogs" }],
+    [{ type: "openModelSettings" }],
   ])("accepts %j", (msg) => {
     expect(WebviewToExtension.safeParse(msg).success).toBe(true);
   });
 
   it.each([
+    ["settings cannot supply keys or paths",{type:"openModelSettings",secret:"not-a-key",path:"/tmp/anything"}],
     ["unknown type", { type: "runShell", argv: ["rm", "-rf", "/"] }],
     ["extra field", { type: "send", text: "x", cwd: "/" }],
     ["history resume cannot carry action authority", { type: "resumeHistory", approve: true }],

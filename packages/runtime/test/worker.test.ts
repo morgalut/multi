@@ -12,11 +12,19 @@ let tmp: TempDir;
 let uow: SqliteUnitOfWork;
 let service: RuntimeService;
 
+it('gates human model-asset operations behind v11 before parameter validation',async()=>{
+ for(const version of [10,11]){
+  const input=new PassThrough(),output=new PassThrough(),worker=createWorker({input,output,service}),client=new FrameClient(input,output);
+  client.hello([version]);await client.wait(m=>m['type']==='hello_ack');client.send({type:'request',id:1,method:'modelAssets.prepare',params:{}});
+  expect(await client.response(1)).toMatchObject({error:{code:version===10?'VERSION_MISMATCH':'INVALID_MESSAGE'}});worker.close(0);await worker.exited;
+ }
+});
+
 beforeEach(() => {
   tmp = tempDir();
   const ids = seqIds(7);
   uow = SqliteUnitOfWork.open(tmp.db, { clock: fixedClock(), ids });
-  service = new RuntimeService({ uow, clock: fixedClock(), ids, model: new FakeModel({ chunkSize: 5 }) });
+  service = new RuntimeService({allowTestModels:true, uow, clock: fixedClock(), ids, model: new FakeModel({ chunkSize: 5 }) });
 });
 afterEach(async () => {
   await service.dispose();
@@ -312,7 +320,7 @@ describe("session over the protocol", () => {
 
     const ids = seqIds(7);
     uow = SqliteUnitOfWork.open(tmp.db, { clock: fixedClock(), ids });
-    service = new RuntimeService({ uow, clock: fixedClock(), ids, model: new FakeModel({ chunkSize: 5 }) });
+    service = new RuntimeService({allowTestModels:true, uow, clock: fixedClock(), ids, model: new FakeModel({ chunkSize: 5 }) });
     const second = await ready();
     second.client.send({ type: "request", id: 1, method: "session.list", params: { workspaceId: "w" } });
     const response = Response.parse(await second.client.response(1));

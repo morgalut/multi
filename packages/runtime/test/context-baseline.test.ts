@@ -11,7 +11,7 @@ import { fixedClock, seqIds, tempDir } from "./helpers.js";
 it.each([false, true])("measures scoped orchestration reads with cache=%s", async cached => {
   const corpus = JSON.parse(readFileSync(new URL("../../../fixtures/context/corpus.json", import.meta.url), "utf8")) as { files: { path: string; text: string }[] };
   const tmp = tempDir(), ids = seqIds(109), clock = fixedClock(), uow = SqliteUnitOfWork.open(tmp.db, { ids, clock });
-  const runtime = new RuntimeService({ uow, ids, clock }); let reads = 0, workspaceChecks = 0;
+  const runtime = new RuntimeService({allowTestModels:true, uow, ids, clock }); let reads = 0, workspaceChecks = 0;
   const session = await runtime.handle("session.create", { workspaceId: "context-baseline", mode: "ORCHESTRATOR", policy: "AUTO" }) as Session;
   const handle = async (method: string, raw: unknown) => {
     if (method === "patch.prepare" || method === "patch.close") return {};

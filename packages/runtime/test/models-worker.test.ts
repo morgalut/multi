@@ -19,7 +19,7 @@ beforeEach(() => {
   logs = [];
   const ids = seqIds(42);
   uow = SqliteUnitOfWork.open(tmp.db, { clock: fixedClock(), ids });
-  service = new RuntimeService({ uow, clock: fixedClock(), ids, log: (l, m) => logs.push(`${l} ${m}`) });
+  service = new RuntimeService({allowTestModels:true, uow, clock: fixedClock(), ids, log: (l, m) => logs.push(`${l} ${m}`) });
 });
 afterEach(async () => {
   for (const h of handles.splice(0)) h.close(0);

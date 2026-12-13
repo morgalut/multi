@@ -37,6 +37,7 @@ function methodMap(methods) {
 export function buildSchemas(contracts) {
   const gen = (schema) => sortKeys(z.toJSONSchema(schema));
   return {
+    "model-assets-v11-methods.schema.json": gen(z.strictObject({methods: methodMap(contracts.ModelAssetRuntimeMethods)})),
     "message.schema.json": gen(contracts.Message),
     "event.schema.json": gen(contracts.Event),
     "session.schema.json": gen(contracts.Session),

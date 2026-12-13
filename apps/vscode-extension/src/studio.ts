@@ -42,7 +42,7 @@ import { ensureSessionDir, sessionDbPath, workspaceKey } from "./storage.js";
 import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worker-launcher.js";
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 
-export const MODEL_LABEL = "Fake model (offline)";
+export const MODEL_LABEL = "Configure a real API or local model using ⚙";
 export const EXTENSION_BUILD = "0.1.0";
 
 export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
@@ -474,6 +474,7 @@ export class AgentStudio implements vscode.Disposable {
       // Single writer per workspace DB is enforced by the runtime itself (SQLite exclusive lock held for the
       // worker's lifetime; a second worker exits 75). No extension-side lock file (review R-01).
       const conn = await launchWorker({
+        allowTestModels: this.context.extensionMode === vscode.ExtensionMode.Test,
         execPath: process.execPath,
         workerPath: vscode.Uri.joinPath(this.context.extensionUri, "dist", "worker.js").fsPath,
         dbPath,

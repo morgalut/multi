@@ -18,7 +18,7 @@ let tmp: TempDir, uow: SqliteUnitOfWork, service: RuntimeService, workflow: Code
 let review: { handle: ReturnType<typeof vi.fn<(method: string, input: unknown) => Promise<unknown>>> };
 const ids = seqIds(85), clock = fixedClock();
 beforeEach(async () => {
-  tmp = tempDir(); uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }); service = new RuntimeService({ uow, ids, clock });
+  tmp = tempDir(); uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }); service = new RuntimeService({allowTestModels:true, uow, ids, clock });
   session = await service.handle("session.create", { workspaceId: "reviewer-fixture", mode: "REVIEWER", policy: "AUTO" }) as Session;
   source = vulnerable;
   review = { handle: vi.fn(async method => {

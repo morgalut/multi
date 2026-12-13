@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+ ❯ test/model-assets.test.ts (8 tests | 1 failed | 7 skipped) 18ms
+   ❯ explicit model asset approval (8)
+     × keeps failed terminal evidence unknown without an unhandled background rejection 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/model-assets.test.ts > explicit model asset approval > keeps failed terminal evidence unknown without an unhandled background rejection
+Error: journal unavailable
+ ❯ ports.audit test/model-assets.test.ts:34:106
+     32|         const f=fixture();
+     33|         const ports=(f.m as unknown as {ports:{audit:(session:string,m…
+     34|         ports.audit=(_s,message)=>{if(message.includes('succeeded')||m…
+       |                                                                                                          ^
+     35|         const p=f.m.prepare({sessionId:sid,connectionId:cid,operation:…
+     36|         await new Promise(r=>setTimeout(r,10));await f.m.close();expec…
+ ❯ ModelAssetManager.audit src/models/assets.ts:139:76
+ ❯ ModelAssetManager.drive src/models/assets.ts:224:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯ Unhandled Rejection ⎯⎯⎯⎯⎯
+Error: journal unavailable
+ ❯ ports.audit test/model-assets.test.ts:34:106
+     32|         const f=fixture();
+     33|         const ports=(f.m as unknown as {ports:{audit:(session:string,m…
+     34|         ports.audit=(_s,message)=>{if(message.includes('succeeded')||m…
+       |                                                                                                          ^
+     35|         const p=f.m.prepare({sessionId:sid,connectionId:cid,operation:…
+     36|         await new Promise(r=>setTimeout(r,10));await f.m.close();expec…
+ ❯ ModelAssetManager.audit src/models/assets.ts:139:76
+ ❯ ModelAssetManager.drive src/models/assets.ts:224:18
+ ❯ process.processTicksAndRejections node:internal/process/task_queues:103:5
+
+This error originated in "test/model-assets.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The last test to run before this error was "keeps failed terminal evidence unknown without an unhandled background rejection". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 skipped (8)
+     Errors  1 error
+   Start at  22:16:25
+   Duration  285ms (import 56%, transform 30%, tests 12%, worker 2%)
+

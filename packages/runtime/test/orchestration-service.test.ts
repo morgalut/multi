@@ -20,7 +20,7 @@ const policy = { maxConcurrency: 2, maxPerProvider: 2, maxPerResource: 2, maxCal
 let tmp: TempDir, uow: SqliteUnitOfWork, runtime: RuntimeService, service: OrchestratorService, session: Session;
 let port: { withExclusive: <T>(operation: (request: (method: string, params: unknown) => Promise<unknown>) => Promise<T>) => Promise<T>; handle: ReturnType<typeof vi.fn<(method: string, params: unknown) => Promise<unknown>>> }, source: Record<string, string>;
 beforeEach(async () => {
-  tmp = tempDir(); const ids = seqIds(95), clock = fixedClock(); uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }); runtime = new RuntimeService({ uow, ids, clock });
+  tmp = tempDir(); const ids = seqIds(95), clock = fixedClock(); uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }); runtime = new RuntimeService({allowTestModels:true, uow, ids, clock });
   session = await runtime.handle("session.create", { workspaceId: "orchestration-fixture", mode: "ORCHESTRATOR", policy: "AUTO" }) as Session;
   source = { "a.ts": "export const a = 1;\n", "b.ts": "export const b = 1;\n" };
   port = { withExclusive: async operation => operation(port.handle), handle: vi.fn(async (method, raw) => {

@@ -1,3 +1,6 @@
+import {createHash} from "node:crypto";
+import {writeFileSync,rmSync} from "node:fs";
+import {join} from "node:path";
 import * as assert from "node:assert/strict";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -29,6 +32,7 @@ interface MockServer {
 /** Minimal OpenAI-compatible server on 127.0.0.1. Paths are matched by suffix so any base-path convention works. */
 async function startMockServer(): Promise<MockServer> {
   const requests: MockServer["requests"] = [];
+  const localModels=new Set<string>();
   const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const path = (req.url ?? "").split("?")[0] ?? "";
     const authorized = req.headers.authorization === `Bearer ${SENTINEL}`;
@@ -40,6 +44,9 @@ async function startMockServer(): Promise<MockServer> {
         res.writeHead(401, { "content-type": "application/json" }).end(JSON.stringify({ error: { message: "missing or wrong API key", type: "invalid_request_error" } }));
         return;
       }
+      if(req.method==='GET'&&path.endsWith('/api/tags')){res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({models:[...localModels].map(model=>({name:model,model}))}));return;}
+      if(req.method==='POST'&&path.includes('/api/blobs/')){const digest='sha256:'+createHash('sha256').update(Buffer.concat(chunks)).digest('hex');res.writeHead(path.endsWith(digest)?201:400).end();return;}
+      if(req.method==='POST'&&(path.endsWith('/api/pull')||path.endsWith('/api/create'))){const body=JSON.parse(Buffer.concat(chunks).toString()) as {model:string};localModels.add(body.model);res.writeHead(200,{'content-type':'application/x-ndjson'}).end('{"status":"transferring","completed":16,"total":16}\n{"status":"success"}\n');return;}
       if (req.method === "GET" && path.endsWith("/models")) {
         res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ object: "list", data: [{ id: MOCK_MODEL, object: "model", created: 1767225600, owned_by: "e2e" }] }));
         return;
@@ -110,16 +117,21 @@ export function registerPhase4(): void {
 
     test("runtime negotiated protocol v3 and the model status bar item is shown", () => {
       assert.deepEqual(api.runtimeStatus(), { status: "ready" });
-      assert.equal(api.protocolVersion(), 10, "protocol v10 retains v3 model methods");
+      assert.equal(api.protocolVersion(), 11, "protocol v11 retains v3 model methods");
       assert.match(api.modelStatusBarText(), /^\$\(hubot\) /);
       const fake = api.models().find((m) => api.connections().find((c) => c.id === m.connectionId)?.kind === "fake");
       assert.ok(fake, "the runtime lists the offline fake model");
     });
 
-    test("add an OpenAI-compatible loopback connection through the real command (scripted answers)", async () => {
+    test('settings gear opens the native setup menu and dismissal does not change the model',async()=>{
+      const before=api.binding();api.scriptModelUi([]);await vscode.commands.executeCommand('agentStudio.modelSettings');
+      assert.deepEqual(api.binding(),before);assert.ok(api.modelUiPrompts().some(p=>p.title==='Agent Studio model settings'&&p.shown.some(s=>s.includes('Download local model'))));
+    });
+
+    test("add an API key and select a model through the settings gear (scripted native prompts)", async () => {
       const before = api.connections().length;
-      api.scriptModelUi(["OpenAI-compatible", "E2E mock", `http://127.0.0.1:${mock.port}/v1`, "Allow", "local", "local_only", "No pricing", SENTINEL]);
-      await vscode.commands.executeCommand("agentStudio.addModelConnection");
+      api.scriptModelUi(["Add API key or local server", "OpenAI-compatible", "E2E mock", `http://127.0.0.1:${mock.port}/v1`, "Allow", "local", "local_only", "No pricing", SENTINEL,MOCK_MODEL]);
+      await vscode.commands.executeCommand("agentStudio.modelSettings");
       assert.equal(api.modelUiRemaining(), 0, "every scripted answer was consumed");
       const added = api.connections().find((c) => c.label === "E2E mock");
       assert.ok(added, `connection added (messages: ${JSON.stringify(api.modelUiMessages())})`);
@@ -143,11 +155,15 @@ export function registerPhase4(): void {
       assert.equal(b?.fallback, null);
       assert.equal(api.modelStatusBarText(), `$(hubot) ${MOCK_MODEL} · local`);
       const picker = [...api.modelUiPrompts()].reverse().find((p) => p.title === "Select model");
-      const row = picker?.shown.find((s) => s.startsWith(MOCK_MODEL));
+      const row = picker?.shown.find((s) => s.replace(/^\$\(pass-filled\) /, "").startsWith(MOCK_MODEL));
       assert.ok(row, "mock model shown in the picker");
       assert.match(row, /local · local_only · cost unknown/);
       assert.match(row, /streaming/);
       assert.equal(api.viewState().model?.billing, "local");
+    });
+
+    test('settings compares real models for a named next stage without changing modes',async()=>{
+      const mode=api.session()?.mode;api.scriptModelUi(['Choose model for a stage','Planning',MOCK_MODEL]);await vscode.commands.executeCommand('agentStudio.modelSettings');assert.equal(api.modelUiRemaining(),0);assert.equal(api.binding()?.modelId,MOCK_MODEL);assert.equal(api.session()?.mode,mode);assert.ok(api.modelUiPrompts().some(p=>p.title==='Model for planning'&&p.shown.some(s=>s.includes('no measured quality ranking'))));
     });
 
     test("chat streams through the mock: text and usage arrive (cost unknown, never $0)", async () => {
@@ -219,6 +235,17 @@ export function registerPhase4(): void {
       const { events } = await chat(api, "after restart");
       assert.equal(streamedText(events), CHUNKS.join(""), JSON.stringify(events.map((e) => e.payload)));
       assert.ok(!api.outputLines().join("\n").includes(SENTINEL));
+    });
+    test('settings gear downloads only after approval and imports a local GGUF through the real worker and mock Ollama',async()=>{
+      api.scriptModelUi(['Add API key or local server','Ollama','E2E local Ollama',`http://127.0.0.1:${mock.port}`,'Allow','local','local_only','No pricing',SENTINEL]);
+      await vscode.commands.executeCommand('agentStudio.modelSettings');assert.equal(api.modelUiRemaining(),0);
+      const before=mock.requests.filter(r=>r.path.endsWith('/api/pull')).length;
+      api.scriptModelUi(['Download local model','E2E local Ollama','example:small','Deny']);await vscode.commands.executeCommand('agentStudio.modelSettings');
+      assert.equal(mock.requests.filter(r=>r.path.endsWith('/api/pull')).length,before,'denial made no pull request');
+      api.scriptModelUi(['Download local model','E2E local Ollama','example:small','Approve','example:small']);await vscode.commands.executeCommand('agentStudio.modelSettings');
+      assert.equal(api.modelUiRemaining(),0);assert.equal(api.binding()?.modelId,'example:small');assert.equal(mock.requests.filter(r=>r.path.endsWith('/api/pull')).length,before+1);
+      const path=join(process.env['AS_E2E_WORKSPACE']!,'fixture.gguf');writeFileSync(path,Buffer.from('GGUF-test-fixture-not-real-weights'));
+      try{api.scriptModelUi(['Import local GGUF path','E2E local Ollama','imported:local',path,'Approve','imported:local']);await vscode.commands.executeCommand('agentStudio.modelSettings');assert.equal(api.modelUiRemaining(),0);assert.equal(api.binding()?.modelId,'imported:local');assert.ok(mock.requests.some(r=>r.path.includes('/api/blobs/sha256:')));assert.ok(api.events().some(e=>e.payload.kind==='log'&&e.payload.message.includes('Model asset')&&e.payload.message.includes('succeeded')));}finally{rmSync(path,{force:true});}
     });
   });
 }

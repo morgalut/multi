@@ -38,8 +38,16 @@ The package is **not a universal installer**. Use a verified local Linux x64 mac
    cd ../..
    ```
    With an existing reviewed VSIX, use **Extensions: Install from VSIX...** instead; building is optional. The installed extension uses VS Code's Node runtime, so Node/Rust are build tools, not separate installed-app services.
-5. Open a disposable, trusted, single-folder Git project, then **Agent Studio** in the activity bar. Start with the offline fake model in **PLAN**. For a real model, run **Agent Studio: Add Model Connection**, then **Select Model**. Enter credentials through the application; never commit keys. No API key is required for the offline check.
+5. Open a disposable, trusted, single-folder Git project, then **Agent Studio** in the activity bar. Click **⚙ Model settings**, add an API connection or local model server, and select a real model. Chat remains disabled until configured; production never replies through Fake. API keys are optional for a local server that does not require authentication.
 6. Use CODE/ORCHESTRATOR to propose scratch edits. Review the diff and approve the exact revision before applying it to original files. REVIEWER stays read-only.
+
+### Model settings (gear)
+
+Click **⚙ Model settings** in Agent Studio (or run **Agent Studio: Model Settings**). Choose **Add API key or local server** to enter a provider endpoint/key, then select the model for chat. **Update API key** replaces a saved credential securely. Keys stay in VS Code SecretStorage and never enter chat or plaintext settings.
+
+**Choose model for a stage** compares real models for planning, coding or review using reported streaming/structured-output support, context limits and cost information. Select the model for your next action; this is not an automatic quality ranking or a saved per-stage scheduler. **Assign models to orchestration tasks** opens a new ORCHESTRATOR plan with a model picker for every reader/writer/judge task. Review the resulting assignments and budgets before approving the plan. Running jobs and already approved plans keep their pinned models; changing a plan's model requires a new reviewed plan.
+
+For local weights, start Ollama separately and add its local-only endpoint (normally `http://127.0.0.1:11434`). Choose **Import local GGUF path** for an absolute path to one regular, non-symlink `.gguf` file (up to16GiB), or **Download local model** for an Ollama model name/tag. Review the exact operation before approving. Progress and cancellation are shown; imports stream to the Ollama store without loading the whole file into app memory. Downloads can use many GiB of disk/bandwidth. Cancellation may leave cached files. After completion, select the new model for chat. Other file formats, split GGUF files and automatic runtime installation are not supported by this flow.
 
 Mode/model changes affect future actions. Active jobs retain their approved settings; changed plan budgets require a new plan approval. Native memory/CPU limits are not live VS Code settings. If a control reports stale or unknown state, inspect the retained timeline and reopen it rather than repeatedly submitting it.
 
@@ -63,4 +71,4 @@ If startup fails, inspect **Output → Agent Studio**. `EPERM`/unsupported proto
 
 Uninstall: `code --uninstall-extension agent-studio-dev.agent-studio-vscode`. Local session data is retained separately; follow [Recovery](docs/RECOVERY.md) for deliberate backup/removal.
 
-See [installation](docs/INSTALL.md), [current status](docs/STATUS.md) and [latest release/editor verification](docs/reviews/VERIFICATION-UNBLOCK-2026-12-13.md). External account harnesses remain disabled; the independent local-model quality failure is documented and is not a validated default.
+See [installation](docs/INSTALL.md), [current status](docs/STATUS.md) and [model settings/release verification](docs/reviews/MODEL-SETTINGS-COMPLETION.md). External account harnesses remain disabled; the independent local-model quality failure is documented and is not a validated default.

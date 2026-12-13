@@ -17,7 +17,7 @@ const network=vi.fn(async()=>{throw Error('No network is permitted in this fixtu
 beforeEach(async()=>{
  tmp=tempDir();const ids=seqIds(730),clock=fixedClock();uow=SqliteUnitOfWork.open(tmp.db,{ids,clock});pending=[];inflight=[];inference.mockClear();network.mockClear();
  const adapter:ProviderAdapter={kind:'openai_compatible',listModels:context=>new Promise(resolve=>pending.push({connection:structuredClone(context.connection),resolve})),stream:inference};
- const gateway=new ModelGateway({registry:new AdapterRegistry([createFakeAdapter(),adapter]),vault:new CredentialVault(),transport:()=>({request:network})});service=new RuntimeService({uow,ids,clock,gateway});initial=await upsert(conn(CLOUD_ID));
+ const gateway=new ModelGateway({registry:new AdapterRegistry([createFakeAdapter(),adapter]),vault:new CredentialVault(),transport:()=>({request:network})});service=new RuntimeService({allowTestModels:true,uow,ids,clock,gateway});initial=await upsert(conn(CLOUD_ID));
 });
 afterEach(async()=>{for(const request of pending)request.resolve([]);await Promise.allSettled(inflight);await service.dispose();uow.close();tmp.cleanup();});
 async function upsert(connection:ModelConnection){const{createdAt,...input}=connection;void createdAt;return ModelConnection.parse(await service.handle('models.connections.upsert',{connection:input}));}

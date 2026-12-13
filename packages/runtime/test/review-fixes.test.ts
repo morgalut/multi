@@ -24,7 +24,7 @@ function make(opts: { clock?: Clock } = {}) {
   const ids = seqIds(300);
   const clock = opts.clock ?? fixedClock();
   const uow = SqliteUnitOfWork.open(tmp.db, { clock, ids });
-  const service = new RuntimeService({ uow, clock, ids, model: new FakeModel({ chunkSize: 4096 }) });
+  const service = new RuntimeService({allowTestModels:true, uow, clock, ids, model: new FakeModel({ chunkSize: 4096 }) });
   cleanups.push(() => uow.close());
   cleanups.push(() => service.dispose());
   return { uow, service };

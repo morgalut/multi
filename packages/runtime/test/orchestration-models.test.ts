@@ -9,7 +9,7 @@ import { fixedClock, seqIds, tempDir, type TempDir } from "./helpers.js";
 let tmp: TempDir, uow: SqliteUnitOfWork, service: RuntimeService, session: Session;
 const ids = seqIds(108), clock = fixedClock();
 beforeEach(async () => {
-  tmp = tempDir(); uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }); service = new RuntimeService({ uow, ids, clock });
+  tmp = tempDir(); uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }); service = new RuntimeService({allowTestModels:true, uow, ids, clock });
   session = await service.handle("session.create", { workspaceId: "orchestration-model-test", mode: "ORCHESTRATOR", policy: "AUTO" }) as Session;
 });
 afterEach(async () => { await service.dispose(); uow.close(); tmp.cleanup(); });

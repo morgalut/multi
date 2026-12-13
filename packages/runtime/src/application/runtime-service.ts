@@ -1,3 +1,5 @@
+import {ModelAssetManager} from "../models/assets.js";
+import {ModelAssetRuntimeMethods} from "@agent-studio/contracts";
 import { dispatchContext } from "../context/dispatch.js";
 import {
   MAX_FRAME_BYTES,
@@ -47,6 +49,8 @@ export const MAX_DELTA_CHARS = 4096;
 export type LogFn = (level: "debug" | "info" | "warn" | "error", message: string) => void;
 
 export interface RuntimeServiceDeps {
+  /** Explicit fixture bootstrap only; production defaults to real models. */
+  readonly allowTestModels?: boolean;
   readonly uow: UnitOfWork;
   readonly clock: Clock;
   readonly ids: IdGenerator;
@@ -147,6 +151,7 @@ export class RuntimeService {
   private readonly log: LogFn;
   private readonly gateway: ModelGateway;
   private readonly vault: CredentialVault;
+  private readonly modelAssets: ModelAssetManager;
   private disposed = false;
 
   constructor(private readonly deps: RuntimeServiceDeps) {
@@ -159,6 +164,7 @@ export class RuntimeService {
         onInternalError: (m) => this.log("error", m),
       });
     this.vault = this.gateway.vault;
+    this.modelAssets = new ModelAssetManager({connection:id=>{const c=this.deps.uow.read(tx=>tx.models.getConnection(id));if(!c)throw new DomainError("NOT_FOUND","Model connection not found.");return c;},session:id=>{const s=this.getSession(id);return {id:s.id,workspaceId:s.workspaceId,policyVersion:s.policyVersion};},http:c=>this.gateway.managementTransport(c),audit:(id,message)=>this.recordEvent(id,{kind:"log",level:"info",message})});
   }
 
   /** Subscribe to committed events. Returns an unsubscribe function. */
@@ -305,6 +311,7 @@ export class RuntimeService {
 
   /** Validates params against the frozen contract, dispatches, validates the result. Throws DomainError. */
   async handle(method: string, params: unknown): Promise<unknown> {
+    if (Object.hasOwn(ModelAssetRuntimeMethods, method)) return this.modelAssets.handle(method,params);
     if (Object.hasOwn(ModelRuntimeMethods, method)) return this.handleModel(method as ModelRuntimeMethod, params);
     if (!Object.hasOwn(RuntimeMethods, method)) throw new DomainError("INVALID_MESSAGE", `unknown method: ${method.slice(0, 64)}`);
     const m = method as RuntimeMethod;
@@ -353,7 +360,7 @@ export class RuntimeService {
   private dispatchModel(m: ModelRuntimeMethod, p: unknown): Promise<unknown> | unknown {
     switch (m) {
       case "models.connections.list":
-        return this.deps.uow.read((tx) => tx.models.listConnections());
+        return this.deps.uow.read((tx) => tx.models.listConnections()).filter(c=>this.deps.allowTestModels||c.kind!=="fake");
       case "models.connections.upsert":
         return this.upsertConnection(p as ModelParams<"models.connections.upsert">);
       case "models.connections.remove":
@@ -374,7 +381,7 @@ export class RuntimeService {
         const q = p as ModelParams<"session.getModel">;
         return this.deps.uow.read((tx) => {
           this.load(tx, q.sessionId);
-          return tx.models.getBinding(q.sessionId) ?? null;
+          const binding=tx.models.getBinding(q.sessionId);return !this.deps.allowTestModels&&binding?.providerKind==="fake"?null:binding??null;
         });
       }
       case "session.setModel":
@@ -408,6 +415,7 @@ export class RuntimeService {
   private async probe(connectionId: string): Promise<ModelInfo[]> {
     const connection = this.deps.uow.read((tx) => tx.models.getConnection(connectionId));
     if (!connection) throw new DomainError("NOT_FOUND", "connection not found");
+    if(connection.kind==="fake"&&!this.deps.allowTestModels)throw new DomainError("POLICY_DENIED","Fake models are test fixtures only.");
     const infos = await this.gateway.probe(connection, this.deps.clock.nowIso());
     return this.commit((tx) => {
       const current = tx.models.getConnection(connectionId);
@@ -420,13 +428,14 @@ export class RuntimeService {
 
   /** The built-in fake is probed on demand (deterministic, no network) so it is always selectable. */
   private async ensureBuiltinProbed(): Promise<void> {
+    if(!this.deps.allowTestModels)return;
     if (this.deps.uow.read((tx) => tx.models.listModels(BUILTIN_FAKE_CONNECTION_ID).length) > 0) return;
     await this.probe(BUILTIN_FAKE_CONNECTION_ID);
   }
 
   private async listModels(): Promise<ModelInfo[]> {
     await this.ensureBuiltinProbed();
-    return this.deps.uow.read((tx) => tx.models.listModels()).slice(0, 2000);
+    return this.deps.uow.read((tx) => tx.models.listModels().filter(m=>this.deps.allowTestModels||tx.models.getConnection(m.connectionId)?.kind!=="fake")).slice(0, 2000);
   }
 
   private async setModel(p: ModelParams<"session.setModel">): Promise<ModelBinding> {
@@ -437,6 +446,7 @@ export class RuntimeService {
       const selectable = (ref: { connectionId: string; modelId: string }) => {
         const connection = tx.models.getConnection(ref.connectionId);
         if (!connection) throw new DomainError("NOT_FOUND", "connection not found");
+        if(connection.kind==="fake"&&!this.deps.allowTestModels)throw new DomainError("POLICY_DENIED","Choose a real API or local model; fake models are test fixtures only.");
         const info = tx.models.getModel(ref.connectionId, ref.modelId);
         if (!info) throw new DomainError("NOT_FOUND", `model ${ref.modelId} is not in the probe cache; run models.probe first`);
         if (info.capabilities.streaming === "unsupported") throw new DomainError("CAPABILITY_UNSUPPORTED", `model ${ref.modelId} does not support streaming`);
@@ -475,6 +485,7 @@ export class RuntimeService {
   private planRun(tx: TxContext, session: Session, explicitBinding?: ModelBinding): RunPlan {
     const binding = explicitBinding ?? tx.models.getBinding(session.id);
     if (!binding) {
+      if(!this.deps.allowTestModels)throw new DomainError("CAPABILITY_UNSUPPORTED","Choose a real API or local model through Model Settings before chatting or starting model work.");
       const connection = tx.models.getConnection(BUILTIN_FAKE_CONNECTION_ID) ?? BUILTIN_FAKE_CONNECTION;
       return {
         explicit: false,
@@ -497,6 +508,7 @@ export class RuntimeService {
     const target = (connectionId: string, modelId: string, pinned: ModelBinding | null): RunTarget => {
       const connection = tx.models.getConnection(connectionId);
       if (!connection) throw new DomainError("NOT_FOUND", "the selected model's connection no longer exists; select a model again");
+      if(connection.kind==="fake"&&!this.deps.allowTestModels)throw new DomainError("POLICY_DENIED","Fake models are test fixtures only; select a real API or local model.");
       if (pinned && (connection.kind !== pinned.providerKind || connection.dataPolicy !== pinned.dataPolicy || connection.billing !== pinned.billing)) {
         throw new DomainError("CONFLICT", "the model connection changed since it was selected; select the model again");
       }
@@ -686,9 +698,10 @@ export class RuntimeService {
   /** Aborts active runs and waits until their terminal events are committed. */
   async dispose(): Promise<void> {
     this.disposed = true;
+    const assetsClosing = this.modelAssets.close();
     const runs = [...this.runs.values()];
     for (const r of runs) r.controller.abort();
-    await Promise.allSettled(runs.map((r) => r.done));
+    await Promise.allSettled([assetsClosing, ...runs.map((r) => r.done)]);
     this.listeners.clear();
   }
 

@@ -15,7 +15,7 @@ const opened: Array<{ uow: SqliteUnitOfWork; service: RuntimeService }> = [];
 function make(model: ModelProvider = new FakeModel()) {
   const ids = seqIds(++prefix);
   const uow = SqliteUnitOfWork.open(tmp.db, { clock: fixedClock(), ids });
-  const service = new RuntimeService({ uow, clock: fixedClock(), ids, model });
+  const service = new RuntimeService({allowTestModels:true, uow, clock: fixedClock(), ids, model });
   opened.push({ uow, service });
   return { uow, service };
 }

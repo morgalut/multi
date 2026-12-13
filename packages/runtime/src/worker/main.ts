@@ -48,12 +48,13 @@ function exitNow(code: number): never {
   process.exit(code);
 }
 
-function parseInvocation(argv: string[]): { db: string; safety?: NativeSafetyConfig } {
+function parseInvocation(argv: string[]): { db: string; safety?: NativeSafetyConfig; allowTestModels:boolean } {
   let safety: NativeSafetyConfig | undefined;
   let db: string | undefined;
+  let allowTestModels=false;
   try {
-    const { values } = parseArgs({ args: argv, options: { db: { type: "string" }, "safety-config": { type: "string" } }, strict: true, allowPositionals: false });
-    db = values.db;
+    const { values } = parseArgs({ args: argv, options: { db: { type: "string" }, "safety-config": { type: "string" }, "test-models": {type:"boolean"} }, strict: true, allowPositionals: false });
+    db = values.db;allowTestModels=values["test-models"]===true;
     if (values["safety-config"] !== undefined) safety = NativeSafetyConfig.parse(JSON.parse(values["safety-config"]));
   } catch (e) {
     log("error", `invalid arguments: ${e instanceof Error ? e.message : String(e)}`);
@@ -63,7 +64,7 @@ function parseInvocation(argv: string[]): { db: string; safety?: NativeSafetyCon
     log("error", "usage: worker.js --db <absolute sqlite path>");
     exitNow(ExitCode.USAGE);
   }
-  return { db, ...(safety ? { safety } : {}) };
+  return { db, allowTestModels, ...(safety ? { safety } : {}) };
 }
 
 function assertProtocolFd(): void {
@@ -77,7 +78,7 @@ function assertProtocolFd(): void {
 }
 
 async function main(): Promise<void> {
-  const { db, safety: safetyConfig } = parseInvocation(process.argv.slice(2));
+  const { db, safety: safetyConfig, allowTestModels } = parseInvocation(process.argv.slice(2));
   assertProtocolFd();
 
   let uow: SqliteUnitOfWork;
@@ -107,7 +108,7 @@ async function main(): Promise<void> {
     definitions: session => mcp.definitions(session),
     call: (...args) => mcp.call(...args),
   };
-  const service = new RuntimeService({ uow, clock: systemClock, ids: randomIds, gateway, log, tools });
+  const service = new RuntimeService({ allowTestModels, uow, clock: systemClock, ids: randomIds, gateway, log, tools });
   const recovered = service.recover();
   if (recovered > 0) log("warn", `closed ${recovered} run(s) interrupted by a previous crash`);
   const caps = await new FakeBroker().capabilities();

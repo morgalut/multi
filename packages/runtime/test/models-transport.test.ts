@@ -9,6 +9,20 @@ import { createHttpTransport, denyAllTransport, isLoopbackHost, type TransportOp
 import type { HttpRequest } from "../src/models/types.js";
 
 const SECRET = "sk-test-transport-0123456789abcdef";
+
+it('human model mutations refuse even same-origin string-body redirect replay',async()=>{
+ let calls=0;const c=connection({baseUrl:'http://127.0.0.1:11434',allowedHosts:['127.0.0.1'],dataPolicy:'local_only',credentialRef:null});
+ const http=createHttpTransport(c,new CredentialVault(),{fetch:async()=>{calls++;return new Response(null,{status:307,headers:{location:'/other'}});}});
+ await expect(http.request({method:'POST',url:c.baseUrl+'/api/pull',headers:{'content-type':'application/json'},body:'{"model":"fixture"}',allowRedirects:false,credential:{kind:'none'},timeoutMs:1000},new AbortController().signal)).rejects.toMatchObject({code:'EGRESS_DENIED'});expect(calls).toBe(1);
+});
+
+it('streams local model bytes once and refuses redirect replay',async()=>{
+ const server=await serve((_req,res)=>res.writeHead(307,{location:'/other'}).end());
+ const vault=new CredentialVault(),c=connection({baseUrl:`http://127.0.0.1:${server.port}`,allowedHosts:['127.0.0.1'],dataPolicy:'local_only',credentialRef:null});
+ const http=createHttpTransport(c,vault);let produced=0;
+ await expect(http.request({method:'POST',url:c.baseUrl+'/api/blobs/hash',headers:{'content-type':'application/octet-stream'},streamBody:(async function*(){produced++;yield Buffer.from('GGUF-fixture');})(),credential:{kind:'none'},timeoutMs:1000},new AbortController().signal)).rejects.toMatchObject({code:'EGRESS_DENIED'});
+ expect(produced).toBe(1);expect(server.requests).toHaveLength(1);expect(server.requests[0]?.body).toBe('GGUF-fixture');
+});
 const CONN_ID = "11111111-1111-4111-8111-111111111111";
 
 interface Recorded {

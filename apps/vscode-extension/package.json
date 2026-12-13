@@ -449,6 +449,12 @@
       {
         "command": "agentStudio.harness.inspect",
         "title": "Agent Studio: External Harness Compatibility"
+      },
+      {
+        "command": "agentStudio.modelSettings",
+        "title": "Model Settings",
+        "category": "Agent Studio",
+        "icon": "$(gear)"
       }
     ],
     "keybindings": [
@@ -477,7 +483,16 @@
         "key": "ctrl+alt+a m",
         "mac": "cmd+alt+a m"
       }
-    ]
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "agentStudio.modelSettings",
+          "when": "view == agentStudio.chat",
+          "group": "navigation"
+        }
+      ]
+    }
   },
   "scripts": {
     "build": "node scripts/build.mjs",

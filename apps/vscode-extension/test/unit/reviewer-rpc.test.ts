@@ -5,8 +5,8 @@ import { FakeTransport } from "./helpers.js";
 const id = "00000000-0000-4000-8000-000000000001";
 describe("reviewer protocol v7", () => {
   it("offers v7 while keeping legacy versions and refuses reviewer calls on v6 without dispatch", async () => {
-    expect(offeredVersions(true)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2]);
-    expect(offeredVersions(false)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 1]);
+    expect(offeredVersions(true)).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
+    expect(offeredVersions(false)).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 1]);
     const transport = new FakeTransport(); const rpc = new RpcClient(transport, { protocolVersion: 6 });
     await expect(rpc.request("reviewer.memoryPolicy", { sessionId: id })).rejects.toMatchObject({ code: "VERSION_MISMATCH" });
     expect(transport.sent).toEqual([]); rpc.close();

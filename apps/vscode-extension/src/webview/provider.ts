@@ -39,6 +39,8 @@ export async function handleWebviewMessage(studio: AgentStudio, raw: unknown): P
       return { accepted: true };
     case "resumeHistory":
       await runOp(studio,()=>studio.resumeHistory());return {accepted:true};
+    case "openModelSettings":
+      await vscode.commands.executeCommand("agentStudio.modelSettings");return {accepted:true};
     case "showLogs":
       await vscode.commands.executeCommand("agentStudio.showLogs");
       return { accepted: true };

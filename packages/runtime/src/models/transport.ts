@@ -187,6 +187,7 @@ export function createHttpTransport(connection: ModelConnection, vault: Credenti
     async request(req: HttpRequest, signal: AbortSignal): Promise<HttpResponse> {
       if (signal.aborted) throw new DomainError("CANCELLED", "provider request cancelled");
       if (req.method !== "GET" && req.method !== "POST") throw egress("method not allowed");
+      if (req.streamBody && (req.body !== undefined || req.method !== "POST")) throw new DomainError("INVALID_MESSAGE", "invalid streaming upload request");
       let url = checkEgress(req.url, connection);
 
       const headers: Record<string, string> = {};
@@ -219,7 +220,7 @@ export function createHttpTransport(connection: ModelConnection, vault: Credenti
         const timer = setTimeout(() => connect.abort(), connectTimeoutMs);
         let res: globalThis.Response;
         try {
-          res = await doFetch(url, { method, headers, ...(body !== undefined ? { body } : {}), redirect: "manual", signal: signals.combined });
+          res = await doFetch(url, { method, headers, ...(req.streamBody ? {body: req.streamBody as unknown as NonNullable<NonNullable<Parameters<typeof globalThis.fetch>[1]>["body"]>, duplex: "half" as const} : body !== undefined ? { body } : {}), redirect: "manual", signal: signals.combined });
         } catch (e) {
           throw mapFailure(e, signals);
         } finally {
@@ -228,6 +229,7 @@ export function createHttpTransport(connection: ModelConnection, vault: Credenti
         if (!REDIRECTS.has(res.status)) return new Response_(res, signals, idleTimeoutMs);
 
         await res.body?.cancel().catch(() => {});
+        if (req.streamBody || req.allowRedirects === false) throw egress("this request cannot be redirected or replayed");
         const location = res.headers.get("location");
         if (!location) throw new ProviderError("PROVIDER_UNAVAILABLE", `provider redirect (${res.status}) without a location`);
         if (hop >= maxRedirects) throw egress("too many provider redirects");

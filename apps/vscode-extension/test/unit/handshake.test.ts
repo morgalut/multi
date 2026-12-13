@@ -15,16 +15,16 @@ describe("initiator handshake", () => {
   it("offers v10 first and accepts v1 when the worker only supports v1", async () => {
     const t = new FakeTransport();
     const p = performHandshake(t, { peer });
-    expect(t.sent).toEqual([{ type: "hello", protocol: PROTOCOL_NAME, versions: [10, 9, 8, 7, 6, 5, 4, 3, 2, 1], peer }]);
+    expect(t.sent).toEqual([{ type: "hello", protocol: PROTOCOL_NAME, versions: [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], peer }]);
     t.deliver(ack(1));
     await expect(p).resolves.toMatchObject({ type: "hello_ack", version: 1 });
     expect(t.closed).toBe(false);
   });
 
   it("offers v10 first while preserving older native and non-native version choices", () => {
-    expect(DEFAULT_OFFERED_VERSIONS).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
-    expect(offeredVersions(true)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 2]);
-    expect(offeredVersions(false)).toEqual([10, 9, 8, 7, 6, 5, 4, 3, 1]);
+    expect(DEFAULT_OFFERED_VERSIONS).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    expect(offeredVersions(true)).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
+    expect(offeredVersions(false)).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 1]);
   });
 
   it.each([
@@ -124,7 +124,7 @@ describe("against the real runtime protocol server (in-process)", () => {
     rt = inProcessRuntime(tmp.db);
     const a = await performHandshake(rt.transport, { peer });
     // The newest version both sides support: 2 before the Stage 03 runtime merges, 3 after.
-    expect(a.version).toBe(10);
+    expect(a.version).toBe(11);
     const rpc = new RpcClient(rt.transport, { protocolVersion: a.version });
     const s = await rpc.request("session.create", { workspaceId: "ws", mode: "PLAN", policy: "MANUAL" });
     expect(s.policyVersion).toBe(0);
@@ -138,7 +138,7 @@ describe("against the real runtime protocol server (in-process)", () => {
   it("Stage 03: an older (v1/v2-only) real worker negotiates v2; model methods are refused locally, nothing is sent", async () => {
     tmp = tempDir();
     const uow = SqliteUnitOfWork.open(tmp.db, { clock: systemClock, ids: randomIds });
-    const service = new RuntimeService({ uow, clock: systemClock, ids: randomIds, model: new FakeModel({ delayMs: 1 }) });
+    const service = new RuntimeService({allowTestModels:true, uow, clock: systemClock, ids: randomIds, model: new FakeModel({ delayMs: 1 }) });
     const toWorker = new PassThrough();
     const toClient = new PassThrough();
     const worker = createWorker({ input: toWorker, output: toClient, service, supportedVersions: [2, 1] });

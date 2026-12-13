@@ -25,3 +25,4 @@ ADRs 0001–0007 accepted by the user on 2026-12-08 (Stage 00 acceptance).
 | [0019](0019-external-harness-conformance.md) | Version-pinned external harness conformance; unverified native launch/account paths remain disabled | proposed |
 | [0020](0020-private-harness-history.md) | Full terminal reconciliation using a private sandbox-only reference journal | proposed |
 | [0021](0021-harness-virtual-address-envelope.md) | Explicit reference virtual-address envelope with mandatory aggregate physical limits | proposed |
+| [0022](0022-model-settings-assets.md) | Real-provider settings, bounded local model assets and stage model selection | proposed |

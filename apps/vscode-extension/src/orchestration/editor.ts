@@ -1,3 +1,5 @@
+import {stageModelChoices,assignTaskModels} from "../model-stages.js";
+import type {ModelRef} from "@agent-studio/contracts";
 /** Native task dashboard; model workers propose bounded text and never own editor/filesystem ports. */
 import * as vscode from "vscode";
 import { createHash } from "node:crypto";
@@ -19,10 +21,10 @@ export const ORCHESTRATION_COMMANDS = {
   reviewPatch: "agentStudio.orchestrator.reviewPatch", reviewerGate: "agentStudio.orchestrator.reviewerGate", selectRun: "agentStudio.orchestrator.selectRun",
 } as const;
 type Row = { readonly kind: "run" | "task" | "budget" | "gate"; readonly label: string; readonly detail: string; readonly task?: OrchestratorTaskResult };
-function sampleConfig(): string {
+function sampleConfig(selected?:ModelRef,dataPolicy:"local_only"|"cloud_allowed"="local_only"): string {
   const connectionId = "fa4e0000-0000-4000-8000-000000000001";
-  const task = (id: string, path: string, modelId: string) => ({ id, role: "writer", dependsOn: [], readPaths: [path], writePaths: [path], instruction: `Propose a bounded correction to ${path}.`, priority: 0, maxOutputTokens: 2048, maxContextBytes: 16384, models: [{ connectionId, modelId }] });
-  return JSON.stringify({ instruction: "Propose independent scoped corrections, then independently judge the integrated result.", scope: ["src/a.ts", "src/b.ts"], tasks: [task("writer_a", "src/a.ts", "fake-orchestrator-a"), task("writer_b", "src/b.ts", "fake-orchestrator-b"), { id: "judge", role: "judge", dependsOn: ["writer_a", "writer_b"], readPaths: ["src/a.ts", "src/b.ts"], writePaths: [], instruction: "Judge the merged changes against the declared instructions; return an independent verdict.", priority: 0, maxOutputTokens: 2048, maxContextBytes: 32768, models: [{ connectionId, modelId: "fake-orchestrator-judge" }] }], policy: { maxConcurrency: 2, maxPerProvider: 2, maxPerResource: 2, maxCalls: 6, maxTokens: 200000, maxCostMicroUsd: 600000, unknownCost: "reserve", unknownCostReserveMicroUsd: 100000, timeoutMs: 30000, maxAttempts: 1, dataPolicy: "local_only" } }, null, 2);
+  const task = (id: string, path: string, modelId: string) => ({ id, role: "writer", dependsOn: [], readPaths: [path], writePaths: [path], instruction: `Propose a bounded correction to ${path}.`, priority: 0, maxOutputTokens: 2048, maxContextBytes: 16384, models: [selected??{ connectionId, modelId }] });
+  return JSON.stringify({ instruction: "Propose independent scoped corrections, then independently judge the integrated result.", scope: ["src/a.ts", "src/b.ts"], tasks: [task("writer_a", "src/a.ts", "fake-orchestrator-a"), task("writer_b", "src/b.ts", "fake-orchestrator-b"), { id: "judge", role: "judge", dependsOn: ["writer_a", "writer_b"], readPaths: ["src/a.ts", "src/b.ts"], writePaths: [], instruction: "Judge the merged changes against the declared instructions; return an independent verdict.", priority: 0, maxOutputTokens: 2048, maxContextBytes: 32768, models: [selected??{ connectionId, modelId: "fake-orchestrator-judge" }] }], policy: { maxConcurrency: 2, maxPerProvider: 2, maxPerResource: 2, maxCalls: 6, maxTokens: 200000, maxCostMicroUsd: 600000, unknownCost: "reserve", unknownCostReserveMicroUsd: 100000, timeoutMs: 30000, maxAttempts: 1, dataPolicy } }, null, 2);
 }
 export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode.Disposable {
   private current: OrchestratorRun | undefined;
@@ -65,12 +67,12 @@ export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode
     } };
   }
   private adopt(run: OrchestratorRun): OrchestratorRun { this.current = run; this.changed.fire(undefined); return run; }
-  async run(name: keyof typeof ORCHESTRATION_COMMANDS): Promise<void> {
+  async run(name: keyof typeof ORCHESTRATION_COMMANDS,guidedModels=false): Promise<void> {
     if (["pause", "cancel", "status"].includes(name)) { await this.control(name as "pause" | "cancel" | "status"); return; }
     if (this.busy) throw new Error("Another orchestration action is in progress. Pause, cancel or inspect its status.");
     this.busy = true;
     try {
-      if (name === "create") await this.create();
+      if (name === "create") await this.create(guidedModels);
       else if (name === "selectRun") { this.current = undefined; await this.refresh(); }
       else if (name === "inspect") await this.inspect();
       else if (name === "approvePlan" || name === "approveEdits") await this.approve(name === "approvePlan" ? "plan" : "edits");
@@ -99,10 +101,14 @@ export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode
     const run = await c.request("orchestrator.get", { sessionId: c.session.id, runId: id }); c.assertCurrent(); return this.adopt(run);
   }
   async refresh(): Promise<void> { await this.choose(); }
-  private async create(): Promise<void> {
+  private async create(guidedModels=false): Promise<void> {
     const c = this.checkedContext(); requireOrchestrator(c.session);
-    await promptOrchestrationConfig(c, () => this.ui.input({ title: "Configure bounded orchestration", prompt: "Review JSON task scopes, dependencies, explicit configured model references and budgets. All workers produce isolated text proposals; no tools or source writes.", value: sampleConfig(), validate: value => { try { Config.parse(JSON.parse(value)); return undefined; } catch { return "Enter a valid bounded orchestration configuration; inspect task scopes, model references and limits."; } } }), async (value, pinned) => {
+    const connections=await c.request("models.connections.list",{}),available=await c.request("models.list",{});c.assertCurrent();
+    const first=stageModelChoices("coding",available,connections)[0]?.value;
+    if(!first&&(guidedModels||!connections.some(c=>c.kind==="fake")))throw new Error("Configure real models in Model Settings before assigning task stages.");
+    await promptOrchestrationConfig(c, () => this.ui.input({ title: "Configure bounded orchestration", prompt: "Review JSON task scopes, dependencies, explicit configured model references and budgets. All workers produce isolated text proposals; no tools or source writes.", value: sampleConfig(first?.model,first?.connection.dataPolicy??"local_only"), validate: value => { try { Config.parse(JSON.parse(value)); return undefined; } catch { return "Enter a valid bounded orchestration configuration; inspect task scopes, model references and limits."; } } }), async (value, pinned) => {
       const config = Config.parse(JSON.parse(value));
+      if(guidedModels&&!await assignTaskModels(config.tasks,available,connections,this.ui,pinned.assertCurrent))return undefined;
       const models = config.tasks.flatMap(task => task.models);
       const targets = await pinned.request("orchestrator.models", { sessionId: pinned.session.id, models }); pinned.assertCurrent();
       if (targets.length !== models.length) throw new Error("Configured model target count changed.");

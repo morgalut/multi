@@ -1,0 +1,10 @@
+{
+  "scannedPublicFiles": 904,
+  "providedKeyExactMatches": 0,
+  "newProviderKeyPatterns": 0,
+  "unchangedAuthoredRedactionFixturePatterns": [
+    "apps/vscode-extension/test/unit/credentials.test.ts"
+  ],
+  "privateEnvironmentCopied": false,
+  "buildOutputsCopied": false
+}

@@ -27,7 +27,7 @@ describe.skipIf(process.env["AGENTSTUDIO_NATIVE_MCP"]!=="1")("native sandboxed M
     const fixturePath=copy("target/debug/examples/mcp_fixture","mcp_fixture");
     const config:NativeSafetyConfig={workspaceRoot:workspace,scratchParent:scratch,corePath,shimPath,coreDigest:hash(readFileSync(corePath)),shimDigest:hash(readFileSync(shimPath)),workspaceTrusted:true};
     const uow=SqliteUnitOfWork.open(join(tmp,"db.sqlite"),{clock:systemClock,ids:randomIds});
-    const service=new RuntimeService({uow,clock:systemClock,ids:randomIds,model:new FakeModel()});
+    const service=new RuntimeService({allowTestModels:true,uow,clock:systemClock,ids:randomIds,model:new FakeModel()});
     const safety=new SafetyService(service,config);const events:EventPayload[]=[];let decisionError:unknown;
     const host=new McpHost({uow,clock:systemClock,ids:randomIds,safety,getSession:id=>service.getSession(id),emit:(sid,event)=>{
       events.push(event);service.recordEvent(sid,event);

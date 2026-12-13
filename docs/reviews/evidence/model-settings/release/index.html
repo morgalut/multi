@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Agent Studio CI release — passed</title><style>body{font:16px system-ui;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#182230;background:#f5f7fa}section{background:white;padding:1rem;margin:1rem 0;border:1px solid #ccd3dc}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem;background:#eef1f5}.failed,.aborted{color:#a01824;font-weight:bold}.passed{color:#176b38}.not_run,.running{color:#705400}a{color:#174b9c}h2{font-size:1.1rem}</style></head><body><h1>release: <span class="passed">passed</span></h1><p>This persistent local report does not close or hide failures. It executes no scripts and launches no browser.</p><p>Started 2026-12-13T20:28:05.485Z · finished 2026-12-13T20:28:12.001Z</p><h2>Recorded source identity</h2><pre>{&quot;host&quot;:{&quot;platform&quot;:&quot;linux&quot;,&quot;arch&quot;:&quot;x64&quot;},&quot;node&quot;:&quot;22.22.1&quot;,&quot;sourceBefore&quot;:{&quot;algorithm&quot;:&quot;sha256-public-input-path-and-content-v1&quot;,&quot;fileCount&quot;:645,&quot;bytes&quot;:6399081,&quot;sha256&quot;:&quot;7e1bce5342dd89b25fd0a656a1db273bb130a3619c88e5e2d8656e01ecd63af9&quot;},&quot;sourceAfter&quot;:{&quot;algorithm&quot;:&quot;sha256-public-input-path-and-content-v1&quot;,&quot;fileCount&quot;:645,&quot;bytes&quot;:6399081,&quot;sha256&quot;:&quot;7e1bce5342dd89b25fd0a656a1db273bb130a3619c88e5e2d8656e01ecd63af9&quot;}}</pre><p>Scope names are not pass counts. Actual counts/skips remain in the retained output.</p><nav><ul><li>Toolchain, build and static checks: <a href="#pnpm-version">pnpm-version (passed)</a> · <a href="#rustc-version">rustc-version (passed)</a> · <a href="#cargo-version">cargo-version (passed)</a></li><li>Release reproducibility and content: <a href="#release-first">release-first (passed)</a> · <a href="#release-repeat">release-repeat (passed)</a> · <a href="#release-verify">release-verify (passed)</a></li></ul></nav><section id="pnpm-version"><h2>Toolchain, build and static checks — pnpm-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 98</p><pre>[&quot;pnpm&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="pnpm-version.log">Private raw log</a>; final 8 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>12.26.0
+</pre></details></section>
+<section id="rustc-version"><h2>Toolchain, build and static checks — rustc-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 27</p><pre>[&quot;rustc&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="rustc-version.log">Private raw log</a>; final 37 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>rustc 1.100.1 (20ddd0171 2026-11-25)
+</pre></details></section>
+<section id="cargo-version"><h2>Toolchain, build and static checks — cargo-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 23</p><pre>[&quot;cargo&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="cargo-version.log">Private raw log</a>; final 37 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>cargo 1.100.1 (3acc79c0c 2026-11-05)
+</pre></details></section>
+<section id="release-first"><h2>Release reproducibility and content — release-first <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 3040</p><pre>[&quot;/usr/bin/node&quot;,&quot;apps/vscode-extension/scripts/build.mjs&quot;,&quot;--release&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="release-first.log">Private raw log</a>; final 1157 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+ INFO  Files included in the VSIX:
+agent-studio-vscode-linux-x64.vsix
+├─ [Content_Types].xml 
+├─ extension.vsixmanifest 
+└─ extension/
+   ├─ LICENSE.txt [11.09 KB]
+   ├─ package.json [14.82 KB]
+   ├─ dist/
+   │  ├─ extension.js [1.07 MB]
+   │  ├─ webview.js [503.88 KB]
+   │  └─ worker.js [11.52 MB]
+   ├─ licenses/
+   │  ├─ THIRD_PARTY_LICENSES.txt [363.4 KB]
+   │  ├─ THIRD_PARTY_MANIFEST.json [11.21 KB]
+   │  ├─ typescript-LICENSE.txt [8.98 KB]
+   │  └─ typescript-ThirdPartyNoticeText.txt [36.94 KB]
+   ├─ media/
+   │  └─ agent-studio.svg [0.24 KB]
+   └─ native/
+      ├─ agentstudio-core [2.39 MB]
+      ├─ agentstudio-exec-shim [1.89 MB]
+      └─ manifest.json [0.19 KB]
+
+ DONE  Packaged: /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/agent-studio-vscode-linux-x64.vsix (15 files, 3.93 MB)
+Verified 15 release entries; sha256=85e176a107c9fc6306d0ba31fa3438dc169287d50c56835287470fec95bf1dae
+</pre></details></section>
+<section id="release-repeat"><h2>Release reproducibility and content — release-repeat <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 3057</p><pre>[&quot;/usr/bin/node&quot;,&quot;apps/vscode-extension/scripts/build.mjs&quot;,&quot;--release&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="release-repeat.log">Private raw log</a>; final 1157 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+ INFO  Files included in the VSIX:
+agent-studio-vscode-linux-x64.vsix
+├─ [Content_Types].xml 
+├─ extension.vsixmanifest 
+└─ extension/
+   ├─ LICENSE.txt [11.09 KB]
+   ├─ package.json [14.82 KB]
+   ├─ dist/
+   │  ├─ extension.js [1.07 MB]
+   │  ├─ webview.js [503.88 KB]
+   │  └─ worker.js [11.52 MB]
+   ├─ licenses/
+   │  ├─ THIRD_PARTY_LICENSES.txt [363.4 KB]
+   │  ├─ THIRD_PARTY_MANIFEST.json [11.21 KB]
+   │  ├─ typescript-LICENSE.txt [8.98 KB]
+   │  └─ typescript-ThirdPartyNoticeText.txt [36.94 KB]
+   ├─ media/
+   │  └─ agent-studio.svg [0.24 KB]
+   └─ native/
+      ├─ agentstudio-core [2.39 MB]
+      ├─ agentstudio-exec-shim [1.89 MB]
+      └─ manifest.json [0.19 KB]
+
+ DONE  Packaged: /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/agent-studio-vscode-linux-x64.vsix (15 files, 3.93 MB)
+Verified 15 release entries; sha256=85e176a107c9fc6306d0ba31fa3438dc169287d50c56835287470fec95bf1dae
+</pre></details></section>
+<section id="release-verify"><h2>Release reproducibility and content — release-verify <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 241</p><pre>[&quot;/usr/bin/node&quot;,&quot;apps/vscode-extension/scripts/release-artifacts.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="release-verify.log">Private raw log</a>; final 114 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>{&quot;target&quot;:&quot;linux-x64&quot;,&quot;files&quot;:15,&quot;vsixSha256&quot;:&quot;85e176a107c9fc6306d0ba31fa3438dc169287d50c56835287470fec95bf1dae&quot;}
+</pre></details></section><h2>Unverified gates</h2><ul><li>hosted CI is not established by this local run</li><li>human security/release acceptance</li><li>live provider/model quality</li><li>other operating systems and Remote/WSL</li></ul></body></html>

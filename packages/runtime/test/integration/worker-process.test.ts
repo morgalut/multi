@@ -22,7 +22,7 @@ let tmp: TempDir;
 let nextId = 1;
 
 function spawnWorker(args: string[], withFd3 = true): Proc {
-  const child = spawn(process.execPath, [WORKER, ...args], {
+  const child = spawn(process.execPath, [WORKER, "--test-models", ...args], {
     stdio: withFd3 ? ["ignore", "pipe", "pipe", "pipe"] : ["ignore", "pipe", "pipe"],
     env: { PATH: process.env["PATH"] ?? "" },
   });

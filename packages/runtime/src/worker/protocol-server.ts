@@ -12,6 +12,8 @@ import {
   ORCHESTRATOR_PROTOCOL_VERSION,
   CONTEXT_PROTOCOL_VERSION,
   HARNESS_PROTOCOL_VERSION,
+  MODEL_ASSET_PROTOCOL_VERSION,
+  ModelAssetRuntimeMethods,
   ModelRuntimeMethods,
   PROTOCOL_NAME,
   RuntimeNotifications,
@@ -82,7 +84,7 @@ export interface WorkerHandle {
  * Versions this worker speaks, highest preferred: v3 = v2 + model gateway methods (ADR 0012),
  * v2 = v1 + safety methods, v1 = sessions/chat/events. Lower versions never reach higher-version methods.
  */
-export const WORKER_PROTOCOL_VERSIONS: readonly number[] = Object.freeze([HARNESS_PROTOCOL_VERSION, CONTEXT_PROTOCOL_VERSION, ORCHESTRATOR_PROTOCOL_VERSION, REVIEWER_PROTOCOL_VERSION, WORKFLOW_PROTOCOL_VERSION, PATCH_PROTOCOL_VERSION, MCP_PROTOCOL_VERSION, MODEL_PROTOCOL_VERSION, SAFETY_PROTOCOL_VERSION, ...SUPPORTED_PROTOCOL_VERSIONS]);
+export const WORKER_PROTOCOL_VERSIONS: readonly number[] = Object.freeze([MODEL_ASSET_PROTOCOL_VERSION, HARNESS_PROTOCOL_VERSION, CONTEXT_PROTOCOL_VERSION, ORCHESTRATOR_PROTOCOL_VERSION, REVIEWER_PROTOCOL_VERSION, WORKFLOW_PROTOCOL_VERSION, PATCH_PROTOCOL_VERSION, MCP_PROTOCOL_VERSION, MODEL_PROTOCOL_VERSION, SAFETY_PROTOCOL_VERSION, ...SUPPORTED_PROTOCOL_VERSIONS]);
 
 type State = "awaiting_hello" | "ready" | "closed";
 const MAX_SPARSE_REQUEST_IDS = 4096;
@@ -225,8 +227,10 @@ export function createWorker(opts: WorkerOptions): WorkerHandle {
       sparseRequestIds.add(id);
     }
     // Request params are never logged. models.credentials.provide carries a secret: not even an error stack is logged for it.
-    const sensitive = msg.method === "models.credentials.provide" || msg.method.startsWith("mcp.") || msg.method.startsWith("patch.") || msg.method.startsWith("workflow.") || msg.method.startsWith("reviewer.") || msg.method.startsWith("orchestrator.") || msg.method.startsWith("context.") || msg.method.startsWith("harness.");
-    const operation = msg.method.startsWith("harness.")
+    const sensitive = msg.method.startsWith("modelAssets.") || msg.method === "models.credentials.provide" || msg.method.startsWith("mcp.") || msg.method.startsWith("patch.") || msg.method.startsWith("workflow.") || msg.method.startsWith("reviewer.") || msg.method.startsWith("orchestrator.") || msg.method.startsWith("context.") || msg.method.startsWith("harness.");
+    const operation = Object.hasOwn(ModelAssetRuntimeMethods,msg.method) && negotiatedVersion < MODEL_ASSET_PROTOCOL_VERSION
+      ? Promise.reject(new DomainError("VERSION_MISMATCH","Model assets require runtime protocol v11."))
+      : msg.method.startsWith("harness.")
       ? negotiatedVersion < HARNESS_PROTOCOL_VERSION
         ? Promise.reject(new DomainError("VERSION_MISMATCH", "harness compatibility requires negotiated protocol v10"))
         : opts.harness ? opts.harness.handle(msg.method, msg.params) : Promise.reject(new DomainError("CAPABILITY_UNSUPPORTED", "harness assessment is unavailable"))

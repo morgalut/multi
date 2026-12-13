@@ -12,7 +12,7 @@ let tmp: TempDir, uow: SqliteUnitOfWork, service: RuntimeService, workflow: Code
 let review: { handle: ReturnType<typeof vi.fn<(method: string, input: unknown) => Promise<unknown>>> }, snapshot: string, source: string;
 const ids = seqIds(72), clock = fixedClock();
 beforeEach(async () => {
-  tmp = tempDir(); uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }); service = new RuntimeService({ uow, ids, clock });
+  tmp = tempDir(); uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }); service = new RuntimeService({allowTestModels:true, uow, ids, clock });
   session = await service.handle("session.create", { workspaceId: "workflow-fixture", mode: "PLAN", policy: "MANUAL" }) as Session;
   snapshot = "a".repeat(64); source = "original\n";
   review = { handle: vi.fn(async (method: string, input: unknown) => {

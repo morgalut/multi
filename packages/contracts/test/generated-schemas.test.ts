@@ -13,6 +13,7 @@ const EXPECTED_FILES = [
   "mcp-native-methods.schema.json",
   "mcp-v4-methods.schema.json",
   "message.schema.json",
+  "model-assets-v11-methods.schema.json",
   "model-v3-methods.schema.json",
   "native-methods.schema.json",
   "orchestrator-v8-methods.schema.json",

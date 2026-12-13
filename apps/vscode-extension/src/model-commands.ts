@@ -226,7 +226,8 @@ export function fallbackAllowed(primary: ModelConnection, candidate: ModelConnec
 export const MODEL_STATUS_ICON = "$(hubot)";
 
 export function bindingLabel(binding: ModelBinding | null, connections: readonly ModelConnection[] = [], models: readonly ModelInfo[] = []): string {
-  if (!binding || binding.providerKind === "fake") return "Fake model (offline)";
+  if (!binding) return "No model configured";
+  if(binding.providerKind==="fake")return "Fake model (test fixture)";
   const info = models.find((m) => m.connectionId === binding.connectionId && m.modelId === binding.modelId);
   const conn = connections.find((c) => c.id === binding.connectionId);
   const name = info?.displayName ?? binding.modelId;
@@ -234,14 +235,14 @@ export function bindingLabel(binding: ModelBinding | null, connections: readonly
 }
 
 export function modelStatusText(binding: ModelBinding | null, models: readonly ModelInfo[] = []): string {
-  if (!binding) return `${MODEL_STATUS_ICON} Fake model · local`;
+  if (!binding) return `${MODEL_STATUS_ICON} Configure model`;
   const info = models.find((m) => m.connectionId === binding.connectionId && m.modelId === binding.modelId);
   const name = binding.providerKind === "fake" ? "Fake model" : (info?.displayName ?? binding.modelId);
   return `${MODEL_STATUS_ICON} ${name.slice(0, 48)} · ${binding.billing}`;
 }
 
 export function modelStatusTooltip(binding: ModelBinding | null, connections: readonly ModelConnection[] = []): string {
-  if (!binding) return "Agent Studio model: offline fake model (no network). Click to select a model.";
+  if (!binding) return "Agent Studio: select a configured real API or local model. Chat is disabled until setup is complete.";
   const conn = connections.find((c) => c.id === binding.connectionId);
   const fb = binding.fallback ? `explicit fallback ${binding.fallback.modelId}` : "no fallback (failures are surfaced)";
   return `Agent Studio model: ${binding.modelId} via ${KIND_NAMES[binding.providerKind]}${conn ? ` "${conn.label}"` : ""}. Billing ${binding.billing}, data ${binding.dataPolicy}, ${conn ? formatPricing(conn.pricing) : "cost unknown"}; ${fb}. Click to select a model.`;

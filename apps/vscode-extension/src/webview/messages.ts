@@ -18,6 +18,7 @@ export const WebviewToExtension = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("restartRuntime") }),
   z.strictObject({ type: z.literal("resumeHistory") }),
   z.strictObject({ type: z.literal("showLogs") }),
+  z.strictObject({ type: z.literal("openModelSettings") }),
 ]);
 export type WebviewToExtension = z.infer<typeof WebviewToExtension>;
 

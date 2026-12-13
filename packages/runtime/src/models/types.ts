@@ -81,6 +81,10 @@ export interface HttpRequest {
   /** Must not contain authorization material; the transport rejects such headers. */
   readonly headers: Readonly<Record<string, string>>;
   readonly body?: string;
+  /** Human-approved GGUF upload only; never retried or redirected. */
+  readonly streamBody?: AsyncIterable<Uint8Array>;
+  /** Human model-store mutations must never be replayed through a redirect. */
+  readonly allowRedirects?: boolean;
   readonly credential: CredentialPlacement;
   /** Per-request wall-clock cap; the transport also enforces connect and idle-read timeouts. */
   readonly timeoutMs: number;

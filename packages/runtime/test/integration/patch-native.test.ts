@@ -22,7 +22,7 @@ describe.skipIf(process.env["AGENTSTUDIO_NATIVE_PATCH"]!=="1")("native review-be
   for(const args of [["init","-q"],["add","a.txt"],["-c","user.name=Test","-c","user.email=test@example.invalid","commit","-qm","base"]])execFileSync("/usr/bin/git",["-C",workspace,...args],{env:{},stdio:"ignore"});
   const copy=(name:string)=>{const dest=join(tools,name);copyFileSync(join(root,"target/debug",name),dest);chmodSync(dest,0o700);return dest;};const corePath=copy("agentstudio-core"),shimPath=copy("agentstudio-exec-shim");
   const config:NativeSafetyConfig={workspaceRoot:workspace,scratchParent:privateDir,corePath,shimPath,coreDigest:hash(readFileSync(corePath)),shimDigest:hash(readFileSync(shimPath)),workspaceTrusted:true};
-  const uow=SqliteUnitOfWork.open(join(tmp,"runtime.sqlite"),{ids:randomIds,clock:systemClock});const service=new RuntimeService({uow,ids:randomIds,clock:systemClock,model:new FakeModel()});const safety=new SafetyService(service,config);
+  const uow=SqliteUnitOfWork.open(join(tmp,"runtime.sqlite"),{ids:randomIds,clock:systemClock});const service=new RuntimeService({allowTestModels:true,uow,ids:randomIds,clock:systemClock,model:new FakeModel()});const safety=new SafetyService(service,config);
   let review=new ReviewService({service,safety,uow,ids:randomIds});
   try{
    const session=await service.handle("session.create",{workspaceId:"patch-fixture",mode:"CODE",policy:"MANUAL"}) as Session;const sessionId=session.id;const patchId=randomUUID();

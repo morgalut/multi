@@ -18,3 +18,5 @@ export const window={showQuickPick:async(_items:readonly unknown[],_options:unkn
 export const env={remoteName:undefined};
 export const commands={executeCommand:async(command:string)=>{void command;return undefined;}};
 export const Uri={joinPath:(base:{scheme:string;fsPath:string},...parts:string[])=>({scheme:base.scheme,fsPath:[base.fsPath,...parts].join("/")})};
+
+export const ExtensionMode={Production:1,Development:2,Test:3};

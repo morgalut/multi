@@ -46,7 +46,7 @@ function make(extra: ProviderAdapter[] = [], sleeps: number[] = []): Made {
     },
     onInternalError: (m) => log("error", m),
   });
-  const service = new RuntimeService({ uow, clock: fixedClock(), ids, gateway, log });
+  const service = new RuntimeService({allowTestModels:true, uow, clock: fixedClock(), ids, gateway, log });
   cleanups.push(() => uow.close());
   cleanups.push(() => service.dispose());
   return { service, uow, vault, logs };

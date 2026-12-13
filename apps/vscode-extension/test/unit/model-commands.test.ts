@@ -316,9 +316,9 @@ describe("selectModel rendering and binding", () => {
     const items = modelPickItems(models, [local, cloud], binding);
     expect(items.find((i) => i.value?.model.modelId === "llama3")?.label).toBe("$(pass-filled) llama3");
     expect(modelStatusText(binding, models)).toBe("$(hubot) llama3 · local");
-    expect(modelStatusText(null)).toBe("$(hubot) Fake model · local");
+    expect(modelStatusText(null)).toBe("$(hubot) Configure model");
     expect(bindingLabel(binding, [local], models)).toBe("llama3 (Ollama)");
-    expect(bindingLabel({ ...binding, providerKind: "fake" })).toBe("Fake model (offline)");
+    expect(bindingLabel({ ...binding, providerKind: "fake" })).toBe("Fake model (test fixture)");
   });
 
   async function runSelect(answers: string[], current: ModelBinding | null = null) {

@@ -1,3 +1,4 @@
+import {openModelSettings} from "./model-settings.js";
 import { inspectHarness, HARNESS_INSPECT_COMMAND } from "./harness-controls.js";
 import { ContextEditor, CONTEXT_COMMANDS } from "./context/editor.js";
 /**
@@ -229,7 +230,12 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     }
   });
 
+  let settingsOpen=false;
   context.subscriptions.push(
+    vscode.commands.registerCommand("agentStudio.modelSettings",()=>modelOp(async()=>{
+      if(settingsOpen)return;settingsOpen=true;
+      try{const scope=s.selectionContext();await openModelSettings({...s.modelDeps(modelUi),sessionId:scope.session.id,current:s.binding,assertCurrent:scope.assertCurrent,setModel:(model,fallback)=>s.setModel(model,fallback),configureTasks:()=>orchestration.run("create",true),progress:async run=>vscode.window.withProgress({location:vscode.ProgressLocation.Notification,title:"Agent Studio local model",cancellable:true},async(progress,token)=>{const controller=new AbortController();const disposable=token.onCancellationRequested(()=>controller.abort());if(token.isCancellationRequested)controller.abort();try{return await run(controller.signal,message=>progress.report({message}));}finally{disposable.dispose();}})});}finally{settingsOpen=false;}
+    })),
     channel,
     commandOutput,
     s,

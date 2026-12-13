@@ -46,7 +46,10 @@ const policyButton = el("button");
 policyButton.type = "button";
 policyButton.title = "Toggle Manual/Auto execution policy";
 policyButton.addEventListener("click", () => post({ type: "togglePolicy" }));
-policyBar.append(policyButton);
+const settingsButton=el("button",undefined,"⚙");
+settingsButton.type="button";settingsButton.title="Model settings";settingsButton.setAttribute("aria-label","Model settings");
+settingsButton.addEventListener("click",()=>post({type:"openModelSettings"}));
+policyBar.append(policyButton,settingsButton);
 
 const model = el("div", "model");
 const banner = el("div", "banner");
@@ -192,9 +195,11 @@ function render(state: ViewState): void {
 
   renderTranscript(state.transcript);
   historyNotice.hidden = !state.historyWindowed;
-  sendButton.disabled = !ready || state.activeRun !== null;
+  sendButton.disabled = !ready || state.activeRun !== null || state.model===null;
+  input.disabled = !ready || state.model===null;
+  input.placeholder = state.model === null ? "Choose a real API or local model using ⚙ to enable chat" : "Ask the selected model… (Ctrl+Enter to send)";
+  settingsButton.disabled = !ready;
   cancelButton.disabled = !ready || state.activeRun === null;
-  input.disabled = !ready;
 }
 
 window.addEventListener("message", (ev: MessageEvent<unknown>) => {

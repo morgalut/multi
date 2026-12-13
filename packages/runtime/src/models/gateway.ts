@@ -280,6 +280,9 @@ export class ModelGateway {
     return safeSlice(this.deps.vault.redact(message), this.limits.maxMessageChars);
   }
 
+  /** Trusted human model-management port; shares the existing egress/credential transport. */
+  managementTransport(connection: ModelConnection): HttpTransport { return this.context(connection).http; }
+
   private context(connection: ModelConnection): AdapterContext {
     const http =
       connection.kind === "fake" ? denyAllTransport : (this.deps.transport ?? ((c: ModelConnection) => createHttpTransport(c, this.deps.vault)))(connection);
