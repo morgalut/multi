@@ -1,0 +1,12 @@
+{
+  "workspace": "/tmp/agentstudio-main-fresh-W1nx3q/repo",
+  "expected": "clean",
+  "originalWrites": false,
+  "cloudCalls": 0,
+  "scratch": "/tmp/agentstudio-main-native-Z4NsA8",
+  "error": {
+    "code": "POLICY_DENIED",
+    "message": "POLICY_DENIED: binary tracked content is unsupported"
+  },
+  "status": "failed"
+}

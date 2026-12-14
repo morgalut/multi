@@ -1,0 +1,29 @@
+{
+  "workspace": "/tmp/agentstudio-main-text-laKme1",
+  "expected": "clean",
+  "originalWrites": false,
+  "cloudCalls": 0,
+  "scratch": "/tmp/agentstudio-main-native-dzQpAR",
+  "snapshot": {
+    "baseCommit": "0da9974ed0bc940ba9bf9640731c916e6e9b7b64",
+    "identity": {
+      "sha256": "926addef8422bc1501040f169ba4d7e9b63aff0647e88e6d0ecb114f7f7eedc9",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    "reason": "Scoped runtime: static BusyBox applets and workspace files only; host /usr contents are hidden. Per-process limits, aggregate cgroup limits (memory, tasks, CPU) and a verified seccomp syscall filter are active.",
+    "snapshotDigest": "13e670d99d600a4ae7376f2fb4b24cbd2187965b339b628fbeef24feb142e588",
+    "strictExecution": true,
+    "workspaceId": "main-install-f7d45195-9633-4648-871b-ca95a7f35bdb"
+  },
+  "command": {
+    "cancelled": false,
+    "error": null,
+    "exitCode": 0,
+    "outputExceeded": false,
+    "state": "finished",
+    "stderr": "",
+    "stdout": "main snapshot verified\n",
+    "timedOut": false
+  },
+  "status": "passed"
+}

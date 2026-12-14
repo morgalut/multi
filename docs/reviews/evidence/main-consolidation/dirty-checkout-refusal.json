@@ -1,0 +1,12 @@
+{
+  "workspace": "/home/mor/Desktop/multi",
+  "expected": "dirty",
+  "originalWrites": false,
+  "cloudCalls": 0,
+  "scratch": "/tmp/agentstudio-main-native-eLgTMK",
+  "error": {
+    "code": "STALE_BASE",
+    "message": "STALE_BASE: working tree bytes differ from the committed base"
+  },
+  "status": "expected_refusal"
+}

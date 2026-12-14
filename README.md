@@ -6,7 +6,7 @@ A review-first VS Code extension with PLAN, CODE, ORCHESTRATOR and REVIEWER mode
 
 | Computer / environment | Installation status |
 |---|---|
-| Local Linux x64 desktop, one trusted Git folder | Verified; use the instructions below. |
+| Local Linux x64 desktop, one trusted text-only Git folder | Verified; use the instructions below. |
 | Linux ARM64, Windows, macOS | No compatible native package; not supported by this candidate. |
 | WSL, Remote SSH, containers, Codespaces, virtual machines | Unverified; a Linux guest alone does not establish sandbox support. |
 | Browser VS Code / multi-root workspace | Unsupported. |
@@ -44,7 +44,7 @@ The package is **not a universal installer**. Use a verified local Linux x64 mac
    ```
    The installer checks the installed version first. Before an actual installation, it displays host prerequisites and asks you to type the exact `INSTALL <version>` confirmation. The prompt expires after two minutes; denial or no response installs nothing. For reviewed noninteractive automation, `--approve-install=<SHA256>` grants only that exact package. OS setup needs separate administrator action; workspace, command, network and source-apply approvals remain scoped at runtime. It installs when Agent Studio is absent or the candidate version is higher; an equal or newer installed version is skipped. It verifies the package before installing and checks installed files afterward. Reload the VS Code window once after an actual update. Version0.1.12 includes the dragon activity-bar SVG and extension PNG from `media`; the updater verifies the installed assets. Current candidate: **0.1.12**.
    With a matching reviewed VSIX already built, skip step3 and run step4. Node is needed for this updater; the installed extension uses VS Code's bundled runtime. Rust is needed only to build the native package.
-5. Open a disposable, trusted, single-folder Git project, then **Agent Studio** in the activity bar. Click **⚙ Model settings**, add an API connection or local model server, and select a real model. Chat remains disabled until configured; production never replies through Fake. API keys are optional for a local server that does not require authentication.
+5. Open a disposable, trusted, single-folder **text-only Git project** for agent tasks (separate from this application source checkout), then **Agent Studio** in the activity bar. Click **⚙ Model settings**, add an API connection or local model server, and select a real model. Chat remains disabled until configured; production never replies through Fake. API keys are optional for a local server that does not require authentication.
 6. Use CODE/ORCHESTRATOR to propose scratch edits. Review the diff and approve the exact revision before applying it to original files. REVIEWER stays read-only.
 
 For later updates in this clean `main` checkout, pull with `git pull --ff-only`, rebuild using step3, then rerun step4. Every distinct release must have a new version number. Running the installer again with version0.1.12 already installed skips reinstallation and does not restart VS Code. Existing sessions and keys are retained. Set `VSCODE_CLI` to your installed VS Code CLI path if `code` is not on PATH.
@@ -58,7 +58,7 @@ git rev-parse --show-toplevel
 git status --short
 ```
 
-The project needs a real local `.git` directory, at least one commit, saved editors, a clean Git baseline, workspace trust and a successfully verified native sandbox. Review and commit changes you want to retain before retrying; the installer does not commit or discard your files. Switching to Auto does not remove these checks. Use **Change project** to select the new clean clone. If the clone is clean but execution still fails, open **Show Logs** and check the Linux isolation prerequisites in [INSTALL.md](docs/INSTALL.md).
+The project needs a real local `.git` directory, at least one commit, saved editors, a clean Git baseline, workspace trust and a successfully verified native sandbox. Review and commit changes you want to retain before retrying; the installer does not commit or discard your files. Switching to Auto does not remove these checks. Use **Change project** to select a clean text-only task project. This candidate rejects tracked binary assets, NUL-containing files and private keys anywhere in the snapshot. The Agent Studio source repository includes binary media/prototype files, so it can be built and installed but cannot currently be used as its own editing target. If a supported text-only project is clean but execution still fails, open **Show Logs** and check the Linux isolation prerequisites in [INSTALL.md](docs/INSTALL.md).
 
 `Cannot find module .../apps/apps/...` means the command was run from inside `apps` instead of the repository root. Return to the new `agent-studio-main` root before running the commands above. The installer is at `apps/vscode-extension/scripts/install.mjs` relative to that root. Existing local branches do not update when a newer version is installed; clone or pull `main` separately.
 

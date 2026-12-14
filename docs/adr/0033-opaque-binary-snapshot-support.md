@@ -1,0 +1,9 @@
+# ADR0033 — Opaque binary data in project snapshots
+
+Status: proposed / affected execution path blocked; no policy expansion implemented.
+
+The owner requested main consolidation and fresh installation checks. A real native capture of the old checkout refused `STALE_BASE: working tree bytes differ from the committed base`. A separate fresh clean clone built successfully, then native capture refused `POLICY_DENIED: binary tracked content is unsupported`. The repository includes tracked PNG/prototype binaries. Cleaning Git is therefore necessary but insufficient for this repository itself. The current native snapshot implementation requires UTF-8 text without NUL and rejects private-key headers. This boundary is retained during consolidation.
+
+DESIGN requires rejecting binary changes; supporting unchanged binary assets would need a reviewed extension to snapshot and context policy. Proposed minimum: capture opaque regular-file bytes with existing size/file/depth quotas and exact Git/blob/base hashes; preserve private-key exclusion even within binary bytes; prohibit binary patches and binary context dispatch; keep original apply, permission, sandbox/network and execution controls unchanged. Binary data must not introduce an executable/provider/tool route. Require stale-base detection for binary drift, actual denied-original-write/network tests, binary edit/deletion/context refusal, source-text editing beside unchanged assets, cancellation/crash recovery, and resource-limit evidence. Do not filter assets silently or omit them from base identity.
+
+This ADR does not authorize implementation or accept a production security gate. Consolidating existing reviewed source and documenting installation can proceed independently. The current supported task-project shape is a clean committed local text-only Git directory with saved editors and verified Linux isolation; building/installing the application repository is a separate operation.
