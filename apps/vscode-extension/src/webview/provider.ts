@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import * as vscode from "vscode";
+import { RpcRequestError } from "../rpc-client.js";
 import type { AgentStudio } from "../studio.js";
 import { WebviewToExtension, type ExtensionToWebview } from "./messages.js";
 
@@ -22,6 +23,12 @@ export async function handleWebviewMessage(studio: AgentStudio, raw: unknown): P
   switch (msg.type) {
     case "ready":
       return { accepted: true };
+    case "selectProject":
+      await vscode.commands.executeCommand("vscode.openFolder", undefined, true); return {accepted:true};
+    case "clearContext":
+      studio.clearProjectContext(); return {accepted:true};
+    case "projectAction":
+      await vscode.commands.executeCommand("agentStudio.projectActions", msg.action); return {accepted:true};
     case "send":
       await runOp(studio, () => studio.send(msg.text));
       return { accepted: true };
@@ -56,15 +63,22 @@ export async function handleWebviewMessage(studio: AgentStudio, raw: unknown): P
   }
 }
 
-/** Runs an operation, surfacing failures as a non-blocking error notification. */
+/** Runs an operation, distinguishing missing approval from operation failures. */
 export async function runOp<T>(studio: AgentStudio, op: () => Promise<T>): Promise<T | undefined> {
   try {
     return await op();
   } catch (e) {
     // Redaction guard: an error message never carries an API key to the log or a notification.
     const msg = studio.log.redact(e instanceof Error ? e.message : String(e));
-    studio.log.log("warn", `operation failed: ${msg}`);
-    void vscode.window.showErrorMessage(`Agent Studio: ${msg}`);
+    if(e instanceof RpcRequestError && e.code === "APPROVAL_REQUIRED") {
+      studio.log.log("warn", `approval required: ${msg}`);
+      if(e.method === "orchestrator.start") {
+        void vscode.window.showWarningMessage(`Agent Studio: Approval required. ${msg}`,"Review plan").then(action=>{if(action==="Review plan")void runOp(studio,async()=>vscode.commands.executeCommand("agentStudio.orchestrator.inspect"));});
+      } else void vscode.window.showWarningMessage(`Agent Studio: Approval required. ${msg}`);
+    } else {
+      studio.log.log("warn", `operation failed: ${msg}`);
+      void vscode.window.showErrorMessage(`Agent Studio: ${msg}`);
+    }
     return undefined;
   }
 }
@@ -219,6 +233,27 @@ textarea:focus { outline: none; }
 .composer-actions { justify-content: flex-end; margin: 2px 0 0; }
 .composer-hint { color: var(--vscode-descriptionForeground); font-size: .75em; margin-top: 5px; text-align: center; }
 .jump-latest { position: absolute; bottom: 230px; align-self: center; z-index: 1; border: 1px solid var(--vscode-panel-border); border-radius: 20px; }
+.project-header { display:flex; align-items:center; gap:8px; margin:4px 12px; }
+.project-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--vscode-descriptionForeground); font-size:.85em; }
+.project-bar { margin:0 12px 8px; }
+.project-action { font-size:.8em; border:1px solid var(--vscode-panel-border); }
+.action-attachContext { color:var(--vscode-charts-blue, var(--vscode-textLink-foreground)); }
+.action-codeTask { color:var(--vscode-charts-green, var(--vscode-testing-iconPassed)); }
+.action-multiModelTask { color:var(--vscode-charts-purple, var(--vscode-textLink-foreground)); }
+.action-runCommand { color:var(--vscode-charts-orange, var(--vscode-editorWarning-foreground)); }
+.mode-tabs button[data-mode="PLAN"] { --mode-color:var(--vscode-charts-blue, var(--vscode-focusBorder)); }
+.mode-tabs button[data-mode="CODE"] { --mode-color:var(--vscode-charts-green, var(--vscode-focusBorder)); }
+.mode-tabs button[data-mode="ORCHESTRATOR"] { --mode-color:var(--vscode-charts-purple, var(--vscode-focusBorder)); }
+.mode-tabs button[data-mode="REVIEWER"] { --mode-color:var(--vscode-charts-yellow, var(--vscode-focusBorder)); }
+.mode-tabs button[aria-pressed="true"] { color:var(--vscode-foreground); border-color:var(--mode-color); background:color-mix(in srgb,var(--mode-color) 22%,var(--vscode-editor-background)); }
+.context-tag { display:flex; align-items:center; justify-content:space-between; gap:8px; border-left:3px solid var(--vscode-charts-blue, var(--vscode-focusBorder)); padding:4px 8px; margin-bottom:6px; font-size:.8em; }
+.context-tag[data-valid="false"] { border-left-color:var(--vscode-editorWarning-foreground); color:var(--vscode-editorWarning-foreground); }
+.process-panel { border:1px solid var(--vscode-panel-border); border-left:3px solid var(--vscode-charts-blue, var(--vscode-focusBorder)); border-radius:6px; padding:8px; margin:16px 0; }
+.process-panel[data-state="finished"] { border-left-color:var(--vscode-testing-iconPassed); }
+.process-panel[data-state="failed"] { border-left-color:var(--vscode-errorForeground); }
+.process-panel summary { cursor:pointer; font-weight:600; }
+.process-command { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--vscode-descriptionForeground); }
+.process-output { max-height:220px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; padding:8px; background:var(--vscode-terminal-background,var(--vscode-editor-background)); color:var(--vscode-terminal-foreground,var(--vscode-foreground)); }
 @media (max-width: 360px) { .chat-header { flex-wrap: wrap; } .chat-actions { width: 100%; justify-content: flex-start; } .conversation { padding-left: 10px; padding-right: 10px; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 `;

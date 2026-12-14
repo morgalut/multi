@@ -109,7 +109,9 @@ export class ReviewService{
    case"patch.test.assess":{
     const input=PatchRuntimeMethods[method].params.parse(raw);const view=await this.get(gateway,session,input.revisionId);
     if(input.request.agentId!==`patch-test:${view.patchDigest}`)throw new DomainError("INVALID_MESSAGE","test command revision binding mismatch");
-    return gateway.request("patch.test.assess",{revisionId:input.revisionId,request:input.request});
+    const assessed=await gateway.request("patch.test.assess",{revisionId:input.revisionId,request:input.request});
+    this.deps.service.recordEvent(session.id,{kind:"log",level:"info",message:`Verification candidate prepared for immutable revision ${view.revision.id} in private scratch. Command execution still requires exact approval; original source is unchanged.`});
+    return assessed;
    }
    case"patch.test.decide":{
     const input=PatchRuntimeMethods[method].params.parse(raw);await this.get(gateway,session,input.revisionId);

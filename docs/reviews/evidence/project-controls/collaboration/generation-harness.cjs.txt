@@ -1,0 +1,53 @@
+const {createServer}=require('node:http');const {once}=require('node:events');const {randomUUID,createHash}=require('node:crypto');const {pathToFileURL}=require('node:url');
+const baseRoot='/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes';
+(async()=>{
+ const fs=require('node:fs');const privatePath=baseRoot+'/.env.local',st=fs.lstatSync(privatePath);if(!st.isFile()||st.isSymbolicLink()||(st.mode&0o077))throw Error('Private test credential boundary invalid');
+ const source=fs.readFileSync(privatePath,'utf8');
+ const {CredentialVault}=await import(pathToFileURL(baseRoot+'/packages/runtime/dist/models/credentials.js'));
+ const {createHttpTransport}=await import(pathToFileURL(baseRoot+'/packages/runtime/dist/models/transport.js'));
+ const {reserveRequest}=await import(pathToFileURL(baseRoot+'/packages/runtime/test/live/api-test-budget.mjs'));
+ const vault=new CredentialVault(),servers=[],connections=[],trace=[],ports={};let posts=0;
+ try{
+ for(const spec of [{kind:'openai_compatible',baseUrl:'https://api.openai.com/v1',pattern:/sk-(?:proj-|svcacct-)[A-Za-z0-9_-]{20,}/g}]){
+  const values=[...new Set(source.match(spec.pattern)||[])];if(values.length!==1)throw Error('Credential selection missing or ambiguous');
+  const id=randomUUID();vault.provide(id,values[0]);const connection={id,kind:spec.kind,label:'owner-authorized budgeted live API relay',baseUrl:spec.baseUrl,allowedHosts:[new URL(spec.baseUrl).hostname],billing:'metered',dataPolicy:'cloud_allowed',credentialRef:'agentStudio.credential.'+id,pricing:null,createdAt:new Date().toISOString()};connections.push(connection);const transport=createHttpTransport(connection,vault);
+  const server=createServer(async(req,res)=>{
+   const controller=new AbortController();res.on('close',()=>{if(!res.writableFinished)controller.abort();});
+   try{
+    const url=new URL(req.url,'http://127.0.0.1'),method=req.method;const isGet=method==='GET'&&url.pathname==='/v1/models';const isPost=method==='POST'&&url.pathname===(spec.kind==='anthropic'?'/v1/messages':'/v1/chat/completions');
+    if(!isGet&&!isPost)throw Error('Relay route refused');if([...url.searchParams].some(([k,v])=>!['limit','after_id','before_id'].includes(k)||v.length>256))throw Error('Relay listing parameters refused');
+    if((spec.kind==='anthropic'?req.headers['x-api-key']:req.headers.authorization)!==(spec.kind==='anthropic'?'live-budget-proxy-fixture':'Bearer live-budget-proxy-fixture'))throw Error('Relay scoped credential refused');
+    let body='';if(isPost){for await(const chunk of req){body+=chunk.toString();if(Buffer.byteLength(body)>8192)throw Error('Relay body cap');}if(posts>=3)throw Error('Live call budget cap');if(spec.kind==='openai_compatible'){const parsed=JSON.parse(body);if(parsed.max_tokens!==undefined){parsed.max_completion_tokens=parsed.max_tokens;delete parsed.max_tokens;body=JSON.stringify(parsed);}}}
+    const endpoint=spec.kind==='anthropic'?'https://api.anthropic.com'+url.pathname+url.search:'https://api.openai.com'+url.pathname+url.search;
+    const reservation=isPost?reserveRequest('/tmp/agentstudio-owner-api-budget.json',spec.kind,body,endpoint):null;if(isPost)posts++;
+    const row={provider:spec.kind,method,path:url.pathname,status:null,reservationId:reservation?.id??null,bodyDigest:isPost?createHash('sha256').update(body).digest('hex'):null};trace.push(row);
+    const upstream=await transport.request({method,url:endpoint,headers:{accept:isPost?'text/event-stream':'application/json',...(isPost?{'content-type':'application/json'}:{}),...(spec.kind==='anthropic'?{'anthropic-version':'2023-06-01'}:{})},...(isPost?{body}:{}),credential:spec.kind==='anthropic'?{kind:'header',name:'x-api-key'}:{kind:'bearer'},timeoutMs:60000},controller.signal);row.status=upstream.status;
+    res.writeHead(upstream.status,{'content-type':upstream.header('content-type')||'application/json'});let bytes=0;
+    for await(const chunk of upstream.body){bytes+=chunk.byteLength;if(bytes>1024*1024)throw Error('Relay response cap');if(!res.write(chunk))await once(res,'drain');}res.end();
+   }catch{if(!res.headersSent)res.writeHead(503,{'content-type':'application/json'});res.end(JSON.stringify({error:{message:'Bounded live relay refused or failed; inspect retained metadata. No retry authorized.'}}));}
+  });server.listen(0,'127.0.0.1');await once(server,'listening');servers.push(server);ports[spec.kind]=server.address().port;
+ }
+ fs.writeFileSync('/tmp/agentstudio-live-cloud-ports.json',JSON.stringify(ports),{mode:0o600});
+ await (async()=>{
+const {createRequire}=require('node:module');const fs=require('node:fs');const path=require('node:path');const cp=require('node:child_process');
+const root='/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension';
+const req=createRequire(path.join(root,'package.json'));const {runTests}=req('@vscode/test-electron');
+const tmp=fs.mkdtempSync('/tmp/agentstudio-process-live-');const workspace=path.join(tmp,'workspace'),user=path.join(tmp,'user');
+fs.mkdirSync(workspace);fs.mkdirSync(path.join(user,'User'),{recursive:true});fs.writeFileSync(path.join(workspace,'README.md'),'Disposable owner-authorized Hello World test.\n');
+fs.mkdirSync(path.join(workspace,'scripts'));for(const name of ['a.sh','b.sh'])fs.writeFileSync(path.join(workspace,'scripts',name),"#!/bin/sh\nprintf 'before\\n'\n");
+const env={PATH:'/usr/bin:/bin',HOME:tmp,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_AUTHOR_NAME:'Agent Studio test',GIT_AUTHOR_EMAIL:'test@invalid',GIT_COMMITTER_NAME:'Agent Studio test',GIT_COMMITTER_EMAIL:'test@invalid'};
+for(const args of [['init','--quiet','--initial-branch=main','--object-format=sha1'],['add','README.md','scripts/a.sh','scripts/b.sh'],['commit','--quiet','--no-gpg-sign','-m','hello test base']])cp.execFileSync('/usr/bin/git',args,{cwd:workspace,env});
+fs.writeFileSync(path.join(user,'User','settings.json'),JSON.stringify({'security.workspace.trust.enabled':false,'workbench.startupEditor':'none','update.mode':'none','extensions.autoUpdate':false,'extensions.autoCheckUpdates':false,'telemetry.telemetryLevel':'off','files.autoSave':'off'}));
+console.log('[hello-test] disposable workspace '+workspace);
+await runTests({vscodeExecutablePath:'/usr/share/code/code',extensionDevelopmentPath:root,extensionTestsPath:'/tmp/agentstudio-collaboration-live-test.cjs',launchArgs:[workspace,'--user-data-dir',user,'--extensions-dir',path.join(tmp,'extensions'),'--disable-extensions','--disable-gpu','--skip-welcome','--skip-release-notes','--disable-workspace-trust','--password-store=basic','--new-window'],extensionTestsEnv:{AS_HELLO_WORKSPACE:workspace}});console.log('[live-cloud] editor finished');
+
+ })();
+ }catch(error){process.stderr.write('[live-cloud] Test failed; details retained in private evidence.\n');process.exitCode=1;}
+ finally{
+  for(const server of servers){server.closeAllConnections();await new Promise(r=>server.close(r));}
+  for(const connection of connections)vault.clear(connection.id);
+  const ledger=JSON.parse(fs.readFileSync('/tmp/agentstudio-owner-api-budget.json','utf8'));const charged=ledger.reservations.reduce((n,r)=>n+(ledger.settlements?.find(s=>s.reservationId===r.id)?.chargedMicroUsd??r.reservedMicroUsd),0);
+  const evidence={at:new Date().toISOString(),realPaidPosts:posts,maximumMicroUsd:ledger.maximumMicroUsd,chargedAndHeldMicroUsd:charged,fullHoldsRetained:true,trace};
+  fs.writeFileSync('/tmp/agentstudio-collaboration-relay-evidence.json',JSON.stringify(evidence,null,2)+'\n',{mode:0o600});console.log('[live-cloud] '+JSON.stringify(evidence));
+ }
+})().catch(()=>{process.stderr.write('[live-cloud] bounded setup failed; raw details suppressed\n');process.exitCode=1;});

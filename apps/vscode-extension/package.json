@@ -2,7 +2,7 @@
   "name": "agent-studio-vscode",
   "displayName": "Agent Studio",
   "description": "Review-first coding studio with real local/API models, readable activity and approved isolated commands.",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "publisher": "agent-studio-dev",
   "license": "Apache-2.0",
@@ -455,6 +455,11 @@
         "title": "Model Settings",
         "category": "Agent Studio",
         "icon": "$(gear)"
+      },
+      {
+        "command": "agentStudio.projectActions",
+        "title": "Project and Task Controls",
+        "category": "Agent Studio"
       }
     ],
     "keybindings": [

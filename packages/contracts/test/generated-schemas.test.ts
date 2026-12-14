@@ -20,6 +20,7 @@ const EXPECTED_FILES = [
   "orchestrator-v8-methods.schema.json",
   "patch-native-methods.schema.json",
   "patch-v5-methods.schema.json",
+  "project-context-v13-methods.schema.json",
   "reviewer-v7-methods.schema.json",
   "runtime-methods.schema.json",
   "safety-v2-methods.schema.json",

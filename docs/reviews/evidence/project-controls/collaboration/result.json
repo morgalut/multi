@@ -1,0 +1,655 @@
+{
+  "status": "passed",
+  "resumedFrom": "/tmp/agentstudio-collaboration-before-verification-fix.json",
+  "newInferenceCalls": 0,
+  "checks": [
+    {
+      "name": "keyless local setup selected a real model",
+      "passed": true
+    },
+    {
+      "name": "distinct local analyst model is installed",
+      "passed": true
+    },
+    {
+      "name": "real API catalog includes bounded test model",
+      "passed": true
+    },
+    {
+      "name": "chat collaboration control captures the shared-task plan",
+      "passed": true
+    },
+    {
+      "name": "unapproved plan starts no model requests",
+      "passed": true
+    },
+    {
+      "name": "exact plan approval applied",
+      "passed": true
+    },
+    {
+      "name": "four real model tasks reach edit approval",
+      "passed": true
+    },
+    {
+      "name": "all four tasks have model-result evidence",
+      "passed": true
+    },
+    {
+      "name": "one writer receives both analysis summaries",
+      "passed": true
+    },
+    {
+      "name": "original file unchanged before exact edit approval",
+      "passed": true
+    },
+    {
+      "name": "actual model returned a safe executable Hello World proposal",
+      "passed": true
+    },
+    {
+      "name": "unapproved edit batch cannot integrate",
+      "passed": true
+    },
+    {
+      "name": "approved model edit becomes a native captured scratch revision",
+      "passed": true
+    },
+    {
+      "name": "continuation scoped to the owned disposable workspace",
+      "passed": true
+    },
+    {
+      "name": "local binding used for native verification without cloud credential reuse",
+      "passed": true
+    },
+    {
+      "name": "same completed model run and budget ledger restored without dispatch",
+      "passed": true
+    },
+    {
+      "name": "actual model-generated code executes in native isolation",
+      "passed": true
+    },
+    {
+      "name": "native verification kept original files unchanged",
+      "passed": true
+    },
+    {
+      "name": "original apply remains blocked before standalone reviewer gate",
+      "passed": true
+    },
+    {
+      "name": "exact candidate receives standalone native review evidence",
+      "passed": true
+    },
+    {
+      "name": "missing source apply consent changes nothing",
+      "passed": true
+    },
+    {
+      "name": "exact approved model revision applies to the disposable source",
+      "passed": true
+    },
+    {
+      "name": "apply preserves source permission bits",
+      "passed": true
+    },
+    {
+      "name": "worker restart retains applied bytes without another inference",
+      "passed": true
+    },
+    {
+      "name": "missing rollback consent retains applied bytes",
+      "passed": true
+    },
+    {
+      "name": "exact approved rollback restores original bytes and permission bits",
+      "passed": true
+    }
+  ],
+  "verifiedPatch": {
+    "draft": null,
+    "selected": {
+      "revision": {
+        "id": "88bf896f-3cc2-44f4-b8d5-3534749a31de",
+        "patchId": "01e1f97d-2643-4893-b738-7fbc99a61204",
+        "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+        "revision": 1,
+        "workspaceId": "a210de0905edf467b0694cec18c394b89ae39a24c6c83e1f05b585d7389e7e6f",
+        "baseCommit": "87706d295aa42aa50a9ed1d4900ad847439ec4b6",
+        "baseManifestHash": "6e73a8ea7dbd5f60449eb367fb01d313991f5028d976e666a0c44c720b6fc625",
+        "files": [
+          {
+            "path": "scripts/a.sh",
+            "beforeHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "afterHash": "8d181494127b7654ef70cc6a9c6c82990ad52467622414df1ccedc053dfa8565",
+            "beforeExecutable": false,
+            "afterExecutable": false,
+            "beforeMode": 436,
+            "afterMode": 436
+          }
+        ],
+        "scope": [
+          "scripts/a.sh"
+        ],
+        "requiredTests": [
+          "a8731091-4e64-471d-9c38-1602f7a924f0"
+        ]
+      },
+      "patchDigest": "1689ccec49e1a66a9f3ff217d30becc2dd4658541786fdb6ee3194c7c41144f6",
+      "state": "review_pending",
+      "tests": [
+        {
+          "actionId": "a8731091-4e64-471d-9c38-1602f7a924f0",
+          "state": "passed",
+          "exitCode": 0,
+          "requestDigest": "befdb180edd3ad22198f0ebf9a642e060e9e5db502eabc0a8a5730f9c34c50f6"
+        }
+      ]
+    }
+  },
+  "applied": {
+    "draft": null,
+    "selected": {
+      "revision": {
+        "id": "88bf896f-3cc2-44f4-b8d5-3534749a31de",
+        "patchId": "01e1f97d-2643-4893-b738-7fbc99a61204",
+        "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+        "revision": 1,
+        "workspaceId": "a210de0905edf467b0694cec18c394b89ae39a24c6c83e1f05b585d7389e7e6f",
+        "baseCommit": "87706d295aa42aa50a9ed1d4900ad847439ec4b6",
+        "baseManifestHash": "6e73a8ea7dbd5f60449eb367fb01d313991f5028d976e666a0c44c720b6fc625",
+        "files": [
+          {
+            "path": "scripts/a.sh",
+            "beforeHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "afterHash": "8d181494127b7654ef70cc6a9c6c82990ad52467622414df1ccedc053dfa8565",
+            "beforeExecutable": false,
+            "afterExecutable": false,
+            "beforeMode": 436,
+            "afterMode": 436
+          }
+        ],
+        "scope": [
+          "scripts/a.sh"
+        ],
+        "requiredTests": [
+          "a8731091-4e64-471d-9c38-1602f7a924f0"
+        ]
+      },
+      "patchDigest": "1689ccec49e1a66a9f3ff217d30becc2dd4658541786fdb6ee3194c7c41144f6",
+      "state": "applied",
+      "tests": [
+        {
+          "actionId": "a8731091-4e64-471d-9c38-1602f7a924f0",
+          "state": "passed",
+          "exitCode": 0,
+          "requestDigest": "befdb180edd3ad22198f0ebf9a642e060e9e5db502eabc0a8a5730f9c34c50f6"
+        }
+      ]
+    }
+  },
+  "rolledBack": {
+    "draft": null,
+    "selected": {
+      "revision": {
+        "id": "88bf896f-3cc2-44f4-b8d5-3534749a31de",
+        "patchId": "01e1f97d-2643-4893-b738-7fbc99a61204",
+        "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+        "revision": 1,
+        "workspaceId": "a210de0905edf467b0694cec18c394b89ae39a24c6c83e1f05b585d7389e7e6f",
+        "baseCommit": "87706d295aa42aa50a9ed1d4900ad847439ec4b6",
+        "baseManifestHash": "6e73a8ea7dbd5f60449eb367fb01d313991f5028d976e666a0c44c720b6fc625",
+        "files": [
+          {
+            "path": "scripts/a.sh",
+            "beforeHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "afterHash": "8d181494127b7654ef70cc6a9c6c82990ad52467622414df1ccedc053dfa8565",
+            "beforeExecutable": false,
+            "afterExecutable": false,
+            "beforeMode": 436,
+            "afterMode": 436
+          }
+        ],
+        "scope": [
+          "scripts/a.sh"
+        ],
+        "requiredTests": [
+          "a8731091-4e64-471d-9c38-1602f7a924f0"
+        ]
+      },
+      "patchDigest": "1689ccec49e1a66a9f3ff217d30becc2dd4658541786fdb6ee3194c7c41144f6",
+      "state": "rolled_back",
+      "tests": [
+        {
+          "actionId": "a8731091-4e64-471d-9c38-1602f7a924f0",
+          "state": "passed",
+          "exitCode": 0,
+          "requestDigest": "befdb180edd3ad22198f0ebf9a642e060e9e5db502eabc0a8a5730f9c34c50f6"
+        }
+      ]
+    }
+  },
+  "modelGeneration": {
+    "tasks": [
+      {
+        "id": "analysis_a",
+        "state": "succeeded",
+        "attempts": 1,
+        "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+        "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+        "summary": "scripts/a.sh preserves the required #!/bin/sh shebang but currently prints \"before\" followed by a newline. Suggested change: replace the existing printf with one printf statement that outputs exactly \"Hello, world!\\n\". Test that stdout matches those exact bytes and that there is no extra output.",
+        "edits": [],
+        "verdict": null,
+        "usage": {
+          "inputTokens": 336,
+          "outputTokens": 168,
+          "costMicroUsd": null,
+          "billing": "metered"
+        },
+        "startedAt": "2026-12-14T07:29:11.053Z",
+        "finishedAt": "2026-12-14T07:29:12.829Z",
+        "error": null
+      },
+      {
+        "id": "analysis_b",
+        "state": "succeeded",
+        "attempts": 1,
+        "modelDigest": "555534977dbbc27efe509401c23893a396a514e1a49da21972ae662daf0a6255",
+        "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+        "summary": "The script currently prints 'before\\n' using printf. To meet the requirement, the string argument in the printf command should be changed to 'Hello, world!\\n' to output exactly \"Hello, world!\" followed by a newline. The shebang line #!/bin/sh is already preserved as required.",
+        "edits": [],
+        "verdict": null,
+        "usage": {
+          "inputTokens": 352,
+          "outputTokens": 603,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "startedAt": "2026-12-14T07:29:11.054Z",
+        "finishedAt": "2026-12-14T07:29:15.634Z",
+        "error": null
+      },
+      {
+        "id": "implementation",
+        "state": "succeeded",
+        "attempts": 1,
+        "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+        "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+        "summary": "Updated the script to print exactly “Hello, world!” followed by a newline.",
+        "edits": [
+          {
+            "path": "scripts/a.sh",
+            "beforeHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "text": "#!/bin/sh\nprintf 'Hello, world!\\n'\n"
+          }
+        ],
+        "verdict": null,
+        "usage": {
+          "inputTokens": 465,
+          "outputTokens": 132,
+          "costMicroUsd": null,
+          "billing": "metered"
+        },
+        "startedAt": "2026-12-14T07:29:15.635Z",
+        "finishedAt": "2026-12-14T07:29:17.977Z",
+        "error": null
+      },
+      {
+        "id": "judge",
+        "state": "succeeded",
+        "attempts": 1,
+        "modelDigest": "169dad588c0971b0aef76d11d0943085d29cc16abb4e098f9dad3c3670cf8260",
+        "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+        "summary": "The candidate script correctly prints 'Hello, world!' followed by a newline using a single printf statement with the proper escape for newline, preserving the shebang line.",
+        "edits": [],
+        "verdict": "accept",
+        "usage": {
+          "inputTokens": 615,
+          "outputTokens": 2277,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "startedAt": "2026-12-14T07:29:17.978Z",
+        "finishedAt": "2026-12-14T07:29:29.715Z",
+        "error": null
+      }
+    ],
+    "edits": [
+      {
+        "path": "scripts/a.sh",
+        "beforeHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+        "text": "#!/bin/sh\nprintf 'Hello, world!\\n'\n"
+      }
+    ],
+    "ledger": {
+      "reservedTokens": 0,
+      "chargedTokens": 4948,
+      "reservedCostMicroUsd": 0,
+      "chargedCostMicroUsd": 1000000,
+      "calls": 4,
+      "unknownCalls": 4,
+      "providers": [
+        {
+          "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+          "calls": 2,
+          "reservedTokens": 0,
+          "chargedTokens": 1101
+        },
+        {
+          "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+          "calls": 2,
+          "reservedTokens": 0,
+          "chargedTokens": 3847
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "id": "1a71055a-989e-4896-b2a7-03d053ea050d",
+      "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+      "seq": 12,
+      "traceId": "6f05f3fb-40c6-404a-8ff5-6268948bc63f",
+      "timestamp": "2026-12-14T07:29:11.059Z",
+      "payload": {
+        "kind": "context.dispatch_prepared",
+        "inferenceId": "6f05f3fb-40c6-404a-8ff5-6268948bc63f",
+        "purpose": "orchestrator.worker",
+        "referenceId": "564ac5b7-3a85-4c02-b41c-f3ac927c3f25:analysis_a",
+        "model": {
+          "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+          "modelId": "gpt-6-luna",
+          "providerKind": "openai_compatible",
+          "capabilityVersion": "569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca",
+          "billing": "metered",
+          "dataPolicy": "cloud_allowed",
+          "fallback": null
+        },
+        "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+        "packetDigest": "52a027603524ff15d988b1bb70b9158a90e4fc0f4e57d4251aabd98f1264b740",
+        "messagesDigest": "c0d46e9b6933018d913c8b20820911d0b93d5dff9679d6c22dc2162dc34429bf",
+        "inputBytes": 1478,
+        "maxInputBytes": 16384,
+        "outputTokens": 1024,
+        "modelContextTokens": null,
+        "status": "ready",
+        "components": [
+          "candidateEdits",
+          "dependencies",
+          "files",
+          "instruction",
+          "task"
+        ],
+        "files": [
+          {
+            "path": "scripts/a.sh",
+            "fileHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "contentHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "startLine": 0,
+            "endLine": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "aa869121-d292-47e4-a856-3dcc756c9e24",
+      "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+      "seq": 13,
+      "traceId": "93b26b27-16b4-4ded-88c3-253fda702bd4",
+      "timestamp": "2026-12-14T07:29:11.061Z",
+      "payload": {
+        "kind": "context.dispatch_prepared",
+        "inferenceId": "93b26b27-16b4-4ded-88c3-253fda702bd4",
+        "purpose": "orchestrator.worker",
+        "referenceId": "564ac5b7-3a85-4c02-b41c-f3ac927c3f25:analysis_b",
+        "model": {
+          "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+          "modelId": "qwen3:8b",
+          "providerKind": "ollama",
+          "capabilityVersion": "d4fa136b2cf10df448e60398cc741fa1116e88f5fc366c149a1c27a36215a750",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "modelDigest": "555534977dbbc27efe509401c23893a396a514e1a49da21972ae662daf0a6255",
+        "packetDigest": "8d92c1bfba659078b96505163a23f85ba2dd96488feb4a89e250a869115c20dc",
+        "messagesDigest": "9dae2390a9515c63aecf4516f85b5123d2ea76a9828653dbf5b7a0112cedd65c",
+        "inputBytes": 1478,
+        "maxInputBytes": 16384,
+        "outputTokens": 4096,
+        "modelContextTokens": null,
+        "status": "ready",
+        "components": [
+          "candidateEdits",
+          "dependencies",
+          "files",
+          "instruction",
+          "task"
+        ],
+        "files": [
+          {
+            "path": "scripts/a.sh",
+            "fileHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "contentHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "startLine": 0,
+            "endLine": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "e17d66d5-c16b-4c0d-a915-af1f05c8172b",
+      "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+      "seq": 14,
+      "traceId": "6f05f3fb-40c6-404a-8ff5-6268948bc63f",
+      "timestamp": "2026-12-14T07:29:12.827Z",
+      "payload": {
+        "kind": "orchestrator.model_result",
+        "runId": "564ac5b7-3a85-4c02-b41c-f3ac927c3f25",
+        "taskId": "analysis_a",
+        "inferenceId": "6f05f3fb-40c6-404a-8ff5-6268948bc63f",
+        "phase": "worker",
+        "model": {
+          "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+          "modelId": "gpt-6-luna",
+          "providerKind": "openai_compatible",
+          "capabilityVersion": "569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca",
+          "billing": "metered",
+          "dataPolicy": "cloud_allowed",
+          "fallback": null
+        },
+        "usage": {
+          "inputTokens": 336,
+          "outputTokens": 168,
+          "costMicroUsd": null,
+          "billing": "metered"
+        },
+        "finishReason": "stop"
+      }
+    },
+    {
+      "id": "f3045481-c0d8-477f-b025-5f5b78205cfe",
+      "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+      "seq": 16,
+      "traceId": "93b26b27-16b4-4ded-88c3-253fda702bd4",
+      "timestamp": "2026-12-14T07:29:15.634Z",
+      "payload": {
+        "kind": "orchestrator.model_result",
+        "runId": "564ac5b7-3a85-4c02-b41c-f3ac927c3f25",
+        "taskId": "analysis_b",
+        "inferenceId": "93b26b27-16b4-4ded-88c3-253fda702bd4",
+        "phase": "worker",
+        "model": {
+          "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+          "modelId": "qwen3:8b",
+          "providerKind": "ollama",
+          "capabilityVersion": "d4fa136b2cf10df448e60398cc741fa1116e88f5fc366c149a1c27a36215a750",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "usage": {
+          "inputTokens": 352,
+          "outputTokens": 603,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "finishReason": "stop"
+      }
+    },
+    {
+      "id": "bcdf450c-4f13-429e-b03e-72c81937d78c",
+      "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+      "seq": 20,
+      "traceId": "1f8a704e-cc76-41f9-8cf0-7fefea2d8532",
+      "timestamp": "2026-12-14T07:29:15.637Z",
+      "payload": {
+        "kind": "context.dispatch_prepared",
+        "inferenceId": "1f8a704e-cc76-41f9-8cf0-7fefea2d8532",
+        "purpose": "orchestrator.worker",
+        "referenceId": "564ac5b7-3a85-4c02-b41c-f3ac927c3f25:implementation",
+        "model": {
+          "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+          "modelId": "gpt-6-luna",
+          "providerKind": "openai_compatible",
+          "capabilityVersion": "569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca",
+          "billing": "metered",
+          "dataPolicy": "cloud_allowed",
+          "fallback": null
+        },
+        "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+        "packetDigest": "5bed97e5357075299314d10a9f3cfcda8252e1ecb0dd7fb5cfae287b72f0b3ed",
+        "messagesDigest": "d93d70c37264c27e379ea9cc235fff9cff6da83dfab41301545c7570f46e0a69",
+        "inputBytes": 2109,
+        "maxInputBytes": 16384,
+        "outputTokens": 1024,
+        "modelContextTokens": null,
+        "status": "ready",
+        "components": [
+          "candidateEdits",
+          "dependencies",
+          "files",
+          "instruction",
+          "task"
+        ],
+        "files": [
+          {
+            "path": "scripts/a.sh",
+            "fileHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "contentHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "startLine": 0,
+            "endLine": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "f6f0d5ec-e695-45cb-aee3-576b3934dfe7",
+      "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+      "seq": 21,
+      "traceId": "1f8a704e-cc76-41f9-8cf0-7fefea2d8532",
+      "timestamp": "2026-12-14T07:29:17.976Z",
+      "payload": {
+        "kind": "orchestrator.model_result",
+        "runId": "564ac5b7-3a85-4c02-b41c-f3ac927c3f25",
+        "taskId": "implementation",
+        "inferenceId": "1f8a704e-cc76-41f9-8cf0-7fefea2d8532",
+        "phase": "worker",
+        "model": {
+          "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+          "modelId": "gpt-6-luna",
+          "providerKind": "openai_compatible",
+          "capabilityVersion": "569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca",
+          "billing": "metered",
+          "dataPolicy": "cloud_allowed",
+          "fallback": null
+        },
+        "usage": {
+          "inputTokens": 465,
+          "outputTokens": 132,
+          "costMicroUsd": null,
+          "billing": "metered"
+        },
+        "finishReason": "stop"
+      }
+    },
+    {
+      "id": "af748bb2-17a3-41d5-bb93-db30945dbc4a",
+      "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+      "seq": 25,
+      "traceId": "cb7dec31-894a-41c3-8751-12ab0ad9c05a",
+      "timestamp": "2026-12-14T07:29:17.980Z",
+      "payload": {
+        "kind": "context.dispatch_prepared",
+        "inferenceId": "cb7dec31-894a-41c3-8751-12ab0ad9c05a",
+        "purpose": "orchestrator.judge",
+        "referenceId": "564ac5b7-3a85-4c02-b41c-f3ac927c3f25:judge",
+        "model": {
+          "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+          "modelId": "qwen3:4b",
+          "providerKind": "ollama",
+          "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "modelDigest": "169dad588c0971b0aef76d11d0943085d29cc16abb4e098f9dad3c3670cf8260",
+        "packetDigest": "da99cb2f49ccab0de01e2096189716ec126505109d3a3d7f5b734e5f12e38970",
+        "messagesDigest": "27243d3939ab2b48329c592640483d303ade8f6825507d61aa685c46edbf9ef5",
+        "inputBytes": 2605,
+        "maxInputBytes": 16384,
+        "outputTokens": 4096,
+        "modelContextTokens": null,
+        "status": "ready",
+        "components": [
+          "candidateEdits",
+          "dependencies",
+          "files",
+          "instruction",
+          "task"
+        ],
+        "files": [
+          {
+            "path": "scripts/a.sh",
+            "fileHash": "8d181494127b7654ef70cc6a9c6c82990ad52467622414df1ccedc053dfa8565",
+            "contentHash": "8d181494127b7654ef70cc6a9c6c82990ad52467622414df1ccedc053dfa8565",
+            "startLine": 0,
+            "endLine": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "8ffbb739-b0c6-4877-962f-3ae612458de3",
+      "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+      "seq": 26,
+      "traceId": "cb7dec31-894a-41c3-8751-12ab0ad9c05a",
+      "timestamp": "2026-12-14T07:29:29.714Z",
+      "payload": {
+        "kind": "orchestrator.model_result",
+        "runId": "564ac5b7-3a85-4c02-b41c-f3ac927c3f25",
+        "taskId": "judge",
+        "inferenceId": "cb7dec31-894a-41c3-8751-12ab0ad9c05a",
+        "phase": "judge",
+        "model": {
+          "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+          "modelId": "qwen3:4b",
+          "providerKind": "ollama",
+          "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "usage": {
+          "inputTokens": 615,
+          "outputTokens": 2277,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "finishReason": "stop"
+      }
+    }
+  ]
+}

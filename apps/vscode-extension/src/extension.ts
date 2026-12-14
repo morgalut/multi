@@ -1,3 +1,4 @@
+import { ProjectAction } from "./webview/messages.js";
 import {openModelSettings} from "./model-settings.js";
 import { inspectHarness, HARNESS_INSPECT_COMMAND } from "./harness-controls.js";
 import { ContextEditor, CONTEXT_COMMANDS } from "./context/editor.js";
@@ -172,7 +173,23 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
   const workflowOutput = vscode.window.createOutputChannel("Agent Studio Workflow");
   const workflowEditor = new WorkflowEditor(() => s.workflowContext(), modelUi, revisionId => patchEditor.openRevision(revisionId), workflowOutput, () => s.events);
   const reviewer = new ReviewerEditor(() => s.reviewerContext(), modelUi, plan => workflowEditor.adoptPlan(plan), () => patchEditor.state().selected?.revision.id ?? null);
-  const contextEditor = new ContextEditor(() => s.contextContext(), modelUi);
+  const contextEditor = new ContextEditor(() => s.contextContext(), modelUi,(params,scope)=>s.attachProjectContext(params,scope),async()=>{
+    const scope=s.contextContext();scope.assertCurrent();
+    if(scriptedModels){const text=await modelUi.input({title:"Choose project files",prompt:"Select 1–8 project-relative files as a JSON array.",value:'["README.md"]'});scope.assertCurrent();if(text===undefined)return undefined;const paths:unknown=JSON.parse(text);if(!Array.isArray(paths)||paths.some(path=>typeof path!=="string"))throw new Error("Invalid context file selection.");return paths as string[];}
+    const cancellation=new vscode.CancellationTokenSource();const deadline=setTimeout(()=>cancellation.cancel(),5000);
+    let candidates:vscode.Uri[];
+    try{candidates=await vscode.workspace.findFiles(new vscode.RelativePattern(scope.workspaceRoot,"**/*"),"{**/{.git,node_modules,target,dist,build,out,.venv,venv,__pycache__,.aws,.ssh,.codex,.claude}/**,**/.env*,**/*.{pem,key,p12,pfx,db,sqlite,log}}",257,cancellation.token);if(cancellation.token.isCancellationRequested)throw new Error("Project map timed out. Choose a smaller project folder.");}finally{clearTimeout(deadline);cancellation.dispose();}
+    scope.assertCurrent();
+    const rows=candidates.slice(0,256).map(uri=>({label:vscode.workspace.asRelativePath(uri,false),uri})).filter(row=>/\.(?:[cm]?[jt]sx?|rs|py|go|java|kt|c|h|cpp|hpp|json|toml|ya?ml|md|txt|css|html|sh|sql)$/i.test(row.label)).sort((a,b)=>a.label.localeCompare(b.label));
+    const picks=await vscode.window.showQuickPick([...rows,{label:"Browse other project files…",uri:undefined}],{title:"Project context files",placeHolder:`Choose 1–8 files from ${Math.min(candidates.length,256)} mapped paths. Native ignored/secret-path checks still apply.`,canPickMany:true,ignoreFocusOut:true});scope.assertCurrent();
+    if(!picks?.length)return undefined;
+    const browse=picks.some(row=>!row.uri);
+    if(browse&&picks.length!==1)throw new Error("Choose Browse alone, or select project files from the list.");
+    const selected=browse?await vscode.window.showOpenDialog({title:"Choose up to eight project context files",canSelectFiles:true,canSelectFolders:false,canSelectMany:true,defaultUri:vscode.Uri.file(scope.workspaceRoot),openLabel:"Preview context"}):picks.flatMap(row=>row.uri?[row.uri]:[]);scope.assertCurrent();
+    if(!selected)return undefined;
+    if(selected.length>8||selected.some(uri=>uri.scheme!=="file"||vscode.workspace.getWorkspaceFolder(uri)?.uri.fsPath!==scope.workspaceRoot))throw new Error("Select up to eight files inside this project only.");
+    return selected.map(uri=>vscode.workspace.asRelativePath(uri,false));
+  });
   const orchestration = new OrchestrationEditor(() => s.orchestrationContext(), modelUi, revisionId => patchEditor.openRevision(revisionId));
 
   const mcpTree = new McpTree(() => s.mcpRpc);
@@ -294,6 +311,21 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     vscode.commands.registerCommand(COMMANDS.togglePolicy, () => runOp(s, () => s.togglePolicy())),
     vscode.commands.registerCommand(COMMANDS.selectMode, () => selectMode(s)),
     vscode.commands.registerCommand(COMMANDS.showLogs, () => channel.show(true)),
+    vscode.commands.registerCommand("agentStudio.projectActions", (raw:unknown) => runOp(s, async()=>{
+      const action=raw===undefined?"taskControls":ProjectAction.parse(raw);
+      if(action==="attachContext")return contextEditor.run("attach");
+      if(action==="codeTask")return vscode.commands.executeCommand(WORKFLOW_COMMANDS.createPlan);
+      if(action==="multiModelTask")return orchestration.run("create",true,true);
+      if(action==="runCommand")return vscode.commands.executeCommand(COMMANDS.runIsolatedCommand);
+      if(action==="processes"||action==="cancelProcess")return s.controlProcess(action==="cancelProcess");
+      const controls=[
+        ["Code: approve plan",WORKFLOW_COMMANDS.approvePlan],["Code: run approved plan",WORKFLOW_COMMANDS.runPlan],["Code: approve proposed scratch edits",WORKFLOW_COMMANDS.approveEdits],["Code: open diff",WORKFLOW_COMMANDS.reviewPatch],["Code: cancel task",WORKFLOW_COMMANDS.cancelTask],
+        ["Multi-model: approve plan",ORCHESTRATION_COMMANDS.approvePlan],["Multi-model: start",ORCHESTRATION_COMMANDS.start],["Multi-model: inspect",ORCHESTRATION_COMMANDS.inspect],["Multi-model: pause",ORCHESTRATION_COMMANDS.pause],["Multi-model: resume",ORCHESTRATION_COMMANDS.resume],["Multi-model: cancel",ORCHESTRATION_COMMANDS.cancel],["Multi-model: approve edits",ORCHESTRATION_COMMANDS.approveEdits],["Multi-model: integrate scratch",ORCHESTRATION_COMMANDS.integrate],["Multi-model: reviewer gate",ORCHESTRATION_COMMANDS.reviewerGate],["Multi-model: open diff",ORCHESTRATION_COMMANDS.reviewPatch],
+        ["Patch: run verification", "agentStudio.patch.runTest"],["Patch: approve and apply exact revision","agentStudio.patch.apply"],["Patch: roll back approved revision","agentStudio.patch.rollback"],
+      ];
+      const selected=await modelUi.pick(controls.map(([label,command])=>({label:label!,value:command!})),{title:"Task controls",placeHolder:"Choose a step; existing scope checks and exact approvals still apply."});
+      if(selected)await vscode.commands.executeCommand(selected);
+    })),
     vscode.commands.registerCommand(COMMANDS.newSession, () => runOp(s, () => s.newSession())),
     vscode.commands.registerCommand(COMMANDS.runIsolatedCommand, () => runOp(s, () => s.runIsolatedCommand({
       promptArgv: async () => scripted ? scripted.takeArgv() : vscode.window.showInputBox({

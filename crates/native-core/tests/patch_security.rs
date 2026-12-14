@@ -48,7 +48,7 @@ use agentstudio_native_core::workspace::WorkspaceSnapshot;
 use std::os::unix::fs::{DirBuilderExt, PermissionsExt, symlink};
 use std::{
     fs,
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::Command,
     sync::atomic::{AtomicUsize, Ordering},
 };
@@ -729,4 +729,231 @@ fn apply_and_rollback_preserve_exact_original_permissions_and_detect_mode_drift(
         0o664
     );
     f.snapshot.verify_original_unchanged().unwrap();
+}
+
+#[test]
+fn verification_restores_exact_saved_candidate_only_into_pristine_scratch() {
+    let fixture = Fixture::new();
+    let store = fixture.store();
+    fixture.propose(&store);
+    let revision = store.revision(REV).unwrap();
+    let fresh = WorkspaceSnapshot::create(&fixture.original, &fixture.private).unwrap();
+    assert!(
+        store
+            .restore_test_candidate(&fresh, &revision, || Ok(()))
+            .unwrap()
+    );
+    assert_eq!(
+        PatchStore::scratch_digest(&fresh).unwrap(),
+        store.expected_scratch_digest(&fresh, &revision).unwrap()
+    );
+    assert_eq!(
+        fs::read_to_string(fresh.root().join("a.txt")).unwrap(),
+        "proposed a\n"
+    );
+    assert!(!fresh.root().join("b.txt").exists());
+    assert_eq!(
+        fs::read_to_string(fresh.root().join("c.txt")).unwrap(),
+        "created c\n"
+    );
+    assert_eq!(
+        fs::read_to_string(fixture.original.join("a.txt")).unwrap(),
+        "original a\n"
+    );
+    assert!(
+        !store
+            .restore_test_candidate(&fresh, &revision, no_private_write)
+            .unwrap()
+    );
+}
+
+#[test]
+fn verification_restore_preserves_unrelated_scratch_changes_and_original_drift() {
+    let fixture = Fixture::new();
+    let store = fixture.store();
+    fixture.propose(&store);
+    let revision = store.revision(REV).unwrap();
+    let fresh = WorkspaceSnapshot::create(&fixture.original, &fixture.private).unwrap();
+    PatchStore::edit_scratch(&fresh, "a.txt", Some("owner scratch work\n")).unwrap();
+    assert_eq!(
+        store
+            .restore_test_candidate(&fresh, &revision, no_private_write)
+            .unwrap_err()
+            .code,
+        ErrorCode::StaleBase
+    );
+    assert_eq!(
+        fs::read_to_string(fresh.root().join("a.txt")).unwrap(),
+        "owner scratch work\n"
+    );
+    let pristine = WorkspaceSnapshot::create(&fixture.original, &fixture.private).unwrap();
+    fs::write(fixture.original.join("a.txt"), "owner original change\n").unwrap();
+    assert!(
+        store
+            .restore_test_candidate(&pristine, &revision, no_private_write)
+            .is_err()
+    );
+    assert_eq!(
+        fs::read_to_string(pristine.root().join("a.txt")).unwrap(),
+        "original a\n"
+    );
+}
+
+#[test]
+fn verification_restore_rejects_forged_superseded_and_permission_changed_candidates() {
+    let fixture = Fixture::new();
+    let store = fixture.store();
+    fixture.propose(&store);
+    let revision = store.revision(REV).unwrap();
+    let fresh = WorkspaceSnapshot::create(&fixture.original, &fixture.private).unwrap();
+    let mut forged = revision.clone();
+    forged.files[0].after_hash = forged.files[2].after_hash.clone();
+    assert!(
+        store
+            .restore_test_candidate(&fresh, &forged, no_private_write)
+            .is_err()
+    );
+    fs::set_permissions(
+        fresh.root().join("a.txt"),
+        fs::Permissions::from_mode(0o640),
+    )
+    .unwrap();
+    assert!(
+        store
+            .restore_test_candidate(&fresh, &revision, no_private_write)
+            .is_err()
+    );
+    assert_eq!(
+        fs::metadata(fresh.root().join("a.txt"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o640
+    );
+    store
+        .capture(
+            &fixture.snapshot,
+            "00000000-0000-4000-8000-000000000015",
+            PATCH,
+            SESSION,
+            revision.scope.clone(),
+            vec![],
+        )
+        .unwrap();
+    let pristine = WorkspaceSnapshot::create(&fixture.original, &fixture.private).unwrap();
+    assert_eq!(
+        store
+            .restore_test_candidate(&pristine, &revision, no_private_write)
+            .unwrap_err()
+            .code,
+        ErrorCode::StaleBase
+    );
+    assert_eq!(
+        fs::read_to_string(pristine.root().join("a.txt")).unwrap(),
+        "original a\n"
+    );
+}
+
+#[test]
+fn verification_restore_checks_all_blobs_before_changing_private_files() {
+    let fixture = Fixture::new();
+    let store = fixture.store();
+    fixture.propose(&store);
+    let revision = store.revision(REV).unwrap();
+    let fresh = WorkspaceSnapshot::create(&fixture.original, &fixture.private).unwrap();
+    let storage = fs::read_dir(&fixture.private)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .find(|path| {
+            path.file_name()
+                .unwrap()
+                .to_string_lossy()
+                .starts_with("agent-studio-patches-")
+        })
+        .unwrap();
+    let last_blob = revision
+        .files
+        .iter()
+        .rev()
+        .find_map(|file| file.after_hash.as_ref())
+        .unwrap();
+    fs::write(
+        storage.join(format!("blob-{last_blob}")),
+        "corrupt candidate bytes\n",
+    )
+    .unwrap();
+    assert!(
+        store
+            .restore_test_candidate(&fresh, &revision, no_private_write)
+            .is_err()
+    );
+    assert_eq!(
+        fs::read_to_string(fresh.root().join("a.txt")).unwrap(),
+        "original a\n"
+    );
+    assert!(fresh.root().join("b.txt").exists());
+    assert!(!fresh.root().join("c.txt").exists());
+}
+
+/// A restore that is refused, or whose candidate already matches, must never reach its first private write.
+fn no_private_write() -> Result<(), RpcError> {
+    panic!("restore reached its pre-write intent although no private write is allowed")
+}
+
+#[test]
+fn verification_restore_journals_intent_before_first_private_write() {
+    let fixture = Fixture::new();
+    let store = fixture.store();
+    fixture.propose(&store);
+    let revision = store.revision(REV).unwrap();
+    let fresh = WorkspaceSnapshot::create(&fixture.original, &fixture.private).unwrap();
+    let pristine_digest = PatchStore::scratch_digest(&fresh).unwrap();
+    let read = |root: &Path, name: &str| fs::read_to_string(root.join(name)).ok();
+    let pristine = |root: &Path| {
+        assert_eq!(read(root, "a.txt").as_deref(), Some("original a\n"));
+        assert_eq!(read(root, "b.txt").as_deref(), Some("original b\n"));
+        assert_eq!(read(root, "c.txt"), None);
+    };
+
+    // A failing durable intent is returned unchanged and leaves scratch and original bytes intact.
+    let failed = store
+        .restore_test_candidate(&fresh, &revision, || {
+            Err(RpcError::new(ErrorCode::Internal, "journal unavailable"))
+        })
+        .unwrap_err();
+    assert_eq!(
+        (failed.code, failed.message.as_str()),
+        (ErrorCode::Internal, "journal unavailable")
+    );
+    assert_eq!(PatchStore::scratch_digest(&fresh).unwrap(), pristine_digest);
+    pristine(fresh.root());
+    pristine(&fixture.original);
+    fresh.verify_original_unchanged().unwrap();
+
+    // The intent runs exactly once, while scratch is still the pristine base, before the first write.
+    let calls = std::cell::Cell::new(0);
+    assert!(
+        store
+            .restore_test_candidate(&fresh, &revision, || {
+                calls.set(calls.get() + 1);
+                pristine(fresh.root());
+                Ok(())
+            })
+            .unwrap()
+    );
+    assert_eq!(calls.get(), 1);
+    assert_eq!(
+        PatchStore::scratch_digest(&fresh).unwrap(),
+        store.expected_scratch_digest(&fresh, &revision).unwrap()
+    );
+    assert_eq!(read(fresh.root(), "a.txt").as_deref(), Some("proposed a\n"));
+    pristine(&fixture.original);
+
+    // An already-matching candidate needs no new mutation intent.
+    assert!(
+        !store
+            .restore_test_candidate(&fresh, &revision, no_private_write)
+            .unwrap()
+    );
 }

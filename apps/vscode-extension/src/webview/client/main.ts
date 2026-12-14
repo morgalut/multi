@@ -41,6 +41,7 @@ for (const m of MODES) {
   const b = el("button", undefined, m);
   b.type = "button";
   b.title = `Switch to ${m} mode`;
+  b.dataset["mode"] = m;
   b.addEventListener("click", () => post({ type: "setMode", mode: m }));
   modeButtons.set(m, b);
   modeBar.append(b);
@@ -68,6 +69,24 @@ chatBar.append(newSessionButton, historyButton, settingsButton);
 header.append(brand, chatBar);
 changeModelButton.classList.add("model-picker");
 
+const projectBar = el("div", "bar project-bar");
+projectBar.setAttribute("role","toolbar");projectBar.setAttribute("aria-label","Project tools");
+const chooseProjectButton=actionButton("▣ Choose project",{type:"selectProject"});
+chooseProjectButton.title="Choose a project folder in a new VS Code window; the current project stays open.";
+const projectName=el("div","project-name","No project selected");
+const projectActions=new Map<string,HTMLButtonElement>();
+for(const [label,action] of [["＋ Context","attachContext"],["⌘ Code task","codeTask"],["◇ Multi-model task","multiModelTask"],["Tasks","taskControls"],["›_ Run command","runCommand"],["Processes","processes"]] as const){
+ const button=actionButton(label,{type:"projectAction",action});button.classList.add("project-action",`action-${action}`);projectActions.set(action,button);projectBar.append(button);
+}
+const projectHeader=el("div","project-header");projectHeader.append(chooseProjectButton,projectName);
+const contextTag=el("div","context-tag");contextTag.hidden=true;
+const contextLabel=el("span");const removeContext=actionButton("Remove",{type:"clearContext"});contextTag.append(contextLabel,removeContext);
+const processPanel=el("details","process-panel");processPanel.hidden=true;processPanel.open=true;
+const processHeading=el("summary",undefined,"Process");
+const processCommand=el("pre","process-command"),processOutput=el("pre","process-output");
+const processActions=el("div","bar");processActions.append(actionButton("Refresh status",{type:"projectAction",action:"processes"}));
+const stopProcess=actionButton("Stop process",{type:"projectAction",action:"cancelProcess"});processActions.append(stopProcess);
+processPanel.append(processHeading,processCommand,processOutput,processActions,el("div","notice","Only this session’s approved isolated command is controlled. Output is bounded and retained in this app session."));
 const model = el("div", "model");
 const banner = el("div", "banner");
 banner.hidden = true;
@@ -115,9 +134,9 @@ const activity = createActivityView(post);
 const composerHint = el("div", "composer-hint", "Ctrl/⌘ + Enter to send · Enter for a new line");
 composerBox.append(input, actions);
 policyBar.prepend(changeModelButton);
-composer.append(policyBar, model, composerBox, composerHint);
-conversation.append(welcome, historyNotice, transcript, activity.node);
-app.append(header, modeBar, banner, conversation, jumpButton, composer);
+composer.append(contextTag, policyBar, model, composerBox, composerHint);
+conversation.append(welcome, historyNotice, transcript, processPanel, activity.node);
+app.append(header, projectHeader, modeBar, projectBar, banner, conversation, jumpButton, composer);
 function resizeInput(): void { input.style.height = "auto"; input.style.height = `${Math.min(input.scrollHeight, 180)}px`; }
 input.addEventListener("input", resizeInput);
 let canSend = false;
@@ -231,6 +250,24 @@ function scrollToEnd(): void {
 }
 
 function render(state: ViewState): void {
+  projectName.textContent=state.project?.name??"No project selected";
+  projectName.title=state.project?.root??"Choose a local project folder";
+  chooseProjectButton.textContent=state.project?"▣ Change project":"▣ Choose project";
+  for(const [action,button] of projectActions)button.disabled=state.runtime.status!=="ready"||!state.project||(state.activeRun!==null&&!["taskControls","processes"].includes(action));
+  contextTag.hidden=!state.contextAttachment;
+  contextLabel.textContent=state.contextAttachment?`${state.contextAttachment.valid===false?"Stale context — preview again · ":""}${state.contextAttachment.paths.length} file(s) · ${state.contextAttachment.model} · next message`:"";
+  contextTag.dataset["valid"]=String(state.contextAttachment?.valid!==false);
+  contextTag.title=state.contextAttachment?state.contextAttachment.paths.join("\n"):"";
+  const process=state.process;
+  processPanel.hidden=!process;
+  if(process){
+    const run=process.run;
+    processPanel.dataset["state"]=run.state;
+    processHeading.textContent=`Process · ${process.uncertain?"outcome unconfirmed":run.state}${run.exitCode===null?"":` · exit ${run.exitCode}`}${run.cancelled?" · cancelled":""}${run.timedOut?" · timed out":""}${run.outputExceeded?" · output limit":""}`;
+    processCommand.textContent=JSON.stringify(process.argv);
+    processOutput.textContent=[run.stdout?`stdout\n${run.stdout}`:"",run.stderr?`stderr\n${run.stderr}`:"",run.error??""].filter(Boolean).join("\n\n")||"Waiting for output…";
+    stopProcess.disabled=!!process.uncertain||run.state!=="running";
+  }
   modelName = state.modelLabel;
   const ready = state.runtime.status === "ready" && state.session !== null;
   const s = state.session;

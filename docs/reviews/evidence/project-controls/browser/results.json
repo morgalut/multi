@@ -1,0 +1,30 @@
+{
+  "checks": [
+    "project picker emits a path-free intent",
+    "code context collaboration and process buttons emit named actions",
+    "mode accents use different theme colors",
+    "approved context appears with file count and next-message scope",
+    "stale context has an explicit warning label",
+    "running process output and stop control are visible",
+    "completed process keeps output and disables stop",
+    "lost process outcome remains explicit and cannot stop a stale process",
+    "welcome and composer visible on narrow screen",
+    "suggestion fills draft without sending",
+    "settings model history use existing messages",
+    "Ctrl Enter sends one trimmed prompt",
+    "fenced code is inert and has copy control",
+    "copy button writes actual code to browser clipboard",
+    "no horizontal overflow at 390 pixels",
+    "active run exposes cancel and blocks duplicate sends",
+    "new errors expand activity and retain failure text",
+    "new approval requests open details with visible waiting count",
+    "stream update respects reader scroll position",
+    "jump to latest scrolls only conversation",
+    "composer fits viewport 320px",
+    "composer fits viewport 390px",
+    "composer fits viewport 900px",
+    "readable text and distinct mode accents in light palette",
+    "readable text and distinct mode accents in contrast palette",
+    "missing model cannot submit through keyboard"
+  ]
+}

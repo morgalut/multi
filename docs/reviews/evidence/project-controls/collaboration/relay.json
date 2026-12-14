@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-14T07:29:30.496Z",
+  "realPaidPosts": 2,
+  "maximumMicroUsd": 6000000,
+  "chargedAndHeldMicroUsd": 4608890,
+  "fullHoldsRetained": true,
+  "trace": [
+    {
+      "provider": "openai_compatible",
+      "method": "GET",
+      "path": "/v1/models",
+      "status": 200,
+      "reservationId": null,
+      "bodyDigest": null
+    },
+    {
+      "provider": "openai_compatible",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "reservationId": "d8efee32-6611-407a-b020-ef8549b8e9c1",
+      "bodyDigest": "4e4e8e5c7cb0954b245f5cceaa254bed5b369a6c72d620d4461bab702f8f655a"
+    },
+    {
+      "provider": "openai_compatible",
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "status": 200,
+      "reservationId": "0718e519-3f5b-4e0f-a676-840e351f0970",
+      "bodyDigest": "23f2f771b41a797aacd3bf620814b7a545f0359e274c0fbaf7cdf50b3c800c8a"
+    }
+  ]
+}

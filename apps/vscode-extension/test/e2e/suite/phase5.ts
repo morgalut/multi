@@ -45,7 +45,7 @@ export function registerPhase5():void {
     });
     suiteTeardown(async()=>{server?.closeAllConnections();if(server)await new Promise<void>(resolve=>server.close(()=>resolve()));});
     test("adds an MCP server and scoped secret without connecting",async()=>{
-      assert.equal(api.protocolVersion(),12);
+      assert.equal(api.protocolVersion(),13);
       api.scriptModelUi(["fixture",`http://127.0.0.1:${port}/mcp`,"Bearer","Add Server",MCP_SECRET]);
       await vscode.commands.executeCommand("agentStudio.mcp.add");
       const state=await api.mcpState();assert.equal(state.servers.length,1);assert.equal(state.statuses[0]?.state,"disconnected");assert.equal(calls,0);
@@ -58,8 +58,13 @@ export function registerPhase5():void {
       await vscode.commands.executeCommand("agentStudio.mcp.focus");
     });
     test("an approved model tool request reaches MCP exactly once",async()=>{
-      api.scriptModelUi(["Ollama","MCP model",`http://127.0.0.1:${port}`,"Allow","local","local_only","No pricing",MODEL_SECRET]);
+      api.scriptModelUi(["Ollama","MCP model",`http://127.0.0.1:${port}`,"Allow","local","local_only","No pricing"]);
       await vscode.commands.executeCommand("agentStudio.addModelConnection");
+      assert.equal(api.modelUiRemaining(),0);
+      assert.equal(api.connections().find(c=>c.label==='MCP model')?.credentialRef,null);
+      // This fixture deliberately tests an authenticated local proxy, configured explicitly after keyless setup.
+      api.scriptModelUi(["Update API key","MCP model",MODEL_SECRET]);await vscode.commands.executeCommand("agentStudio.modelSettings");
+      assert.equal(api.modelUiRemaining(),0);
       api.scriptModelUi(["mcp-test-model","No fallback"]);await vscode.commands.executeCommand("agentStudio.selectModel");
       api.scriptModelUi(["Approve Once"]);
       const {runId}=await api.send("Use the fixture tool");

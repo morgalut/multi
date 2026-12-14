@@ -1,0 +1,12 @@
+   Compiling agentstudio-native-core v0.1.0 (/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/crates/native-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+     Running tests/patch_security.rs (target/debug/build/agentstudio-native-core/7d675d7fac9c3552/out/patch_security-7d675d7fac9c3552)
+
+running 4 tests
+test verification_restore_checks_all_blobs_before_changing_private_files ... ok
+test verification_restore_rejects_forged_superseded_and_permission_changed_candidates ... ok
+test verification_restore_preserves_unrelated_scratch_changes_and_original_drift ... ok
+test verification_restores_exact_saved_candidate_only_into_pristine_scratch ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.34s
+

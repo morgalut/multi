@@ -53,4 +53,47 @@ describe("shared native ownership for MCP", () => {
       lease.release();
     } finally { service.dispose(); spy.mockRestore(); }
   });
+
+  it("refuses ordinary process controls while a patch lease owns the native broker, and recovers after release", async () => {
+    const code: Session = { ...session, mode: "CODE" };
+    let current = code;
+    const idle = { state: "idle", stdout: "", stderr: "", exitCode: null, cancelled: false, timedOut: false, outputExceeded: false, error: null };
+    const prepared = { snapshotDigest: "c".repeat(64), workspaceId: "w", baseCommit: "a".repeat(40), strictExecution: true, reason: "verified", identity: { target: "x86_64-unknown-linux-gnu", sha256: "a".repeat(64) } };
+    const fake = () => ({ isClosed: false, request: vi.fn(async (method: string) => method === "process.poll" ? idle : method === "process.cancel" ? { cancelled: true } : prepared), close: vi.fn() });
+    const patchNative = fake(), commandNative = fake();
+    const spy = vi.spyOn(NativeSafetyConnection, "open")
+      .mockResolvedValueOnce(patchNative as unknown as NativeSafetyConnection)
+      .mockResolvedValueOnce(commandNative as unknown as NativeSafetyConnection);
+    const service = new SafetyService({ getSession: () => current } as unknown as RuntimeService, config);
+    const request = { id: "00000000-0000-4000-8000-0000000000a1", sessionId: session.id, taskId: "00000000-0000-4000-8000-0000000000a2", agentId: "stale-ui", modelId: "human", mode: "CODE", policyVersion: 0, workspaceId: "w", snapshotDigest: "c".repeat(64), argv: ["/bin/true"], cwd: ".", network: "denied", timeoutMs: 5000, maxOutputBytes: 1024, expiresAt: Date.now() + 60000 };
+    try {
+      const lease = await service.acquirePatch(session.id);
+      expect(lease.native).toBe(patchNative);
+      patchNative.request.mockClear();
+      // A stale ordinary scope for the same session must not observe, cancel or authorize on the patch-owned broker.
+      for (const [method, params] of [["safety.poll", {}], ["safety.cancel", {}], ["safety.assess", { request }], ["safety.decide", { request, shownDigest: "d".repeat(64), decision: "approve" }]] as const) {
+        await expect(service.handle(method, { sessionId: session.id, ...params })).rejects.toMatchObject({ code: "CONFLICT", message: expect.stringContaining("patch") });
+      }
+      current = { ...code, mode: "PLAN" };
+      await expect(service.handle("safety.cancel", { sessionId: session.id })).rejects.toMatchObject({ code: "CONFLICT" });
+      expect(patchNative.request).not.toHaveBeenCalled();
+      expect(patchNative.close).not.toHaveBeenCalled();
+      // The dedicated patch route still owns its process.
+      expect(await lease.native.request("process.poll", {})).toEqual(idle);
+      lease.release();
+      expect(patchNative.close).toHaveBeenCalledOnce();
+      patchNative.request.mockClear();
+      // After release no stale control can reach a closed or future broker without a new prepare.
+      await expect(service.handle("safety.poll", { sessionId: session.id })).rejects.toMatchObject({ code: "NOT_FOUND" });
+      expect(patchNative.request).not.toHaveBeenCalled();
+      // A newly prepared ordinary command is controllable again, including cancellation after a mode change.
+      current = code;
+      await service.handle("safety.prepare", { sessionId: session.id });
+      expect(await service.handle("safety.poll", { sessionId: session.id })).toEqual(idle);
+      current = { ...code, mode: "PLAN" };
+      expect(await service.handle("safety.cancel", { sessionId: session.id })).toEqual({ cancelled: true });
+      expect(commandNative.request.mock.calls.map(c => c[0])).toEqual(["snapshot.create", "process.poll", "process.cancel"]);
+      expect(patchNative.request).not.toHaveBeenCalled();
+    } finally { service.dispose(); spy.mockRestore(); }
+  });
 });

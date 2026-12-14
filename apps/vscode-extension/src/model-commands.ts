@@ -273,9 +273,9 @@ function errorText(e: unknown): string {
 
 /**
  * Add a connection: kind → label → base URL → allowlist confirmation → billing → data policy → pricing →
- * API key. Then upsert, provide the credential and probe. Returns undefined when the user cancels at any step.
+ * API key for providers requiring it. Local Ollama never prompts for a key. Then upsert and probe. Returns undefined when the user cancels at any step.
  */
-export async function addModelConnection(deps: ModelFlowDeps, selectedKind?: UserProviderKind): Promise<AddConnectionResult | undefined> {
+export async function addModelConnection(deps: ModelFlowDeps, selectedKind?: UserProviderKind, options: {localOllama?:boolean} = {}): Promise<AddConnectionResult | undefined> {
   const { ui } = deps;
   const title = "Add model connection";
   const spec = selectedKind === undefined ? await ui.pick(PROVIDERS.map((p) => ({ label: p.name, description: p.defaultBaseUrl, detail: p.docs, value: p })), { title, placeHolder: "Provider kind" }) : PROVIDERS.find(p=>p.kind===selectedKind);
@@ -292,13 +292,14 @@ export async function addModelConnection(deps: ModelFlowDeps, selectedKind?: Use
     value: spec.defaultBaseUrl, placeHolder: spec.defaultBaseUrl,
     validate: (v) => {
       const r = parseBaseUrl(v);
-      return r.ok ? undefined : r.error;
+      return r.ok ? options.localOllama && !r.value.loopback ? "Choose a loopback URL for local Ollama (for example http://127.0.0.1:11434)." : undefined : r.error;
     },
   });
   if (rawUrl === undefined) return undefined;
   const parsed = parseBaseUrl(rawUrl);
   if (!parsed.ok) throw new Error(parsed.error); // defense in depth; the UI already validated
   const { url, host, loopback } = parsed.value;
+  if(options.localOllama && (spec.kind!=="ollama" || !loopback))throw new Error("Keyless local Ollama setup requires a loopback Ollama endpoint.");
   const allowedHosts = [host];
 
   const hostsOk = await ui.confirm(
@@ -311,12 +312,13 @@ export async function addModelConnection(deps: ModelFlowDeps, selectedKind?: Use
   const billingOptions = billingChoices(loopback);
   const defBilling = defaultBilling(spec.kind, loopback);
   const ordered = [defBilling, ...billingOptions.filter((b) => b !== defBilling)];
-  const billing = await ui.pick(ordered.map((b) => ({ label: b, description: b === defBilling ? "default" : "", detail: BILLING_DESCRIPTIONS[b], value: b })), { title, placeHolder: "Billing class (shown on every run)" });
+  const billing = options.localOllama ? "local" as const : await ui.pick(ordered.map((b) => ({ label: b, description: b === defBilling ? "default" : "", detail: BILLING_DESCRIPTIONS[b], value: b })), { title, placeHolder: "Billing class (shown on every run)" });
   if (!billing) return undefined;
 
   const policies = dataPolicyChoices(spec, loopback);
   let dataPolicy: DataPolicy | undefined;
-  if (policies.length === 1) {
+  if(options.localOllama){dataPolicy="local_only";}
+  else if (policies.length === 1) {
     dataPolicy = "cloud_allowed";
   } else {
     dataPolicy = await ui.pick(policies.map((p) => ({
@@ -327,7 +329,7 @@ export async function addModelConnection(deps: ModelFlowDeps, selectedKind?: Use
     if (!dataPolicy) return undefined;
   }
 
-  const wantsPricing = await ui.pick<boolean>([
+  const wantsPricing = options.localOllama ? false : await ui.pick<boolean>([
     { label: "No pricing", detail: "Cost is shown as \"cost unknown\" (never $0).", value: false },
     { label: "Enter prices", detail: "USD per million input and output tokens, used to compute per-run cost.", value: true },
   ], { title, placeHolder: "Pricing (optional)" });
@@ -346,7 +348,7 @@ export async function addModelConnection(deps: ModelFlowDeps, selectedKind?: Use
   }
 
   const keyOptional = loopback;
-  const secret = await ui.input({
+  const secret = spec.kind === "ollama" && loopback ? "" : await ui.input({
     title, password: true,
     prompt: keyOptional
       ? "API key (stored in VS Code secret storage). Leave empty for a local endpoint that needs no key."

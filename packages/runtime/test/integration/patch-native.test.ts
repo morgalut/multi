@@ -41,13 +41,17 @@ describe.skipIf(process.env["AGENTSTUDIO_NATIVE_PATCH"]!=="1")("native review-be
    await review.handle("patch.comments.resolve",{sessionId,commentId:comments.comments[0]!.id,expectedRevisionId:second.revision.id,resolution:"Reviewed after line movement"});
    await expect(review.handle("patch.assess",{sessionId,revisionId:second.revision.id,editorDigest:hash("clean"),kind:"apply"})).rejects.toMatchObject({code:"APPROVAL_REQUIRED"});
    const workspaceInfo=PatchRuntimeMethods["patch.workspace"].result.parse(await review.handle("patch.workspace",{sessionId}));if(!workspaceInfo)throw new Error("workspace missing");
-   const command=ActionRequestV2.parse({id:testActionId,sessionId,taskId:randomUUID(),agentId:`patch-test:${second.patchDigest}`,modelId:"human",mode:"CODE",policyVersion:0,workspaceId:session.workspaceId,snapshotDigest:workspaceInfo.snapshotDigest,argv:["/bin/true"],cwd:".",network:"denied",timeoutMs:5000,maxOutputBytes:1024,expiresAt:Date.now()+60000});
+   const command=ActionRequestV2.parse({id:testActionId,sessionId,taskId:randomUUID(),agentId:`patch-test:${second.patchDigest}`,modelId:"human",mode:"CODE",policyVersion:0,workspaceId:session.workspaceId,snapshotDigest:workspaceInfo.snapshotDigest,argv:["/bin/sleep","1"],cwd:".",network:"denied",timeoutMs:5000,maxOutputBytes:1024,expiresAt:Date.now()+60000});
    const commandDigest=hash(canonicalActionRequestV2(command));
    expect(await review.handle("patch.test.assess",{sessionId,revisionId:second.revision.id,request:command})).toMatchObject({requestDigest:commandDigest});
    await expect(review.handle("patch.test.start",{sessionId,revisionId:second.revision.id,request:command})).rejects.toMatchObject({code:"APPROVAL_REQUIRED"});
    expect(await review.handle("patch.test.decide",{sessionId,revisionId:second.revision.id,request:command,shownDigest:commandDigest,decision:"approve"})).toEqual({accepted:true});
    await review.handle("patch.test.start",{sessionId,revisionId:second.revision.id,request:command});
-   const deadline=Date.now()+10000;while(true){const state=PatchRuntimeMethods["patch.test.poll"].result.parse(await review.handle("patch.test.poll",{sessionId}));if(state.state!=="running"){expect(state.exitCode).toBe(0);break;}if(Date.now()>deadline)throw new Error("test timeout");await new Promise(resolve=>setTimeout(resolve,10));}
+   // A stale ordinary process scope for the same session must neither observe nor cancel the patch-owned verification.
+   await expect(safety.handle("safety.poll",{sessionId})).rejects.toMatchObject({code:"CONFLICT"});
+   await expect(safety.handle("safety.cancel",{sessionId})).rejects.toMatchObject({code:"CONFLICT"});
+   expect(PatchRuntimeMethods["patch.test.poll"].result.parse(await review.handle("patch.test.poll",{sessionId}))).toMatchObject({state:"running"});
+   const deadline=Date.now()+10000;while(true){const state=PatchRuntimeMethods["patch.test.poll"].result.parse(await review.handle("patch.test.poll",{sessionId}));if(state.state!=="running"){expect(state).toMatchObject({exitCode:0,cancelled:false});break;}if(Date.now()>deadline)throw new Error("test timeout");await new Promise(resolve=>setTimeout(resolve,10));}
    await expect(review.handle("patch.test.attach",{sessionId,revisionId:second.revision.id,actionId:randomUUID()})).rejects.toMatchObject({code:"CONFLICT"});
    expect(await review.handle("patch.test.attach",{sessionId,revisionId:second.revision.id,actionId:testActionId})).toMatchObject({tests:[{state:"passed",actionId:testActionId}]});
    const assessed=PatchRuntimeMethods["patch.assess"].result.parse(await review.handle("patch.assess",{sessionId,revisionId:second.revision.id,editorDigest:hash("clean"),kind:"apply"}));
@@ -57,7 +61,8 @@ describe.skipIf(process.env["AGENTSTUDIO_NATIVE_PATCH"]!=="1")("native review-be
    expect(await review.handle("patch.execute",{sessionId,request:assessed.request,editorDigest:hash("clean")})).toMatchObject({state:"applied"});
    expect(readFileSync(join(workspace,"a.txt"),"utf8")).toBe(revised);
    await expect(review.handle("patch.execute",{sessionId,request:assessed.request,editorDigest:hash("clean")})).rejects.toMatchObject({code:"APPROVAL_REQUIRED"});
-   review.close();review=new ReviewService({service,safety,uow,ids:randomIds});
+   review.close();await expect(safety.handle("safety.poll",{sessionId})).rejects.toMatchObject({code:"NOT_FOUND"});
+   review=new ReviewService({service,safety,uow,ids:randomIds});
    const rollback=PatchRuntimeMethods["patch.assess"].result.parse(await review.handle("patch.assess",{sessionId,revisionId:second.revision.id,editorDigest:hash("clean"),kind:"rollback"}));
    expect(await review.handle("patch.decide",{sessionId,request:rollback.request,shownDigest:rollback.requestDigest,decision:"approve"})).toEqual({accepted:true});
    expect(await review.handle("patch.execute",{sessionId,request:rollback.request,editorDigest:hash("clean")})).toMatchObject({state:"rolled_back"});

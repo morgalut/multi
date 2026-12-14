@@ -84,6 +84,8 @@ describe("EventPayload", () => {
     { kind: "context.prepared", snapshotId: RUN, snapshotDigest: "a".repeat(64), model: BINDING, paths: ["src/a.ts"], reusedSnapshot: false, coalescedReads: 0, cacheHits: 0, sourceLoads: 1 },
     { kind: "context.cache_cleared", invalidatedReads: 1 },
     { kind: "context.refused", operation: "context.pack", code: "BUDGET_EXCEEDED" },
+    { kind: "context.chat_refused", code: "STALE_BASE" },
+    { kind: "context.chat_prepared", inferenceId: RUN, purpose: "chat", referenceId: RUN, model: BINDING, modelDigest: "a".repeat(64), packetDigest: "b".repeat(64), messagesDigest: "c".repeat(64), inputBytes: 100, maxInputBytes: 1024, outputTokens: 32, modelContextTokens: null, status: "ready", components: ["files"], files: [] },
     { kind: "context.queried", snapshotId: RUN, queryDigest: "a".repeat(64), packDigest: null, itemCount: 1 },
     { kind: "context.packed", snapshotId: RUN, packDigest: "a".repeat(64), model: BINDING, inputBytes: 10, estimatedInputTokens: 10, budget: { maxContextTokens: 8192, reservedOutputTokens: 1024, reservedSystemTokens: 1024, maxBytes: 4096, maxItems: 4 }, requiredIds: ["feedback"], decisions: [] },
     { kind: "context.dispatch_prepared", inferenceId: RUN, purpose: "workflow.plan", referenceId: RUN, model: BINDING, modelDigest: "a".repeat(64), packetDigest: "b".repeat(64), messagesDigest: "c".repeat(64), inputBytes: 100, maxInputBytes: 1024, outputTokens: 32, modelContextTokens: null, status: "ready", components: ["files"], files: [] },

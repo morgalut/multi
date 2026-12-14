@@ -40,8 +40,8 @@ export function buildActivity(events: readonly Event[], redact: (s: string) => s
     const context = contextNotice(p, redact);
     if (context !== undefined) {
       category = p.kind.startsWith("harness.") ? "settings" : "context";
-      title = p.kind === "context.dispatch_prepared" ? p.status === "ready" ? "Context ready for request" : "Context blocked" : p.kind === "context.refused" ? "Context request refused" : p.kind === "harness.compatibility_checked" ? "Account integration unavailable" : "Context updated";
-      status = p.kind === "context.refused" || (p.kind === "context.dispatch_prepared" && p.status !== "ready") ? "error" : p.kind === "harness.compatibility_checked" ? "warning" : "info";
+      title = (p.kind === "context.dispatch_prepared" || p.kind === "context.chat_prepared") ? p.status === "ready" ? "Context ready for request" : "Context blocked" : (p.kind === "context.refused" || p.kind === "context.chat_refused") ? "Context request refused" : p.kind === "harness.compatibility_checked" ? "Account integration unavailable" : "Context updated";
+      status = (p.kind === "context.refused" || p.kind === "context.chat_refused") || ((p.kind === "context.dispatch_prepared" || p.kind === "context.chat_prepared") && p.status !== "ready") ? "error" : p.kind === "harness.compatibility_checked" ? "warning" : "info";
       detail = context;
     } else switch (p.kind) {
       case "chat.user_message": category="request";title="Request received";detail="User message saved. Model execution has its own outcome below.";break;

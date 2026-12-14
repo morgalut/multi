@@ -25,7 +25,7 @@ const USAGE = { prompt_tokens: 7, completion_tokens: 3, total_tokens: 10 };
 
 interface MockServer {
   readonly port: number;
-  readonly requests: Array<{ method: string; path: string; authorized: boolean }>;
+  readonly requests: Array<{ method: string; path: string; authorized: boolean; hasAuthorization: boolean }>;
   close(): Promise<void>;
 }
 
@@ -36,11 +36,12 @@ async function startMockServer(): Promise<MockServer> {
   const server: Server = createServer((req: IncomingMessage, res: ServerResponse) => {
     const path = (req.url ?? "").split("?")[0] ?? "";
     const authorized = req.headers.authorization === `Bearer ${SENTINEL}`;
-    requests.push({ method: req.method ?? "", path, authorized });
+    requests.push({ method: req.method ?? "", path, authorized, hasAuthorization: req.headers.authorization !== undefined });
     const chunks: Buffer[] = [];
     req.on("data", (c: Buffer) => chunks.push(c));
     req.on("end", () => {
-      if (!authorized) {
+      const localAsset = path.endsWith('/api/tags') || path.endsWith('/api/pull') || path.endsWith('/api/create') || path.includes('/api/blobs/');
+      if (!authorized && !localAsset) {
         res.writeHead(401, { "content-type": "application/json" }).end(JSON.stringify({ error: { message: "missing or wrong API key", type: "invalid_request_error" } }));
         return;
       }
@@ -117,7 +118,7 @@ export function registerPhase4(): void {
 
     test("runtime negotiated protocol v3 and the model status bar item is shown", () => {
       assert.deepEqual(api.runtimeStatus(), { status: "ready" });
-      assert.equal(api.protocolVersion(), 12, "protocol v11 retains v3 model methods");
+      assert.equal(api.protocolVersion(), 13, "protocol v11 retains v3 model methods");
       assert.match(api.modelStatusBarText(), /^\$\(hubot\) /);
       const fake = api.models().find((m) => api.connections().find((c) => c.id === m.connectionId)?.kind === "fake");
       assert.ok(fake, "the runtime lists the offline fake model");
@@ -241,15 +242,18 @@ export function registerPhase4(): void {
       assert.ok(!api.outputLines().join("\n").includes(SENTINEL));
     });
     test('settings gear downloads only after approval and imports a local GGUF through the real worker and mock Ollama',async()=>{
-      api.scriptModelUi(['Add API key or local server','Ollama','E2E local Ollama',`http://127.0.0.1:${mock.port}`,'Allow','local','local_only','No pricing',SENTINEL]);
+      api.scriptModelUi(['Connect local Ollama (no API key)','E2E local Ollama',`http://127.0.0.1:${mock.port}`,'Allow']);
       await vscode.commands.executeCommand('agentStudio.modelSettings');assert.equal(api.modelUiRemaining(),0);
+      assert.equal(api.connections().find(c=>c.label==='E2E local Ollama')?.credentialRef,null,'local setup stores no credential');
       const before=mock.requests.filter(r=>r.path.endsWith('/api/pull')).length;
       api.scriptModelUi(['Download local model','E2E local Ollama','example:small','Deny']);await vscode.commands.executeCommand('agentStudio.modelSettings');
       assert.equal(mock.requests.filter(r=>r.path.endsWith('/api/pull')).length,before,'denial made no pull request');
       api.scriptModelUi(['Download local model','E2E local Ollama','example:small','Approve','example:small']);await vscode.commands.executeCommand('agentStudio.modelSettings');
       assert.equal(api.modelUiRemaining(),0);assert.equal(api.binding()?.modelId,'example:small');assert.equal(mock.requests.filter(r=>r.path.endsWith('/api/pull')).length,before+1);
+      assert.ok(mock.requests.filter(r=>r.path.endsWith('/api/tags')||r.path.endsWith('/api/pull')).every(r=>!r.hasAuthorization),'local catalog and approved download send no API key');
       const path=join(process.env['AS_E2E_WORKSPACE']!,'fixture.gguf');writeFileSync(path,Buffer.from('GGUF-test-fixture-not-real-weights'));
       try{api.scriptModelUi(['Import local GGUF path','E2E local Ollama','imported:local',path,'Approve','imported:local']);await vscode.commands.executeCommand('agentStudio.modelSettings');assert.equal(api.modelUiRemaining(),0);assert.equal(api.binding()?.modelId,'imported:local');assert.ok(mock.requests.some(r=>r.path.includes('/api/blobs/sha256:')));assert.ok(api.events().some(e=>e.payload.kind==='log'&&e.payload.message.includes('Model asset')&&e.payload.message.includes('succeeded')));}finally{rmSync(path,{force:true});}
+      assert.ok(mock.requests.filter(r=>r.path.endsWith('/api/create')||r.path.includes('/api/blobs/')).every(r=>!r.hasAuthorization),'local import sends no API key');
     });
     test('local-model dropdown installs only the approved catalog choice and activates it',async()=>{
       const before=mock.requests.filter(r=>r.path.endsWith('/api/pull')).length;

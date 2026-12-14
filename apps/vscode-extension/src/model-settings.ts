@@ -4,7 +4,7 @@ import { stageModelChoices, type ModelStage } from "./model-stages.js";
 /** Gear entry point. Secrets stay in native password prompts; webviews send no credentials or paths. */
 import { setTimeout as pause } from 'node:timers/promises';
 import { LocalModelName, type ModelAssetRequest, type ModelAssetState, type ModelBinding, type ModelRef, type ModelInfo, type ModelConnection } from '@agent-studio/contracts';
-import { addModelConnection, removeModelConnection, refreshModels, selectModel, type ModelFlowDeps, type ModelUi } from './model-commands.js';
+import { parseBaseUrl, addModelConnection, removeModelConnection, refreshModels, selectModel, type ModelFlowDeps, type ModelUi } from './model-commands.js';
 import { credentialRefFor, validateSecret } from './credentials.js';
 export interface ModelSettingsDeps extends ModelFlowDeps {
     readonly sessionId: string;
@@ -19,6 +19,8 @@ export async function openModelSettings(deps: ModelSettingsDeps): Promise<void> 
     const ui: ModelUi = { ...original, pick: async (items, opts) => { deps.assertCurrent(); const v = await original.pick(items, opts); deps.assertCurrent(); return v; }, input: async (req) => { deps.assertCurrent(); const v = await original.input(req); deps.assertCurrent(); return v; }, confirm: async (...args) => { deps.assertCurrent(); const v = await original.confirm(...args); deps.assertCurrent(); return v; }, info: m => original.info(m), warn: m => original.warn(m) };
     const d = { ...deps, ui };
     const action = await ui.pick([
+        { label: 'Connect local Ollama (no API key)', detail: 'Connect to the local server, browse models and download public weights without a key.', value: 'local' },
+        { label: 'Use local Ollama without API key', detail: 'Remove a credential requirement from an existing local Ollama connection.', value: 'noauth' },
         { label: 'Add API key or local server', detail: 'Cloud API credentials, Ollama, LM Studio or another OpenAI-compatible endpoint.', value: 'add' },
         { label: 'Choose model for a stage', detail: 'Compare capabilities for planning, coding and review; applies to the next action.', value: 'stage' },
         { label: 'Assign models to orchestration tasks', detail: 'Choose a model for each task before reviewing a new immutable plan.', value: 'tasks' },
@@ -43,8 +45,8 @@ export async function openModelSettings(deps: ModelSettingsDeps): Promise<void> 
         deps.assertCurrent();
         ui.info(`Chat now uses ${picked.displayName} for future messages.`);
     };
-    if (action === 'add') {
-        const added = await addModelConnection(d);
+    if (action === 'add' || action === 'local') {
+        const added = action === 'local' ? await addModelConnection(d,'ollama',{localOllama:true}) : await addModelConnection(d);
         deps.assertCurrent();
         if (added?.probeError) return;
         if (added?.connection.kind === 'ollama' && added.connection.dataPolicy === 'local_only')
@@ -102,6 +104,23 @@ export async function openModelSettings(deps: ModelSettingsDeps): Promise<void> 
     }
     const connections = await listModelConnections(deps.rpc);
     deps.assertCurrent();
+    if(action === 'noauth') {
+        const local=connections.filter(connection=>{if(connection.kind!=="ollama"||!connection.baseUrl)return false;const parsed=parseBaseUrl(connection.baseUrl);return parsed.ok&&parsed.value.loopback;});
+        const selected=await ui.pick(local.map(connection=>({label:connection.label,description:connection.baseUrl??"",value:connection})),{title:"Keyless local Ollama",placeHolder:"Choose a local server; cloud and remote proxy authentication stays unchanged"});
+        if(!selected)return;
+        if(!await ui.confirm("Use this local Ollama server without an API key?",`Endpoint: ${selected.baseUrl}\nRemove this connection's stored credential and credential reference. Standard local Ollama needs no API key. Only do this if your local proxy does not require authentication.`,"Use without key"))return;
+        const current=(await listModelConnections(deps.rpc)).find(connection=>connection.id===selected.id);
+        deps.assertCurrent();
+        if(JSON.stringify(current)!==JSON.stringify(selected))throw Error('Connection changed while confirming keyless access; reopen settings.');
+        await deps.rpc.request("models.credentials.clear",{connectionId:selected.id});deps.assertCurrent();
+        const {createdAt:_createdAt,...input}=selected;void _createdAt;
+        await deps.rpc.request("models.connections.upsert",{connection:{...input,credentialRef:null}});deps.assertCurrent();
+        await deps.vault.remove(selected.id);deps.assertCurrent();
+        ui.info("Local Ollama now uses no API key. Private and cloud models may require separate Ollama sign-in.");
+        if(selected.dataPolicy==='local_only')await browseLocalModels(d,{...selected,credentialRef:null},use);
+        else ui.info('To download public models here, add a local-only connection using Connect local Ollama (no API key).');
+        return;
+    }
     if (action === 'key') {
         const selected = await ui.pick(connections.filter(c => c.kind !== 'fake').map(c => ({ label: c.label, value: c })), { title: 'Update API key', placeHolder: 'Connection whose credential should be replaced' });
         if (!selected)

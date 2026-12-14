@@ -1,3 +1,4 @@
+import { ProjectContextDispatch } from "./project-context.js";
 import { HarnessKind, HarnessReason } from "./harness.js";
 import { ContextDecision, ContextBudget, ContextDispatch } from "./context.js";
 import { z } from "zod";
@@ -13,6 +14,8 @@ const Text = z.string().max(16 * 1024);
 export const EventPayload = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("harness.compatibility_checked"), harness: HarnessKind, productionEnabled: z.literal(false), reasons: z.array(HarnessReason).min(1).max(6), referenceProtocol: z.string().min(1).max(128) }),
   ContextDispatch,
+  ProjectContextDispatch,
+  z.strictObject({kind:z.literal("context.chat_refused"),code:ErrorCode}),
   z.strictObject({ kind: z.literal("context.prepared"), snapshotId: Uuid, snapshotDigest: z.string().regex(/^[a-f0-9]{64}$/), model: ModelBinding, paths: z.array(z.string().max(240)).min(1).max(8), reusedSnapshot: z.boolean(), coalescedReads: z.number().int().nonnegative(), cacheHits: z.number().int().nonnegative(), sourceLoads: z.number().int().nonnegative() }),
   z.strictObject({ kind: z.literal("context.cache_cleared"), invalidatedReads: z.number().int().nonnegative() }),
   z.strictObject({ kind: z.literal("context.packed"), snapshotId: Uuid, packDigest: z.string().regex(/^[a-f0-9]{64}$/), model: ModelBinding, inputBytes: z.number().int().nonnegative(), estimatedInputTokens: z.number().int().nonnegative(), budget: ContextBudget, requiredIds: z.array(z.string().max(64)).max(16), decisions: z.array(ContextDecision).max(64) }),

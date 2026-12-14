@@ -44,7 +44,7 @@ import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worke
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 
 export const MODEL_LABEL = "Configure a real API or local model using ⚙";
-export const EXTENSION_BUILD = "0.1.4";
+export const EXTENSION_BUILD = "0.1.5";
 
 export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
 import { StructuredLog } from "./structured-log.js";
@@ -56,6 +56,9 @@ export class AgentStudio implements vscode.Disposable {
   private controller: SessionController | undefined;
   private safetyConfig: NativeSafetyConfig | undefined;
   private isolatedCommandActive = false;
+  private processView: ViewState["process"] = null;
+  private processScope: {sessionId:string;connection:WorkerConnection;workspaceRoot:string} | undefined;
+  private projectAttachment: {params: import("./rpc-client.js").ClientParams<"context.chat">;context: WorkflowContext} | undefined;
   private generation = 0;
   private starting: Promise<void> | undefined;
   private historyRecoveryGeneration:number|undefined;
@@ -144,6 +147,12 @@ export class AgentStudio implements vscode.Disposable {
     const state: ViewState = this.controller && this.status === "ready" ? this.controller.viewState(base) : { ...base, session: null, transcript: [], activity: [], historyWindowed: false, activeRun: null };
     // Durable events retain sequence order even if the wall clock changes. App diagnostics follow separately.
     state.activity = [...state.activity, ...this.log.diagnostics()].slice(-140).map(row=>({...row,title:this.log.redact(row.title),detail:this.log.redact(row.detail)}));
+    const folder = vscode.workspace.workspaceFolders?.length === 1 ? vscode.workspace.workspaceFolders[0] : undefined;
+    state.process = this.processView?.sessionId === state.session?.id ? this.processView : null;
+    state.project = folder?.uri.scheme === "file" ? {name:folder.name.slice(0,128),root:folder.uri.fsPath} : null;
+    let attachmentValid=true;
+    if(this.projectAttachment)try{this.projectAttachment.context.assertCurrent();}catch{attachmentValid=false;}
+    state.contextAttachment = this.projectAttachment ? {digest:this.projectAttachment.params.expectedPackDigest,paths:this.projectAttachment.params.requiredPaths,model:this.projectAttachment.context.model?.modelId??"selected model",valid:attachmentValid} : null;
     return state;
   }
 
@@ -186,6 +195,9 @@ export class AgentStudio implements vscode.Disposable {
   }
 
   async stop(reason: string): Promise<void> {
+    this.projectAttachment=undefined;
+    this.processScope=undefined;
+    if(this.processView?.run.state==="running")this.processView={...this.processView,uncertain:true};
     this.historyRecoveryGeneration=undefined;
     this.generation++;
     const conn = this.connection;
@@ -219,8 +231,17 @@ export class AgentStudio implements vscode.Disposable {
     return this.require().togglePolicy();
   }
 
+  attachProjectContext(params: import("./rpc-client.js").ClientParams<"context.chat">, context: WorkflowContext): void {
+    context.assertCurrent(); this.projectAttachment = {params,context}; this.changed.fire();
+  }
+  clearProjectContext(): void {this.projectAttachment=undefined;this.changed.fire();}
   async send(text: string): Promise<{ runId: string }> {
-    return this.require().send(text);
+    this.require();
+    const attached = this.projectAttachment;
+    if(!attached)return this.require().send(text);
+    this.projectAttachment=undefined;this.changed.fire();
+    attached.context.assertCurrent();
+    return attached.context.request("context.chat",{...attached.params,text});
   }
 
   async cancel(): Promise<boolean> {
@@ -228,10 +249,13 @@ export class AgentStudio implements vscode.Disposable {
   }
 
   async newSession(): Promise<Session> {
+    if(this.isolatedCommandActive)throw new Error("Cancel or finish the isolated command before switching sessions.");
+    this.clearProjectContext();
     return this.require().newSession();
   }
 
   async showSessionHistory(): Promise<void> {
+    if(this.isolatedCommandActive)throw new Error("Cancel or finish the isolated command before opening another session.");
     const controller = this.require(), session = controller.session;
     const sessions = await controller.savedSessions();
     const selected = await vscode.window.showQuickPick(sessions.map(saved => ({
@@ -242,6 +266,7 @@ export class AgentStudio implements vscode.Disposable {
     })), { title: "Saved conversations", placeHolder: "Choose a conversation from this workspace" });
     if (!selected) return;
     if (this.require() !== controller || controller.session?.id !== session?.id) throw new Error("The conversation changed while history was open. Open History again.");
+    this.clearProjectContext();
     await controller.openSavedSession(selected.sessionId);
   }
 
@@ -386,6 +411,15 @@ export class AgentStudio implements vscode.Disposable {
     }
   }
 
+  async controlProcess(cancel = false): Promise<void> {
+    const scope = this.processScope;
+    if(!scope || this.connection!==scope.connection || this.session?.id!==scope.sessionId || this.localSafetyFolder()?.uri.fsPath!==scope.workspaceRoot)throw new Error("No retained process belongs to this project and session.");
+    if(cancel)await scope.connection.rpc.request("safety.cancel",{sessionId:scope.sessionId});
+    const run = await scope.connection.rpc.request("safety.poll",{sessionId:scope.sessionId});
+    if(this.connection!==scope.connection || this.session?.id!==scope.sessionId)throw new Error("Process scope changed; inspect its saved outcome.");
+    this.processView={sessionId:scope.sessionId,argv:this.processView?.argv??[],run:{...run,stdout:this.log.redact(run.stdout),stderr:this.log.redact(run.stderr),error:run.error?this.log.redact(run.error):null}};
+    this.changed.fire();
+  }
   /** Only the extension's command palette route supplies UI callbacks for human approval. */
   async runIsolatedCommand(ui: SafetyCommandUi): Promise<void> {
     if (this.isolatedCommandActive) throw new Error("An isolated command is already being reviewed or run.");
@@ -409,7 +443,13 @@ export class AgentStudio implements vscode.Disposable {
     assertCurrent();
     this.isolatedCommandActive = true;
     try {
-      await runIsolatedCommand({ session, workspaceRoot: config.workspaceRoot, request: connection.rpc.request.bind(connection.rpc), assertCurrent }, ui);
+      this.processScope={sessionId:session.id,connection,workspaceRoot:config.workspaceRoot};
+      const scrub = (run: import("@agent-studio/contracts").SafetyRunState) => ({...run,stdout:this.log.redact(run.stdout),stderr:this.log.redact(run.stderr),error:run.error?this.log.redact(run.error):null});
+      const assertControl = () => {if(this.connection!==connection || this.session?.id!==session.id || this.localSafetyFolder()?.uri.fsPath!==config.workspaceRoot)throw new Error("Process connection or project changed; inspect its retained outcome.");};
+      await runIsolatedCommand({ session, workspaceRoot: config.workspaceRoot, request: connection.rpc.request.bind(connection.rpc), assertCurrent, assertControl }, {...ui,onState:(run,trace,argv)=>{
+        const safeArgv=argv.map(arg=>this.log.redact(arg));
+        this.processView={sessionId:session.id,argv:safeArgv,run:scrub(run)};this.changed.fire();ui.onState?.(scrub(run),trace,safeArgv);
+      },showResult:(run,trace)=>{ui.showResult(scrub(run),trace);}});
     } finally {
       this.isolatedCommandActive = false;
     }

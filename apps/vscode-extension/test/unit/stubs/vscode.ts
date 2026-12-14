@@ -14,7 +14,7 @@ export const workspace = {
 };
 export const QuickPickItemKind={Separator:-1};
 export const ProgressLocation={Notification:15};
-export const window={showQuickPick:async(_items:readonly unknown[],_options:unknown):Promise<unknown>=>{void _items;void _options;return undefined;},withProgress:async<T>(_options:unknown,run:(progress:unknown,token:{isCancellationRequested:boolean})=>Promise<T>)=>run({}, {isCancellationRequested:false}),showErrorMessage:async(message:string,...actions:string[]):Promise<string|undefined>=>{void message;void actions;return undefined;}};
+export const window={showWarningMessage:async(message:string,...actions:unknown[]):Promise<string|undefined>=>{void message;void actions;return undefined;},showQuickPick:async(_items:readonly unknown[],_options:unknown):Promise<unknown>=>{void _items;void _options;return undefined;},withProgress:async<T>(_options:unknown,run:(progress:unknown,token:{isCancellationRequested:boolean})=>Promise<T>)=>run({}, {isCancellationRequested:false}),showErrorMessage:async(message:string,...actions:string[]):Promise<string|undefined>=>{void message;void actions;return undefined;}};
 export const env={remoteName:undefined};
 export const commands={executeCommand:async(command:string)=>{void command;return undefined;}};
 export const Uri={joinPath:(base:{scheme:string;fsPath:string},...parts:string[])=>({scheme:base.scheme,fsPath:[base.fsPath,...parts].join("/")})};

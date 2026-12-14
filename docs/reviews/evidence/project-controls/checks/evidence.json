@@ -1,0 +1,543 @@
+{
+  "schemaVersion": 1,
+  "phase": "checks",
+  "host": {
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "node": "22.22.1",
+  "sourceBefore": {
+    "algorithm": "sha256-public-input-path-and-content-v1",
+    "fileCount": 811,
+    "bytes": 8986116,
+    "sha256": "db4511b656d62bacc1b41e08fa6c69ef07c0e189404fe938f08bd370376801e0"
+  },
+  "startedAt": "2026-12-14T09:04:45.374Z",
+  "status": "passed",
+  "steps": [
+    {
+      "id": "pnpm-version",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 99,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/pnpm-version.log",
+      "version": "12.26.0"
+    },
+    {
+      "id": "rustc-version",
+      "group": "Toolchain, build and static checks",
+      "command": "rustc",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 24,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/rustc-version.log",
+      "version": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+    },
+    {
+      "id": "cargo-version",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 21,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/cargo-version.log",
+      "version": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+    },
+    {
+      "id": "workspace-build",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "-r",
+        "--workspace-concurrency=1",
+        "run",
+        "build"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 4291,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/workspace-build.log"
+    },
+    {
+      "id": "typecheck",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "-r",
+        "--workspace-concurrency=1",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 11456,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/typecheck.log"
+    },
+    {
+      "id": "lint",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "lint"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 3123,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/lint.log"
+    },
+    {
+      "id": "contracts-unit",
+      "group": "Contract validation",
+      "command": "pnpm",
+      "args": [
+        "--filter",
+        "@agent-studio/contracts",
+        "run",
+        "test"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 1707,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/contracts-unit.log"
+    },
+    {
+      "id": "runtime-unit",
+      "group": "Runtime unit suites including orchestrator",
+      "command": "pnpm",
+      "args": [
+        "--filter",
+        "@agent-studio/runtime",
+        "run",
+        "test"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 16674,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/runtime-unit.log"
+    },
+    {
+      "id": "extension-unit",
+      "group": "Extension UI, consent and replay unit suites",
+      "command": "pnpm",
+      "args": [
+        "--filter",
+        "agent-studio-vscode",
+        "run",
+        "test"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 6564,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/extension-unit.log"
+    },
+    {
+      "id": "release-regressions",
+      "group": "Release artifact validation",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/release-artifacts.test.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 113,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/release-regressions.log"
+    },
+    {
+      "id": "install-regressions",
+      "group": "Toolchain, build and static checks",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/install.test.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 108,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/install-regressions.log"
+    },
+    {
+      "id": "ci-regressions",
+      "group": "Developer process lifecycle",
+      "command": "/usr/bin/node",
+      "args": [
+        "scripts/ci.test.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 368,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/ci-regressions.log"
+    },
+    {
+      "id": "report-regressions",
+      "group": "Persistent result reporting",
+      "command": "/usr/bin/node",
+      "args": [
+        "scripts/ci-report.test.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 114,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/report-regressions.log"
+    },
+    {
+      "id": "budget-regressions",
+      "group": "Inference budget contracts",
+      "command": "/usr/bin/node",
+      "args": [
+        "packages/runtime/test/live/api-test-budget.test.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 110,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/budget-regressions.log"
+    },
+    {
+      "id": "real-code-regressions",
+      "group": "Authored real-code evaluator",
+      "command": "/usr/bin/node",
+      "args": [
+        "packages/runtime/test/live/evaluation-real-code.test.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 487,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/real-code-regressions.log"
+    },
+    {
+      "id": "rust-format",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 137,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/rust-format.log"
+    },
+    {
+      "id": "rust-clippy",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 77,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/rust-clippy.log"
+    },
+    {
+      "id": "rust-unit",
+      "group": "Native default unit and conformance suites",
+      "command": "cargo",
+      "args": [
+        "test",
+        "--workspace",
+        "--locked",
+        "--offline"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 2368,
+      "log": "/tmp/agent-studio-ci-CDYFiZ/rust-unit.log"
+    }
+  ],
+  "unverified": [
+    "hosted CI is not established by this local run",
+    "human security/release acceptance",
+    "live provider/model quality",
+    "other operating systems and Remote/WSL"
+  ],
+  "plannedSteps": [
+    {
+      "id": "pnpm-version",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "rustc-version",
+      "group": "Toolchain, build and static checks",
+      "command": "rustc",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "cargo-version",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "workspace-build",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "-r",
+        "--workspace-concurrency=1",
+        "run",
+        "build"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "typecheck",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "-r",
+        "--workspace-concurrency=1",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "lint",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "lint"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "contracts-unit",
+      "group": "Contract validation",
+      "command": "pnpm",
+      "args": [
+        "--filter",
+        "@agent-studio/contracts",
+        "run",
+        "test"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "runtime-unit",
+      "group": "Runtime unit suites including orchestrator",
+      "command": "pnpm",
+      "args": [
+        "--filter",
+        "@agent-studio/runtime",
+        "run",
+        "test"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "extension-unit",
+      "group": "Extension UI, consent and replay unit suites",
+      "command": "pnpm",
+      "args": [
+        "--filter",
+        "agent-studio-vscode",
+        "run",
+        "test"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "release-regressions",
+      "group": "Release artifact validation",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/release-artifacts.test.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "install-regressions",
+      "group": "Toolchain, build and static checks",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/install.test.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "ci-regressions",
+      "group": "Developer process lifecycle",
+      "command": "/usr/bin/node",
+      "args": [
+        "scripts/ci.test.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "report-regressions",
+      "group": "Persistent result reporting",
+      "command": "/usr/bin/node",
+      "args": [
+        "scripts/ci-report.test.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "budget-regressions",
+      "group": "Inference budget contracts",
+      "command": "/usr/bin/node",
+      "args": [
+        "packages/runtime/test/live/api-test-budget.test.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "real-code-regressions",
+      "group": "Authored real-code evaluator",
+      "command": "/usr/bin/node",
+      "args": [
+        "packages/runtime/test/live/evaluation-real-code.test.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "rust-format",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "rust-clippy",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "rust-unit",
+      "group": "Native default unit and conformance suites",
+      "command": "cargo",
+      "args": [
+        "test",
+        "--workspace",
+        "--locked",
+        "--offline"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    }
+  ],
+  "sourceAfter": {
+    "algorithm": "sha256-public-input-path-and-content-v1",
+    "fileCount": 811,
+    "bytes": 8986116,
+    "sha256": "db4511b656d62bacc1b41e08fa6c69ef07c0e189404fe938f08bd370376801e0"
+  },
+  "finishedAt": "2026-12-14T09:05:33.281Z"
+}

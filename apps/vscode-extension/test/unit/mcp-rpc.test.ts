@@ -5,8 +5,8 @@ import { FakeTransport } from "./helpers.js";
 
 describe("MCP extension protocol", () => {
   it("offers v5 with compatible older MCP versions", () => {
-    expect(offeredVersions(true)).toEqual([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
-    expect(offeredVersions(false)).toEqual([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 1]);
+    expect(offeredVersions(true)).toEqual([13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
+    expect(offeredVersions(false)).toEqual([13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 1]);
   });
   it("rejects MCP locally on a v3 worker", async () => {
     const transport = new FakeTransport();

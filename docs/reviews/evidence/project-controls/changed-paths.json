@@ -1,0 +1,290 @@
+[
+  {
+    "path": "README.md",
+    "sha256": "3475bfed477250869377626b24723efe465172f5ca15a5391c24a935b92bdc84"
+  },
+  {
+    "path": "apps/vscode-extension/package.json",
+    "sha256": "f7fbe9e03a0968160e6e2b3999eb126ef3b217b6ad66baf7850519a26f1bbfba"
+  },
+  {
+    "path": "apps/vscode-extension/src/activity.ts",
+    "sha256": "b60204702b73df8220a47b7dc2dbaa20bcfd59968a7c9d6cd461ffe9422b942a"
+  },
+  {
+    "path": "apps/vscode-extension/src/context/editor.ts",
+    "sha256": "a0981a79650aa0e632d813532d4852887736841f34999a0837a0482fe86c4357"
+  },
+  {
+    "path": "apps/vscode-extension/src/context/format.ts",
+    "sha256": "565e15fa9728492bb332497c7fd88ed60f43f88beb29bfc059f4d8a9470465cb"
+  },
+  {
+    "path": "apps/vscode-extension/src/extension.ts",
+    "sha256": "f67ec3c32a061a754e6fa8073c3268091bbc5b958aec11419d08e86d18a80d0a"
+  },
+  {
+    "path": "apps/vscode-extension/src/handshake.ts",
+    "sha256": "c3d7fb500404588e2480e63e47e6c10e923282e5ad09d5a40d57bbb779dbcb65"
+  },
+  {
+    "path": "apps/vscode-extension/src/model-commands.ts",
+    "sha256": "ac28bf40f6f185f30f9ec14326dfb1ba7cae912c7405ca78029c9ebc21a8630b"
+  },
+  {
+    "path": "apps/vscode-extension/src/model-settings.ts",
+    "sha256": "fc54b524654a703c7b08659536ab92d8c12816dca534bc115450e80391d1466d"
+  },
+  {
+    "path": "apps/vscode-extension/src/orchestration/editor.ts",
+    "sha256": "df4c6ff0c42cda0495e5a04d6ec5863c75f6dd9bcf0dac71e532194b3fa183ab"
+  },
+  {
+    "path": "apps/vscode-extension/src/rpc-client.ts",
+    "sha256": "6252da9b9bbaa91e4a7f96dd2b39c480c95f439f25cccc9e8971746b05458163"
+  },
+  {
+    "path": "apps/vscode-extension/src/safety-command.ts",
+    "sha256": "5e7bc04006d5ca4a3b4b9ff67ec28fcb62ac5b8b2c7659a6c182a21b1316e5d1"
+  },
+  {
+    "path": "apps/vscode-extension/src/studio.ts",
+    "sha256": "d653af7e5ed22ca1e01e974bd370ca1dd067c3bfc5958f2b4378361ca11c1105"
+  },
+  {
+    "path": "apps/vscode-extension/src/webview/client/main.ts",
+    "sha256": "618afe8772b3154be3e209d2831ef70e721c856a60efc3118157bf20e4a91688"
+  },
+  {
+    "path": "apps/vscode-extension/src/webview/messages.ts",
+    "sha256": "4904f6de54e51a45f298f60741bd1931fce477a7b2a5b2b7500311ae6e71363c"
+  },
+  {
+    "path": "apps/vscode-extension/src/webview/provider.ts",
+    "sha256": "0b6e29edb5c6b7387fbdb86102e5d223b9268d291bc5189866b8b0a87f634174"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/run.ts",
+    "sha256": "b438832a579196e58893a44d2495e6b9937e378c36dce22bb2733b71f2a9bd0e"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/suite/index.ts",
+    "sha256": "d78d0cdf569dd0552801fda873bf3373e6a7468c969156b225bc87c2489dd1ab"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/suite/phase1.ts",
+    "sha256": "7c9cc84e4c6eeca38a4f8cd470e85c0a721545ffcebc44351eaf1c6bcfe3aed3"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/suite/phase10.ts",
+    "sha256": "9847078f6ced6042a39149d822066e50e95d0cabada5f693daeebd9a8bf35639"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/suite/phase11.ts",
+    "sha256": "67485eec1103f5ac8f1cc52048af07ca1bbc9793ebf54c521b15435bcb20054d"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/suite/phase12.ts",
+    "sha256": "fae1c2413b869a38528c722401ede80800ec29cb4513fe780a9423d3a14b47f7"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/suite/phase4.ts",
+    "sha256": "f3486a06f738319e577a1e6f7f3706d02bbbd0fe3d65ab1bc197f4cb00598c94"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/suite/phase5.ts",
+    "sha256": "fca9a9328a747af5258a56cc22d30255b5f0ed8dc1679828871b9f5a793fa1f3"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/suite/phase6.ts",
+    "sha256": "0046be1839f418a2ee80266afcd28b0c8052b5fb43ae9d41d141bf35e2c09958"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/suite/phase7.ts",
+    "sha256": "dadb18d7bafee7f3079c611e205ea80eef312aa99017d3c7ceaa8b2a172f4630"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/suite/phase8.ts",
+    "sha256": "9aafd00296156b84b67606e17c08a8207e4b5481d3257d82312daa25daeb62c8"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/suite/phase9.ts",
+    "sha256": "db696630b2caa38fc564e373ea08ea2845bb4e0ac98dd16d8f3518f5815f7fc9"
+  },
+  {
+    "path": "apps/vscode-extension/test/integration/project-real.test.ts",
+    "sha256": "2f723b7d08a9a194eb85ebf62bf497c204c771e711bd449704aaaac098ed79a3"
+  },
+  {
+    "path": "apps/vscode-extension/test/integration/worker-bundle.test.ts",
+    "sha256": "b12b08f24a4c9c91c61a4b0be06b276bd9ef31b7cae0cbca04eb1fae80a85d93"
+  },
+  {
+    "path": "apps/vscode-extension/test/live/chat-ui-live.mjs",
+    "sha256": "8372417ecc0d85c60c2c7ccc1da7d000388733b8748129d48bed766e2332c2da"
+  },
+  {
+    "path": "apps/vscode-extension/test/unit/handshake.test.ts",
+    "sha256": "3540dcaddec4e7866ad728fe59bdd1364aa3fb4f84f423e01d4a14650270ade0"
+  },
+  {
+    "path": "apps/vscode-extension/test/unit/mcp-rpc.test.ts",
+    "sha256": "0fc3ebb89b0322f29b84482c02c37534cb9b3fb650ecb82acdbcfe441bb4da16"
+  },
+  {
+    "path": "apps/vscode-extension/test/unit/model-commands.test.ts",
+    "sha256": "33a94fdbe718e4260cd1a21e32f059288a63309fb5fa6f082f99555d0d372268"
+  },
+  {
+    "path": "apps/vscode-extension/test/unit/model-settings.test.ts",
+    "sha256": "5a97b0910513cff2fa0657bfd44689754289a786efb8654263a0594fa619daef"
+  },
+  {
+    "path": "apps/vscode-extension/test/unit/orchestration-rpc.test.ts",
+    "sha256": "8f507e9fa440fa4319510d2fbc72a1e759c4f30901644f5db169be6bf2545380"
+  },
+  {
+    "path": "apps/vscode-extension/test/unit/patch-rpc.test.ts",
+    "sha256": "9aa5bb0415087968d0316511f45cdd0366befc9ecc2bc55183d267c9ed8e7ca4"
+  },
+  {
+    "path": "apps/vscode-extension/test/unit/project-controls.test.ts",
+    "sha256": "87900c2a0bba98a9bb8e3c2852c2e842acaffa5017711d15053ebfbadb942541"
+  },
+  {
+    "path": "apps/vscode-extension/test/unit/reviewer-rpc.test.ts",
+    "sha256": "28d8046f794f884d66a5a7947876e9221315cbabc71ffa0d3764dcb322c8cfb1"
+  },
+  {
+    "path": "apps/vscode-extension/test/unit/stubs/vscode.ts",
+    "sha256": "461d04b0d520816c0bf4cfe7babf18f0bc72a2b7a0a63a336b6e9f2a814f37a6"
+  },
+  {
+    "path": "apps/vscode-extension/test/unit/workflow-rpc.test.ts",
+    "sha256": "e9294391a0de86e1c83f68e6701538379358630c4e29be82aed0464471443f36"
+  },
+  {
+    "path": "crates/native-core/src/patch/testing.rs",
+    "sha256": "64bb8da78ea2e6933b0958ab22fb4f28987dfefe1521dd9c968edee79b0060ac"
+  },
+  {
+    "path": "crates/native-core/src/safety_server/patch.rs",
+    "sha256": "bfb3b36765dc064ae7ddf60c8daaed3bd315d43edcac8723eba537fd0a9b71f1"
+  },
+  {
+    "path": "crates/native-core/tests/patch_security.rs",
+    "sha256": "c7aaa54391c9118265d186e240fd7f8bcbaf5081839e41eecc455ef6bf9c907b"
+  },
+  {
+    "path": "docs/INSTALL.md",
+    "sha256": "52b8636374be7622ee8c95847c496eadd0a525a19327a57de714cb08fca86816"
+  },
+  {
+    "path": "docs/STATUS.md",
+    "sha256": "08a8ee522ea03c2229a5543b8f202a73e44f33793aa6deedc793f390872c63f0"
+  },
+  {
+    "path": "docs/adr/0025-project-chat-controls.md",
+    "sha256": "8526d16b7f7bf7b9915f6ade60ea301551fd4b36c22e481cce6a289e16e14210"
+  },
+  {
+    "path": "docs/reviews/PROJECT-CONTROLS-COMPLETION.md",
+    "sha256": "259d3dd7b0c239e47a269be900473f27dbe5c681806366ea6214e87bbf7830ae"
+  },
+  {
+    "path": "packages/contracts/scripts/generate-schemas.mjs",
+    "sha256": "7e2796a6a1dc6cdc6fd265ab6cb33a77ad42a8652483b1105644206636b5b02d"
+  },
+  {
+    "path": "packages/contracts/src/events.ts",
+    "sha256": "2f756bfdeab1d962734379e5e99dfe92f3094cf4117cc1b90c3b99c66eb19430"
+  },
+  {
+    "path": "packages/contracts/src/index.ts",
+    "sha256": "2902114e2d2459b414c9f0b35a966a66e9f1fd6ad201e6ef43ed15802f3c1c7b"
+  },
+  {
+    "path": "packages/contracts/src/project-context.ts",
+    "sha256": "ee1321e4b679c1ce1277f15b110e4a5e93ae5be155cea43118717ace40978607"
+  },
+  {
+    "path": "packages/contracts/test/generated-schemas.test.ts",
+    "sha256": "fe14b6932883f07d0a2f4f62cc15b0bd26bdb546feb329e676fcf4414ff2475a"
+  },
+  {
+    "path": "packages/contracts/test/project-context.test.ts",
+    "sha256": "3ce6c20c457fed519174d1144be0efbc66287e220ae6b3d0b447fddc90cc1248"
+  },
+  {
+    "path": "packages/contracts/test/schemas.test.ts",
+    "sha256": "33dca0e4561885bc4180a31c2c44d8b8fb47afbd2dfd09fcd5153c21a2bbcb62"
+  },
+  {
+    "path": "packages/runtime/src/application/runtime-service.ts",
+    "sha256": "d23317db551a6a566f20c5e920637ac5d6cd6bc35a48da6398adf3230122ce79"
+  },
+  {
+    "path": "packages/runtime/src/context/dispatch.ts",
+    "sha256": "0c1a325df0cdcea4199bc629a6b0edbb12055ccd0ab393335dc48bb907284cc1"
+  },
+  {
+    "path": "packages/runtime/src/context/service.ts",
+    "sha256": "5e2734b551789f4695baaa7b83dcc98149f6130965f07fa921934c08842658c9"
+  },
+  {
+    "path": "packages/runtime/src/models/prompt.ts",
+    "sha256": "75bb6a2791dba8f6110a6e86cf1300ab8bd487acaf7457d581211af1bf1b5061"
+  },
+  {
+    "path": "packages/runtime/src/review/review-service.ts",
+    "sha256": "5cf25fbb2983404376c81f11b8f5f77bc10b029dd918e0893c6d638d79daba4f"
+  },
+  {
+    "path": "packages/runtime/src/worker/main.ts",
+    "sha256": "c0d53fabc192a72aa7b757c1e2bf1f80d990d5cb070982457b7dde8698079d1d"
+  },
+  {
+    "path": "packages/runtime/src/worker/protocol-server.ts",
+    "sha256": "95f8da5dbf7422bbf3830cf16e24875bf8ede30cad8ad9b659eb25cb71ae0f81"
+  },
+  {
+    "path": "packages/runtime/src/workflow/orchestration/scheduler.ts",
+    "sha256": "2b7008312d352860c5f2d56786a7700ec9849df682ffc9e40005e9239ca5bd82"
+  },
+  {
+    "path": "packages/runtime/src/workflow/safety-service.ts",
+    "sha256": "798dca653871a8ca796bf15780b2bc3626ea5edb0aa20677141a25eca73ad518"
+  },
+  {
+    "path": "packages/runtime/test/integration/patch-native.test.ts",
+    "sha256": "6ba71d5d5f4bae8533f763cb5100106f26c5b67279a9f8f5ec3148cdadcb8269"
+  },
+  {
+    "path": "packages/runtime/test/orchestration-reader-prompt.test.ts",
+    "sha256": "b895af2e3d61216fb8525396209d09b4397b8ac5039a3183cb774decbdcae593"
+  },
+  {
+    "path": "packages/runtime/test/project-context-chat.test.ts",
+    "sha256": "fb467db60e23731cb8a205cf01e9c7e0f10e963db03ec473d6fac1e475effc5f"
+  },
+  {
+    "path": "packages/runtime/test/safety-service.test.ts",
+    "sha256": "edd5db8f288b1d019c60c1a6df3ee054d4a374c032fe456ba1da50b8faa1a07c"
+  },
+  {
+    "path": "packages/runtime/test/worker.test.ts",
+    "sha256": "0de7222804b56137118340f4c89837b9274c880f2a8c5b15d6b15a71349965b3"
+  },
+  {
+    "path": "protocols/schemas/event.schema.json",
+    "sha256": "7f6f32fe67b697a4691763d0183511c75581201e2e5ccc43cf7a166fe264d6d8"
+  },
+  {
+    "path": "protocols/schemas/project-context-v13-methods.schema.json",
+    "sha256": "6c757b845533341c90ae06d531f741fc1b48e3d29ab45ddd0b08af36d16d53fc"
+  },
+  {
+    "path": "protocols/schemas/runtime-methods.schema.json",
+    "sha256": "87e5cf1bfb826746476c56942fd631c0b61d19b366bb9df15a62b4e9493b601b"
+  }
+]

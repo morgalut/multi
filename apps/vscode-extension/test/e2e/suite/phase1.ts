@@ -71,7 +71,7 @@ export function registerPhase1(): void {
       const ext = vscode.extensions.getExtension(EXT_ID);
       const contributed = ((ext?.packageJSON as { contributes: { commands: Array<{ command: string }> } }).contributes.commands ?? []).map((c) => c.command);
       // Reviewed command surface, including explicit read-only session-history recovery.
-      assert.equal(contributed.length, 79);
+      assert.equal(contributed.length, 80);
       assert.ok(contributed.includes("agentStudio.modelSettings"), "model settings gear command contributed");
       assert.equal(new Set(contributed).size, contributed.length, "command IDs must be unique");
       assert.ok(contributed.includes("agentStudio.resumeHistory"));

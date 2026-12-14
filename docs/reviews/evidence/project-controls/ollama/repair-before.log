@@ -1,0 +1,61 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+ ❯ test/unit/model-settings.test.ts (11 tests | 2 failed) 16ms
+   ❯ gear model settings (11)
+     × keyless repair clears only the freshly confirmed local connection 5ms
+     × refuses a changed local connection before clearing any credential 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/model-settings.test.ts > gear model settings > keyless repair clears only the freshly confirmed local connection
+AssertionError: expected [ 'models.connections.list', …(3) ] to deeply equal [ 'models.connections.list', …(4) ]
+
+- Expected
++ Received
+
+  [
+    "models.connections.list",
+-   "models.connections.list",
+    "models.credentials.clear",
+    "models.connections.upsert",
+    "models.probe",
+  ]
+
+ ❯ test/unit/model-settings.test.ts:48:25
+     46|     it('keyless repair clears only the freshly confirmed local connect…
+     47|         const f=keylessRepair(true);await openModelSettings(f.deps);
+     48|         expect(f.calls).toEqual(['models.connections.list','models.con…
+       |                         ^
+     49|         expect(f.deleted).toEqual([cid]);expect(f.writes).toEqual([exp…
+     50|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/unit/model-settings.test.ts > gear model settings > refuses a changed local connection before clearing any credential
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ test/unit/model-settings.test.ts:52:81
+     50|     });
+     51|     it('refuses a changed local connection before clearing any credent…
+     52|         const f=keylessRepair(true,true);await expect(openModelSetting…
+       |                                                                                 ^
+     53|         expect(f.calls).toEqual(['models.connections.list','models.con…
+     54|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 9 passed (11)
+   Start at  10:49:34
+   Duration  296ms (import 49%, transform 39%, tests 10%, worker 2%)
+

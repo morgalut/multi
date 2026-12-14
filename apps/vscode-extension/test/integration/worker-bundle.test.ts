@@ -40,7 +40,7 @@ describe("bundled worker under VS Code's Electron (ELECTRON_RUN_AS_NODE=1)", () 
   it("handshakes (v3 with the Stage 03 runtime), creates a session, streams the fake model to finished and restores after restart", async () => {
     tmp = tempDir();
     const a = await launch(tmp.db);
-    expect(a.ack).toMatchObject({ type: "hello_ack", version: 12, peer: { name: "agent-studio-runtime" } });
+    expect(a.ack).toMatchObject({ type: "hello_ack", version: 13, peer: { name: "agent-studio-runtime" } });
     const c = new SessionController(a.rpc, "ws");
     await c.start();
     await c.send("bundle check");

@@ -4,13 +4,17 @@
  * command, and the webview can only request the same operations the commands expose.
  */
 import { z } from "zod";
-import { BillingClass, DataPolicy, ExecutionPolicy, FinishReason, Mode, ProviderKind, SessionStatus, Usage } from "@agent-studio/contracts";
+import { SafetyRunState, BillingClass, DataPolicy, ExecutionPolicy, FinishReason, Mode, ProviderKind, SessionStatus, Usage } from "@agent-studio/contracts";
 
+export const ProjectAction = z.enum(["attachContext","codeTask","multiModelTask","taskControls","runCommand","processes","cancelProcess"]);
 export const MAX_CHAT_TEXT = 16 * 1024;
 export const HISTORY_REPLAY_RECOVERY_MESSAGE="Saved history replay reached its safety budget. Resume Session History to continue from the retained cursor; session actions remain blocked.";
 
 export const WebviewToExtension = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("ready") }),
+  z.strictObject({type:z.literal("selectProject")}),
+  z.strictObject({type:z.literal("clearContext")}),
+  z.strictObject({type:z.literal("projectAction"),action:ProjectAction}),
   z.strictObject({ type: z.literal("send"), text: z.string().trim().min(1).max(MAX_CHAT_TEXT) }),
   z.strictObject({ type: z.literal("cancel") }),
   z.strictObject({ type: z.literal("setMode"), mode: Mode }),
@@ -74,6 +78,9 @@ export const ActivityItem = z.strictObject({
 export type ActivityItem = z.infer<typeof ActivityItem>;
 
 export const ViewState = z.strictObject({
+  project: z.strictObject({name:z.string().max(128),root:z.string().max(4096)}).nullable().optional(),
+  process: z.strictObject({uncertain:z.boolean().optional(),sessionId:z.string().max(64),argv:z.array(z.string().max(4096)).max(128),run:SafetyRunState}).nullable().optional(),
+  contextAttachment: z.strictObject({valid:z.boolean().optional(),digest:z.string().regex(/^[a-f0-9]{64}$/),paths:z.array(z.string().max(240)).max(8),model:z.string().max(256)}).nullable().optional(),
   runtime: z.strictObject({ status: RuntimeStatus, message: z.string().max(4096).optional() }),
   modelLabel: z.string().max(128),
   /** The session's selected model. Null requires real-provider setup in production. */

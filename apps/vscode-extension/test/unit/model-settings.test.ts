@@ -21,6 +21,58 @@ function fixture(approved: boolean) {
     return { calls, deps: { rpc, ui, vault, newId: () => sid, log: () => { }, sessionId: sid, current: null, assertCurrent: () => { }, setModel: async () => { throw Error('No automatic model selection'); } } };
 }
 describe('gear model settings', () => {
+    function keylessRepair(approved:boolean,stale=false,dataPolicy:'local_only'|'cloud_allowed'='local_only') {
+        const f=fixture(false),deleted:string[]=[],writes:unknown[]=[];
+        f.deps.ui.enqueue(['Use local Ollama without API key','Local',approved?'Use without key':'Deny']);
+        const local={id:cid,label:'Local',kind:'ollama',baseUrl:'http://127.0.0.1:11434',allowedHosts:['127.0.0.1'],billing:'local',dataPolicy,credentialRef:'fixture-old-local-ref',pricing:null,createdAt:'2026-12-13T00:00:00.000Z'};
+        const remote={...local,id:sid,label:'Remote',baseUrl:'https://remote.invalid',allowedHosts:['remote.invalid'],dataPolicy:'cloud_allowed'};
+        let lists=0;
+        const rpc={request:async(method:ClientMethod,params:unknown)=>{
+            f.calls.push(method);
+            if(method==='models.connections.list')return [stale&&++lists>1?{...local,label:'Changed elsewhere'}:local,remote];
+            if(method==='models.credentials.clear')return {accepted:true};
+            if(method==='models.connections.upsert'){writes.push(params);return {...(params as {connection:object}).connection,createdAt:local.createdAt};}
+            if(method==='models.probe')return [];
+            throw Error(method);
+        }} as RuntimeRequester;
+        const vault={remove:async(id:string)=>{deleted.push(id);}} as unknown as CredentialVault;
+        return {...f,deleted,writes,deps:{...f.deps,rpc,vault}};
+    }
+    it('keyless repair denial changes neither credentials nor connection state',async()=>{
+        const f=keylessRepair(false);await openModelSettings(f.deps);
+        expect(f.calls).toEqual(['models.connections.list']);expect(f.deleted).toEqual([]);expect(f.writes).toEqual([]);
+        expect(f.deps.ui.prompts().find(p=>p.title==='Keyless local Ollama')?.shown.join(' ')).not.toContain('Remote');
+    });
+    it('keyless repair clears only the freshly confirmed local connection',async()=>{
+        const f=keylessRepair(true);await openModelSettings(f.deps);
+        expect(f.calls).toEqual(['models.connections.list','models.connections.list','models.credentials.clear','models.connections.upsert','models.probe']);
+        expect(f.deleted).toEqual([cid]);expect(f.writes).toEqual([expect.objectContaining({connection:expect.objectContaining({id:cid,credentialRef:null,baseUrl:'http://127.0.0.1:11434'})})]);
+    });
+    it('refuses a changed local connection before clearing any credential',async()=>{
+        const f=keylessRepair(true,true);await expect(openModelSettings(f.deps)).rejects.toThrow('Connection changed');
+        expect(f.calls).toEqual(['models.connections.list','models.connections.list']);expect(f.deleted).toEqual([]);expect(f.writes).toEqual([]);
+    });
+    it('repairs loopback cloud-allowed credentials without entering the local-only download flow',async()=>{
+        const f=keylessRepair(true,false,'cloud_allowed');await openModelSettings(f.deps);
+        expect(f.calls).toEqual(['models.connections.list','models.connections.list','models.credentials.clear','models.connections.upsert']);
+        expect(f.deleted).toEqual([cid]);expect(f.writes).toEqual([expect.objectContaining({connection:expect.objectContaining({dataPolicy:'cloud_allowed',credentialRef:null})})]);
+        expect(f.deps.ui.messages().join(' ')).toContain('local-only');
+    });
+    it('connects local Ollama through the explicit keyless setup without a password prompt',async()=>{
+        const f=fixture(false);f.deps.ui.enqueue(['Connect local Ollama (no API key)','Keyless Ollama','http://127.0.0.1:11434','Allow']);
+        let configured:Record<string,unknown>|undefined;
+        const rpc={request:async(method:ClientMethod,params:unknown)=>{
+            f.calls.push(method);
+            if(method==='models.connections.upsert'){configured=(params as {connection:Record<string,unknown>}).connection;return {...configured,createdAt:'2026-12-13T00:00:00.000Z'};}
+            if(method==='models.probe')return [];
+            throw Error(method);
+        }} as RuntimeRequester;
+        await openModelSettings({...f.deps,rpc});
+        expect(configured).toMatchObject({kind:'ollama',credentialRef:null,billing:'local',dataPolicy:'local_only'});
+        expect(f.deps.ui.prompts().some(prompt=>prompt.kind==='input'&&prompt.shown.join(' ').includes('[password]'))).toBe(false);
+        expect(f.calls).toEqual(['models.connections.upsert','models.probe']);
+    });
+
     it('keeps remote Ollama setup on model selection rather than entering the local download catalog',async()=>{
         const f=fixture(false);f.deps.ui.enqueue(['Add API key or local server','Ollama','Remote Ollama','https://ollama.example','Allow','metered','No pricing','fixture-private-key','remote-test']);
         const rpc={request:async(method:ClientMethod,params:unknown)=>{

@@ -145,8 +145,38 @@ pub(super) fn dispatch(state: &Arc<State>, method: &str, params: Value) -> Resul
             let snapshot = state.snapshot.as_ref().ok_or_else(unavailable)?;
             if !revision.required_tests.contains(&p.request.id)
                 || p.request.agent_id != format!("patch-test:{}", revision.digest()?)
-                || store.expected_scratch_digest(snapshot, &revision)?
-                    != PatchStore::scratch_digest(snapshot)?
+            {
+                return Err(RpcError::new(
+                    ErrorCode::StaleBase,
+                    "test command does not bind the current immutable revision",
+                ));
+            }
+            if method == "patch.test.assess" {
+                if state.execution.lock().map_err(internal)?.active
+                    || !state.local_servers.lock().map_err(internal)?.is_empty()
+                {
+                    return Err(RpcError::new(
+                        ErrorCode::Conflict,
+                        "scratch is executing; wait or cancel before preparing verification",
+                    ));
+                }
+                // Durable intent precedes the first private write; a journal failure leaves scratch untouched.
+                if store.restore_test_candidate(snapshot, &revision, || {
+                    record(
+                        state,
+                        "patch.test_candidate_restoring",
+                        json!({"revisionId":revision.id,"patchDigest":revision.digest()?}),
+                    )
+                })? {
+                    record(
+                        state,
+                        "patch.test_candidate_restored",
+                        json!({"revisionId":revision.id,"patchDigest":revision.digest()?}),
+                    )?;
+                }
+            }
+            if store.expected_scratch_digest(snapshot, &revision)?
+                != PatchStore::scratch_digest(snapshot)?
             {
                 return Err(RpcError::new(
                     ErrorCode::StaleBase,

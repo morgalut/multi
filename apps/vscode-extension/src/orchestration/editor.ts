@@ -27,6 +27,16 @@ function sampleConfig(selected?:ModelRef,dataPolicy:"local_only"|"cloud_allowed"
   const task = (id: string, path: string, modelId: string) => ({ id, role: "writer", dependsOn: [], readPaths: [path], writePaths: [path], instruction: `Propose a bounded correction to ${path}.`, priority: 0, maxOutputTokens: 2048, maxContextBytes: 16384, models: [selected??{ connectionId, modelId }] });
   return JSON.stringify({ instruction: "Propose independent scoped corrections, then independently judge the integrated result.", scope: ["src/a.ts", "src/b.ts"], tasks: [task("writer_a", "src/a.ts", "fake-orchestrator-a"), task("writer_b", "src/b.ts", "fake-orchestrator-b"), { id: "judge", role: "judge", dependsOn: ["writer_a", "writer_b"], readPaths: ["src/a.ts", "src/b.ts"], writePaths: [], instruction: "Judge the merged changes against the declared instructions; return an independent verdict.", priority: 0, maxOutputTokens: 2048, maxContextBytes: 32768, models: [selected??{ connectionId, modelId: "fake-orchestrator-judge" }] }], policy: { maxConcurrency: 2, maxPerProvider: 2, maxPerResource: 2, maxCalls: 6, maxTokens: 200000, maxCostMicroUsd: 600000, unknownCost: "reserve", unknownCostReserveMicroUsd: 100000, timeoutMs: 30000, maxAttempts: 1, dataPolicy } }, null, 2);
 }
+export function collaborationConfig(selected?:ModelRef, dataPolicy:"local_only"|"cloud_allowed"="local_only"):string {
+  const config=JSON.parse(sampleConfig(selected,dataPolicy));
+  const scope=["src/example.ts"];
+  const task=(id:string,role:string,dependsOn:string[],instruction:string)=>({id,role,dependsOn,readPaths:scope,writePaths:role==="writer"?scope:[],instruction,priority:0,maxOutputTokens:4096,maxContextBytes:16384,models:[selected??{connectionId:"fa4e0000-0000-4000-8000-000000000001",modelId:"configure-real-model"}]});
+  config.instruction="Solve one shared coding task using two model analyses, one implementation and an independent judge. Replace this instruction and file scope before capture.";
+  config.scope=scope;
+  config.tasks=[task("analysis_a","reader",[],"Analyze the shared task and propose an implementation approach; do not emit edits."),task("analysis_b","reader",[],"Independently analyze the same task, risks and tests; do not emit edits."),task("implementation","writer",["analysis_a","analysis_b"],"Implement the shared task using the two analyses; return scoped proposed edits."),task("judge","judge",["implementation"],"Judge the merged implementation against the shared task and both analyses; return accept or reject.")];
+  config.policy.maxCalls=4;config.policy.maxPerResource=1;
+  return JSON.stringify(config,null,2);
+}
 export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode.Disposable {
   private current: OrchestratorRun | undefined;
   private busy = false;
@@ -68,12 +78,12 @@ export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode
     } };
   }
   private adopt(run: OrchestratorRun): OrchestratorRun { this.current = run; this.changed.fire(undefined); return run; }
-  async run(name: keyof typeof ORCHESTRATION_COMMANDS,guidedModels=false): Promise<void> {
+  async run(name: keyof typeof ORCHESTRATION_COMMANDS,guidedModels=false,collaborate=false): Promise<void> {
     if (["pause", "cancel", "status"].includes(name)) { await this.control(name as "pause" | "cancel" | "status"); return; }
     if (this.busy) throw new Error("Another orchestration action is in progress. Pause, cancel or inspect its status.");
     this.busy = true;
     try {
-      if (name === "create") await this.create(guidedModels);
+      if (name === "create") await this.create(guidedModels,collaborate);
       else if (name === "selectRun") { this.current = undefined; await this.refresh(); }
       else if (name === "inspect") await this.inspect();
       else if (name === "approvePlan" || name === "approveEdits") await this.approve(name === "approvePlan" ? "plan" : "edits");
@@ -102,14 +112,15 @@ export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode
     const run = await c.request("orchestrator.get", { sessionId: c.session.id, runId: id }); c.assertCurrent(); return this.adopt(run);
   }
   async refresh(): Promise<void> { await this.choose(); }
-  private async create(guidedModels=false): Promise<void> {
+  private async create(guidedModels=false,collaborate=false): Promise<void> {
     const c = this.checkedContext(); requireOrchestrator(c.session);
     const connections=await listModelConnections(c),available=await listModelCatalog(c);c.assertCurrent();
     const first=stageModelChoices("coding",available,connections)[0]?.value;
     if(!first&&(guidedModels||!connections.some(c=>c.kind==="fake")))throw new Error("Configure real models in Model Settings before assigning task stages.");
-    await promptOrchestrationConfig(c, () => this.ui.input({ title: "Configure bounded orchestration", prompt: "Review JSON task scopes, dependencies, explicit configured model references and budgets. All workers produce isolated text proposals; no tools or source writes.", value: sampleConfig(first?.model,first?.connection.dataPolicy??"local_only"), validate: value => { try { Config.parse(JSON.parse(value)); return undefined; } catch { return "Enter a valid bounded orchestration configuration; inspect task scopes, model references and limits."; } } }), async (value, pinned) => {
+    await promptOrchestrationConfig(c, () => this.ui.input({ title: "Configure bounded orchestration", prompt: "Review JSON task scopes, dependencies, explicit configured model references and budgets. All workers produce isolated text proposals; no tools or source writes.", value: collaborate ? collaborationConfig(first?.model,first?.connection.dataPolicy??"local_only") : sampleConfig(first?.model,first?.connection.dataPolicy??"local_only"), validate: value => { try { Config.parse(JSON.parse(value)); return undefined; } catch { return "Enter a valid bounded orchestration configuration; inspect task scopes, model references and limits."; } } }), async (value, pinned) => {
       const config = Config.parse(JSON.parse(value));
       if(guidedModels&&!await assignTaskModels(config.tasks,available,connections,this.ui,pinned.assertCurrent))return undefined;
+      if(collaborate){const readers=config.tasks.filter(task=>task.role==="reader");if(readers.length<2||new Set(readers.map(task=>`${task.models[0]?.connectionId}:${task.models[0]?.modelId}`)).size<2)throw new Error("Choose at least two distinct analysis models for collaboration on the same task.");}
       const models = config.tasks.flatMap(task => task.models);
       const targets = await pinned.request("orchestrator.models", { sessionId: pinned.session.id, models }); pinned.assertCurrent();
       if (targets.length !== models.length) throw new Error("Configured model target count changed.");

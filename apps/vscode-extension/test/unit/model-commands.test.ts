@@ -161,9 +161,17 @@ describe("URL and policy rules", () => {
 });
 
 describe("addModelConnection (scripted UI port)", () => {
+  it("connects standard local Ollama without asking for any API key",async()=>{
+    const h=harness();h.ui.enqueue(["Ollama","Keyless local","http://127.0.0.1:11434","Allow","local","local_only","No pricing"]);
+    const result=await addModelConnection(h.deps);
+    expect(result?.connection.credentialRef).toBeNull();expect(result?.credential).toBe("none");
+    expect(h.ui.prompts().some(prompt=>prompt.kind==="input"&&prompt.shown.join(" ").includes("API key"))).toBe(false);
+    expect(h.rpc.calls.map(call=>call.method)).toEqual(["models.connections.upsert","models.probe"]);
+  });
+
   it("Ollama on loopback: local billing, local_only, no key; upsert then probe", async () => {
     const h = harness();
-    h.ui.enqueue(["Ollama", "My Ollama", "http://127.0.0.1:11434", "Allow", "local", "local_only", "No pricing", ""]);
+    h.ui.enqueue(["Ollama", "My Ollama", "http://127.0.0.1:11434", "Allow", "local", "local_only", "No pricing"]);
     const r = await addModelConnection(h.deps);
     expect(h.ui.remaining()).toBe(0);
     expect(r?.connection).toMatchObject({ kind: "ollama", label: "My Ollama", baseUrl: "http://127.0.0.1:11434", allowedHosts: ["127.0.0.1"], billing: "local", dataPolicy: "local_only", credentialRef: null, pricing: null });
@@ -250,7 +258,7 @@ describe("addModelConnection (scripted UI port)", () => {
     h.rpc.probeResult = () => {
       throw new RpcRequestError("remote", "PROVIDER_UNAVAILABLE", "connection refused", "models.probe");
     };
-    h.ui.enqueue(["Ollama", "x", "http://127.0.0.1:11434", "Allow", "local", "local_only", "No pricing", ""]);
+    h.ui.enqueue(["Ollama", "x", "http://127.0.0.1:11434", "Allow", "local", "local_only", "No pricing"]);
     const r = await addModelConnection(h.deps);
     expect(r?.probeError).toMatch(/PROVIDER_UNAVAILABLE/);
     expect(h.rpc.connections.size).toBe(1);
