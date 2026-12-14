@@ -1,0 +1,10 @@
+Readable excerpt from the final full desktop gate (authored inference/click fixtures; real Git/native operations):
+    ✔ a missing repository shows the exact cause and retains the requested task (55ms)
+    ✔ planning continues without Git or a file edit resend (215ms)
+    ✔ Project Git creates local metadata while leaving source and credentials unstaged (68ms)
+    ✔ an empty Git history gives a specific repair popup and keeps the task (98ms)
+    ✔ an explicit user baseline allows retry, a native diff and real isolated verification (1129ms)
+    ✔ existing Git is reused and the old task remains reviewable
+  6 passing (2s)
+Exit code:   0
+[e2e] all launches passed

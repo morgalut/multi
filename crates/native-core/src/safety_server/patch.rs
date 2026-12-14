@@ -77,9 +77,11 @@ fn validate(
 }
 pub(super) fn dispatch(state: &Arc<State>, method: &str, params: Value) -> Result<Value, RpcError> {
     let owner = state.patch_store.lock().map_err(internal)?;
-    let store = owner.as_ref().ok_or_else(unavailable)?;
+    let store = owner.as_ref().ok_or_else(|| state.initialization_error())?;
     let mut authority = state.auth.lock().map_err(internal)?;
-    let auth = authority.as_mut().ok_or_else(unavailable)?;
+    let auth = authority
+        .as_mut()
+        .ok_or_else(|| state.initialization_error())?;
     let context = auth.patch_context();
     match method {
         "patch.autonomy.challenge" => {
@@ -226,7 +228,7 @@ pub(super) fn dispatch(state: &Arc<State>, method: &str, params: Value) -> Resul
             struct P {}
             let _: P = parse_params(params)?;
             Ok(match &state.snapshot {
-                None => Value::Null,
+                None => return Err(state.initialization_error()),
                 Some(snapshot) => {
                     snapshot.verify_original_unchanged().map_err(|_| {
                         RpcError::new(

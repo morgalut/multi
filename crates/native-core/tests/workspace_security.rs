@@ -160,3 +160,24 @@ fn never_executes_original_git_settings_or_copies_credential_paths() {
     git(&repo.original, &["commit", "-qm", "credential fixture"]);
     assert!(repo.snapshot().is_err());
 }
+
+#[test]
+fn missing_git_index_explains_initial_commit_or_repair_without_changing_source() {
+    let fixture = Fixture::new();
+    fs::remove_file(fixture.original.join(".git/index")).unwrap();
+    let error = fixture
+        .snapshot()
+        .err()
+        .expect("missing index must refuse capture");
+    assert_eq!(error.code, "STALE_BASE");
+    assert!(
+        error.message.contains("initial commit"),
+        "{}",
+        error.message
+    );
+    assert_eq!(
+        fs::read_to_string(fixture.original.join("src/main.txt")).unwrap(),
+        "base\n"
+    );
+    assert!(!fixture.original.join(".git/index").exists());
+}

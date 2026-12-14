@@ -52,3 +52,8 @@ it('refuses automatic discovery on protocol14 before sending a frame',async()=>{
  const t=new FakeTransport(),rpc=new RpcClient(t,{protocolVersion:14});
  await expect(rpc.request('workflow.edit.locate',{} as never)).rejects.toMatchObject({code:'VERSION_MISMATCH'});expect(t.sent).toHaveLength(0);rpc.close();
 });
+
+it('routes known setup errors to an actionable popup handler while retaining diagnostics',async()=>{
+ const handler=vi.fn(async()=>{}),log=vi.fn();const studio={log:{redact:(text:string)=>text,log},projectFailureHandler:handler} as unknown as AgentStudio;
+ await runOp(studio,async()=>{throw new RpcRequestError('remote','STALE_BASE','working tree bytes differ from the committed base','patch.workspace');});expect(handler).toHaveBeenCalledExactlyOnceWith('working tree bytes differ from the committed base');expect(log).toHaveBeenCalledWith('warn',expect.stringContaining('operation failed'));
+});

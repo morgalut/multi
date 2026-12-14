@@ -1,3 +1,6 @@
+import {randomUUID} from 'node:crypto';
+import {projectRecovery} from './project-recovery.js';
+import {openProjectGit} from './project-git-vscode.js';
 import {AgentsEditor,AGENT_COMMANDS} from './agents/editor.js';
 import {PatchPath} from '@agent-studio/contracts';
 import {EditAnchor} from './webview/messages.js';
@@ -178,17 +181,30 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
   // Same gate for the model connection / selection prompts: constructed only in ExtensionMode.Test.
   const scriptedModels = context.extensionMode === vscode.ExtensionMode.Test ? new ScriptedModelUi() : undefined;
   const modelUi: ModelUi = scriptedModels ?? vscodeModelUi((t) => log.redact(t));
+  let projectGitBusy=false;
   const patchEditor = new PatchEditor(() => s.patchContext(), modelUi,(action,revisionId)=>s.log.write('patch_action',{action,revisionId,sessionId:s.session?.id??null}));
   const workflowOutput = vscode.window.createOutputChannel("Agent Studio Workflow");
   const workflowEditor = new WorkflowEditor(() => s.workflowContext(), modelUi, revisionId => patchEditor.openRevision(revisionId), workflowOutput, () => s.events);
-  const editController:ChatEditController=new ChatEditController({externalBusy:()=>workflowEditor.processing||orchestration.processing||agents.processing,readContext:async()=>s.workflowContext(),revise:(id,digest)=>workflowEditor.fixReviewComments(id,digest,s.correctionEstimate()),estimate:model=>s.editEstimate(model),context:async()=>{await s.refreshSharedModels();return workflowEditor.editContext();},currentSessionId:()=>s.session?.id,chooseFiles:(instruction,manual,report)=>manual?selectProjectFiles(()=>s.workflowContext(),modelUi,!!scriptedModels,true):automaticEditFiles(()=>workflowEditor.editContext(),instruction,report,fields=>s.log.write('project_edit_scope_narrowed',{sessionId:s.session?.id??null,...fields})),patch:patchEditor,ui:modelUi,changed:()=>s.refreshView(),redact:text=>s.log.redact(text)});
+  const editController:ChatEditController=new ChatEditController({externalBusy:()=>projectGitBusy||workflowEditor.processing||orchestration.processing||agents.processing,prepareRetry:async()=>{if(!['CODE','ORCHESTRATOR'].includes(s.session?.mode??''))await s.setMode('CODE');const c=s.workflowContext();await c.request('patch.close',{sessionId:c.session.id});c.assertCurrent();},continuePlanning:async instruction=>{if(s.session?.mode!=='PLAN')await s.setMode('PLAN');s.log.log('info','Planning from the retained request; editing awaits resolution of the recorded issue.');await s.send(instruction);},readContext:async()=>s.workflowContext(),revise:(id,digest)=>workflowEditor.fixReviewComments(id,digest,s.correctionEstimate()),estimate:model=>s.editEstimate(model),context:async()=>{await s.refreshSharedModels();return workflowEditor.editContext();},currentSessionId:()=>s.session?.id,chooseFiles:(instruction,manual,report)=>manual?selectProjectFiles(()=>s.workflowContext(),modelUi,!!scriptedModels,true):automaticEditFiles(()=>workflowEditor.editContext(),instruction,report,fields=>s.log.write('project_edit_scope_narrowed',{sessionId:s.session?.id??null,...fields})),patch:patchEditor,ui:modelUi,changed:()=>s.refreshView(),redact:text=>s.log.redact(text)});
   s.setEditViewProvider(editController);
+  s.projectFailureHandler=async message=>{
+    const recovery=projectRecovery(message);if(!recovery)return;
+    const before=s.viewState(),retained=editController.view();
+    const canPlan=!!retained&&!retained.taskId&&!retained.uncertain&&['failed','refused'].includes(retained.state);
+    const items=[...(recovery.git?[{label:'Project Git',value:'git'}]:[]),...(canPlan?[{label:'Continue planning',value:'plan'}]:[]),{label:'Show Logs',value:'logs'}];
+    const selected=scriptedModels?await scriptedModels.pick(items,{title:recovery.title,placeHolder:recovery.detail}):await vscode.window.showErrorMessage(`Agent Studio: ${recovery.title}`,{modal:true,detail:`${message}\n\n${recovery.detail}`},...items.map(item=>item.label)).then(label=>items.find(item=>item.label===label)?.value);
+    if(!selected)return;const now=s.viewState();if(now.project?.root!==before.project?.root||now.session?.id!==before.session?.id)throw Error('Project or session changed while recovery was open.');
+    if(selected==='logs'){await vscode.commands.executeCommand(COMMANDS.showLogs);return;}
+    if(selected==='git'){await vscode.commands.executeCommand('agentStudio.projectActions','projectGit');return;}
+    if(canPlan&&retained){const {requestId,sessionId,planRevisionId,planDigest,taskId,patchRevisionId}=retained;await vscode.commands.executeCommand('agentStudio.editAction',{action:'plan',requestId,sessionId,planRevisionId,planDigest,taskId,patchRevisionId});}
+  };
+
   const reviewer = new ReviewerEditor(() => s.reviewerContext(), modelUi, plan => workflowEditor.adoptPlan(plan), () => patchEditor.state().selected?.revision.id ?? null);
   const contextEditor = new ContextEditor(() => s.contextContext(), modelUi,(params,scope)=>s.attachProjectContext(params,scope),()=>selectProjectFiles(()=>s.contextContext(),modelUi,!!scriptedModels));
   const orchestration = new OrchestrationEditor(() => s.orchestrationContext(), modelUi, revisionId => patchEditor.openRevision(revisionId));
   const agents:AgentsEditor=new AgentsEditor({context:async()=>{await s.refreshSharedModels();return workflowEditor.editContext();},sessionId:()=>s.session?.id,ui:modelUi,storage:context.globalStorageUri.fsPath,clearFinished:()=>orchestration.clearFinished(),planTask:async(instruction,scope)=>{if(s.session?.mode!=='ORCHESTRATOR')await s.setMode('ORCHESTRATOR');await orchestration.planAgents(instruction,scope);},chooseFiles:()=>selectProjectFiles(()=>s.workflowContext(),modelUi,!!scriptedModels,true),openPatch:id=>patchEditor.openRevision(id),collaborate:seed=>orchestration.run('create',true,false,seed),redact:text=>s.log.redact(text),changed:()=>s.refreshView(),externalBusy:()=>editController.busy||!!editController.view()?.uncertain||orchestration.processing||workflowEditor.processing||patchEditor.processing});
   s.setAgentViewProvider(()=>agents.view());
-  s.setProjectWorkGuard(()=>agents.processing||orchestration.processing||workflowEditor.processing||patchEditor.processing);
+  s.setProjectWorkGuard(()=>projectGitBusy||agents.processing||orchestration.processing||workflowEditor.processing||patchEditor.processing);
   const configureCollaboration=async(seed?:{instruction:string;scope:string[]})=>{
     if(agents.processing)throw Error('Finish or cancel the active background agent before configuring another graph.');
     if(editController.busy)throw Error('Finish the active edit before configuring two models.');
@@ -284,12 +300,12 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     ...Object.entries(CONTEXT_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, () => runOp(s, () => contextEditor.run(name as keyof typeof CONTEXT_COMMANDS)))),
     vscode.window.registerTreeDataProvider("agentStudio.orchestrator", orchestration),
     s.onDidChange(() => orchestration.contextChanged()),
-    ...Object.entries(ORCHESTRATION_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, () => runOp(s, () => {if(agents.processing&&!["inspect","status","pause","cancel"].includes(name))throw Error("Finish or cancel the active background agent before another task graph.");return orchestration.run(name as keyof typeof ORCHESTRATION_COMMANDS);}))),
+    ...Object.entries(ORCHESTRATION_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, () => runOp(s, () => {if((projectGitBusy||agents.processing)&&!["inspect","status","pause","cancel"].includes(name))throw Error("Finish or cancel the active background agent before another task graph.");return orchestration.run(name as keyof typeof ORCHESTRATION_COMMANDS);}))),
     vscode.window.registerTreeDataProvider("agentStudio.reviewer", reviewer),
     s.onDidChange(() => reviewer.contextChanged()),
     ...Object.entries(REVIEWER_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, (findingId?: unknown) => runOp(s, () => reviewer.run(name as keyof typeof REVIEWER_COMMANDS, typeof findingId === "string" ? findingId : undefined)))),
-    ...Object.entries(WORKFLOW_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, () => runOp(s, () => {if(agents.processing&&!["status","timeline","reviewPlan","reviewPatch"].includes(name))throw Error("Finish or cancel the active background agent before another writer.");return workflowEditor.run(name as keyof typeof WORKFLOW_COMMANDS);}))),
-    ...Object.entries(PATCH_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, (resource?:vscode.Uri) => runOp(s, () => {if((workflowEditor.processing||agents.processing)&&['apply','rollback','finalize','draft','submit','runTest'].includes(name))throw Error('Wait for the active correction before another patch mutation.');return patchEditor.run(name as keyof typeof PATCH_COMMANDS,resource);} ))),
+    ...Object.entries(WORKFLOW_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, () => runOp(s, () => {if((projectGitBusy||agents.processing)&&!["status","timeline","reviewPlan","reviewPatch"].includes(name))throw Error("Finish or cancel the active background agent before another writer.");return workflowEditor.run(name as keyof typeof WORKFLOW_COMMANDS);}))),
+    ...Object.entries(PATCH_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, (resource?:vscode.Uri) => runOp(s, () => {if((projectGitBusy||workflowEditor.processing||agents.processing)&&['apply','rollback','finalize','draft','submit','runTest'].includes(name))throw Error('Wait for the active correction before another patch mutation.');return patchEditor.run(name as keyof typeof PATCH_COMMANDS,resource);} ))),
     vscode.window.registerTreeDataProvider("agentStudio.mcp", mcpTree),
     s.onDidChange(refreshMcp),
     vscode.commands.registerCommand(COMMANDS.mcpAdd, () => mcpOp(c => c.addHttp())),
@@ -337,7 +353,7 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
       let request=raw;
       if(request===undefined){
         const view=editController.view();if(!view)throw Error('No edit request is selected. Request an edit or open Edit history.');
-        const action=await modelUi.pick(EditAction.options.map(value=>({label:{review:'View diff',verify:'Run verification',apply:'Apply to project files',rollback:'Roll back',cancel:'Discard or cancel edits',refresh:'Refresh saved status',fixComments:'Fix review comments',resolveComments:'Resolve reviewed comment'}[value],value})),{title:'Edit controls',placeHolder:'Choose an action for this exact edit request.'});
+        const action=await modelUi.pick(EditAction.options.map(value=>({label:{plan:'Continue planning',retry:'Retry after setup',review:'View diff',verify:'Run verification',apply:'Apply to project files',rollback:'Roll back',cancel:'Discard or cancel edits',refresh:'Refresh saved status',fixComments:'Fix review comments',resolveComments:'Resolve reviewed comment'}[value],value})),{title:'Edit controls',placeHolder:'Choose an action for this exact edit request.'});
         if(!action)return;
         request={action,requestId:view.requestId,sessionId:view.sessionId,planRevisionId:view.planRevisionId,planDigest:view.planDigest,taskId:view.taskId,patchRevisionId:view.patchRevisionId};
       }
@@ -346,6 +362,11 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     })),
     vscode.commands.registerCommand("agentStudio.projectActions", (raw:unknown) => runOp(s, async()=>{
       const action=raw===undefined?"taskControls":ProjectAction.parse(raw);
+      if(action==='projectGit'){
+        if(projectGitBusy)throw Error('Project Git setup is already open.');projectGitBusy=true;const operationId=randomUUID(),requestId=editController.view()?.requestId??null;
+        try{await openProjectGit(()=>{const folders=vscode.workspace.workspaceFolders;if(folders?.length!==1||folders[0]!.uri.scheme!=='file')throw Error('Open one local project folder for Git setup.');const state=s.viewState();return {root:folders[0]!.uri.fsPath,sessionId:s.session?.id??null,trusted:vscode.workspace.isTrusted,busy:editController.busy||workflowEditor.processing||orchestration.processing||agents.processing||patchEditor.processing||!!state.activeRun||state.process?.run.state==='running'||!!state.process?.uncertain};},modelUi,event=>s.log.write('project_git',{operationId,requestId,agentId:'human-ui',modelId:null,...event}));}
+        finally{projectGitBusy=false;s.refreshView();}return;
+      }
       if(action==='taskContext')return agents.addContext();
       if(action==='smartTask')return agents.planTask();
       if(action==='createAgent')return agents.run('create');

@@ -24,3 +24,9 @@ describe('direct edit chat boundaries',()=>{
   try{await handleWebviewMessage({} as AgentStudio,{type:'editAction',action:'apply',...anchor});expect(execute).toHaveBeenCalledWith('agentStudio.editAction',{action:'apply',...anchor});}finally{vi.restoreAllMocks();}
  });
 });
+
+it('permits explicit retained-task planning/retry without granting apply authority',()=>{
+ const retained={...anchor,planRevisionId:null,planDigest:null,taskId:null,patchRevisionId:null};
+ for(const action of ['plan','retry'])expect(WebviewToExtension.safeParse({type:'editAction',action,...retained}).success).toBe(true);
+ expect(WebviewToExtension.safeParse({type:'editAction',action:'apply',...retained}).success).toBe(false);
+});

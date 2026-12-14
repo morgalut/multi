@@ -69,3 +69,8 @@ it("shows versioned task context without exposing its body as a generic diagnost
  const rows=buildActivity([event(1,{kind:'log',level:'info',message:TASK_CONTEXT_PREFIX+JSON.stringify({runId:rid,note:{id:sid,version:1,body:'PRIVATE_NOTE',createdAt:new Date().toISOString()}})})]);
  expect(rows[0]).toMatchObject({category:'context',title:'Task context v1 queued',runId:rid});expect(rows[0]?.detail).toContain('next model request');expect(JSON.stringify(rows)).not.toContain('PRIVATE_NOTE');
 });
+
+it('reports a retained setup task instead of claiming the UI is ready',()=>{
+ const state={activity:[],runtime:{status:'ready' as const},activeRun:null,transcript:[],edit:{requestId:sid,sessionId:sid,planRevisionId:null,planDigest:null,taskId:null,patchRevisionId:null,instruction:'Create app',paths:[],model:'selected',state:'refused',busy:false,stale:false,uncertain:false,editCount:0,verification:'not_run' as const,testsRequired:true,error:'working tree bytes differ from committed base'}};
+ expect(activityStatus(state)).toMatch(/Task retained/);
+});

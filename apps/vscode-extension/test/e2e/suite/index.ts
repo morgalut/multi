@@ -1,3 +1,4 @@
+import {registerPhase15} from './phase15.js';
 import {registerPhase14} from './phase14.js';
 import { registerPhase13 } from "./phase13.js";
 import { registerPhase12 } from "./phase12.js";
@@ -19,7 +20,8 @@ export function run(): Promise<void> {
   // Expose the TDD globals (suite/test/suiteSetup) and register the bundled suites.
   mocha.suite.emit("pre-require", globalThis, "agent-studio-e2e", mocha);
   const phase = process.env["AS_E2E_PHASE"] ?? "1";
-  if(phase === "14") registerPhase14();
+  if(phase === "15") registerPhase15();
+  else if(phase === "14") registerPhase14();
   else if (phase === "2") registerPhase2();
   else if (phase === "13") registerPhase13();
   else if (phase === "12") registerPhase12();

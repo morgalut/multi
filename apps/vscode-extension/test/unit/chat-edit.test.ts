@@ -479,3 +479,17 @@ it('restores review corrections through persisted task/plan reads without a dire
 it('blocks source actions during an active correction while allowing read-only Refresh',async()=>{const fx=fixture();await fx.controller.request('edit');Object.assign(fx.deps,{externalBusy:()=>true});fx.request.mockClear();await expect(fx.controller.action(fx.anchor('apply'))).rejects.toThrow(/active correction/);expect(fx.calls(...MUTATIONS)).toEqual([]);await fx.controller.action(fx.anchor('refresh'));expect(fx.calls('workflow.edit.get').length).toBeGreaterThan(0);});
 
 it('routes a per-file comment to the exact displayed revision without inference and refuses foreign paths/stale cards',async()=>{const fx=fixture();await fx.controller.request('edit');const anchor=fx.anchor('refresh');fx.request.mockClear();await fx.controller.commentFile(anchor,'src/a.ts');expect(fx.patch.addFileComment).toHaveBeenCalledExactlyOnceWith(REV,'src/a.ts');expect(fx.calls(...MUTATIONS)).toEqual([]);await expect(fx.controller.commentFile(anchor,'outside.py')).rejects.toThrow(/outside/);await expect(fx.controller.commentFile({...anchor,patchRevisionId:REV2},'src/a.ts')).rejects.toThrow(/card changed/);expect(fx.patch.addFileComment).toHaveBeenCalledTimes(1);});
+
+describe('retained request recovery',()=>{
+ it('continues planning from a refused request without retrying edits or losing its text',async()=>{
+  const error=new RpcRequestError('remote','UNSUPPORTED_ISOLATION','workspace must be a clean local Git repository','workflow.edit.request');const f=fixture({requestError:error}),planning=vi.fn(async()=>{});
+  f.controller=new ChatEditController({...f.deps,continuePlanning:planning});await expect(f.controller.request('Create a Pong game')).rejects.toBe(error);
+  const before=f.calls(...MUTATIONS).length;await f.controller.action(f.anchor('plan'));expect(planning).toHaveBeenCalledExactlyOnceWith('Create a Pong game');expect(f.calls(...MUTATIONS)).toHaveLength(before);expect(f.controller.view()?.instruction).toBe('Create a Pong game');
+ });
+ it('retries only after an explicit anchored click and keeps uncertain outcomes non-replayable',async()=>{
+  const options:{requestError?:unknown}={requestError:new RpcRequestError('remote','STALE_BASE','working tree bytes differ','workflow.edit.request')};const f=fixture(options);
+  await expect(f.controller.request('Keep this task')).rejects.toBe(options.requestError);const old=f.anchor('retry');expect(f.calls('workflow.edit.request')).toHaveLength(1);options.requestError=undefined;
+  await f.controller.action(old);expect(f.calls('workflow.edit.request')).toHaveLength(2);await expect(f.controller.action(old)).rejects.toThrow(/out of date/);
+  const u=fixture({requestError:new RpcRequestError('timeout','UNKNOWN_OUTCOME','lost response','workflow.edit.request')});await u.controller.request('Uncertain task');await expect(u.controller.action(u.anchor('retry'))).rejects.toThrow(/retained request/);expect(u.calls('workflow.edit.request')).toHaveLength(1);
+ });
+});

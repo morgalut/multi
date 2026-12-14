@@ -1,3 +1,4 @@
+import {projectRecovery} from '../project-recovery.js';
 import { randomBytes } from "node:crypto";
 import * as vscode from "vscode";
 import { RpcRequestError } from "../rpc-client.js";
@@ -93,7 +94,8 @@ export async function runOp<T>(studio: AgentStudio, op: () => Promise<T>): Promi
       } else void vscode.window.showWarningMessage(`Agent Studio: Approval required. ${msg}`);
     } else {
       studio.log.log("warn", `operation failed: ${msg}`);
-      void vscode.window.showErrorMessage(`Agent Studio: ${msg}`);
+      if(projectRecovery(msg)&&studio.projectFailureHandler)void studio.projectFailureHandler(msg).catch(()=>studio.log.log('warn','Project recovery action could not be confirmed. The retained task was not resent.'));
+      else void vscode.window.showErrorMessage(`Agent Studio: ${msg}`);
     }
     return undefined;
   }

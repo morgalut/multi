@@ -939,3 +939,36 @@ fn inherited_descriptors_are_sealed_before_serving() {
     let (status, _) = wait(child);
     assert!(status.success() || status.code().is_some());
 }
+
+#[test]
+#[cfg(target_os = "linux")]
+fn patch_workspace_preserves_missing_git_refusal_reason() {
+    let root = std::env::temp_dir().join(format!("agentstudio-no-git-{}", std::process::id()));
+    std::fs::create_dir(&root).unwrap();
+    std::fs::create_dir(root.join("workspace")).unwrap();
+    std::fs::write(root.join("workspace/source.txt"), "keep these bytes\n").unwrap();
+    let (child, mut stream) = start_safety(&root);
+    send(&mut stream, &hello(json!([2])));
+    assert_eq!(recv(&mut stream).unwrap()["version"], 2);
+    send(
+        &mut stream,
+        &json!({"type":"request","id":1,"method":"patch.workspace","params":{}}),
+    );
+    let result = recv(&mut stream).unwrap();
+    drop(stream);
+    let (status, stderr) = wait(child);
+    assert_eq!(status.code(), Some(0), "{stderr}");
+    assert_eq!(
+        std::fs::read_to_string(root.join("workspace/source.txt")).unwrap(),
+        "keep these bytes\n"
+    );
+    assert_eq!(result["error"]["code"], "UNSUPPORTED_ISOLATION", "{result}");
+    assert!(
+        result["error"]["message"]
+            .as_str()
+            .unwrap()
+            .contains("Git repository"),
+        "{result}"
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}

@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "phase": "release",
+  "host": {
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "node": "22.22.1",
+  "sourceBefore": {
+    "algorithm": "sha256-public-input-path-and-content-v1",
+    "fileCount": 1084,
+    "bytes": 13454539,
+    "sha256": "c725d648b40852a3a0ed01ffd620bcb5405ea00aada4ae137d6b4d064645c887"
+  },
+  "startedAt": "2026-12-14T21:58:20.728Z",
+  "status": "passed",
+  "steps": [
+    {
+      "id": "pnpm-version",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 95,
+      "log": "/tmp/agent-studio-ci-0HhnEm/pnpm-version.log",
+      "version": "12.26.0"
+    },
+    {
+      "id": "rustc-version",
+      "group": "Toolchain, build and static checks",
+      "command": "rustc",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 24,
+      "log": "/tmp/agent-studio-ci-0HhnEm/rustc-version.log",
+      "version": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+    },
+    {
+      "id": "cargo-version",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 21,
+      "log": "/tmp/agent-studio-ci-0HhnEm/cargo-version.log",
+      "version": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+    },
+    {
+      "id": "release-first",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/build.mjs",
+        "--release"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 15298,
+      "log": "/tmp/agent-studio-ci-0HhnEm/release-first.log"
+    },
+    {
+      "id": "release-repeat",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/build.mjs",
+        "--release"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 3101,
+      "log": "/tmp/agent-studio-ci-0HhnEm/release-repeat.log"
+    },
+    {
+      "id": "release-verify",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/release-artifacts.mjs"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 248,
+      "log": "/tmp/agent-studio-ci-0HhnEm/release-verify.log"
+    }
+  ],
+  "unverified": [
+    "hosted CI is not established by this local run",
+    "human security/release acceptance",
+    "live provider/model quality",
+    "other operating systems and Remote/WSL"
+  ],
+  "plannedSteps": [
+    {
+      "id": "pnpm-version",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo"
+    },
+    {
+      "id": "rustc-version",
+      "group": "Toolchain, build and static checks",
+      "command": "rustc",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo"
+    },
+    {
+      "id": "cargo-version",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo"
+    },
+    {
+      "id": "release-first",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/build.mjs",
+        "--release"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo"
+    },
+    {
+      "id": "release-repeat",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/build.mjs",
+        "--release"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo"
+    },
+    {
+      "id": "release-verify",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/release-artifacts.mjs"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo"
+    }
+  ],
+  "reproducibility": {
+    "firstSha256": "5f9b3038ed482d5de1a8fc9529b93c00f0af574a831ba8ba664ac24e723bc9c9",
+    "secondSha256": "5f9b3038ed482d5de1a8fc9529b93c00f0af574a831ba8ba664ac24e723bc9c9",
+    "identical": true
+  },
+  "sourceAfter": {
+    "algorithm": "sha256-public-input-path-and-content-v1",
+    "fileCount": 1084,
+    "bytes": 13454539,
+    "sha256": "c725d648b40852a3a0ed01ffd620bcb5405ea00aada4ae137d6b4d064645c887"
+  },
+  "finishedAt": "2026-12-14T21:58:39.561Z"
+}

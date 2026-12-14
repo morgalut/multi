@@ -78,7 +78,7 @@ const chooseProjectButton=actionButton("▣ Choose project",{type:"selectProject
 chooseProjectButton.title="Choose a local folder for this window. Finish or cancel active work first.";
 const projectName=el("div","project-name","No project selected");
 const projectActions=new Map<string,HTMLButtonElement>();
-for(const [label,action] of [["Task context","taskContext"],["Smart task","smartTask"],["＋ Agent","createAgent"],["Agents","agents"],["＋ Context","attachContext"],["⌘ Code task","codeTask"],["◇ Multi-model task","multiModelTask"],["Tasks","taskControls"],["›_ Run command","runCommand"],["Processes","processes"],["Choose files","editSelectedFiles"],["Edit history","editHistory"]] as const){
+for(const [label,action] of [["Project Git","projectGit"],["Task context","taskContext"],["Smart task","smartTask"],["＋ Agent","createAgent"],["Agents","agents"],["＋ Context","attachContext"],["⌘ Code task","codeTask"],["◇ Multi-model task","multiModelTask"],["Tasks","taskControls"],["›_ Run command","runCommand"],["Processes","processes"],["Choose files","editSelectedFiles"],["Edit history","editHistory"]] as const){
  const button=actionButton(label,{type:"projectAction",action});button.classList.add("project-action",`action-${action}`);projectActions.set(action,button);projectBar.append(button);
 }
 const projectHeader=el("div","project-header");projectHeader.append(chooseProjectButton,projectName);

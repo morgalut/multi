@@ -19,6 +19,8 @@ export const EDIT_BUDGET = Object.freeze({ maxOutputTokens: 4096, maxContextByte
 export const OBSERVE = Object.freeze({ deadlineMs: 130000, maxPolls: 520, delayMs: 250 });
 type Record_ = { plan: WorkflowPlanView; task: WorkflowTask };
 export interface ChatEditDeps {
+  readonly prepareRetry?:()=>Promise<void>;
+  readonly continuePlanning?: (instruction:string)=>Promise<void>;
   readonly context: () => Promise<WorkflowContext>;
   readonly readContext?:()=>Promise<WorkflowContext>;
   readonly externalBusy?:()=>boolean;
@@ -138,6 +140,11 @@ export class ChatEditController {
     const view = this.view();
     if (!view || ANCHOR.some(key => view[key] !== input[key])) throw new Error("This edit card is out of date. Refresh it before acting.");
     if(this.deps.externalBusy?.()&&!['refresh','review'].includes(input.action))throw Error('Wait for the active correction or orchestration before another review action.');
+    if(input.action==='plan'||input.action==='retry'){
+      if(this.busy||view.uncertain||view.taskId!==null||!['failed','refused'].includes(view.state))throw Error('Only a retained request with no dispatched task can be planned or explicitly retried.');
+      if(input.action==='plan'){if(!this.deps.continuePlanning)throw Error('Planning recovery is unavailable.');await this.deps.continuePlanning(view.instruction);return;}
+      await this.deps.prepareRetry?.();await this.request(view.instruction);return;
+    }
     if(view.requestId===this.unsent){if(input.action==='refresh'){this.deps.ui.info('This request failed before it was sent. Review the retained error and send a new request after fixing its cause.');return;}throw Error('This edit request was never sent, so there is nothing to act on. Request the edit again.');}
     if(input.action==='fixComments')return this.exclusive(async()=>{
       if(view.uncertain||view.stale||!view.patchRevisionId||!['review_pending','changes_requested'].includes(view.state)||!this.deps.revise)throw Error('Open the current review diff before fixing comments.');

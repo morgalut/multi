@@ -51,12 +51,14 @@ import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worke
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 
 export const MODEL_LABEL = "Configure a real API or local model using ⚙";
-export const EXTENSION_BUILD = "0.1.12";
+export const EXTENSION_BUILD = "0.1.13";
 
 export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
 import { StructuredLog } from "./structured-log.js";
 
 export class AgentStudio implements vscode.Disposable {
+  projectFailureHandler:((message:string)=>Promise<void>)|undefined;
+
   private status: RuntimeStatus = "stopped";
   private message: string | undefined;
   private connection: WorkerConnection | undefined;

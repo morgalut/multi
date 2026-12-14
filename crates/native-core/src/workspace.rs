@@ -410,6 +410,11 @@ fn mirror_git(source: &OwnedFd, target: &OwnedFd) -> Result<(), WorkspaceError> 
         ) {
             Ok(_) => copy_metadata(source, target, path, &mut quota)?,
             Err(Errno::NOENT) if root_file == "packed-refs" => (),
+            Err(Errno::NOENT) => {
+                return Err(stale(
+                    "Git HEAD or index is missing. Create the initial commit or repair the repository in Source Control.",
+                ));
+            }
             Err(error) => return Err(path_error(error)),
         }
     }
