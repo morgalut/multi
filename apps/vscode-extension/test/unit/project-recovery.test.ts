@@ -6,3 +6,14 @@ it('explains missing Git separately from dirty files and binary/isolation failur
  expect(projectRecovery('binary tracked content is unsupported')).toMatchObject({git:false});expect(projectRecovery('strict sandbox profile is unavailable')).toMatchObject({git:false});
 });
 it('offers retained-task planning without treating unknown failures as setup authority',()=>{expect(projectRecovery('random provider failure')).toBeUndefined();expect(projectRecovery('working tree bytes differ')?.detail).toContain('continue planning');});
+
+it('explains untracked content and staged changes without requiring remote sign-in',()=>{
+ const untracked=projectRecovery('STALE_BASE: untracked workspace content is not ignored by committed rules');
+ expect(untracked).toMatchObject({git:true,title:'Review untracked project files'});
+ expect(untracked?.detail).toContain('committed .gitignore');
+ expect(untracked?.detail).toContain('Do not commit credentials');
+ const staged=projectRecovery('STALE_BASE: Git index differs from the committed base');
+ expect(staged).toMatchObject({git:true,title:'Review staged project changes'});
+ expect(staged?.detail).toContain('Staged Changes');
+ for(const recovery of [untracked,staged]){expect(recovery?.detail).toContain('No GitHub login');expect(recovery?.detail).toContain('request remains');}
+});

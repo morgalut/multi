@@ -1,6 +1,6 @@
 /** Real local Git/VS Code/runtime/native execution. Inference and approval clicks are explicit fixtures. */
 import * as assert from 'node:assert/strict';
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -33,6 +33,13 @@ export function registerPhase15():void{if(process.env['AS_E2E_PHASE']!=='15')ret
    // Fixture simulates the user's reviewed local baseline, not an automatic product commit.
    const env={PATH:'/usr/bin:/bin',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_AUTHOR_NAME:'Fixture',GIT_AUTHOR_EMAIL:'fixture@example.invalid',GIT_COMMITTER_NAME:'Fixture',GIT_COMMITTER_EMAIL:'fixture@example.invalid'};
    for(const args of [['add','--','main.sh','README.md','.gitignore'],['-c','commit.gpgsign=false','commit','--quiet','-m','User-reviewed initial baseline']])execFileSync('/usr/bin/git',['-C',root,...args],{env,timeout:5000});
+   writeFileSync(join(root,'notes.txt'),'User-owned new project file\n');
+   api.scriptModelUi(['["main.sh"]']);await action('retry');await delay(30);
+   assert.match(api.viewState().edit?.error??'',/untracked workspace content/);assert.ok(api.modelUiPrompts().some(p=>p.title==='Review untracked project files'));assert.equal(source(),original);
+   execFileSync('/usr/bin/git',['-C',root,'add','--','notes.txt'],{env,timeout:5000});
+   api.scriptModelUi(['["main.sh"]']);await action('retry');await delay(30);
+   assert.match(api.viewState().edit?.error??'',/Git index differs/);assert.ok(api.modelUiPrompts().some(p=>p.title==='Review staged project changes'));assert.equal(readFileSync(join(root,'notes.txt'),'utf8'),'User-owned new project file\n');assert.equal(source(),original);
+   execFileSync('/usr/bin/git',['-C',root,'-c','commit.gpgsign=false','commit','--quiet','-m','User-reviewed new file'],{env,timeout:5000});
    api.scriptModelUi(['["main.sh"]']);await action('retry');const v=api.viewState().edit;assert.equal(v?.state,'review_pending',JSON.stringify(v));assert.equal(api.session()?.mode,'CODE');assert.equal(source(),original);
    api.scriptModelUi(['["/bin/busybox","printf","Git setup verified\\n"]','Approve Once']);await vscode.commands.executeCommand('agentStudio.patch.runTest');assert.ok(api.patchState().selected?.tests.every(t=>t.state==='passed'));assert.equal(source(),original);
   });

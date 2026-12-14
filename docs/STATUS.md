@@ -1,5 +1,9 @@
 # Implementation ledger
 
+## Untracked and staged baseline recovery — 0.1.14
+
+Status: **proposed / checked; installation activation pending**. Reproduced missing `STALE_BASE` untracked-file classification with a failing regression, then added distinct untracked/staged repair guidance and explicit no-GitHub-login text. Actual VS Code/native phase15 reproduces each error, preserves files/task, and succeeds after fixture user-reviewed commits. Full local checks and reproducible release passed. Plan storage documentation now identifies app-owned storage and Open plan; no new plan-writing behavior. Binary snapshot refusal and orchestration mode requirements remain enforced. [Report](reviews/STALE-BASE-RECOVERY.md).
+
 ## Local Git setup and retained task recovery — 0.1.13 candidate
 
 Status: **proposed / verified and installed; owner reload pending**. Human-only **Project Git** reuses existing Git and initializes local metadata when absent after exact-folder confirmation, then opens Source Control for the user's first baseline commit. No source files are automatically staged or committed. Setup decisions/initialization are traced in existing structured logs. Native errors retain their actual missing-Git, missing-HEAD/index, dirty-baseline, binary or isolation cause. A popup explains repair, and the request stays in chat with **Continue planning** and **Retry after setup**. Planning uses the retained request with normal conversation history and no fresh source capture; explicit retry refreshes the failed native lease. Stale anchors, active work and unknown outcomes do not authorize replay. [ADR0034](adr/0034-project-git-and-retained-task-recovery.md).
