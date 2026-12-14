@@ -1,5 +1,9 @@
 # Implementation ledger
 
+## Consolidated main checkout and installation instructions — 2026-12-14
+
+Status: **proposed / validation in progress**. Owner explicitly authorized consolidating the local `.claude/worktrees` copies and pushing `main`. Audit found six superseded0.1.0 snapshots and the current0.1.12 copy. Remote `main` at `3f1a989` already merged `d803989` through PR#4 and has the identical current source tree. No production source path is unique to the older snapshots; generated native packages and private worktree metadata are not source integrations. The original owner checkout remains at `5b52ba9` with four local media/manifest changes and is preserved. README/INSTALL now use a fresh Git clone of `main`, repository-root commands, current0.1.12 and explicit clean Git/trust/isolation troubleshooting. New clean-clone build and native snapshot validation are pending. No security gate is self-accepted.
+
 ## Background agents, live context and scoped repair — 0.1.12 candidate
 
 Status: **proposed / verified and installed; owner reload pending**. Protocol16 adds exact finite native test/repair grants; shared editable agent definitions; background writer status, wait/cancel/proof and recovery-preserving deletion; model-proposed bounded agent allocation using existing graph review gates; and native DIFF for every changed file by default. Explicit unattended display may defer intermediate previews. Source Apply still needs separate exact approval. **Task context** adds bounded versioned notes during a writer run; later calls incorporate them and atomic finalization refuses outdated completion. Notes remain data, never permission or extra budget. Graph integration/reviewer gates remain explicit. [ADR0032](adr/0032-scoped-agent-test-and-repair-grants.md).

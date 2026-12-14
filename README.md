@@ -17,19 +17,23 @@ The package is **not a universal installer**. Use a verified local Linux x64 mac
 ## Build and install on Linux x64
 
 1. Check `uname -sm` reports Linux and `x86_64`. Install Git, Node.js **22.22.1**, Rust **1.100.1** through rustup, and desktop VS Code (verified **1.147.0**). Native execution needs distro-managed `/usr/bin/bwrap`, static BusyBox and successful namespace/seccomp probes; see [Development](docs/DEVELOPMENT.md) and [isolation prerequisites](docs/feasibility/isolation.md). Unsupported isolation leaves execution disabled.
-2. Clone the tested branch into an unused directory (the older `main` scaffold lacks the installer scripts):
+2. Download the consolidated `main` branch into a new, unused directory. Use Git clone so the required `.git` history is retained:
    ```sh
-   git clone --branch agent-studio-completion --single-branch https://github.com/morgalut/multi.git agent-studio-current
-   cd agent-studio-current
+   git clone --branch main --single-branch https://github.com/morgalut/multi.git agent-studio-main
+   cd agent-studio-main
    git branch --show-current
+   git status --short
    ```
-   If `agent-studio-current` already exists, choose another unused directory. Keep existing checkouts and local changes intact. Run the remaining commands from this new repository root.
+   If `agent-studio-main` already exists, choose another unused directory. Keep existing checkouts and local changes intact. The branch should be `main`, and `git status --short` should print nothing. Keep the old folder until your files are backed up. A GitHub ZIP download has no `.git` directory and cannot supply this candidate's execution snapshot. Run the remaining commands from the new repository root.
 3. Install locked dependencies, fetch Rust dependencies once, then build. This step does **not** install the extension:
    ```sh
-   ./scripts/pnpm.sh install --frozen-lockfile
-   cargo fetch --locked
-   node apps/vscode-extension/scripts/build.mjs --release
-   node apps/vscode-extension/scripts/release-artifacts.mjs
+   (
+     set -e
+     ./scripts/pnpm.sh install --frozen-lockfile
+     cargo fetch --locked
+     node apps/vscode-extension/scripts/build.mjs --release
+     node apps/vscode-extension/scripts/release-artifacts.mjs
+   )
    ```
    Initial dependency installation needs network access; release Cargo builds use the fetched cache offline. Keep both lockfiles unchanged.
    Stop if any command fails. `MODULE_NOT_FOUND` for `install.mjs` or `release-artifacts.mjs` indicates the wrong/incomplete checkout, not missing npm dependencies.
@@ -43,7 +47,20 @@ The package is **not a universal installer**. Use a verified local Linux x64 mac
 5. Open a disposable, trusted, single-folder Git project, then **Agent Studio** in the activity bar. Click **⚙ Model settings**, add an API connection or local model server, and select a real model. Chat remains disabled until configured; production never replies through Fake. API keys are optional for a local server that does not require authentication.
 6. Use CODE/ORCHESTRATOR to propose scratch edits. Review the diff and approve the exact revision before applying it to original files. REVIEWER stays read-only.
 
-For later updates, pull the reviewed branch with `git pull --ff-only`, rebuild using step3, then rerun step4. Every distinct release must have a new version number. Running the installer again with version0.1.11 already installed skips reinstallation and does not restart VS Code. Existing sessions and keys are retained. Set `VSCODE_CLI` to your installed VS Code CLI path if `code` is not on PATH.
+For later updates in this clean `main` checkout, pull with `git pull --ff-only`, rebuild using step3, then rerun step4. Every distinct release must have a new version number. Running the installer again with version0.1.12 already installed skips reinstallation and does not restart VS Code. Existing sessions and keys are retained. Set `VSCODE_CLI` to your installed VS Code CLI path if `code` is not on PATH.
+
+### If project editing reports a snapshot or isolation warning
+
+Run these commands in the project folder selected in Agent Studio:
+
+```sh
+git rev-parse --show-toplevel
+git status --short
+```
+
+The project needs a real local `.git` directory, at least one commit, saved editors, a clean Git baseline, workspace trust and a successfully verified native sandbox. Review and commit changes you want to retain before retrying; the installer does not commit or discard your files. Switching to Auto does not remove these checks. Use **Change project** to select the new clean clone. If the clone is clean but execution still fails, open **Show Logs** and check the Linux isolation prerequisites in [INSTALL.md](docs/INSTALL.md).
+
+`Cannot find module .../apps/apps/...` means the command was run from inside `apps` instead of the repository root. Return to the new `agent-studio-main` root before running the commands above. The installer is at `apps/vscode-extension/scripts/install.mjs` relative to that root. Existing local branches do not update when a newer version is installed; clone or pull `main` separately.
 
 During project edits, the chat shows file discovery, generation, review preparation and approval/verification waits, with elapsed time. These are operational status updates. Errors remain visible; project files change only after exact Apply approval. Type `run ls` in CODE/ORCHESTRATOR to prefill an isolated command; review its exact argv and approve it. The current sandbox supplies BusyBox tools, not host Node/npm/Python.
 
