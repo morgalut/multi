@@ -17,3 +17,5 @@ it('explains untracked content and staged changes without requiring remote sign-
  expect(staged?.detail).toContain('Staged Changes');
  for(const recovery of [untracked,staged]){expect(recovery?.detail).toContain('No GitHub login');expect(recovery?.detail).toContain('request remains');}
 });
+
+it('distinguishes executable binary and private material from unchanged images',()=>{expect(projectRecovery('POLICY_DENIED: executable binary content is unsupported')).toMatchObject({git:false,title:'Executable binary assets are unsupported'});expect(projectRecovery('POLICY_DENIED: private key content is excluded by snapshot policy')).toMatchObject({git:false,title:'Project snapshot excludes private content'});});

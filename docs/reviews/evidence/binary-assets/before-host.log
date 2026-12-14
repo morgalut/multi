@@ -1,0 +1,21 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/workspace_security.rs (target/debug/build/agentstudio-native-core/8d345b7f05fa2d0c/out/workspace_security-8d345b7f05fa2d0c)
+
+running 1 test
+test unchanged_png_is_copied_exactly_and_binary_drift_remains_stale ... FAILED
+
+failures:
+
+---- unchanged_png_is_copied_exactly_and_binary_drift_remains_stale stdout ----
+
+thread 'unchanged_png_is_copied_exactly_and_binary_drift_remains_stale' (3638913) panicked at crates/native-core/tests/workspace_security.rs:192:36:
+unchanged PNG must not block source work: WorkspaceError { code: "POLICY_DENIED", message: "binary tracked content is unsupported" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    unchanged_png_is_copied_exactly_and_binary_drift_remains_stale
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.04s
+
+error: test failed, to rerun pass `--test workspace_security`

@@ -22,8 +22,9 @@ async function main(): Promise<void> {
   mkdirSync(join(userData, "User"), { recursive: true });
   mkdirSync(workspace, { recursive: true });
   writeFileSync(join(workspace, "README.txt"), "Agent Studio E2E workspace\n");
+  const png=readFileSync(join(extensionDevelopmentPath,"media/icon.png"));
   const gitWorkspace = join(tmp, "git-workspace");
-  createCleanGitWorkspace(gitWorkspace);
+  createCleanGitWorkspace(gitWorkspace,{"image.png":png});
   const modelWorkspace = join(tmp, "model-workspace");
   mkdirSync(modelWorkspace, { recursive: true });
   writeFileSync(join(modelWorkspace, "README.txt"), "Agent Studio E2E model gateway workspace\n");
@@ -48,7 +49,7 @@ async function main(): Promise<void> {
   const projectWorkspace=join(tmp,"project-workspace");
   createCleanGitWorkspace(projectWorkspace,{"src/example.ts":"export const projectMarker = 'violet-bridge';\n"});
   const editWorkspace=join(tmp,"edit-workspace");
-  createCleanGitWorkspace(editWorkspace);
+  createCleanGitWorkspace(editWorkspace,{"home.png":png,"document.png":png,"sign-in.png":png});
   const gitSetupWorkspace=join(tmp,"git-setup-workspace");
   mkdirSync(gitSetupWorkspace);writeFileSync(join(gitSetupWorkspace,'README.md'),'Local Git setup fixture\n');writeFileSync(join(gitSetupWorkspace,'main.sh'),'#!/bin/sh\nprintf "Original\\n"\n');writeFileSync(join(gitSetupWorkspace,'.gitignore'),'.env\n');writeFileSync(join(gitSetupWorkspace,'.env'),'PRIVATE_FIXTURE_NOT_A_PROVIDER_KEY=keep-local\n');
   const agentWorkspace=join(tmp,"agent-workspace");
@@ -122,7 +123,7 @@ async function main(): Promise<void> {
  * A clean, committed, text-only Git repository with no untracked content or symlinks: the snapshot shape the
  * native broker accepts (crates/native-core/src/workspace.rs). Global and system Git config are ignored.
  */
-function createCleanGitWorkspace(dir: string, extraFiles: Readonly<Record<string, string>> = {}): void {
+function createCleanGitWorkspace(dir: string, extraFiles: Readonly<Record<string, string | Uint8Array>> = {}): void {
   mkdirSync(join(dir, "src"), { recursive: true });
   writeFileSync(join(dir, "README.txt"), "Agent Studio E2E Git workspace\n");
   writeFileSync(join(dir, "src", "hello.txt"), "original content\n");

@@ -626,6 +626,11 @@ impl PatchStore {
         let leaf = p.file_name().ok_or_else(invalid)?;
         // Scratch only: replacing an ordinary file never follows a leaf symlink.
         let old = read_file(&parent, Path::new(leaf), 16 * 1024 * 1024)?;
+        // Unchanged opaque assets can exist beside source, but cannot be replaced
+        // or deleted through a text-edit operation (including value=None).
+        if let Some(content) = &old {
+            text(&content.bytes)?;
+        }
         let executable = old.as_ref().is_some_and(|c| c.executable);
         if old.is_some() {
             unlinkat(&parent, leaf, AtFlags::empty()).map_err(io_error)?;

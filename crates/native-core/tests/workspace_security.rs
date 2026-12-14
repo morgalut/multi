@@ -181,3 +181,55 @@ fn missing_git_index_explains_initial_commit_or_repair_without_changing_source()
     );
     assert!(!fixture.original.join(".git/index").exists());
 }
+
+#[test]
+fn unchanged_png_is_copied_exactly_and_binary_drift_remains_stale() {
+    let repo = Fixture::new();
+    let png = include_bytes!("../../../apps/vscode-extension/media/icon.png");
+    fs::write(repo.original.join("image.png"), png).unwrap();
+    git(&repo.original, &["add", "image.png"]);
+    git(&repo.original, &["commit", "-qm", "image"]);
+    let snapshot = repo
+        .snapshot()
+        .expect("unchanged PNG must not block source work");
+    assert_eq!(fs::read(snapshot.root().join("image.png")).unwrap(), png);
+    assert!(snapshot.tracked_paths().contains(&"image.png".into()));
+    snapshot.verify_original_unchanged().unwrap();
+    fs::write(repo.original.join("image.png"), b"changed image").unwrap();
+    assert_eq!(
+        snapshot.verify_original_unchanged().unwrap_err().code,
+        "STALE_BASE"
+    );
+}
+
+#[test]
+fn binary_private_keys_and_executable_binaries_are_still_refused() {
+    let repo = Fixture::new();
+    fs::write(
+        repo.original.join("data.bin"),
+        b"\xff\0-----BEGIN OPENSSH PRIVATE KEY-----\nfixture\n",
+    )
+    .unwrap();
+    git(&repo.original, &["add", "data.bin"]);
+    git(&repo.original, &["commit", "-qm", "private fixture"]);
+    assert_eq!(repo.snapshot().err().unwrap().code, "POLICY_DENIED");
+    fs::write(repo.original.join("data.bin"), b"\x7fELF\0fixture").unwrap();
+    fs::set_permissions(
+        repo.original.join("data.bin"),
+        fs::Permissions::from_mode(0o755),
+    )
+    .unwrap();
+    git(&repo.original, &["add", "data.bin"]);
+    git(&repo.original, &["commit", "-qm", "executable fixture"]);
+    assert_eq!(repo.snapshot().err().unwrap().code, "POLICY_DENIED");
+}
+
+#[test]
+fn opaque_assets_still_obey_the_file_size_budget() {
+    let repo = Fixture::new();
+    let asset = fs::File::create(repo.original.join("oversized.png")).unwrap();
+    asset.set_len(16 * 1024 * 1024 + 1).unwrap();
+    git(&repo.original, &["add", "oversized.png"]);
+    git(&repo.original, &["commit", "-qm", "oversized asset"]);
+    assert_eq!(repo.snapshot().err().unwrap().code, "BUDGET_EXCEEDED");
+}

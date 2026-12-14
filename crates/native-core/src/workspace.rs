@@ -733,16 +733,20 @@ fn copy_source(
         {
             return Err(stale("tracked file changed during capture"));
         }
-        let text = std::str::from_utf8(&data)
-            .map_err(|_| denied("binary tracked content is unsupported"))?;
-        if text.contains('\0')
-            || text
-                .lines()
-                .any(|line| line.starts_with("-----BEGIN ") && line.contains("PRIVATE KEY-----"))
-        {
-            return Err(denied(
-                "binary content or a private key is excluded by snapshot policy",
-            ));
+        // Assets are opaque data, not model text or patch content. Scan raw bytes so a
+        // non-UTF-8 prefix cannot conceal a private-key header from snapshot policy.
+        if data.split(|byte| *byte == b'\n').any(|line| {
+            line.windows(b"-----BEGIN ".len())
+                .any(|w| w == b"-----BEGIN ")
+                && line
+                    .windows(b"PRIVATE KEY-----".len())
+                    .any(|w| w == b"PRIVATE KEY-----")
+        }) {
+            return Err(denied("private key content is excluded by snapshot policy"));
+        }
+        let opaque = std::str::from_utf8(&data).is_err() || data.contains(&0);
+        if opaque && entry.executable {
+            return Err(denied("executable binary content is unsupported"));
         }
         mkdir_chain(
             scratch,

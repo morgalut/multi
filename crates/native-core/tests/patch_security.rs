@@ -65,6 +65,9 @@ struct Fixture {
 }
 impl Fixture {
     fn new() -> Self {
+        Self::with_asset(false)
+    }
+    fn with_asset(asset: bool) -> Self {
         let root = std::env::temp_dir().join(format!(
             "agentstudio-patch-{}-{}",
             std::process::id(),
@@ -77,9 +80,16 @@ impl Fixture {
         fs::DirBuilder::new().mode(0o700).create(&private).unwrap();
         fs::write(original.join("a.txt"), "original a\n").unwrap();
         fs::write(original.join("b.txt"), "original b\n").unwrap();
+        if asset {
+            fs::write(
+                original.join("image.png"),
+                include_bytes!("../../../apps/vscode-extension/media/icon.png"),
+            )
+            .unwrap();
+        }
         for args in [
             vec!["init", "-q"],
-            vec!["add", "a.txt", "b.txt"],
+            vec!["add", "."],
             vec![
                 "-c",
                 "user.name=Fixture",
@@ -956,4 +966,79 @@ fn verification_restore_journals_intent_before_first_private_write() {
             .restore_test_candidate(&fresh, &revision, no_private_write)
             .unwrap()
     );
+}
+
+#[test]
+fn source_edit_apply_rollback_and_restart_preserve_unchanged_png() {
+    let f = Fixture::with_asset(true);
+    let png = fs::read(f.original.join("image.png")).unwrap();
+    let store = f.store();
+    f.propose(&store);
+    let revision = store.revision(REV).unwrap();
+    assert!(revision.files.iter().all(|file| file.path != "image.png"));
+    assert_eq!(
+        PatchStore::scratch_digest(&f.snapshot).unwrap(),
+        store
+            .expected_scratch_digest(&f.snapshot, &revision)
+            .unwrap()
+    );
+    let fresh = WorkspaceSnapshot::create(&f.original, &f.private).unwrap();
+    assert!(
+        store
+            .restore_test_candidate(&fresh, &revision, || Ok(()))
+            .unwrap()
+    );
+    assert_eq!(fs::read(fresh.root().join("image.png")).unwrap(), png);
+    drop(fresh);
+    store.apply(&f.snapshot, REV, TX, |_, _, _| Ok(())).unwrap();
+    assert_eq!(fs::read(f.original.join("image.png")).unwrap(), png);
+    let status = store
+        .prepare_rollback(REV, "00000000-0000-4000-8000-000000000015")
+        .unwrap();
+    store
+        .recover(
+            status.transaction_id.as_ref().unwrap(),
+            &status.observed_state_digest,
+            "rollback",
+            |_, _, _| Ok(()),
+        )
+        .unwrap();
+    f.snapshot.verify_original_unchanged().unwrap();
+}
+
+#[test]
+fn binary_assets_cannot_be_context_edited_deleted_or_captured_as_a_patch() {
+    let f = Fixture::with_asset(true);
+    let png = fs::read(f.snapshot.root().join("image.png")).unwrap();
+    assert!(PatchStore::base_content(&f.snapshot, "image.png").is_err());
+    assert!(PatchStore::edit_scratch(&f.snapshot, "image.png", Some("replace")).is_err());
+    assert!(PatchStore::edit_scratch(&f.snapshot, "image.png", None).is_err());
+    assert_eq!(fs::read(f.snapshot.root().join("image.png")).unwrap(), png);
+    let store = f.store();
+    for bytes in [
+        Some(b"text replacement".as_slice()),
+        Some(b"\x89PNG\0modified".as_slice()),
+        None,
+    ] {
+        if let Some(bytes) = bytes {
+            fs::write(f.snapshot.root().join("image.png"), bytes).unwrap();
+        } else {
+            fs::remove_file(f.snapshot.root().join("image.png")).unwrap();
+        }
+        assert!(
+            store
+                .capture(
+                    &f.snapshot,
+                    REV,
+                    PATCH,
+                    SESSION,
+                    vec!["image.png".into()],
+                    vec![]
+                )
+                .is_err()
+        );
+        assert!(store.revision(REV).is_err());
+        fs::write(f.snapshot.root().join("image.png"), &png).unwrap();
+    }
+    assert_eq!(fs::read(f.original.join("image.png")).unwrap(), png);
 }

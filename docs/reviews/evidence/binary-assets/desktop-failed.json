@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "phase": "desktop",
+  "host": {
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "node": "22.22.1",
+  "sourceBefore": {
+    "algorithm": "sha256-public-input-path-and-content-v1",
+    "fileCount": 1094,
+    "bytes": 13539290,
+    "sha256": "7988661dfb2eb7e47c70fe5485e1c14444ec109028f39e4dfbff105d59dd56b1"
+  },
+  "startedAt": "2026-12-14T23:08:40.472Z",
+  "status": "failed",
+  "steps": [
+    {
+      "id": "pnpm-version",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 102,
+      "log": "/tmp/agent-studio-ci-K492lT/pnpm-version.log",
+      "version": "12.26.0"
+    },
+    {
+      "id": "rustc-version",
+      "group": "Toolchain, build and static checks",
+      "command": "rustc",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 26,
+      "log": "/tmp/agent-studio-ci-K492lT/rustc-version.log",
+      "version": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+    },
+    {
+      "id": "cargo-version",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 24,
+      "log": "/tmp/agent-studio-ci-K492lT/cargo-version.log",
+      "version": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+    },
+    {
+      "id": "desktop-build",
+      "group": "Toolchain, build and static checks",
+      "command": "/usr/bin/node",
+      "args": [
+        "scripts/build.mjs",
+        "--e2e",
+        "--native"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo/apps/vscode-extension",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 660,
+      "log": "/tmp/agent-studio-ci-K492lT/desktop-build.log"
+    },
+    {
+      "id": "runtime-integration",
+      "group": "Runtime ↔ native/protocol layer integration",
+      "command": "/tmp/agentstudio-main-fresh-W1nx3q/repo/node_modules/.bin/vitest",
+      "args": [
+        "run",
+        "--config",
+        "vitest.integration.config.ts"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo/packages/runtime",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 53112,
+      "log": "/tmp/agent-studio-ci-K492lT/runtime-integration.log"
+    },
+    {
+      "id": "extension-integration",
+      "group": "Extension ↔ bundled-worker layer integration",
+      "command": "/tmp/agentstudio-main-fresh-W1nx3q/repo/node_modules/.bin/vitest",
+      "args": [
+        "run",
+        "--config",
+        "vitest.integration.config.mts"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo/apps/vscode-extension",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 5105,
+      "log": "/tmp/agent-studio-ci-K492lT/extension-integration.log"
+    },
+    {
+      "id": "desktop-e2e",
+      "group": "Real editor workflows including orchestration",
+      "command": "/usr/bin/node",
+      "args": [
+        "out/e2e/run.js"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo/apps/vscode-extension",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 58861,
+      "log": "/tmp/agent-studio-ci-K492lT/desktop-e2e.log"
+    },
+    {
+      "id": "install-uninstall",
+      "group": "Package install and uninstall",
+      "command": "/usr/bin/node",
+      "args": [
+        "scripts/install-smoke.mjs"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo/apps/vscode-extension",
+      "status": 1,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 243,
+      "log": "/tmp/agent-studio-ci-K492lT/install-uninstall.log"
+    }
+  ],
+  "unverified": [
+    "hosted CI is not established by this local run",
+    "human security/release acceptance",
+    "live provider/model quality",
+    "other operating systems and Remote/WSL"
+  ],
+  "plannedSteps": [
+    {
+      "id": "pnpm-version",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo"
+    },
+    {
+      "id": "rustc-version",
+      "group": "Toolchain, build and static checks",
+      "command": "rustc",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo"
+    },
+    {
+      "id": "cargo-version",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo"
+    },
+    {
+      "id": "desktop-build",
+      "group": "Toolchain, build and static checks",
+      "command": "/usr/bin/node",
+      "args": [
+        "scripts/build.mjs",
+        "--e2e",
+        "--native"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo/apps/vscode-extension"
+    },
+    {
+      "id": "runtime-integration",
+      "group": "Runtime ↔ native/protocol layer integration",
+      "command": "/tmp/agentstudio-main-fresh-W1nx3q/repo/node_modules/.bin/vitest",
+      "args": [
+        "run",
+        "--config",
+        "vitest.integration.config.ts"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo/packages/runtime"
+    },
+    {
+      "id": "extension-integration",
+      "group": "Extension ↔ bundled-worker layer integration",
+      "command": "/tmp/agentstudio-main-fresh-W1nx3q/repo/node_modules/.bin/vitest",
+      "args": [
+        "run",
+        "--config",
+        "vitest.integration.config.mts"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo/apps/vscode-extension"
+    },
+    {
+      "id": "desktop-e2e",
+      "group": "Real editor workflows including orchestration",
+      "command": "/usr/bin/node",
+      "args": [
+        "out/e2e/run.js"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo/apps/vscode-extension"
+    },
+    {
+      "id": "install-uninstall",
+      "group": "Package install and uninstall",
+      "command": "/usr/bin/node",
+      "args": [
+        "scripts/install-smoke.mjs"
+      ],
+      "cwd": "/tmp/agentstudio-main-fresh-W1nx3q/repo/apps/vscode-extension"
+    }
+  ],
+  "failure": "verification step failed: install-uninstall",
+  "finishedAt": "2026-12-14T23:10:38.614Z"
+}

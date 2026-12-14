@@ -1,0 +1,52 @@
+   Compiling agentstudio-native-core v0.1.0 (/tmp/agentstudio-main-fresh-W1nx3q/repo/crates/native-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running tests/harness_context_security.rs (target/debug/build/agentstudio-native-core/8f97c5ab8fa628b0/out/harness_context_security-8f97c5ab8fa628b0)
+
+running 6 tests
+test scope_validation_and_hash_mismatch_fail_closed ... ok
+test extra_instruction_files_and_replaced_directory_identity_are_rejected ... ok
+test projection_contains_only_neutral_bound_text_and_cleans_up_its_own_root ... ok
+test binary_snapshot_data_is_not_dispatched_as_text_context ... ok
+test source_drift_and_symlinks_cannot_enter_the_projection ... ok
+test oversized_nontext_and_tampered_bundles_are_rejected ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/patch_security.rs (target/debug/build/agentstudio-native-core/7d675d7fac9c3552/out/patch_security-7d675d7fac9c3552)
+
+running 20 tests
+test patch_paths_reject_escape_secret_git_case_and_platform_aliases ... ok
+test immutable_revision_digest_binds_base_all_bytes_paths_and_modes ... ok
+test recovery_observation_binds_all_permission_bits_and_refuses_leaf_symlink ... ok
+test scratch_binary_symlink_and_permission_changes_are_rejected ... ok
+test recovery_refuses_drift_and_preserves_both_manual_edits_and_backups ... ok
+test verification_restore_checks_all_blobs_before_changing_private_files ... ok
+test captures_complete_immutable_diff_without_original_writes_and_applies_exact_blobs ... ok
+test interrupted_multi_file_apply_survives_restart_and_recovers_only_with_explicit_state ... ok
+test binary_assets_cannot_be_context_edited_deleted_or_captured_as_a_patch ... ok
+test revisions_keep_session_base_and_mandatory_verification_contract ... ok
+test apply_and_rollback_preserve_exact_original_permissions_and_detect_mode_drift ... ok
+test new_revision_and_changed_base_refuse_old_apply_and_scope_omissions ... ok
+test verification_rejects_changed_scratch_and_cannot_reuse_previous_revision_pass ... ok
+test pending_and_failed_tests_block_apply_and_success_binds_exact_scratch ... ok
+test verification_restore_preserves_unrelated_scratch_changes_and_original_drift ... ok
+test cancelling_untouched_rollback_is_metadata_only_and_never_abandons_partial_apply ... ok
+test verification_restore_rejects_forged_superseded_and_permission_changed_candidates ... ok
+test source_edit_apply_rollback_and_restart_preserve_unchanged_png ... ok
+test verification_restore_journals_intent_before_first_private_write ... ok
+test verification_restores_exact_saved_candidate_only_into_pristine_scratch ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/workspace_security.rs (target/debug/build/agentstudio-native-core/8d345b7f05fa2d0c/out/workspace_security-8d345b7f05fa2d0c)
+
+running 7 tests
+test missing_git_index_explains_initial_commit_or_repair_without_changing_source ... ok
+test rejects_symlink_roots_git_indirection_and_tracked_symlinks ... ok
+test never_executes_original_git_settings_or_copies_credential_paths ... ok
+test binary_private_keys_and_executable_binaries_are_still_refused ... ok
+test unchanged_png_is_copied_exactly_and_binary_drift_remains_stale ... ok
+test snapshot_is_independent_and_omits_ignored_files ... ok
+test rejects_untracked_staged_and_unstaged_changes_and_detects_drift ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s

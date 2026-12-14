@@ -2,6 +2,7 @@
 import * as assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { createHash } from "node:crypto";
 import * as vscode from "vscode";
 import type { AgentStudioTestApi } from "../../../src/extension.js";
 import { getApi } from "./common.js";
@@ -10,14 +11,17 @@ export function registerPhase13(): void {
     this.timeout(120_000);
     let api: AgentStudioTestApi;
     const target = join(process.env["AS_E2E_WORKSPACE"]!, "src/hello.txt");
-    const unchanged = () => assert.equal(readFileSync(target, "utf8"), "original content\n");
+    const assets = ['home.png','document.png','sign-in.png'];
+    const assetHashes = new Map<string,string>();
+    const verifyAssets = () => {for(const name of assets)assert.equal(createHash('sha256').update(readFileSync(join(process.env['AS_E2E_WORKSPACE']!,name))).digest('hex'),assetHashes.get(name),`${name} must remain byte-exact`);};
+    const unchanged = () => {assert.equal(readFileSync(target, "utf8"), "original content\n");verifyAssets();};
     const action = async (action: string, answers: readonly string[] = []) => {
       const v = api.viewState().edit; assert.ok(v);
       const { requestId, sessionId, planRevisionId, planDigest, taskId, patchRevisionId } = v;
       api.scriptModelUi(answers);
       await api.postWebviewMessage({ type: "editAction", action, requestId, sessionId, planRevisionId, planDigest, taskId, patchRevisionId });
     };
-    suiteSetup(async () => { api = await getApi(); assert.equal(api.protocolVersion(), 16); unchanged(); });
+    suiteSetup(async () => { api = await getApi(); assert.equal(api.protocolVersion(), 16); for(const name of assets)assetHashes.set(name,createHash("sha256").update(readFileSync(join(process.env["AS_E2E_WORKSPACE"]!,name))).digest("hex")); unchanged(); });
     test("PLAN refuses an edit before file selection or generation", async () => {
       api.scriptModelUi([]);
       await api.postWebviewMessage({ type: "edit", text: "Append the direct edit fixture marker to src/hello.txt." });
@@ -52,7 +56,7 @@ export function registerPhase13(): void {
     test("exact apply approval changes the real selected file", async () => {
       await action("apply", ["Approve and Apply"]);
       assert.equal(api.viewState().edit?.state, "applied", api.modelUiMessages().join("\n"));
-      assert.match(readFileSync(target, "utf8"), /Agent Studio change:/);
+      assert.match(readFileSync(target, "utf8"), /Agent Studio change:/);verifyAssets();
     });
     test("restart refresh is read-only and exact rollback restores original bytes", async () => {
       await vscode.commands.executeCommand("agentStudio.restartRuntime");

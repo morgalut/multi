@@ -201,7 +201,16 @@ fn oversized_nontext_and_tampered_bundles_are_rejected() {
     );
     for source in [b"nul\0byte".to_vec(), vec![0xff]] {
         let fixture = Fixture::new(&source);
-        assert!(WorkspaceSnapshot::create(&fixture.original, &fixture.scratch).is_err());
+        // Opaque data may be preserved in the base but never enters model text context.
+        let snapshot = fixture.snapshot();
+        assert_eq!(
+            snapshot
+                .scoped_context(&[selected(&source)])
+                .err()
+                .unwrap()
+                .code,
+            "POLICY_DENIED"
+        );
     }
     let fixture = Fixture::new(b"source");
     let snapshot = fixture.snapshot();
@@ -232,5 +241,17 @@ fn extra_instruction_files_and_replaced_directory_identity_are_rejected() {
     assert_eq!(
         fs::read_to_string(root.join("owner-file")).unwrap(),
         "must survive cleanup"
+    );
+}
+
+#[test]
+fn binary_snapshot_data_is_not_dispatched_as_text_context() {
+    let bytes = include_bytes!("../../../apps/vscode-extension/media/icon.png");
+    let fixture = Fixture::new(bytes);
+    let snapshot = fixture.snapshot();
+    assert!(snapshot.scoped_context(&[selected(bytes)]).is_err());
+    assert_eq!(
+        fs::read(snapshot.root().join("src/selected.txt")).unwrap(),
+        bytes
     );
 }

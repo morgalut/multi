@@ -1,0 +1,19 @@
+    ✔ PLAN mode refuses before any argv prompt or approval
+    ✔ approve: the exact argv runs in the sandbox snapshot and its output is surfaced (445ms)
+    ✔ approve: writes and deletes happen only in scratch; the original workspace is unchanged (1300ms)
+    ✔ deny: the approval is shown and recorded as denied; nothing runs (88ms)
+    ✔ dismiss: closing the modal records no decision and runs nothing (88ms)
+    ✔ refusal: untracked or modified workspace content is refused before any approval (547ms)
+    ✔ every result surfaced in this launch came from an approved, digest-matched decision
+  7 passing (3s)
+    ✔ PLAN refuses an edit before file selection or generation
+    ✔ optional manual file selection can be cancelled without a request
+    ✔ automatic discovery and one coding call stage a diff with no file picker or original writes (577ms)
+    ✔ missing verification approval cannot apply
+    ✔ actually executes the required test in native scratch (515ms)
+    ✔ missing exact apply approval leaves source unchanged
+    ✔ exact apply approval changes the real selected file (53ms)
+    ✔ restart refresh is read-only and exact rollback restores original bytes (313ms)
+    ✔ discovers the active file for a natural-language request with no path or picker (529ms)
+  9 passing (2s)
+[e2e] all launches passed
