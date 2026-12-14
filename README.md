@@ -17,12 +17,14 @@ The package is **not a universal installer**. Use a verified local Linux x64 mac
 ## Build and install on Linux x64
 
 1. Check `uname -sm` reports Linux and `x86_64`. Install Git, Node.js **22.22.1**, Rust **1.100.1** through rustup, and desktop VS Code (verified **1.147.0**). Native execution needs distro-managed `/usr/bin/bwrap`, static BusyBox and successful namespace/seccomp probes; see [Development](docs/DEVELOPMENT.md) and [isolation prerequisites](docs/feasibility/isolation.md). Unsupported isolation leaves execution disabled.
-2. Clone the tested branch:
+2. Clone the tested branch into an unused directory (the older `main` scaffold lacks the installer scripts):
    ```sh
-   git clone --branch agent-studio-completion https://github.com/morgalut/multi.git
-   cd multi
+   git clone --branch agent-studio-completion --single-branch https://github.com/morgalut/multi.git agent-studio-current
+   cd agent-studio-current
+   git branch --show-current
    ```
-3. Install locked dependencies, fetch Rust dependencies once, then build:
+   If `agent-studio-current` already exists, choose another unused directory. Keep existing checkouts and local changes intact. Run the remaining commands from this new repository root.
+3. Install locked dependencies, fetch Rust dependencies once, then build. This step does **not** install the extension:
    ```sh
    ./scripts/pnpm.sh install --frozen-lockfile
    cargo fetch --locked
@@ -30,7 +32,8 @@ The package is **not a universal installer**. Use a verified local Linux x64 mac
    node apps/vscode-extension/scripts/release-artifacts.mjs
    ```
    Initial dependency installation needs network access; release Cargo builds use the fetched cache offline. Keep both lockfiles unchanged.
-4. Verify the checksum and install only if the candidate is newer:
+   Stop if any command fails. `MODULE_NOT_FOUND` for `install.mjs` or `release-artifacts.mjs` indicates the wrong/incomplete checkout, not missing npm dependencies.
+4. After a successful build, verify the checksum and run the actual installer; it installs only if the candidate is newer:
    ```sh
    (cd apps/vscode-extension && sha256sum --check agent-studio-vscode-linux-x64.vsix.sha256)
    node apps/vscode-extension/scripts/install.mjs

@@ -1,5 +1,9 @@
 # Implementation ledger
 
+## Installation checkout clarification — 2026-12-14
+
+Status: **proposed / documentation verified**. Owner ran the release instructions from `/home/mor/Desktop/multi`, which is the original `main` checkout at `5b52ba9` and contains only the early extension build script. `install.mjs` and `release-artifacts.mjs` exist on the reviewed `agent-studio-completion` branch and in the authorized development copy. README/INSTALL now put the branch and fresh unused-directory checkout before commands, distinguish building from installing, explain `MODULE_NOT_FOUND`, and stop the detailed build block on its first failure. Existing local media changes were preserved. Documentation-only change; no rebuild or reinstall. Previous owner-profile installer evidence confirms0.1.4 is already installed and same-version reruns skip; the running window still requires a reload. Validation: both referenced scripts exist in the reviewed checkout; shell snippets pass `bash -n`; publication diff whitespace check passes. No application behavior or security gate changed.
+
 ## Familiar chat experience, bounded memory and installation consent — 0.1.4
 
 Status: **proposed / verified and installed**. The chat now has a compact New session/History/Settings header, model and policy controls above a fixed composer, draft suggestions, safe fenced code with copy buttons, preserved scroll position and a Latest message action. Activity opens for new errors, warnings and approval requests. Saved conversations reuse existing workspace-scoped runtime replay; stale/foreign/closed selections fail closed. Pending memory limits, exact installation consent, keyless custom-endpoint handling, Gemini key redaction and the owner's dragon media are included in the verified0.1.4 package.
