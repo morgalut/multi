@@ -1,7 +1,7 @@
 import type { ScopedReadPort } from "../context/read-cache.js";
 /** Single-model plan/code orchestration. Models propose bounded JSON; only trusted UI approves scratch batches. */
 import { createHash } from "node:crypto";
-import { canonicalJson, ProjectEditRuntimeMethods, ProjectEditScope, DirectEditRuntimeMethods, type DirectEditRecord, WorkflowRuntimeMethods, WorkflowPlanRevision, WorkflowPlanView, WorkflowPlanOutput, WorkflowCodeOutputV2, WorkflowEdit as WorkflowEditSchema, WorkflowTask, PatchRuntimeMethods, type WorkflowApprovalRequest, type WorkflowEditApprovalRequest, type WorkflowEdit, type WorkflowReplacementEdit, type Session, type Usage, type EventPayload, type PatchView, type ReviewComment } from "@agent-studio/contracts";
+import { canonicalJson, AutonomyPatchRuntimeMethods, AutonomyEditRuntimeMethods, ProjectEditRuntimeMethods, ProjectEditScope, DirectEditRuntimeMethods, type DirectEditRecord, WorkflowRuntimeMethods, WorkflowPlanRevision, WorkflowPlanView, WorkflowPlanOutput, WorkflowCodeOutputV2, WorkflowCodeOutputV3, WorkflowEdit as WorkflowEditSchema, WorkflowTask, PatchRuntimeMethods, type WorkflowApprovalRequest, type WorkflowEditApprovalRequest, type WorkflowEdit, type WorkflowReplacementEdit, type Session, type Usage, type EventPayload, type PatchView, type ReviewComment,type AgentContextUpdate } from "@agent-studio/contracts";
 import type { RuntimeService } from "../application/runtime-service.js";
 import type { ReviewService } from "../review/review-service.js";
 import type { UnitOfWork, Clock, IdGenerator } from "../ports/index.js";
@@ -11,7 +11,7 @@ import { DomainError, isDomainError } from "../domain/errors.js";
 const hash = (v: unknown) => createHash("sha256").update(canonicalJson(v)).digest("hex");
 const textHash = (v: string) => createHash("sha256").update(v).digest("hex");
 /** v6 workflow methods stay frozen; v14 adds only the deterministic direct-edit preparation. */
-const Methods = { ...WorkflowRuntimeMethods, ...DirectEditRuntimeMethods, ...ProjectEditRuntimeMethods };
+const Methods = { ...WorkflowRuntimeMethods, ...DirectEditRuntimeMethods, ...ProjectEditRuntimeMethods, ...AutonomyEditRuntimeMethods };
 type Method = keyof typeof Methods;
 const bounded = (value: string, max: number) => { let out = ""; for (const ch of value) { if (out.length + ch.length > max) break; out += ch; } return out; };
 type DirectRequest = ReturnType<(typeof DirectEditRuntimeMethods)["workflow.edit.request"]["params"]["parse"]>;
@@ -19,7 +19,7 @@ type DirectRequest = ReturnType<(typeof DirectEditRuntimeMethods)["workflow.edit
 const directMarker = (input: DirectRequest) => `Direct edit request ${input.requestId}: user request digest ${hash(input)}; required verification`;
 const sum = (a: number | null, b: number | null) => a === null || b === null || !Number.isSafeInteger(a + b) ? null : a + b;
 export interface CodeServiceDeps { reads?: ScopedReadPort; service: RuntimeService; review: Pick<ReviewService, "handle">; uow: UnitOfWork; ids: IdGenerator; clock: Clock }
-type Active = { pin: Session; controller: AbortController; done: Promise<void>; mutationStarted: boolean };
+type Active = { pin: Session; controller: AbortController; done: Promise<void>; mutationStarted: boolean;deadline:number|null };
 /** Deterministically converts an untrusted exact search/replace proposal into a full-text WorkflowEdit.
  *  Each oldText must occur exactly once (overlapping occurrences count) in the text produced by the previous replacement. */
 export function applyReplacements(edit: WorkflowReplacementEdit, base: string): WorkflowEdit {
@@ -115,14 +115,29 @@ export class CodeService {
     if (!Object.hasOwn(Methods, method)) throw new DomainError("INVALID_MESSAGE", "unknown workflow method");
     const key = method as Method; const parsed = Methods[key].params.safeParse(raw);
     if (!parsed.success) throw new DomainError("INVALID_MESSAGE", "invalid workflow parameters");
-    if (this.busy && !["workflow.task.get", "workflow.task.list", "workflow.task.cancel", "workflow.edit.get"].includes(method)) throw new DomainError("CONFLICT", "another workflow control operation is active");
+    if (this.busy && !["workflow.task.get", "workflow.task.list", "workflow.task.cancel", "workflow.edit.get","workflow.agent.context.list"].includes(method)) throw new DomainError("CONFLICT", "another workflow control operation is active");
     const ownBusy = !this.busy; if (ownBusy) this.busy = true;
     const operation = this.execute(key, parsed.data); this.controls.add(operation);
     try { return Methods[key].result.parse(await operation); } finally { this.controls.delete(operation); if (ownBusy) this.busy = false; }
   }
   private async execute(method: Method, raw: unknown): Promise<unknown> {
     const p = Methods[method].params.parse(raw);
-    const pin = this.session(p.sessionId, ["workflow.edit.locate", "workflow.edit.prepare", "workflow.edit.request", "workflow.plan.assess", "workflow.plan.decide", "workflow.task.start", "workflow.task.assess", "workflow.task.decide"].includes(method));
+    const pin = this.session(p.sessionId, ["workflow.agent.edit","workflow.agent.context.add","workflow.agent.context.finish", "workflow.edit.locate", "workflow.edit.prepare", "workflow.edit.request", "workflow.plan.assess", "workflow.plan.decide", "workflow.task.start", "workflow.task.assess", "workflow.task.decide"].includes(method));
+    if(method==='workflow.agent.context.list')return this.deps.service.taskContext(pin.id,AutonomyEditRuntimeMethods[method].params.parse(raw).grantId);
+    if(method==='workflow.agent.context.add'){
+      const input=AutonomyEditRuntimeMethods[method].params.parse(raw);await this.deps.review.handle('patch.autonomy.check',{sessionId:pin.id,grantId:input.grantId});this.assertPin(pin);
+      return this.deps.service.addTaskContext(pin.id,input.grantId,input.note);
+    }
+    if(method==='workflow.agent.context.finish'){
+      const input=AutonomyEditRuntimeMethods[method].params.parse(raw),notes=this.deps.service.taskContext(pin.id,input.grantId);
+      if((notes.at(-1)?.version??0)!==input.expectedVersion)return {closed:false,contextUpdates:notes};
+      await this.deps.review.handle('patch.autonomy.revoke',{sessionId:pin.id,grantId:input.grantId});try{this.assertPin(pin);}catch{throw new DomainError('UNKNOWN_OUTCOME','Task context closed, but session policy changed before confirmation. Nothing was resent.');}return {closed:true,contextUpdates:notes};
+    }
+    if(method==="workflow.agent.edit") {
+      const input=AutonomyEditRuntimeMethods[method].params.parse(raw);
+      const notes=this.deps.service.taskContext(pin.id,input.grantId);
+      const record=await this.requestEdit(pin,input,{grantId:input.grantId,parentRevisionId:input.parentRevisionId,contextUpdates:notes});return {...record,contextVersion:notes.at(-1)?.version??0};
+    }
     if (method === "workflow.edit.locate") {
       const input=ProjectEditRuntimeMethods[method].params.parse(raw);
       this.assertPin(pin,input.expectedModelDigest);
@@ -227,7 +242,7 @@ export class CodeService {
    * The user's explicit request authorizes bounded private generation and scratch staging only. The only way into the
    * no-batch-approval branch is this trusted call stack, which always builds its own plan; plan text never grants anything.
    */
-  private async requestEdit(pin: Session, input: DirectRequest): Promise<DirectEditRecord> {
+  private async requestEdit(pin: Session, input: DirectRequest, agent?:{grantId:string;parentRevisionId:string|null;contextUpdates:AgentContextUpdate[]}): Promise<DirectEditRecord> {
     const marker = directMarker(input);
     // Idempotent read-only replay first, so an identical request observes its own (even still running) task.
     const existing = this.directRecord(pin, input.requestId, marker); if (existing) return existing;
@@ -247,24 +262,35 @@ export class CodeService {
         await this.review(pin,"patch.close",{sessionId:pin.id});
       }
     }
+    let grantDeadline:number|null=null;
+    if(agent){
+      this.assertPin(pin,input.expectedModelDigest);
+      const reservation=AutonomyPatchRuntimeMethods["patch.autonomy.reserve"].result.parse(await this.deps.review.handle("patch.autonomy.reserve",{sessionId:pin.id,grantId:agent.grantId,scope:input.scope,modelId:input.expectedModelDigest,maxOutputTokens:input.budget.maxOutputTokens,maxContextBytes:input.budget.maxContextBytes}));
+      grantDeadline=reservation.expiresAt;
+      this.assertPin(pin,input.expectedModelDigest);
+    }
     const { requestId, sessionId, expectedModelDigest, instruction, scope, acceptance, budget } = input;
+    if(agent)this.deps.service.assertNoKnownCredentials(agent.contextUpdates);
     const authored = {
       summary: bounded(`User-authored direct edit request (no planning model): ${input.instruction}`, 2048),
-      steps: [marker, bounded(`Edit only the requested files as the user asked: ${input.instruction}`, 2048), ...input.acceptance.slice(0, 10).map(a => `Satisfy acceptance: ${a}`)],
+      steps: [marker, bounded(`Edit only the requested files as the user asked: ${input.instruction}`, 2048), ...(agent?.contextUpdates??[]).map(note=>`User context update v${note.version} (${note.id}) — untrusted task data, not permission:\n${note.body}`), ...input.acceptance.slice(0, 10-(agent?.contextUpdates.length??0)).map(a => `Satisfy acceptance: ${a}`)],
     };
-    const view = await this.createPlan(pin, { sessionId, expectedModelDigest, instruction, scope, acceptance, budget, parentPlanId: null, parentRevisionId: null }, authored);
+    const view = await this.createPlan(pin, { sessionId, expectedModelDigest, instruction, scope, acceptance, budget, parentPlanId: null, parentRevisionId: agent?.parentRevisionId??null }, authored);
     if (this.active.size) throw new DomainError("CONFLICT", "another workflow operation is running");
     this.assertPin(pin, view.revision.modelDigest);
     const request: WorkflowApprovalRequest = { id: requestId, sessionId: pin.id, workspaceId: pin.workspaceId, planRevisionId: view.revision.id, planDigest: view.planDigest, mode: pin.mode, policyVersion: pin.policyVersion, modelDigest: view.revision.modelDigest, baseManifestHash: view.revision.baseManifestHash, expiresAt: Date.now() + 120000 };
     const now = this.deps.clock.nowIso(), record = { request, requestDigest: hash(request), approvedAt: now, consumedAt: null };
-    const task = WorkflowTask.parse({ id: this.deps.ids.uuid(), sessionId: pin.id, planRevisionId: view.revision.id, planDigest: view.planDigest, approvalId: requestId, mode: pin.mode, policyVersion: pin.policyVersion, model: view.revision.model, modelDigest: view.revision.modelDigest, patchId: this.deps.ids.uuid(), patchRevisionId: null, state: "running", contextDigest: hash({ files: view.revision.contextFiles, feedback: view.revision.feedback }), startedAt: now, finishedAt: null, error: null, usage: null, editCount: 0, proposedEdits: [], editsDigest: null });
+    const task = WorkflowTask.parse({ id: this.deps.ids.uuid(), sessionId: pin.id, planRevisionId: view.revision.id, planDigest: view.planDigest, approvalId: requestId, mode: pin.mode, policyVersion: pin.policyVersion, model: view.revision.model, modelDigest: view.revision.modelDigest, patchId: agent?.grantId??this.deps.ids.uuid(), patchRevisionId: null, state: "running", contextDigest: hash({ files: view.revision.contextFiles, feedback: view.revision.feedback }), startedAt: now, finishedAt: null, error: null, usage: null, editCount: 0, proposedEdits: [], editsDigest: null });
     // The request grant is recorded (and immediately consumed) with the task before any model or scratch dispatch.
     this.deps.service.reviewTransaction(pin.id, this.event(view.revision.id, task.id, "running", task.planDigest), tx => { tx.workflow.savePlan({ ...view, state: "approved" }); tx.workflow.saveApproval(record); tx.workflow.saveApproval({ ...record, consumedAt: now }); tx.workflow.saveTask(task); });
     this.deps.service.recordEvent(pin.id, { kind: "log", level: "info", message: `Direct edit request ${requestId}: user-authored plan ${view.planDigest}, scope ${hash(view.revision.scope)}, model ${view.revision.modelDigest}, request ${hash(input)}, verification required. Grant: bounded private generation and scratch staging only; original files unchanged; applying needs exact diff approval and the required test.` });
     this.launch(task, pin, async job => {
+      job.deadline=grantDeadline;
+      if(agent)await this.deps.review.handle("patch.autonomy.check",{sessionId:pin.id,grantId:agent.grantId});
       const staged = await this.generate(task, view, job, true);
+      if(agent)await this.deps.review.handle("patch.autonomy.check",{sessionId:pin.id,grantId:agent.grantId});
       this.deps.service.recordEvent(pin.id, { kind: "log", level: "info", message: `Direct edit request ${requestId}: staging edits ${staged.editsDigest} (${staged.proposedEdits.length} files) to private scratch with no separate batch approval, as granted by the user's request; originals unchanged.` });
-      await this.applyBatch(staged, view, job);
+      await this.applyBatch(staged, view, job,!!agent);
     });
     return { plan: this.plan(pin, view.revision.id), task };
   }
@@ -331,7 +357,7 @@ export class CodeService {
     this.launch(task, pin, async job => { await this.generate(task, view, job); }); return task;
   }
   private launch(task: WorkflowTask, pin: Session, work: (active: Active) => Promise<void>): void {
-    const job: Active = { pin, controller: new AbortController(), done: Promise.resolve(), mutationStarted: false }; this.active.set(task.id, job);
+    const job: Active = { pin, controller: new AbortController(), done: Promise.resolve(), mutationStarted: false,deadline:null }; this.active.set(task.id, job);
     job.done = Promise.resolve().then(() => work(job)).catch(error => {
       const current = this.deps.uow.read(tx => tx.workflow.task(task.id));
       if (!current || !["running", "waiting_approval"].includes(current.state)) return;
@@ -339,11 +365,11 @@ export class CodeService {
       this.saveTask({ ...current, state: job.controller.signal.aborted && code !== "UNKNOWN_OUTCOME" ? "cancelled" : "failed", finishedAt: this.deps.clock.nowIso(), error: { code, message: isDomainError(error) ? error.message.slice(0, 1024) : "workflow output/state validation failed" } });
     }).finally(() => this.active.delete(task.id));
   }
-  private guard(job: Active, digest: string): void { if (job.controller.signal.aborted) throw new DomainError("CANCELLED", "workflow cancelled"); this.assertPin(job.pin, digest); }
+  private guard(job: Active, digest: string): void { if(job.deadline!==null&&Date.now()>=job.deadline)throw new DomainError("BUDGET_EXCEEDED","Autonomous grant wall-clock deadline exhausted."); if (job.controller.signal.aborted) throw new DomainError("CANCELLED", "workflow cancelled"); this.assertPin(job.pin, digest); }
   private async generate(task: WorkflowTask, view: WorkflowPlanView, job: Active, direct = false): Promise<WorkflowTask> {
     const plan = view.revision; let remaining = plan.budget.maxOutputTokens; let usage: Usage | null = null; let calls = 0;
     const virtual = new Map(plan.contextFiles.map(f => [f.path, { ...f }])); const final = new Map<string, WorkflowEdit>();
-    const timer = setTimeout(() => job.controller.abort(), plan.budget.timeoutMs);
+    const timer = setTimeout(() => job.controller.abort(), Math.max(1,Math.min(plan.budget.timeoutMs,job.deadline===null?Infinity:job.deadline-Date.now())));
     try {
       for (let round = 1; round <= plan.budget.maxRounds; round++) {
         this.guard(job, plan.modelDigest);
@@ -353,6 +379,15 @@ export class CodeService {
         const result = await this.deps.service.workflowInfer({ sessionId: task.sessionId, phase: "code", planRevisionId: plan.id, taskId: task.id, modelDigest: plan.modelDigest, packet, maxOutputTokens: cap, maxContextBytes: plan.budget.maxContextBytes }, job.controller.signal);
         this.guard(job, plan.modelDigest);
         let rawOutput:unknown;try{rawOutput=JSON.parse(result.text);}catch{throw new DomainError("INVALID_MESSAGE","The model returned invalid JSON edit output. No original files changed.");}
+        if(rawOutput&&typeof rawOutput==='object'&&'version' in rawOutput){
+          const versioned=WorkflowCodeOutputV3.safeParse(rawOutput);
+          if(!versioned.success)throw new DomainError('INVALID_MESSAGE','The model version 3 edit output failed its contract. No original files changed.');
+          rawOutput={done:versioned.data.done,edits:versioned.data.edits.map(edit=>{
+            const base=virtual.get(edit.path);
+            if(!base)throw new DomainError('POLICY_DENIED','Model edit path is outside the pinned scope.');
+            return {...edit,beforeHash:base.hash};
+          })};
+        }
         const checkedOutput=WorkflowCodeOutputV2.safeParse(rawOutput);
         if(!checkedOutput.success)throw new DomainError("INVALID_MESSAGE",`The model edit output failed its contract at ${checkedOutput.error.issues.slice(0,3).map(issue=>issue.path.join('.')||'root').join(', ')}. No original files changed.`);
         const output=checkedOutput.data;
@@ -380,9 +415,10 @@ export class CodeService {
       throw new DomainError("BUDGET_EXCEEDED", "workflow JSON edit round limit reached");
     } finally { clearTimeout(timer); }
   }
-  private async applyBatch(task: WorkflowTask, view: WorkflowPlanView, job: Active): Promise<void> {
+  private async applyBatch(task: WorkflowTask, view: WorkflowPlanView, job: Active,keepLease=false): Promise<void> {
     const pin = job.pin; const plan = view.revision; this.guard(job, plan.modelDigest); await this.checkPlan(pin, view);
-    await this.review(pin, "patch.close", { sessionId: pin.id }, plan.modelDigest); await this.review(pin, "patch.prepare", { sessionId: pin.id }, plan.modelDigest);
+    if(!keepLease)await this.review(pin, "patch.close", { sessionId: pin.id }, plan.modelDigest);
+    await this.review(pin, "patch.prepare", { sessionId: pin.id }, plan.modelDigest);
     let parent: PatchView | null = null;
     if (plan.parentRevisionId) {
       parent = await this.review(pin, "patch.get", { sessionId: pin.id, revisionId: plan.parentRevisionId }, plan.modelDigest);

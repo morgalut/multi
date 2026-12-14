@@ -1,0 +1,23 @@
+{
+  "checks": [
+    "Open plan has a helpful empty state without creating project files",
+    "Run command is refused in PLAN without a permission prompt",
+    "Deny is recorded and starts no process",
+    "Approve Once executes the exact native command",
+    "Change project refuses an active native process",
+    "cost and model limits are available before sending",
+    "refused pre-task card hides misleading Refresh and View diff buttons",
+    "two-model handoff keeps the failed request and exact file scope",
+    "two distinct models and all four calls appear in the actual cost dialog",
+    "cancelling cost/capture consent starts no orchestration inference",
+    "PLAN automatically creates a nonempty app-owned Markdown file",
+    "Open plan restores the same document after closing and reopening VS Code",
+    "reopening the saved plan starts no new inference",
+    "cancelling Change project retains A",
+    "Change project opens exactly the selected local folder in this window",
+    "project source remains untouched"
+  ],
+  "status": "passed",
+  "cloudCalls": 0,
+  "normalEditor": true
+}

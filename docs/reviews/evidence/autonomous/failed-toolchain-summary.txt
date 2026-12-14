@@ -1,0 +1,102 @@
+Agent Studio CI — checks: failed
+Started: 2026-12-14T18:49:03.514Z; finished: 2026-12-14T18:49:03.522Z
+Source identity: {"host":{"platform":"linux","arch":"x64"},"node":"22.22.1","sourceBefore":{"algorithm":"sha256-public-input-path-and-content-v1","fileCount":1018,"bytes":12481276,"sha256":"6b8655bd90d78fadfe5b01ac915094852a2af6babc5b67a1b0fc18e44ee2cea9"}}
+Failure: verification step failed: pnpm-version
+Step names describe scope, not test pass counts. Read the retained log for actual counts/skips.
+
+failed | Toolchain, build and static checks | pnpm-version | exit=-2 signal=none durationMs=4
+command=["pnpm","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=pnpm-version.log; final 0 bytes
+
+
+not_run | Toolchain, build and static checks | rustc-version | exit=not recorded signal=none durationMs=not recorded
+command=["rustc","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | cargo-version | exit=not recorded signal=none durationMs=not recorded
+command=["cargo","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | workspace-build | exit=not recorded signal=none durationMs=not recorded
+command=["pnpm","-r","--workspace-concurrency=1","run","build"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | typecheck | exit=not recorded signal=none durationMs=not recorded
+command=["pnpm","-r","--workspace-concurrency=1","run","typecheck"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | lint | exit=not recorded signal=none durationMs=not recorded
+command=["pnpm","lint"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Contract validation | contracts-unit | exit=not recorded signal=none durationMs=not recorded
+command=["pnpm","--filter","@agent-studio/contracts","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Runtime unit suites including orchestrator | runtime-unit | exit=not recorded signal=none durationMs=not recorded
+command=["pnpm","--filter","@agent-studio/runtime","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Extension UI, consent and replay unit suites | extension-unit | exit=not recorded signal=none durationMs=not recorded
+command=["pnpm","--filter","agent-studio-vscode","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Release artifact validation | release-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","apps/vscode-extension/scripts/release-artifacts.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | install-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","apps/vscode-extension/scripts/install.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Developer process lifecycle | ci-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","scripts/ci.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Persistent result reporting | report-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","scripts/ci-report.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Inference budget contracts | budget-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","packages/runtime/test/live/api-test-budget.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Authored real-code evaluator | real-code-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","packages/runtime/test/live/evaluation-real-code.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | rust-format | exit=not recorded signal=none durationMs=not recorded
+command=["cargo","fmt","--all","--","--check"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | rust-clippy | exit=not recorded signal=none durationMs=not recorded
+command=["cargo","clippy","--workspace","--all-targets","--locked","--offline","--","-D","warnings"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Native default unit and conformance suites | rust-unit | exit=not recorded signal=none durationMs=not recorded
+command=["cargo","test","--workspace","--locked","--offline"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+Unverified gates:
+- hosted CI is not established by this local run
+- human security/release acceptance
+- live provider/model quality
+- other operating systems and Remote/WSL

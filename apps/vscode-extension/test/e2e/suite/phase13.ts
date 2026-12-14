@@ -17,7 +17,7 @@ export function registerPhase13(): void {
       api.scriptModelUi(answers);
       await api.postWebviewMessage({ type: "editAction", action, requestId, sessionId, planRevisionId, planDigest, taskId, patchRevisionId });
     };
-    suiteSetup(async () => { api = await getApi(); assert.equal(api.protocolVersion(), 15); unchanged(); });
+    suiteSetup(async () => { api = await getApi(); assert.equal(api.protocolVersion(), 16); unchanged(); });
     test("PLAN refuses an edit before file selection or generation", async () => {
       api.scriptModelUi([]);
       await api.postWebviewMessage({ type: "edit", text: "Append the direct edit fixture marker to src/hello.txt." });

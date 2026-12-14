@@ -10,7 +10,7 @@ import { collectGuardedPages } from "../workflow/controls.js";
 const SCHEME = "agentstudio-review";
 export const PATCH_COMMANDS = {
   draft: "agentStudio.patch.draft", submit: "agentStudio.patch.submit", review: "agentStudio.patch.review",
-  addComment: "agentStudio.patch.addComment", resolveComment: "agentStudio.patch.resolveComment",
+  addComment: "agentStudio.patch.addComment", addFileComment:"agentStudio.patch.addFileComment", resolveComment: "agentStudio.patch.resolveComment",
   requestChanges: "agentStudio.patch.requestChanges", reject: "agentStudio.patch.reject",
   apply: "agentStudio.patch.apply", rollback: "agentStudio.patch.rollback", finalize: "agentStudio.patch.finalize",
   runTest: "agentStudio.patch.runTest", close: "agentStudio.patch.close",
@@ -30,7 +30,7 @@ export class PatchEditor implements vscode.Disposable {
   private readonly controller = vscode.comments.createCommentController("agentStudio.patch", "Agent Studio Patch Review");
   private readonly disposables: vscode.Disposable[];
   private busy = false;
-  constructor(private readonly context: () => PatchContext, private readonly ui: ModelUi) {
+  constructor(private readonly context: () => PatchContext, private readonly ui: ModelUi, private readonly trace?:(action:string,revisionId:string|null)=>void) {
     this.disposables = [this.controller, vscode.workspace.registerTextDocumentContentProvider(SCHEME, {
       provideTextDocumentContent: uri => {
         const item = this.previews.get(uri.toString());
@@ -39,19 +39,21 @@ export class PatchEditor implements vscode.Disposable {
       },
     })];
   }
+  get processing():boolean{return this.busy;}
   state(): { draft: { path: string; uri: string } | null; selected: PatchView | null } {
     return { draft: this.draft ? { path: this.draft.path, uri: this.draft.document.uri.toString() } : null, selected: this.selected ?? null };
   }
   threadMetadata(): readonly PatchThreadMetadata[] { return this.threadInfo; }
   /** Trusted workflow handoff reuses this review UI and its existing apply/verification guards. */
-  async openRevision(revisionId: string, showDiff: boolean|"first" = true): Promise<void> {
+  async openRevision(revisionId: string, showDiff: boolean|"first"|"all" = "all"): Promise<void> {
     if (this.busy || this.draft && !this.draft.document.isClosed) throw new Error("Close or submit the current patch draft before opening workflow results.");
     this.busy = true;
     try {
       const c = this.checkedContext();
       this.selected = await c.request("patch.get", { sessionId: c.session.id, revisionId });
       c.assertCurrent(); this.selectedContext = c;
-      if (showDiff) await this.review(showDiff === "first" ? this.selected.revision.files[0]?.path : undefined);
+      if(showDiff==="all")await this.reviewAll();
+      else if (showDiff) await this.review(showDiff === "first" ? this.selected.revision.files[0]?.path : undefined);
     } finally { this.busy = false; }
   }
   async revisions() { const c = this.context(); return c.request("patch.list", { sessionId: c.session.id }); }
@@ -60,7 +62,8 @@ export class PatchEditor implements vscode.Disposable {
     if (!view) return [];
     return collectGuardedPages(c,async afterId=>{const page=await c.request("patch.comments.list",{sessionId:c.session.id,revisionId:view.revision.id,afterId,limit:32});return {items:page.comments,nextCursor:page.nextCursor};},4096);
   }
-  async run(name: keyof typeof PATCH_COMMANDS): Promise<void> {
+  async run(name: keyof typeof PATCH_COMMANDS, resource?:vscode.Uri): Promise<void> {
+    this.trace?.(name,this.selected?.revision.id??null);
     if (this.busy) throw new Error("Another patch review operation is in progress.");
     this.busy = true;
     try {
@@ -68,6 +71,7 @@ export class PatchEditor implements vscode.Disposable {
       else if (name === "submit") await this.submit();
       else if (name === "review") await this.review();
       else if (name === "addComment") await this.addComment();
+      else if (name === "addFileComment") {const target=this.reviewTarget(resource);await this.fileComment(target.revisionId,target.path);}
       else if (name === "resolveComment") await this.resolveComment();
       else if (name === "requestChanges" || name === "reject") await this.setState(name === "reject" ? "rejected" : "changes_requested");
       else if (name === "runTest") await this.runTest();
@@ -164,6 +168,7 @@ export class PatchEditor implements vscode.Disposable {
     this.selectedContext = c; this.draft = captured.draft;
     await this.refreshThreads();
     if (captured.draft) this.ui.warn("The draft changed while capture was pending. The older immutable revision was captured; your newer untitled draft is retained for another submission.");
+    await this.reviewAll();
     this.ui.info(`Captured immutable revision ${this.selected.revision.revision}. Review the diff and run required verification before applying.`);
   }
   private previewUri(ref: Preview): vscode.Uri {
@@ -180,6 +185,10 @@ export class PatchEditor implements vscode.Disposable {
     }
     return uri;
   }
+  private async reviewAll():Promise<void>{
+    const view=this.selected;if(!view)throw Error('No selected revision to review.');
+    for(const file of view.revision.files){if(this.selected?.revision.id!==view.revision.id)throw Error('Selected revision changed while opening file diffs.');await this.review(file.path);}
+  }
   private async review(selectedPath?:string): Promise<void> {
     const view = await this.pickRevision(); if (!view) return;
     const c = this.checkedContext();
@@ -191,19 +200,42 @@ export class PatchEditor implements vscode.Disposable {
     await vscode.commands.executeCommand("vscode.diff", oldUri, newUri, `${path} — revision ${view.revision.revision}`, { preview: false });
     await this.refreshThreads();
   }
-  private async addComment(): Promise<void> {
-    const editor = vscode.window.activeTextEditor;
-    const item = editor ? this.previews.get(editor.document.uri.toString()) : undefined;
-    if (!editor || !item || item.ref.revisionId !== this.selected?.revision.id) throw new Error("Select lines in the current immutable patch preview before adding feedback.");
-    const ref = item.ref;
-    const startLine = editor.selection.start.line;
-    const endLine = Math.max(startLine, editor.selection.end.line - (editor.selection.end.character === 0 && editor.selection.end.line > startLine ? 1 : 0));
-    const body = await this.ui.input({ title: "Line review comment", prompt: "Describe the requested correction or evidence.", validate: s => s.length > 0 && s.length <= 4096 ? undefined : "Enter 1–4096 characters." });
-    if (body === undefined) return;
-    const blocking = await this.ui.pick([{ label: "Blocking", value: true }, { label: "Advisory", value: false }], { title: "Comment importance", placeHolder: "Blocking feedback must be explicitly resolved before apply" });
-    if (blocking === undefined) return;
-    const c = this.checkedContext(); c.assertCurrent();
-    await c.request("patch.comments.add", { sessionId: c.session.id, ...ref, startLine, endLine, body, blocking });
+  reviewTarget(resource?:vscode.Uri):{revisionId:string;patchDigest:string;path:string}{
+    const uri=resource??vscode.window.activeTextEditor?.document.uri;
+    const item=uri?this.previews.get(uri.toString()):undefined,view=this.selected;
+    if(!item||!view||item.ref.revisionId!==view.revision.id)throw Error('Open the current immutable diff before reviewing this file.');
+    return {revisionId:view.revision.id,patchDigest:view.patchDigest,path:item.ref.path};
+  }
+  async addFileComment(revisionId:string,path:string):Promise<void>{
+    if(this.busy)throw Error('Another review operation is in progress.');this.busy=true;
+    try{await this.fileComment(revisionId,path);}finally{this.busy=false;}
+  }
+  private async fileComment(revisionId:string,path:string):Promise<void>{
+    if(this.selected?.revision.id!==revisionId||!this.selected.revision.files.some(f=>f.path===path))throw Error('This file is not in the selected diff.');
+    await this.review(path);
+    await this.addReviewComment({revisionId,path,side:'new'},0,0,true);
+  }
+  private async addComment():Promise<void>{
+    const editor=vscode.window.activeTextEditor,item=editor?this.previews.get(editor.document.uri.toString()):undefined;
+    if(!editor||!item||item.ref.revisionId!==this.selected?.revision.id)throw Error('Select lines in the current immutable patch preview before adding feedback.');
+    const start=editor.selection.start.line,end=Math.max(start,editor.selection.end.line-(editor.selection.end.character===0&&editor.selection.end.line>start?1:0));
+    await this.addReviewComment(item.ref,start,end,false);
+  }
+  private async addReviewComment(ref:Preview,startLine:number,endLine:number,filewide:boolean):Promise<void>{
+    const c=this.checkedContext();c.assertCurrent();const editors=c.editorDigest(),view=this.selected;
+    if(!view||view.revision.id!==ref.revisionId||!['review_pending','changes_requested'].includes(view.state))throw Error('Comments require the current unapplied review revision.');
+    const body=await this.ui.input({title:filewide?'File review comment':'Line review comment',prompt:filewide?`Describe the requested correction to ${ref.path}. This comments on the whole file.`:'Describe the requested correction or evidence.',validate:s=>s.trim().length>0&&s.length<=(filewide?4089:4096)?undefined:'Enter a nonempty comment within the displayed file review limit.'});
+    if(body===undefined)return;
+    const blocking=await this.ui.pick([{label:'Blocking',value:true},{label:'Advisory',value:false}],{title:'Comment importance',placeHolder:'Blocking feedback must be explicitly resolved before apply'});
+    if(blocking===undefined)return;
+    try{
+      c.assertCurrent();if(c.editorDigest()!==editors||this.selected?.revision.id!==ref.revisionId)throw Error('The review context changed while writing the comment.');
+      await c.request('patch.comments.add',{sessionId:c.session.id,...ref,startLine,endLine,body:filewide?'[File] '+body:body,blocking});
+    }catch(error){
+      // Preserve human text on refusal/unknown outcome; never automatically resend it.
+      await vscode.window.showTextDocument(await vscode.workspace.openTextDocument({language:'markdown',content:body}),{preview:false});
+      throw error;
+    }
     await this.refreshThreads();
   }
   private async resolveComment(): Promise<void> {

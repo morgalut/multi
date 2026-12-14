@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "phase": "desktop",
+  "host": {
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "node": "22.22.1",
+  "sourceBefore": {
+    "algorithm": "sha256-public-input-path-and-content-v1",
+    "fileCount": 1018,
+    "bytes": 12569835,
+    "sha256": "4d77e0b96e6bf377ca379a2ec8676c82722f5b5abd098b277c32c4b70ebaacbb"
+  },
+  "startedAt": "2026-12-14T18:51:28.964Z",
+  "status": "passed",
+  "steps": [
+    {
+      "id": "pnpm-version",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 99,
+      "log": "/tmp/agent-studio-ci-3kpVwD/pnpm-version.log",
+      "version": "12.26.0"
+    },
+    {
+      "id": "rustc-version",
+      "group": "Toolchain, build and static checks",
+      "command": "rustc",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 26,
+      "log": "/tmp/agent-studio-ci-3kpVwD/rustc-version.log",
+      "version": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+    },
+    {
+      "id": "cargo-version",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 23,
+      "log": "/tmp/agent-studio-ci-3kpVwD/cargo-version.log",
+      "version": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+    },
+    {
+      "id": "desktop-build",
+      "group": "Toolchain, build and static checks",
+      "command": "/usr/bin/node",
+      "args": [
+        "scripts/build.mjs",
+        "--e2e",
+        "--native"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 634,
+      "log": "/tmp/agent-studio-ci-3kpVwD/desktop-build.log"
+    },
+    {
+      "id": "runtime-integration",
+      "group": "Runtime ↔ native/protocol layer integration",
+      "command": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/node_modules/.bin/vitest",
+      "args": [
+        "run",
+        "--config",
+        "vitest.integration.config.ts"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 52565,
+      "log": "/tmp/agent-studio-ci-3kpVwD/runtime-integration.log"
+    },
+    {
+      "id": "extension-integration",
+      "group": "Extension ↔ bundled-worker layer integration",
+      "command": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/node_modules/.bin/vitest",
+      "args": [
+        "run",
+        "--config",
+        "vitest.integration.config.mts"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 4994,
+      "log": "/tmp/agent-studio-ci-3kpVwD/extension-integration.log"
+    },
+    {
+      "id": "desktop-e2e",
+      "group": "Real editor workflows including orchestration",
+      "command": "/usr/bin/node",
+      "args": [
+        "out/e2e/run.js"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 51034,
+      "log": "/tmp/agent-studio-ci-3kpVwD/desktop-e2e.log"
+    },
+    {
+      "id": "install-uninstall",
+      "group": "Package install and uninstall",
+      "command": "/usr/bin/node",
+      "args": [
+        "scripts/install-smoke.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 2190,
+      "log": "/tmp/agent-studio-ci-3kpVwD/install-uninstall.log"
+    }
+  ],
+  "unverified": [
+    "hosted CI is not established by this local run",
+    "human security/release acceptance",
+    "live provider/model quality",
+    "other operating systems and Remote/WSL"
+  ],
+  "plannedSteps": [
+    {
+      "id": "pnpm-version",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "rustc-version",
+      "group": "Toolchain, build and static checks",
+      "command": "rustc",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "cargo-version",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "desktop-build",
+      "group": "Toolchain, build and static checks",
+      "command": "/usr/bin/node",
+      "args": [
+        "scripts/build.mjs",
+        "--e2e",
+        "--native"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension"
+    },
+    {
+      "id": "runtime-integration",
+      "group": "Runtime ↔ native/protocol layer integration",
+      "command": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/node_modules/.bin/vitest",
+      "args": [
+        "run",
+        "--config",
+        "vitest.integration.config.ts"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime"
+    },
+    {
+      "id": "extension-integration",
+      "group": "Extension ↔ bundled-worker layer integration",
+      "command": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/node_modules/.bin/vitest",
+      "args": [
+        "run",
+        "--config",
+        "vitest.integration.config.mts"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension"
+    },
+    {
+      "id": "desktop-e2e",
+      "group": "Real editor workflows including orchestration",
+      "command": "/usr/bin/node",
+      "args": [
+        "out/e2e/run.js"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension"
+    },
+    {
+      "id": "install-uninstall",
+      "group": "Package install and uninstall",
+      "command": "/usr/bin/node",
+      "args": [
+        "scripts/install-smoke.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension"
+    }
+  ],
+  "sourceAfter": {
+    "algorithm": "sha256-public-input-path-and-content-v1",
+    "fileCount": 1018,
+    "bytes": 12569835,
+    "sha256": "4d77e0b96e6bf377ca379a2ec8676c82722f5b5abd098b277c32c4b70ebaacbb"
+  },
+  "finishedAt": "2026-12-14T18:53:20.569Z"
+}

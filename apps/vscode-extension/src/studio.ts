@@ -1,3 +1,10 @@
+import {changeProject} from './project-selection.js';
+import {estimateTask} from './task-estimate.js';
+import {readSessionPlan} from './plan-document.js';
+import {join} from 'node:path';
+import {writeFile,readFile,stat} from 'node:fs/promises';
+import {SharedModels,SHARED_CONNECTION_PREFIX,refreshStableSettings} from './shared-models.js';
+import {CREDENTIAL_PREFIX} from './credentials.js';
 import { listModelConnections, listModelCatalog } from "./model-catalog.js";
 import type { HarnessContext } from "./harness-controls.js";
 /**
@@ -44,7 +51,7 @@ import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worke
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 
 export const MODEL_LABEL = "Configure a real API or local model using ⚙";
-export const EXTENSION_BUILD = "0.1.8";
+export const EXTENSION_BUILD = "0.1.12";
 
 export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
 import { StructuredLog } from "./structured-log.js";
@@ -59,6 +66,7 @@ export class AgentStudio implements vscode.Disposable {
   private processView: ViewState["process"] = null;
   private processScope: {sessionId:string;connection:WorkerConnection;workspaceRoot:string} | undefined;
   private projectAttachment: {params: import("./rpc-client.js").ClientParams<"context.chat">;context: WorkflowContext} | undefined;
+  private agentViewProvider:(()=>ViewState['agent'])|undefined;
   private editViewProvider: {view():import('./webview/messages.js').EditView|null;readonly busy:boolean}|undefined;
   private generation = 0;
   private starting: Promise<void> | undefined;
@@ -67,6 +75,14 @@ export class AgentStudio implements vscode.Disposable {
   private modelsCache: ModelInfo[] = [];
   private lastProvide: ProvideOutcome[] = [];
   readonly vault: CredentialVault;
+  private readonly sharedModels:SharedModels;
+  private sharedRefresh:Promise<void>|undefined;
+  private sharedRevision=0;
+  private readonly savedPlans=new Set<string>();
+  private readonly savingPlans=new Map<string,Promise<void>>();
+  private projectWorkBusy:()=>boolean=()=>false;
+  private readonly planDocuments=new Map<string,string>();
+
   readonly mcpSecrets: McpSecrets;
   private mcpControls: McpControls | undefined;
   private readonly changed = new vscode.EventEmitter<void>();
@@ -77,9 +93,14 @@ export class AgentStudio implements vscode.Disposable {
     private readonly context: vscode.ExtensionContext,
     readonly log: StructuredLog,
   ) {
+    this.sharedModels=new SharedModels(context.secrets);
+    this.disposables.push(vscode.workspace.registerTextDocumentContentProvider('agentstudio-session-plan',{provideTextDocumentContent:uri=>{const content=this.planDocuments.get(uri.toString());if(content===undefined)throw Error('Open the saved plan again.');return content;}}));
     this.mcpSecrets = new McpSecrets(context.secrets, log.redactor);
     this.vault = new CredentialVault(context.secrets, log.redactor, (level, m) => log.log(level, m));
     this.disposables.push(
+      context.secrets.onDidChange(event=>{
+        if(event.key.startsWith(SHARED_CONNECTION_PREFIX)||event.key.startsWith(CREDENTIAL_PREFIX)){this.sharedRevision++;if(this.status==='ready')void this.refreshSharedModels().catch(()=>this.log.log('warn','Shared model settings could not refresh. Retry from Model settings.'));}
+      }),
       { dispose: log.onDiagnostic(() => this.changed.fire()) },
       vscode.workspace.onDidGrantWorkspaceTrust(() => {
         if (this.status === "restricted") void this.start();
@@ -154,8 +175,12 @@ export class AgentStudio implements vscode.Disposable {
     let attachmentValid=true;
     if(this.projectAttachment)try{this.projectAttachment.context.assertCurrent();}catch{attachmentValid=false;}
     state.contextAttachment = this.projectAttachment ? {digest:this.projectAttachment.params.expectedPackDigest,paths:this.projectAttachment.params.requiredPaths,model:this.projectAttachment.context.model?.modelId??"selected model",valid:attachmentValid} : null;
+    if(binding)state.taskEstimate=this.editEstimate(binding).text;
+    state.agent=this.agentViewProvider?.()??null;
     state.edit=this.editViewProvider?.view()??null;
-    state.editBusy=this.editViewProvider?.busy??false;
+    const reviewBusy=this.projectWorkBusy();
+    state.editBusy=(this.editViewProvider?.busy??false)||reviewBusy;
+    if(state.edit&&reviewBusy)state.edit={...state.edit,busy:true};
     return state;
   }
 
@@ -240,8 +265,45 @@ export class AgentStudio implements vscode.Disposable {
   clearProjectContext(): void {this.projectAttachment=undefined;this.changed.fire();}
   setEditViewProvider(provider:{view():import('./webview/messages.js').EditView|null;readonly busy:boolean}):void {this.editViewProvider=provider;this.changed.fire();}
   refreshView():void {this.changed.fire();}
+  private async projectSavedPlan(show=false):Promise<void>{
+    const controller=this.require(),session=controller.session,connection=this.connection;
+    if(!session||!connection)throw Error('Open a session first.');
+    if(!show&&this.savedPlans.has(session.id))return;
+    const doc=await readSessionPlan(connection.rpc,session.id);
+    if(this.controller!==controller||controller.session?.id!==session.id||this.connection!==connection)return;
+    if(!doc){if(show)void vscode.window.showInformationMessage('Send a request in PLAN first. Its first complete response is saved as PLAN.md; later questions reuse it.');return;}
+    const directory=join(this.context.globalStorageUri.fsPath,'plans',this.workspaceId,session.id);
+    await mkdir(directory,{recursive:true,mode:0o700});
+    const file=join(directory,`${doc.runId}.md`);
+    try{await writeFile(file,doc.markdown,{encoding:'utf8',mode:0o600,flag:'wx'});}
+    catch(error){if((error as NodeJS.ErrnoException).code!=='EEXIST'||(await stat(file)).size>16*1024||await readFile(file,'utf8')!==doc.markdown)throw new Error('Saved plan projection could not be verified. The immutable session record is unchanged.',{cause:error});}
+    if(!this.savedPlans.has(session.id))this.log.log('info',`Saved PLAN.md for this session (run ${doc.runId}); follow-up questions reuse its contents.`);
+    this.savedPlans.add(session.id);
+    if(show){const uri=vscode.Uri.from({scheme:'agentstudio-session-plan',path:`/${session.id}/${doc.runId}/PLAN.md`});if(this.planDocuments.size>=64)this.planDocuments.clear();this.planDocuments.set(uri.toString(),doc.markdown);await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(uri),{preview:false});}
+  }
+  editEstimate(model:ModelBinding):ReturnType<typeof estimateTask>{return estimateTask([
+    {id:'File selection (up to 2 calls)',models:[model],maxContextBytes:32768,maxOutputTokens:2048},
+    {id:'Code generation',models:[model],maxContextBytes:32768,maxOutputTokens:4096},
+  ],this.connectionsCache,this.modelsCache,3);}
+  correctionEstimate():string{const model=this.binding;if(!model)throw Error('Select a real model before correcting comments.');return estimateTask([{id:'Correction plan',models:[model],maxContextBytes:32768,maxOutputTokens:4096},{id:'Comment fixes',models:[model],maxContextBytes:32768,maxOutputTokens:4096}],this.connectionsCache,this.modelsCache,2).text;}
+  setAgentViewProvider(provider:()=>ViewState['agent']):void{this.agentViewProvider=provider;}
+  setProjectWorkGuard(busy:()=>boolean):void{this.projectWorkBusy=busy;}
+  async changeProject():Promise<void>{
+    await changeProject(()=>({sessionId:this.session?.id??null,workspaceId:this.workspaceId,busy:!!this.controller?.activeRun||!!this.editViewProvider?.busy||this.isolatedCommandActive||!!this.processView?.uncertain||this.projectWorkBusy()}),async()=>{
+      const selected=await vscode.window.showOpenDialog({title:'Choose project folder',canSelectFiles:false,canSelectFolders:true,canSelectMany:false,openLabel:'Open project'});return selected?.[0];
+    },async folder=>{if(folder.scheme!=='file')throw Error('Choose a local folder; remote project execution is unsupported.');await vscode.commands.executeCommand('vscode.openFolder',folder,false);});
+  }
+  async openSavedPlan():Promise<void>{await this.projectSavedPlan(true);}
+  private savePlanProjection():void{
+    const sessionId=this.session?.id;
+    if(!sessionId||this.savingPlans.has(sessionId)||this.savingPlans.size>=4)return;
+    const pending=this.projectSavedPlan().catch(()=>this.log.log('warn','Saved PLAN.md could not be projected. Open plan to retry; no project source was changed.')).finally(()=>{this.savingPlans.delete(sessionId);});
+    this.savingPlans.set(sessionId,pending);
+  }
+
   async send(text: string): Promise<{ runId: string }> {
     this.require();
+    await this.refreshSharedModels();
     const attached = this.projectAttachment;
     if(!attached)return this.require().send(text);
     this.projectAttachment=undefined;this.changed.fire();
@@ -374,7 +436,7 @@ export class AgentStudio implements vscode.Disposable {
   /** Dependencies for the model flows in model-commands.ts, bound to the running worker. */
   modelDeps(ui: ModelUi): ModelFlowDeps {
     const rpc = this.requireModels();
-    return { rpc, vault: this.vault, ui, newId: randomUUID, log: (level, m) => this.log.log(level, m) };
+    return { rpc:this.sharedModels.wrap(rpc), vault: this.vault, ui, newId: randomUUID, log: (level, m) => this.log.log(level, m) };
   }
 
   async setModel(model: ModelRef, fallback: ModelRef | null): Promise<ModelBinding> {
@@ -401,13 +463,22 @@ export class AgentStudio implements vscode.Disposable {
   }
 
   /** After a v3 handshake: load connections, hand stored keys to the worker, load cached models. Never fatal. */
-  private async syncModels(conn: WorkerConnection): Promise<void> {
+  async refreshSharedModels():Promise<void>{
+    if(this.sharedRefresh)return this.sharedRefresh;
+    this.requireModels();const conn=this.connection!;
+    const job=refreshStableSettings(()=>this.syncModels(conn,true),()=>this.sharedRevision);this.sharedRefresh=job;
+    try{await job;}finally{if(this.sharedRefresh===job)this.sharedRefresh=undefined;}
+  }
+  private async syncModels(conn: WorkerConnection,strict=false): Promise<void> {
     if (conn.ack.version < MODEL_PROTOCOL_VERSION) return;
     try {
+      await this.sharedModels.reconcile(conn.rpc,this.vault);
+      if(this.connection!==conn)return;
       const connections = await listModelConnections(conn.rpc);
       this.connectionsCache = connections;
       this.lastProvide = await this.vault.provideAll(conn.rpc, connections);
       this.modelsCache = await listModelCatalog(conn.rpc);
+      this.changed.fire();
       this.log.write("models_synced", {
         connections: connections.length,
         models: this.modelsCache.length,
@@ -415,6 +486,7 @@ export class AgentStudio implements vscode.Disposable {
       });
     } catch (e) {
       this.log.log("warn", `model connections unavailable: ${e instanceof RpcRequestError ? e.code : "INTERNAL"}`);
+      if(strict)throw Error("Shared model settings are unavailable. Refresh Model settings before sending.",{cause:e});
     }
   }
 
@@ -576,6 +648,7 @@ export class AgentStudio implements vscode.Disposable {
         log: (level, m) => this.log.log(level, m),
         onEvent: (e, source) => {
           this.log.event(e, source);
+          if(source==='live'&&e.payload.kind==='model.stream_finished'&&this.status==='ready')this.savePlanProjection();
           void this.mcpControls?.onEvent(e, source).catch(() => this.log.log("warn", "MCP approval could not complete; check current state before retrying."));
         },
         ...(conn.ack.version >= MODEL_PROTOCOL_VERSION ? { models: conn.rpc } : {}),

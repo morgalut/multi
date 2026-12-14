@@ -1,0 +1,10 @@
+import {expect,it,vi} from 'vitest';
+import {PLAN_DOCUMENT_MARKER,type Event} from '@agent-studio/contracts';
+import {readSessionPlan} from '../../src/plan-document.js';
+import type {RuntimeRequester} from '../../src/rpc-client.js';
+const sid='11111111-1111-4111-8111-111111111111',run='22222222-2222-4222-8222-222222222222';
+const payloads=[{kind:'log',level:'info',message:PLAN_DOCUMENT_MARKER+run},{kind:'chat.user_message',runId:run,text:'plan'},{kind:'model.stream_started',runId:run,mode:'PLAN',policyVersion:0},{kind:'model.text_delta',runId:run,text:'# Plan\nTest it'},{kind:'model.finish_reason',runId:run,reason:'stop'},{kind:'model.stream_finished',runId:run}];
+const events=payloads.map((payload,seq)=>({sessionId:sid,seq:seq+1,payload}) as Event);
+it('reconstructs a plan across IPC pages and stops without reading later questions',async()=>{const request=vi.fn().mockResolvedValueOnce(events.slice(0,3)).mockResolvedValueOnce(events.slice(3));expect(await readSessionPlan({request} as unknown as RuntimeRequester,sid)).toEqual({sessionId:sid,runId:run,markdown:'# Plan\nTest it'});expect(request).toHaveBeenCalledTimes(2);expect(request.mock.calls[1]![1]).toMatchObject({afterSeq:3});});
+it('fails closed on nonadvancing and foreign-session replay',async()=>{for(const page of [[events[0],events[0]],[{...events[0],sessionId:'foreign'}]]){const request=vi.fn().mockResolvedValue(page);await expect(readSessionPlan({request} as unknown as RuntimeRequester,sid)).rejects.toThrow(/did not advance/);}});
+it('does not save incomplete or truncated plans',async()=>{const request=vi.fn().mockResolvedValueOnce(events.slice(0,4)).mockResolvedValueOnce([]);expect(await readSessionPlan({request} as unknown as RuntimeRequester,sid)).toBeNull();const truncated=events.map(e=>e.payload.kind==='model.finish_reason'?{...e,payload:{...e.payload,reason:'length'}}:e);const other=vi.fn().mockResolvedValueOnce(truncated).mockResolvedValueOnce([]);expect(await readSessionPlan({request:other} as unknown as RuntimeRequester,sid)).toBeNull();});

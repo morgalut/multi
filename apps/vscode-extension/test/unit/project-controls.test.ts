@@ -26,11 +26,7 @@ describe("project action boundaries",()=>{
   } finally {vi.restoreAllMocks();}
  });
 
- it("opens a folder through the native chooser in another window",async()=>{
-  const execute=vi.spyOn(vscode.commands,"executeCommand");
-  expect(await handleWebviewMessage({} as AgentStudio,{type:"selectProject"})).toEqual({accepted:true});
-  expect(execute).toHaveBeenCalledWith("vscode.openFolder",undefined,true);execute.mockRestore();
- });
+ it("routes Change project through the guarded host picker",async()=>{const changeProject=vi.fn(async()=>{});expect(await handleWebviewMessage({changeProject} as unknown as AgentStudio,{type:"selectProject"})).toEqual({accepted:true});expect(changeProject).toHaveBeenCalledOnce();});
  it("accepts only named project intents, never command strings or paths",()=>{
   expect(WebviewToExtension.safeParse({type:"projectAction",action:"codeTask"}).success).toBe(true);
   for(const value of [{type:"selectProject",path:"/foreign"},{type:"projectAction",action:"runCommand",argv:["anything"]},{type:"projectAction",action:"runShell"}])expect(WebviewToExtension.safeParse(value).success).toBe(false);

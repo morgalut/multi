@@ -57,8 +57,12 @@ function hasUnion(value:unknown):boolean{
  return Array.isArray(object['anyOf'])||Array.isArray(object['oneOf'])||Object.values(object).some(hasUnion);
 }
 
+/** Grammar hint, never validation: avoid union productions while retaining both exact edit forms.
+ * Runtime v3 validation still requires exactly one of text or replacements and checks all bounds. */
+const CODE_V3_SAMPLING_HINT={type:'object',properties:{version:{type:'integer',const:3},edits:{type:'array',maxItems:16,items:{type:'object',properties:{path:{type:'string'},text:{type:['string','null']},replacements:{type:'array',items:{type:'object',properties:{oldText:{type:'string'},newText:{type:'string'}},required:['oldText','newText'],additionalProperties:false}}},required:['path'],additionalProperties:false}},done:{type:'boolean'}},required:['version','edits','done'],additionalProperties:false};
 async function* streamChat(ctx: AdapterContext, request: ChatRequest, signal: AbortSignal): AsyncGenerator<ProviderEvent> {
   const structured=request.responseFormat && ctx.connection.baseUrl && isLoopbackHost(new URL(ctx.connection.baseUrl).hostname);
+  const codeV3=typeof request.responseFormat==='object'&&request.responseFormat!==null&&obj(obj(request.responseFormat['properties'])?.['version'])?.['const']===3;
   const res = await ctx.http.request(
     {
       method: "POST",
@@ -69,8 +73,8 @@ async function* streamChat(ctx: AdapterContext, request: ChatRequest, signal: Ab
         messages: ollamaMessages(request.messages),
         ...(request.tools?.length ? { tools: functionTools(request.tools) } : {}),
         stream: true,
-        ...(structured ? {format:hasUnion(request.responseFormat)?'json':request.responseFormat,think:false} : {}),
-        options: { num_predict: request.maxOutputTokens, ...(structured ? {temperature:0}: {}) },
+        ...(structured ? {format:codeV3?CODE_V3_SAMPLING_HINT:hasUnion(request.responseFormat)?'json':request.responseFormat,think:false} : {}),
+        options: { num_predict: request.maxOutputTokens, ...(structured ? {temperature:codeV3?0.2:0}: {}) },
       }),
       credential: credential(ctx),
       timeoutMs: STREAM_TIMEOUT_MS,

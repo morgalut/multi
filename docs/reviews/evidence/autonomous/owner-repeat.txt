@@ -1,0 +1,1 @@
+{"action":"skipped","candidateVersion":"0.1.11","installedVersion":"0.1.11","reason":"same or newer version already installed","extensionId":"agent-studio-dev.agent-studio-vscode","activationVerified":false}

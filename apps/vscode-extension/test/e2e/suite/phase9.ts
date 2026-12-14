@@ -19,7 +19,7 @@ export function registerPhase9(): void {
       const writer = (id: string, path: string, modelId: string) => ({ id, role: "writer", dependsOn: [], readPaths: [path], writePaths: [path], instruction: "Add the authored fixture comment, preserving executable behavior.", priority: 0, maxOutputTokens: 2048, maxContextBytes: 16384, models: [{ connectionId, modelId }] });
       return JSON.stringify({ instruction: "Two disjoint authored offline corrections with independent advisory judge.", scope: files, tasks: [writer("writer_a", files[0]!, "fake-orchestrator-a"), writer("writer_b", files[1]!, "fake-orchestrator-b"), { id: "judge", role: "judge", dependsOn: ["writer_a", "writer_b"], readPaths: files, writePaths: [], instruction: "Inspect both authored comment-only changes.", priority: 0, maxOutputTokens: 2048, maxContextBytes: 32768, models: [{ connectionId, modelId: "fake-orchestrator-judge" }] }], policy: { maxConcurrency: 2, maxPerProvider: 2, maxPerResource: 2, maxCalls: 6, maxTokens: 200000, maxCostMicroUsd: 600000, unknownCost: "reserve", unknownCostReserveMicroUsd: 100000, timeoutMs: 30000, maxAttempts: 1, dataPolicy: "local_only" } });
     };
-    suiteSetup(async () => { api = await getApi(); assert.equal(api.protocolVersion(), 15); await vscode.commands.executeCommand("agentStudio.setMode.orchestrator"); await vscode.commands.executeCommand("agentStudio.togglePolicy"); assert.equal(api.session()?.policy, "AUTO"); unchanged(); });
+    suiteSetup(async () => { api = await getApi(); assert.equal(api.protocolVersion(), 16); await vscode.commands.executeCommand("agentStudio.setMode.orchestrator"); await vscode.commands.executeCommand("agentStudio.togglePolicy"); assert.equal(api.session()?.policy, "AUTO"); unchanged(); });
     test("captured DAG requires exact human plan approval even in Auto", async () => {
       await command("orchestrator.create", [config(), "Capture Plan"]);
       const run = api.orchestrationState().run;
@@ -27,11 +27,15 @@ export function registerPhase9(): void {
       assert.equal(run.state, "proposed"); assert.equal(run.plan.tasks.length, 3); unchanged();
       await command("orchestrator.start");
       assert.equal(api.orchestrationState().run?.ledger.calls, 0);
-      await command("orchestrator.approvePlan", ["Approve Plan"]);
-      assert.equal(api.orchestrationState().run?.state, "approved"); unchanged();
+      await command("orchestrator.autonomous", ["Cancel"]);
+      assert.equal(api.orchestrationState().run?.ledger.calls, 0); unchanged();
+      // Denial cancels the proposed plan. Capture a fresh exact plan for the enabled run.
+      await command("orchestrator.create", [config(), "Capture Plan"]);
+      runId=api.orchestrationState().run!.plan.id;
+      assert.equal(api.orchestrationState().run?.state, "proposed"); unchanged();
     });
     test("two scoped model fixtures overlap in time, merge deterministically and retain unknown costs", async () => {
-      await command("orchestrator.start");
+      await command("orchestrator.autonomous", ["Approve Plan"]);
       const run = api.orchestrationState().run!;
       assert.equal(run.state, "waiting_approval", api.modelUiMessages().join("\n"));
       assert.ok(run.tasks.every(t => t.state === "succeeded")); assert.equal(run.edits.length, 2);
@@ -50,7 +54,11 @@ export function registerPhase9(): void {
       assert.equal(api.orchestrationState().run?.state, "review_pending", api.modelUiMessages().join("\n"));
       assert.ok(api.orchestrationState().run?.patchRevisionId); unchanged();
       await command("orchestrator.reviewPatch", ["src/a.ts"]);
-      assert.ok(vscode.window.activeTextEditor?.document.getText().includes("// Agent Studio orchestration: writer_a")); unchanged();
+      const diffTabs=vscode.window.tabGroups.all.flatMap(group=>group.tabs).filter(tab=>tab.input instanceof vscode.TabInputTextDiff);
+      const previews=vscode.workspace.textDocuments.filter(doc=>doc.uri.scheme==='agentstudio-review');
+      assert.ok(diffTabs.length>=2,'all changed files must open in native diff tabs');
+      assert.ok(previews.some(doc=>doc.getText().includes('// Agent Studio orchestration: writer_a')));
+      assert.ok(previews.some(doc=>doc.getText().includes('// Agent Studio orchestration: writer_b')));unchanged();
     });
     test("exact native verification cannot bypass the mandatory standalone reviewer gate", async () => {
       await command("patch.runTest", ['["/bin/true"]', "Approve Once"]);

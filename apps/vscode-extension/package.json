@@ -2,7 +2,7 @@
   "name": "agent-studio-vscode",
   "displayName": "Agent Studio",
   "description": "Review-first coding studio with real local/API models, readable activity and approved isolated commands.",
-  "version": "0.1.8",
+  "version": "0.1.12",
   "private": true,
   "publisher": "agent-studio-dev",
   "license": "Apache-2.0",
@@ -286,7 +286,8 @@
       {
         "command": "agentStudio.patch.apply",
         "title": "Approve and Apply Patch\u2026",
-        "category": "Agent Studio"
+        "category": "Agent Studio",
+        "icon": "$(check)"
       },
       {
         "command": "agentStudio.patch.rollback",
@@ -476,6 +477,35 @@
       {
         "command": "agentStudio.editSelectedFiles",
         "title": "Agent Studio: Choose Files to Edit"
+      },
+      {
+        "command": "agentStudio.patch.addFileComment",
+        "title": "Add File Review Comment\u2026",
+        "category": "Agent Studio",
+        "icon": "$(comment)"
+      },
+      {
+        "command": "agentStudio.patch.fixComments",
+        "title": "Fix Review Comments and Show Revised Diff",
+        "category": "Agent Studio",
+        "icon": "$(wrench)"
+      },
+      {
+        "command": "agentStudio.orchestrator.autonomous",
+        "title": "Autonomous: Approve and Run Bounded Plan",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.agents.create",
+        "title": "Create Editable Agent",
+        "category": "Agent Studio",
+        "icon": "$(add)"
+      },
+      {
+        "command": "agentStudio.agents.manage",
+        "title": "Agents: Run, Wait, Cancel and Show Proof",
+        "category": "Agent Studio",
+        "icon": "$(hubot)"
       }
     ],
     "keybindings": [
@@ -511,6 +541,55 @@
           "command": "agentStudio.modelSettings",
           "when": "view == agentStudio.chat",
           "group": "navigation"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "agentStudio.patch.addFileComment",
+          "when": "resourceScheme == agentstudio-review",
+          "group": "navigation@1"
+        },
+        {
+          "command": "agentStudio.patch.fixComments",
+          "when": "resourceScheme == agentstudio-review",
+          "group": "navigation@2"
+        },
+        {
+          "command": "agentStudio.patch.apply",
+          "when": "resourceScheme == agentstudio-review",
+          "group": "navigation@3"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "agentStudio.patch.addComment",
+          "when": "resourceScheme == agentstudio-review",
+          "group": "agentStudioReview@1"
+        },
+        {
+          "command": "agentStudio.patch.addFileComment",
+          "when": "resourceScheme == agentstudio-review",
+          "group": "agentStudioReview@2"
+        },
+        {
+          "command": "agentStudio.patch.fixComments",
+          "when": "resourceScheme == agentstudio-review",
+          "group": "agentStudioReview@3"
+        },
+        {
+          "command": "agentStudio.patch.resolveComment",
+          "when": "resourceScheme == agentstudio-review",
+          "group": "agentStudioReview@4"
+        },
+        {
+          "command": "agentStudio.patch.runTest",
+          "when": "resourceScheme == agentstudio-review",
+          "group": "agentStudioReview@5"
+        },
+        {
+          "command": "agentStudio.patch.apply",
+          "when": "resourceScheme == agentstudio-review",
+          "group": "agentStudioReview@6"
         }
       ]
     }

@@ -118,7 +118,7 @@ export function registerPhase4(): void {
 
     test("runtime negotiated protocol v3 and the model status bar item is shown", () => {
       assert.deepEqual(api.runtimeStatus(), { status: "ready" });
-      assert.equal(api.protocolVersion(), 15, "protocol v11 retains v3 model methods");
+      assert.equal(api.protocolVersion(), 16, "protocol v11 retains v3 model methods");
       assert.match(api.modelStatusBarText(), /^\$\(hubot\) /);
       const fake = api.models().find((m) => api.connections().find((c) => c.id === m.connectionId)?.kind === "fake");
       assert.ok(fake, "the runtime lists the offline fake model");

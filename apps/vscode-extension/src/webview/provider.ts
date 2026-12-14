@@ -35,8 +35,10 @@ export async function handleWebviewMessage(studio: AgentStudio, raw: unknown): P
       const {type:_type,...request}=msg;void _type;
       await vscode.commands.executeCommand('agentStudio.editAction',request);return {accepted:true};
     }
+    case "editFileComment":{const {type:_type,...args}=msg;void _type;await vscode.commands.executeCommand('agentStudio.editFileComment',args);return {accepted:true};}
+    case "collaborateEdit":{const {type:_type,...anchor}=msg;void _type;await vscode.commands.executeCommand('agentStudio.collaborateEdit',anchor);return {accepted:true};}
     case "selectProject":
-      await vscode.commands.executeCommand("vscode.openFolder", undefined, true); return {accepted:true};
+      await runOp(studio,()=>studio.changeProject());return {accepted:true};
     case "clearContext":
       studio.clearProjectContext(); return {accepted:true};
     case "projectAction":
@@ -69,6 +71,8 @@ export async function handleWebviewMessage(studio: AgentStudio, raw: unknown): P
     case "selectModel":
       await vscode.commands.executeCommand("agentStudio.selectModel");
       return { accepted: true };
+    case "openSavedPlan":
+      await runOp(studio,()=>studio.openSavedPlan());return {accepted:true};
     case "showLogs":
       await vscode.commands.executeCommand("agentStudio.showLogs");
       return { accepted: true };

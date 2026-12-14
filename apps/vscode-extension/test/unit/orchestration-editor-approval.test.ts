@@ -29,6 +29,53 @@ function fixture() {
   return {editor,rpc,confirm,info,warn,session,run,setAccepted:(value:boolean)=>{accepted=value;},stale:()=>{current=false;editor.contextChanged();}};
 }
 describe("real orchestration editor consent outcomes",()=>{
+  it("starts an explicitly enabled autonomous plan once after exact consent, then stops at the merged-edit gate",async()=>{
+    const f=fixture(),original=f.rpc.getMockImplementation()!;
+    f.rpc.mockImplementation(async(method,params)=>method==="orchestrator.start"?{...f.run,state:"waiting_approval"}:original(method,params));
+    await f.editor.run("autonomous");
+    expect(f.confirm.mock.calls[0]?.[1]).toMatch(/Autonomous/);
+    expect(f.rpc.mock.calls.map(([method])=>method).filter(method=>method==="orchestrator.start")).toHaveLength(1);
+    expect(f.rpc.mock.calls.some(([method])=>/integrate|reviewer.start|patch.apply/.test(method))).toBe(false);
+    expect(f.info).toHaveBeenCalledWith(expect.stringMatching(/not verified|not proven/i));
+    f.editor.dispose();
+  });
+  it("never starts autonomous work on denied or unaccepted consent",async()=>{
+    const f=fixture();f.confirm.mockResolvedValue(false);await f.editor.run("autonomous");
+    expect(f.rpc.mock.calls.some(([method])=>method==="orchestrator.start")).toBe(false);f.editor.dispose();
+    const g=fixture();g.setAccepted(false);await g.editor.run("autonomous");
+    expect(g.rpc.mock.calls.some(([method])=>method==="orchestrator.start")).toBe(false);g.editor.dispose();
+  });
+  it("does not resend an uncertain autonomous start",async()=>{
+    const f=fixture(),original=f.rpc.getMockImplementation()!;
+    f.rpc.mockImplementation(async(method,params)=>{if(method==="orchestrator.start")throw Error("UNKNOWN_OUTCOME");return original(method,params);});
+    await expect(f.editor.run("autonomous")).rejects.toThrow("UNKNOWN_OUTCOME");
+    expect(f.rpc.mock.calls.filter(([method])=>method==="orchestrator.start")).toHaveLength(1);
+    expect(f.info).not.toHaveBeenCalled();f.editor.dispose();
+  });
+  it("does not continue on an accepted decision for the wrong run or state",async()=>{
+    for(const changed of [{state:"proposed" as const},{planDigest:"c".repeat(64)}]){
+      const f=fixture(),original=f.rpc.getMockImplementation()!;
+      f.rpc.mockImplementation(async(method,params)=>method==="orchestrator.decide"?{accepted:true,run:{...f.run,...changed}}:original(method,params));
+      await expect(f.editor.run("autonomous")).rejects.toThrow("changed");
+      expect(f.rpc.mock.calls.some(([method])=>method==="orchestrator.start")).toBe(false);f.editor.dispose();
+    }
+  });
+  it("leaves autonomous consent pending, and refuses a stale affirmative response",async()=>{
+    const f=fixture(),answer=deferred<boolean>(),shown=deferred<void>();
+    f.confirm.mockImplementation(()=>{shown.resolve();return answer.promise;});
+    const operation=f.editor.run("autonomous");await shown.promise;
+    expect(f.rpc.mock.calls.some(([method])=>method==="orchestrator.start"||method==="orchestrator.decide")).toBe(false);
+    f.stale();answer.resolve(true);await expect(operation).rejects.toThrow("changed");
+    expect(f.rpc.mock.calls.some(([method])=>method==="orchestrator.start")).toBe(false);f.editor.dispose();
+  });
+  it("reports failed autonomy as failure evidence, with no corrective inference or command replay",async()=>{
+    const f=fixture(),original=f.rpc.getMockImplementation()!;
+    f.rpc.mockImplementation(async(method,params)=>method==="orchestrator.start"?{...f.run,state:"failed",error:{code:"BUDGET_EXCEEDED",message:"call budget exhausted"}}:original(method,params));
+    await f.editor.run("autonomous");
+    expect(f.warn).toHaveBeenCalledWith(expect.stringContaining("call budget exhausted"));expect(f.info).not.toHaveBeenCalled();
+    expect(f.rpc.mock.calls.filter(([method])=>method==="orchestrator.start")).toHaveLength(1);
+    expect(f.rpc.mock.calls.some(([method])=>method.startsWith("patch."))).toBe(false);f.editor.dispose();
+  });
   it("does not announce approval when a valid decision response refuses it",async()=>{
     const f=fixture();f.setAccepted(false);
     await f.editor.run("approvePlan");

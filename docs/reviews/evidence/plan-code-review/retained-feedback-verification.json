@@ -1,0 +1,95 @@
+{
+  "test": "file/line comments -> real model -> revised diff -> verification -> exact original approval",
+  "checks": [
+    "real keyless local model selected",
+    "initial human-authored review fixture is captured privately",
+    "file comment created through the visible diff toolbar",
+    "file and exact line comments are retained",
+    "adding comments starts no model inference",
+    "model produces a distinct immutable revision with parent linkage",
+    "original remains unchanged after model correction",
+    "model did not silently resolve blocking human feedback",
+    "reviewed corrected source executes with actual Python assertions"
+  ],
+  "cloudCalls": 0,
+  "status": "failed",
+  "parent": "24a4ec5b-aca9-4d74-8849-45d6d7205fdd",
+  "revision": "68bead55-4bb4-4a3e-9c96-8be2379e627d",
+  "files": [
+    {
+      "path": "main.py",
+      "text": "def greet(name):\n    return f\"Hello, {name}!\"\n\nif __name__ == \"__main__\":\n    print(greet(\"world\"))\n",
+      "sha256": "4f3081b1b745848253201abfdba640f49307e65b5fd9470fae5ed11193e5be49"
+    }
+  ],
+  "comments": [
+    {
+      "id": "aca517e2-5c0d-44a2-9941-c999ca7f1003",
+      "revisionId": "68bead55-4bb4-4a3e-9c96-8be2379e627d",
+      "patchId": "ac193f58-107c-4449-9aed-9d0dc450e377",
+      "supersedes": "3f6753bb-e6c0-412d-9691-d1ad6217f4b9",
+      "path": "main.py",
+      "side": "new",
+      "startLine": 1,
+      "endLine": 1,
+      "anchorHash": "65cc07ff5ec71cff01abb31fa5f5be78abe916e34fa5df41f091f297cdbbfb28",
+      "selectedText": "    return f\"Helo, {name}!\"",
+      "contextBefore": [
+        "def greet(name):"
+      ],
+      "contextAfter": [
+        "",
+        "print(greet(\"world\"))"
+      ],
+      "body": "Ensure greet(\"Ada\") returns \"Hello, Ada!\".",
+      "blocking": true,
+      "status": "outdated",
+      "resolution": null
+    },
+    {
+      "id": "e2128131-cae6-4e75-b39c-2d2d9666c2c2",
+      "revisionId": "68bead55-4bb4-4a3e-9c96-8be2379e627d",
+      "patchId": "ac193f58-107c-4449-9aed-9d0dc450e377",
+      "supersedes": "a3d48467-0806-4425-9bac-0204ed4a815e",
+      "path": "main.py",
+      "side": "new",
+      "startLine": 0,
+      "endLine": 0,
+      "anchorHash": "7d68ec87be3182949a2738ec0feed3a10bf405e37e6962b6b2cf6e32e1c275fe",
+      "selectedText": "def greet(name):",
+      "contextBefore": [],
+      "contextAfter": [
+        "    return f\"Helo, {name}!\"",
+        ""
+      ],
+      "body": "[File] Correct greet(name) to return exactly \"Hello, {name}!\". Print Hello, world! only under an if __name__ == \"__main__\" guard; importing this module must print nothing. Preserve greet(name).",
+      "blocking": true,
+      "status": "outdated",
+      "resolution": null
+    }
+  ],
+  "stage": "candidate_ready",
+  "runtimeProof": {
+    "status": "passed",
+    "files": [
+      {
+        "path": "main.py",
+        "sha256": "4f3081b1b745848253201abfdba640f49307e65b5fd9470fae5ed11193e5be49"
+      }
+    ],
+    "checks": [
+      "actual Python compilation passes",
+      "script executes successfully",
+      "executing prints exactly Hello, world!",
+      "execution has no stderr",
+      "import does not print",
+      "greet API handles Ada",
+      "greet API handles world",
+      "greet API handles an empty name",
+      "greet preserves quoted input"
+    ],
+    "execution": "actual /usr/bin/python3, reviewed immutable candidate, no original source changes"
+  },
+  "error": "Deadline: verification",
+  "finishedAt": "2026-12-14T18:02:32.862Z"
+}

@@ -1,5 +1,5 @@
 /** Read-only metadata projection of existing committed evidence, never a command or approval surface. */
-import type { Event, ErrorCode } from "@agent-studio/contracts";
+import { TASK_CONTEXT_PREFIX, AgentContextUpdate, type Event, type ErrorCode } from "@agent-studio/contracts";
 import { contextNotice } from "./context/format.js";
 import { Redactor } from "./redaction.js";
 import { formatUsage, type ActivityItem } from "./webview/messages.js";
@@ -36,7 +36,7 @@ export function buildActivity(events: readonly Event[], redact: (s: string) => s
     const p = event.payload;
     let title: string, detail: string;
     let category: ActivityItem["category"] = "system", status: ActivityItem["status"] = "info", key = event.id;
-    const runId = "runId" in p ? p.runId : null;
+    let runId = "runId" in p ? p.runId : null;
     const context = contextNotice(p, redact);
     if (context !== undefined) {
       category = p.kind.startsWith("harness.") ? "settings" : "context";
@@ -66,7 +66,18 @@ export function buildActivity(events: readonly Event[], redact: (s: string) => s
       case "session.model_changed": category="settings";title=`Next model: ${p.to.modelId}`;detail=`${p.to.providerKind}; ${p.to.billing}; ${p.to.dataPolicy}. Existing runs keep their pinned model.`;break;
       case "session.mode_changed": category="settings";title=`Mode: ${p.from} → ${p.to}`;detail=`Policy v${p.policyVersion}; future actions only.`;break;
       case "session.policy_changed": category="settings";title=`Policy: ${p.from} → ${p.to}`;detail=`Policy v${p.policyVersion}; mode and source-apply restrictions remain in force.`;break;
-      case "log": if(p.level==="debug")continue;title=p.level==="error"?"Runtime error":p.level==="warn"?"Runtime warning":"Runtime activity";detail=p.message;status=p.level==="error"?"error":p.level==="warn"?"warning":"info";break;
+      case "log":
+        if(p.message.startsWith(TASK_CONTEXT_PREFIX)){
+          try{
+            const value=JSON.parse(p.message.slice(TASK_CONTEXT_PREFIX.length)) as {runId?:unknown;note?:unknown};
+            const note=AgentContextUpdate.parse(value.note);
+            if(typeof value.runId!=='string'||!/^[a-f0-9-]{36}$/.test(value.runId))throw Error('Invalid context run');
+            runId=value.runId;category='context';title=`Task context v${note.version} queued`;
+            detail='Saved in the session log for the next model request. An in-flight request is unchanged. Completion must account for this version; scope, permissions and budgets remain pinned.';
+          }catch{category='context';status='error';title='Task context record unreadable';detail='Inspect retained runtime evidence. No context or completion was inferred.';}
+          break;
+        }
+        if(p.level==="debug")continue;title=p.level==="error"?"Runtime error":p.level==="warn"?"Runtime warning":"Runtime activity";detail=p.message;status=p.level==="error"?"error":p.level==="warn"?"warning":"info";break;
       default: continue;
     }
     const row: ActivityItem={id:key,timestamp:event.timestamp,seq:event.seq,eventId:event.id,runId,category,status,title:redact(title).slice(0,160),detail:redact(detail).slice(0,2048)};

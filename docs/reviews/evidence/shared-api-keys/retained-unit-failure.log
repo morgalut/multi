@@ -1,0 +1,154 @@
+$ vitest run --config vitest.config.mts
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension[39m
+
+(node:1828766) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1828768) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/session-controller.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 302[2mms[22m[39m
+ [32m✓[39m test/unit/safety-command.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 384[2mms[22m[39m
+   [32m✓[39m isolated command approval [2m(10)[22m
+     [33m[2m✓[22m[39m bounds an endlessly running broker response and cancels once without claiming success[33m 364[2mms[22m[39m
+ [32m✓[39m test/unit/frontend-process-bounds.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 109[2mms[22m[39m
+ [32m✓[39m test/unit/chat-edit.test.ts [2m([22m[2m55 tests[22m[2m)[22m[32m 202[2mms[22m[39m
+(node:1828925) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/handshake.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 58[2mms[22m[39m
+(node:1828926) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [31m❯[39m test/unit/history-recovery.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[32m 9[2mms[22m[39m
+   [31m❯[39m explicit retained-history recovery [2m(6)[22m
+[31m     [31m×[31m pins PLAN picker scope without native configuration and revokes it when the worker stops[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m offers the same explicit recovery when a live-gap replay reaches its budget[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m preserves a budget-limited healthy worker and explicitly resumes its same controller[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m retains the advanced cursor after another budget cap without automatic retry[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m cannot publish ready after its connection/generation was stopped during resume[39m[32m 0[2mms[22m[39m
+[31m     [31m×[31m refuses recovery on a closed connection without launching another worker[39m[32m 0[2mms[22m[39m
+ [32m✓[39m test/unit/model-commands.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+(node:1828963) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/model-view.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m test/unit/rpc-client.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m test/unit/chat-command.test.ts [2m([22m[2m142 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+(node:1828992) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/model-rpc.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m test/unit/orchestration-editor-approval.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m test/unit/project-scope.test.ts [2m([22m[2m44 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m test/unit/patch-controls.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m test/unit/shared-models.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m test/unit/workflow-controls.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m test/unit/webview-messages.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m test/unit/activity.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m test/unit/reviewer-controls.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m test/unit/model-settings.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m test/unit/mcp-controls.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m test/unit/credentials.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+(node:1829187) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/project-controls.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m test/unit/model-stages.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+(node:1829269) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/orchestration-controls.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/unit/mcp-rpc.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/unit/direct-edit-ui.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+(node:1829302) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/reviewer-rpc.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+(node:1829333) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/harness-controls.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/unit/chat-actions.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+(node:1829388) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1829389) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/patch-rpc.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/unit/context-rpc.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/unit/mode-picker.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+(node:1829402) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/orchestration-rpc.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/unit/model-catalog.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/unit/chat-content.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/unit/local-models.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+(node:1829468) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/workflow-rpc.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/unit/context-log.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/unit/scripted-approval.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/unit/storage.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/unit/history-recovery.test.ts[2m > [22mexplicit retained-history recovery[2m > [22mpins PLAN picker scope without native configuration and revokes it when the worker stops
+[31m[1mTypeError[22m: context.secrets.onDidChange is not a function[39m
+[36m [2m❯[22m new AgentStudio src/studio.ts:[2m89:23[22m[39m
+
+[90m [2m❯[22m fixture test/unit/history-recovery.test.ts:[2m26:16[22m[39m
+[90m [2m❯[22m test/unit/history-recovery.test.ts:[2m32:13[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/unit/history-recovery.test.ts[2m > [22mexplicit retained-history recovery[2m > [22moffers the same explicit recovery when a live-gap replay reaches its budget
+[31m[1mTypeError[22m: context.secrets.onDidChange is not a function[39m
+[36m [2m❯[22m new AgentStudio src/studio.ts:[2m89:23[22m[39m
+
+[90m [2m❯[22m fixture test/unit/history-recovery.test.ts:[2m26:16[22m[39m
+[90m [2m❯[22m test/unit/history-recovery.test.ts:[2m36:13[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/unit/history-recovery.test.ts[2m > [22mexplicit retained-history recovery[2m > [22mpreserves a budget-limited healthy worker and explicitly resumes its same controller
+[31m[1mTypeError[22m: context.secrets.onDidChange is not a function[39m
+[36m [2m❯[22m new AgentStudio src/studio.ts:[2m89:23[22m[39m
+
+[90m [2m❯[22m fixture test/unit/history-recovery.test.ts:[2m26:16[22m[39m
+[90m [2m❯[22m test/unit/history-recovery.test.ts:[2m42:13[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/unit/history-recovery.test.ts[2m > [22mexplicit retained-history recovery[2m > [22mretains the advanced cursor after another budget cap without automatic retry
+[31m[1mTypeError[22m: context.secrets.onDidChange is not a function[39m
+[36m [2m❯[22m new AgentStudio src/studio.ts:[2m89:23[22m[39m
+
+[90m [2m❯[22m fixture test/unit/history-recovery.test.ts:[2m26:16[22m[39m
+[90m [2m❯[22m test/unit/history-recovery.test.ts:[2m49:13[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/unit/history-recovery.test.ts[2m > [22mexplicit retained-history recovery[2m > [22mcannot publish ready after its connection/generation was stopped during resume
+[31m[1mTypeError[22m: context.secrets.onDidChange is not a function[39m
+[36m [2m❯[22m new AgentStudio src/studio.ts:[2m89:23[22m[39m
+
+[90m [2m❯[22m fixture test/unit/history-recovery.test.ts:[2m26:16[22m[39m
+[90m [2m❯[22m test/unit/history-recovery.test.ts:[2m53:13[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/unit/history-recovery.test.ts[2m > [22mexplicit retained-history recovery[2m > [22mrefuses recovery on a closed connection without launching another worker
+[31m[1mTypeError[22m: context.secrets.onDidChange is not a function[39m
+[36m [2m❯[22m new AgentStudio src/studio.ts:[2m89:23[22m[39m
+
+[90m [2m❯[22m fixture test/unit/history-recovery.test.ts:[2m26:16[22m[39m
+[90m [2m❯[22m test/unit/history-recovery.test.ts:[2m56:13[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m40 passed[39m[22m[90m (41)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m598 passed[39m[22m[90m (604)[39m
+[2m   Start at [22m 18:01:48
+[2m   Duration [22m 6.81s[2m (import 77%, tests 17%, transform 4%, worker 2%)[22m
+
+[2m     Import [22m [33m153 modules were evaluated 333 times[39m[2m · 6.48s total, 77% of tracked time[22m
+[2m            [22m [2m~740ms faster with [22m[33misolate: false[39m[2m — shared modules are evaluated once per worker instead of once per file[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-isolation[22m
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+

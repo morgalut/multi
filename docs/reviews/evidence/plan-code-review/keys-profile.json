@@ -1,0 +1,74 @@
+{
+  "checks": [
+    "A saves key through real settings and authenticates HTTP",
+    "B uses A key without a key prompt",
+    "B imports connection into its own runtime",
+    "B replaces the shared API key",
+    "A uses rotated key after reopening",
+    "A confirms profile-wide removal",
+    "B makes no authenticated calls after global removal",
+    "B removes its cached connection",
+    "HTTP listing sends no project contents",
+    "all observed calls use only the explicitly allowed fixture host",
+    "project sessions remain distinct and survive reopening",
+    "no project silently changes its selected model"
+  ],
+  "requests": [
+    {
+      "stage": "a-create",
+      "path": "/v1/models",
+      "method": "GET",
+      "credentialVersion": 1,
+      "bodyBytes": 0
+    },
+    {
+      "stage": "b-inherit",
+      "path": "/v1/models",
+      "method": "GET",
+      "credentialVersion": 1,
+      "bodyBytes": 0
+    },
+    {
+      "stage": "b-inherit",
+      "path": "/v1/models",
+      "method": "GET",
+      "credentialVersion": 2,
+      "bodyBytes": 0
+    },
+    {
+      "stage": "a-rotated",
+      "path": "/v1/models",
+      "method": "GET",
+      "credentialVersion": 2,
+      "bodyBytes": 0
+    }
+  ],
+  "cloudCalls": 0,
+  "status": "passed",
+  "snapshots": [
+    {
+      "stage": "a-create",
+      "connections": 1,
+      "sessionId": "75ac243a-9560-41ca-9b72-6e379a76a763",
+      "automaticModelChanges": 0
+    },
+    {
+      "stage": "b-inherit",
+      "connections": 1,
+      "sessionId": "0099dbb7-f180-488d-bd3d-fb8caae52cc1",
+      "automaticModelChanges": 0
+    },
+    {
+      "stage": "a-rotated",
+      "connections": 1,
+      "sessionId": "75ac243a-9560-41ca-9b72-6e379a76a763",
+      "automaticModelChanges": 0
+    },
+    {
+      "stage": "b-removed",
+      "connections": 0,
+      "sessionId": "0099dbb7-f180-488d-bd3d-fb8caae52cc1",
+      "automaticModelChanges": 0
+    }
+  ]
+}

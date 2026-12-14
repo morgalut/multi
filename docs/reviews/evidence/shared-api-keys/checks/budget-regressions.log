@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: reservations survive a fresh reader and failures; twenty-fifth request is refused
+ok 1 - reservations survive a fresh reader and failures; twenty-fifth request is refused
+  ---
+  duration_ms: 4.942987
+  type: 'test'
+  ...
+# Subtest: explicit six-dollar authorization preserves all prior three-dollar reservations
+ok 2 - explicit six-dollar authorization preserves all prior three-dollar reservations
+  ---
+  duration_ms: 1.329677
+  type: 'test'
+  ...
+# Subtest: unknown models, tool charges, enlarged bodies and endpoints cannot consume a reservation
+ok 3 - unknown models, tool charges, enlarged bodies and endpoints cannot consume a reservation
+  ---
+  duration_ms: 0.535073
+  type: 'test'
+  ...
+# Subtest: real-code comparison allows bounded text and output within a conservative quarter-dollar hold
+ok 4 - real-code comparison allows bounded text and output within a conservative quarter-dollar hold
+  ---
+  duration_ms: 0.350463
+  type: 'test'
+  ...
+# Subtest: completed reported usage can conservatively settle a hold while failed and unknown outcomes remain charged
+ok 5 - completed reported usage can conservatively settle a hold while failed and unknown outcomes remain charged
+  ---
+  duration_ms: 3.555009
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18.348565

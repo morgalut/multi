@@ -1,6 +1,6 @@
 /** Bounded scheduling over isolated immutable text workspaces. No filesystem, native or provider authority. */
 import {createHash} from 'node:crypto';
-import {canonicalJson,OrchestratorPlan,OrchestratorModelOutput,OrchestratorTaskResult,Usage,type OrchestratorTaskSpec,type WorkflowEdit,type OrchestratorTarget} from '@agent-studio/contracts';
+import {canonicalJson,computeCostMicroUsd,OrchestratorPlan,OrchestratorModelOutput,OrchestratorTaskResult,Usage,type OrchestratorTaskSpec,type WorkflowEdit,type OrchestratorTarget} from '@agent-studio/contracts';
 import {DomainError,isDomainError} from '../../domain/errors.js';
 import {BoundedWait,UnsettledResponseError} from '../../domain/bounded-wait.js';
 import type {SchedulerDeps,SchedulerSnapshot} from './ports.js';
@@ -10,26 +10,31 @@ const textHash=(value:string)=>createHash('sha256').update(value).digest('hex');
 const fail=(message:string):never=>{throw new DomainError('INVALID_MESSAGE',message);};
 const bytes=(value:unknown)=>Buffer.byteLength(JSON.stringify(value));
 const compare=(a:OrchestratorTaskSpec,b:OrchestratorTaskSpec)=>a.priority-b.priority||(a.id<b.id?-1:a.id>b.id?1:0);
-/** Stable Kahn order, validated once; IDs and priorities never depend on completion order. */
-export function validateOrchestratorPlan(input:OrchestratorPlan):void {
- const p=OrchestratorPlan.parse(input),ids=new Set(p.tasks.map(t=>t.id));
- if(ids.size!==p.tasks.length||new Set(p.scope).size!==p.scope.length||new Set(p.files.map(f=>f.path)).size!==p.files.length||p.scope.length!==p.files.length||p.files.some(f=>!p.scope.includes(f.path)||textHash(f.text)!==f.hash))fail('duplicate or inconsistent plan scope, file hash or task ID');
- for(const task of p.tasks){
-  if(new Set(task.dependsOn).size!==task.dependsOn.length||task.dependsOn.some(id=>id===task.id||!ids.has(id))||[...task.readPaths,...task.writePaths].some(path=>!p.scope.includes(path))||new Set(task.readPaths).size!==task.readPaths.length||new Set(task.writePaths).size!==task.writePaths.length)fail('invalid dependency or scoped task paths');
+type TopologyTask=Pick<OrchestratorTaskSpec,'id'|'role'|'dependsOn'|'readPaths'|'writePaths'>;
+/** Shared deterministic topology validation for inferred allocations and accepted plans. */
+export function validateTaskTopology(tasks:readonly TopologyTask[],scope:readonly string[]):void{
+ const ids=new Set(tasks.map(t=>t.id));if(ids.size!==tasks.length||new Set(scope).size!==scope.length)fail('duplicate task ID or scope');
+ for(const task of tasks){
+  if(new Set(task.dependsOn).size!==task.dependsOn.length||task.dependsOn.some(id=>id===task.id||!ids.has(id))||[...task.readPaths,...task.writePaths].some(path=>!scope.includes(path))||new Set(task.readPaths).size!==task.readPaths.length||new Set(task.writePaths).size!==task.writePaths.length)fail('invalid dependency or scoped task paths');
   if(task.role!=='writer'&&task.writePaths.length||task.role==='writer'&&!task.writePaths.length)fail('only writer tasks declare write scopes');
   if(!task.readPaths.length&&!task.writePaths.length)fail('each task needs declared evidence');
-  for(const target of task.models){if(p.policy.dataPolicy==='local_only'&&target.model.dataPolicy!=='local_only')throw new DomainError('EGRESS_DENIED','local-only plan cannot route to cloud models');if(target.maxOutputTokens!==null&&task.maxOutputTokens>target.maxOutputTokens||target.contextTokens!==null&&task.maxContextBytes+task.maxOutputTokens>target.contextTokens)throw new DomainError('CAPABILITY_UNSUPPORTED','task exceeds pinned model limits');}
  }
- if(p.policy.providerLimits&&new Set(p.policy.providerLimits.map(l=>l.connectionId)).size!==p.policy.providerLimits.length)fail('duplicate provider limit identity');
  const done=new Map<string,number>();
- while(done.size<p.tasks.length){const ready=p.tasks.filter(t=>!done.has(t.id)&&t.dependsOn.every(id=>done.has(id))).sort(compare);if(!ready.length)fail('cyclic orchestration DAG');for(const task of ready){const depth=1+Math.max(0,...task.dependsOn.map(id=>done.get(id)!));if(depth>3)fail('orchestration DAG depth exceeds three');done.set(task.id,depth);}}
- const judges=p.tasks.filter(t=>t.role==='judge'),writers=p.tasks.filter(t=>t.role==='writer');
- if(judges.length!==1||!writers.length)fail('one independent judge and at least one writer are required');
- const judge=judges[0]!;const ancestors=(id:string):Set<string>=>{const task=p.tasks.find(t=>t.id===id)!;return new Set(task.dependsOn.flatMap(dep=>[dep,...ancestors(dep)]));};
- if(writers.some(w=>!ancestors(judge.id).has(w.id))||p.tasks.some(t=>t.role!=='judge'&&t.dependsOn.includes(judge.id))||judge.readPaths.length!==p.scope.length||p.scope.some(path=>!judge.readPaths.includes(path)))fail('independent judge must follow all writers and cover their full merged scope');
- const writerModels=new Set(writers.flatMap(w=>w.models.map(m=>`${m.model.connectionId}:${m.model.modelId}`)));
- if(judge.models.some(m=>writerModels.has(`${m.model.connectionId}:${m.model.modelId}`)))fail('judge must use explicitly distinct model identity from writers');
+ while(done.size<tasks.length){const ready=tasks.filter(t=>!done.has(t.id)&&t.dependsOn.every(id=>done.has(id))).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);if(!ready.length)fail('cyclic orchestration DAG');for(const task of ready){const depth=1+Math.max(0,...task.dependsOn.map(id=>done.get(id)!));if(depth>3)fail('orchestration DAG depth exceeds three');done.set(task.id,depth);}}
+ const judges=tasks.filter(t=>t.role==='judge'),writers=tasks.filter(t=>t.role==='writer');if(judges.length!==1||!writers.length)fail('one independent judge and at least one writer are required');
+ const judge=judges[0]!,ancestors=(id:string):Set<string>=>{const task=tasks.find(t=>t.id===id)!;return new Set(task.dependsOn.flatMap(dep=>[dep,...ancestors(dep)]));};
+ if(writers.some(w=>!ancestors(judge.id).has(w.id))||tasks.some(t=>t.role!=='judge'&&t.dependsOn.includes(judge.id))||judge.readPaths.length!==scope.length||scope.some(path=>!judge.readPaths.includes(path)))fail('independent judge must follow all writers and cover their full merged scope');
 }
+export function validateOrchestratorPlan(input:OrchestratorPlan):void {
+ const p=OrchestratorPlan.parse(input);
+ if(new Set(p.files.map(f=>f.path)).size!==p.files.length||p.scope.length!==p.files.length||p.files.some(f=>!p.scope.includes(f.path)||textHash(f.text)!==f.hash))fail('duplicate or inconsistent plan scope, file hash or task ID');
+ validateTaskTopology(p.tasks,p.scope);
+ for(const task of p.tasks)for(const target of task.models){if(p.policy.dataPolicy==='local_only'&&target.model.dataPolicy!=='local_only')throw new DomainError('EGRESS_DENIED','local-only plan cannot route to cloud models');if(target.maxOutputTokens!==null&&task.maxOutputTokens>target.maxOutputTokens||target.contextTokens!==null&&task.maxContextBytes+task.maxOutputTokens>target.contextTokens)throw new DomainError('CAPABILITY_UNSUPPORTED','task exceeds pinned model limits');}
+ if(p.policy.providerLimits&&new Set(p.policy.providerLimits.map(l=>l.connectionId)).size!==p.policy.providerLimits.length)fail('duplicate provider limit identity');
+ const writerModels=new Set(p.tasks.filter(t=>t.role==='writer').flatMap(w=>w.models.map(m=>`${m.model.connectionId}:${m.model.modelId}`)));
+ if(p.tasks.find(t=>t.role==='judge')!.models.some(m=>writerModels.has(`${m.model.connectionId}:${m.model.modelId}`)))fail('judge must use explicitly distinct model identity from writers');
+}
+
 export function initialSchedulerSnapshot(plan:OrchestratorPlan):SchedulerSnapshot{return {state:'approved',tasks:plan.tasks.map(t=>({id:t.id,state:'pending',attempts:0,modelDigest:null,routingReason:'Explicit ordered cold-start targets; no empirical quality score.',summary:'',edits:[],verdict:null,usage:null,startedAt:null,finishedAt:null,error:null})),ledger:{reservedTokens:0,chargedTokens:0,reservedCostMicroUsd:0,chargedCostMicroUsd:0,calls:0,unknownCalls:0,providers:[]},edits:[],editsDigest:null,error:null};}
 interface Active {task:OrchestratorTaskSpec;target:OrchestratorTarget;controller:AbortController;tokens:number;cost:number}
 export class OrchestratorScheduler {
@@ -67,7 +72,9 @@ export class OrchestratorScheduler {
  private reserve(task:OrchestratorTaskSpec,target:OrchestratorTarget):{tokens:number;cost:number}|null {
   const p=this.plan.policy,ledger=this.value.ledger,tokens=task.maxContextBytes+task.maxOutputTokens;
   if(target.pricing===null&&p.unknownCost==='deny')return null;
-  const cost=target.pricing===null?p.unknownCostReserveMicroUsd:Math.ceil((task.maxContextBytes*target.pricing.inputPerMTok+task.maxOutputTokens*target.pricing.outputPerMTok)/1_000_000);
+  const priced=computeCostMicroUsd(target.pricing,task.maxContextBytes,task.maxOutputTokens);
+  if(target.pricing!==null&&priced===null)return null;
+  const cost=priced??p.unknownCostReserveMicroUsd;
   const providers=ledger.providers??=[];let provider=providers.find(l=>l.connectionId===target.model.connectionId);if(!provider){provider={connectionId:target.model.connectionId,calls:0,reservedTokens:0,chargedTokens:0};providers.push(provider);}
   const limit=p.providerLimits?.find(l=>l.connectionId===target.model.connectionId);
   if(provider.calls>=(limit?.maxCalls??p.maxCalls)||provider.chargedTokens+provider.reservedTokens+tokens>(limit?.maxTokens??p.maxTokens)||ledger.calls>=p.maxCalls||ledger.chargedTokens+ledger.reservedTokens+tokens>p.maxTokens||ledger.chargedCostMicroUsd+ledger.reservedCostMicroUsd+cost>p.maxCostMicroUsd)return null;

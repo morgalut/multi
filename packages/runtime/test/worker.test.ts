@@ -1,7 +1,7 @@
 import { HarnessService } from "../src/models/harnesses/service.js";
 import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CONTEXT_PROTOCOL_VERSION, Event, EventPayload, HARNESS_PROTOCOL_VERSION, HelloAck, MAX_FRAME_BYTES, PROJECT_CONTEXT_PROTOCOL_VERSION, Response, RuntimeNotifications, type Session } from "@agent-studio/contracts";
+import { AutonomyRuntimeMethods, CONTEXT_PROTOCOL_VERSION, Event, EventPayload, HARNESS_PROTOCOL_VERSION, HelloAck, MAX_FRAME_BYTES, PROJECT_CONTEXT_PROTOCOL_VERSION, Response, RuntimeNotifications, type Session } from "@agent-studio/contracts";
 import { FakeModel } from "../src/adapters/fake-model.js";
 import { RuntimeService } from "../src/application/runtime-service.js";
 import { SqliteUnitOfWork } from "../src/persistence/sqlite.js";
@@ -17,6 +17,15 @@ it('gates human model-asset operations behind v11 before parameter validation',a
   const input=new PassThrough(),output=new PassThrough(),worker=createWorker({input,output,service}),client=new FrameClient(input,output);
   client.hello([version]);await client.wait(m=>m['type']==='hello_ack');client.send({type:'request',id:1,method:'modelAssets.prepare',params:{}});
   expect(await client.response(1)).toMatchObject({error:{code:version===10?'VERSION_MISMATCH':'INVALID_MESSAGE'}});worker.close(0);await worker.exited;
+ }
+});
+
+it('refuses every v16 automation method on every older negotiated protocol without invoking owners',async()=>{
+ for(const version of WORKER_PROTOCOL_VERSIONS.filter(v=>v<16)){
+  const input=new PassThrough(),output=new PassThrough(),worker=createWorker({input,output,service}),client=new FrameClient(input,output);
+  client.hello([version]);await client.wait(m=>m['type']==='hello_ack');let id=0;
+  for(const method of Object.keys(AutonomyRuntimeMethods)){client.send({type:'request',id:++id,method,params:{}});expect(await client.response(id)).toMatchObject({error:{code:'VERSION_MISMATCH'}});}
+  worker.close(0);await worker.exited;
  }
 });
 

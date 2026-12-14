@@ -26,3 +26,11 @@ export * from "./project-context.js";
 export * from "./direct-edit.js";
 
 export * from "./project-edit.js";
+
+export * from "./plan-document.js";
+
+export * from "./workflow-output-v3.js";
+
+export * from "./model-cost.js";
+
+export * from "./autonomy.js";

@@ -5,7 +5,7 @@ import { PatchPath, type ModelBinding, type Session, type WorkflowPlanView, type
 import type { RuntimeRequester } from "../rpc-client.js";
 import type { ModelUi } from "../model-commands.js";
 import { editorStateDigest } from "../comments/controls.js";
-import { assertWorkflowPlanApproval, assertWorkflowEditApproval, confirmWorkflowAction, formatWorkflowPlan, type WorkflowActionContext } from "./controls.js";
+import { assertWorkflowPlanApproval, assertWorkflowEditApproval, confirmWorkflowAction, collectGuardedPages, formatWorkflowPlan, type WorkflowActionContext } from "./controls.js";
 
 export const WORKFLOW_COMMANDS = {
   createPlan: "agentStudio.workflow.createPlan", reviewPlan: "agentStudio.workflow.reviewPlan", approvePlan: "agentStudio.workflow.approvePlan",
@@ -42,6 +42,7 @@ export class WorkflowEditor implements vscode.Disposable {
       const content = this.documents.get(uri.toString()); if (content === undefined) throw new Error("Open this immutable plan again."); return content;
     } });
   }
+  get processing():boolean{return this.busy||this.task?.state==='running';}
   state(): { plan: WorkflowPlanView | null; task: WorkflowTask | null } { return { plan: this.plan ?? null, task: this.task ?? null }; }
   /** Shared model/editor pin for the chat editing UI; no approval, inference or mutation. */
   async editContext(): Promise<WorkflowContext> {const c=await this.checkedContext();c.editorDigest();return c;}
@@ -116,6 +117,28 @@ export class WorkflowEditor implements vscode.Disposable {
       seen.add(result.nextCursor); cursor = result.nextCursor;
     }
     throw new Error("Workflow history exceeded its bounded page limit.");
+  }
+  /** Explicit human feedback creates a new ordinary, fully approved correction workflow. */
+  async fixReviewComments(revisionId:string,patchDigest:string,estimate:string):Promise<{plan:WorkflowPlanView;task:WorkflowTask}|undefined>{
+    if(this.busy)throw Error('Finish the current workflow before correcting review comments.');
+    this.busy=true;
+    try{
+      const c=await this.checkedContext();requireWriter(c);const editors=c.editorDigest();
+      const patch=await c.request('patch.get',{sessionId:c.session.id,revisionId});c.assertCurrent();
+      if(patch.patchDigest!==patchDigest||!['review_pending','changes_requested'].includes(patch.state))throw Error('The review revision changed; open the current diff again.');
+      const comments=await collectGuardedPages(c,async afterId=>{const page=await c.request('patch.comments.list',{sessionId:c.session.id,revisionId,afterId,limit:32});return {items:page.comments,nextCursor:page.nextCursor};},128);
+      if(Buffer.byteLength(JSON.stringify(comments))>DEFAULT_BUDGET.maxContextBytes)throw Error('Review feedback exceeds the correction context budget. All comments are retained; use a narrower patch or explicitly resolve satisfied feedback.');
+      if(!comments.some(comment=>comment.status!=='resolved'))throw Error('Add a file or line review comment before asking the model to fix it.');
+      if(!await this.ui.confirm('Send these review comments to the selected model?',`${estimate}\n\nRevision ${revisionId}\nDigest ${patchDigest}\n\n${comments.filter(comment=>comment.status!=='resolved').map(comment=>`${comment.path}: ${comment.body}`).join('\n\n')}\n\nThe correction stays in scratch. Exact plan and scratch approvals remain required. Original replacement requires separate verification and Apply.`,'Create correction'))return;
+      c.assertCurrent();if(c.editorDigest()!==editors)throw Error('Project editors changed while reviewing feedback.');
+      this.plan=await c.request('workflow.plan.create',{sessionId:c.session.id,expectedModelDigest:c.modelDigest!,instruction:'Correct this exact patch according to its unresolved human file/line comments. Keep all retained feedback. Never resolve a user comment automatically. Show the corrected files for another diff review.',scope:patch.revision.files.map(file=>file.path),acceptance:['Address human review comments; preserve the declared file scope; original source remains unchanged until exact approval.'],budget:DEFAULT_BUDGET,parentPlanId:null,parentRevisionId:revisionId});this.task=undefined;c.assertCurrent();
+      await this.reviewPlan();await this.approvePlan();c.assertCurrent();if(this.plan.state!=='approved')return;
+      await this.runPlan();c.assertCurrent();if(this.state().task?.state!=='waiting_approval')return;
+      await this.approveEdits();c.assertCurrent();const ready=this.state().task;if(ready?.state!=='review_pending'||!ready.patchRevisionId)return;
+      await this.handoff(ready.patchRevisionId);
+      this.ui.info('Revised diff ready. Review the changes, explicitly resolve satisfied blocking comments, verify this new revision, then approve Apply to replace original files.');
+      return {plan:this.plan,task:ready};
+    }finally{this.busy=false;}
   }
   private async createPlan(): Promise<void> {
     const c = await this.checkedContext(); c.assertCurrent(); c.editorDigest();

@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "files": [
+    {
+      "path": "pong.py",
+      "sha256": "6021fcf17b0675590e4e20fc67022639a2bd5470586df794c20201e6def46ad8"
+    }
+  ],
+  "checks": [
+    "actual Tk window and canvas created",
+    "ball advances on the actual canvas",
+    "real W event moves player paddle upward",
+    "real S event restores paddle downward",
+    "AI paddle tracks the ball",
+    "paddle collision reverses horizontal velocity",
+    "wall collision reverses vertical velocity",
+    "miss increments and visibly renders score",
+    "score resets ball to center"
+  ],
+  "execution": "actual /usr/bin/python3 + Tk canvas and real keyboard events; external tester controls mainloop, candidate bytes unchanged"
+}

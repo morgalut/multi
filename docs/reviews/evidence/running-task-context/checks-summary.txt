@@ -1,0 +1,997 @@
+Readable evidence copy: ANSI colors and trailing whitespace removed. Raw logs remain at the host paths recorded in the report.
+
+Agent Studio CI — checks: passed
+Started: 2026-12-14T20:52:32.246Z; finished: 2026-12-14T20:53:26.051Z
+Source identity: {"host":{"platform":"linux","arch":"x64"},"node":"22.22.1","sourceBefore":{"algorithm":"sha256-public-input-path-and-content-v1","fileCount":1058,"bytes":13237231,"sha256":"8fa3edc70b731cc1c971a059011119ad342395d348137ce4ca577c199f01e050"},"sourceAfter":{"algorithm":"sha256-public-input-path-and-content-v1","fileCount":1058,"bytes":13237231,"sha256":"8fa3edc70b731cc1c971a059011119ad342395d348137ce4ca577c199f01e050"}}
+
+Step names describe scope, not test pass counts. Read the retained log for actual counts/skips.
+
+passed | Toolchain, build and static checks | pnpm-version | exit=0 signal=none durationMs=100
+command=["pnpm","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=pnpm-version.log; final 8 bytes
+12.26.0
+
+
+passed | Toolchain, build and static checks | rustc-version | exit=0 signal=none durationMs=27
+command=["rustc","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=rustc-version.log; final 37 bytes
+rustc 1.100.1 (20ddd0171 2026-11-25)
+
+
+passed | Toolchain, build and static checks | cargo-version | exit=0 signal=none durationMs=23
+command=["cargo","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=cargo-version.log; final 37 bytes
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+
+
+passed | Toolchain, build and static checks | workspace-build | exit=0 signal=none durationMs=4466
+command=["pnpm","-r","--workspace-concurrency=1","run","build"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=workspace-build.log; final 110 bytes
+Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.build.json
+$ node scripts/build.mjs
+
+
+passed | Toolchain, build and static checks | typecheck | exit=0 signal=none durationMs=12380
+command=["pnpm","-r","--workspace-concurrency=1","run","typecheck"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=typecheck.log; final 212 bytes
+Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.json && tsc -p src/webview/client/tsconfig.json && tsc -p test/tsconfig.json
+
+
+passed | Toolchain, build and static checks | lint | exit=0 signal=none durationMs=3563
+command=["pnpm","lint"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=lint.log; final 11 bytes
+$ eslint .
+
+
+passed | Contract validation | contracts-unit | exit=0 signal=none durationMs=2309
+command=["pnpm","--filter","@agent-studio/contracts","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=contracts-unit.log; final 2371 bytes
+$ vitest run
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/contracts
+
+ ✓ test/schemas.test.ts (110 tests) 41ms
+ ✓ test/generated-schemas.test.ts (27 tests) 50ms
+ ✓ test/framing.test.ts (30 tests) 22ms
+ ✓ test/messages.test.ts (41 tests) 17ms
+ ✓ test/workflow.test.ts (4 tests) 15ms
+ ✓ test/safety.test.ts (20 tests) 11ms
+ ✓ test/direct-edit.test.ts (5 tests) 9ms
+ ✓ test/autonomy.test.ts (3 tests) 8ms
+ ✓ test/patch.test.ts (2 tests) 8ms
+ ✓ test/orchestrator.test.ts (3 tests) 8ms
+ ✓ test/reviewer.test.ts (3 tests) 8ms
+ ✓ test/mcp.test.ts (2 tests) 7ms
+ ✓ test/model-assets.test.ts (10 tests) 7ms
+ ✓ test/project-context.test.ts (5 tests) 7ms
+ ✓ test/workflow-output-v3.test.ts (1 test) 7ms
+ ✓ test/project-edit.test.ts (1 test) 6ms
+ ✓ test/plan-document.test.ts (5 tests) 5ms
+
+ Test Files  17 passed (17)
+      Tests  272 passed (272)
+   Start at  22:52:53
+   Duration  1.92s (import 78%, tests 15%, transform 4%, worker 3%)
+
+    Isolate  17 workers spawned · ~118ms startup each (spawn + environment, per file)
+             at least ~886ms faster with isolate: false — reuses workers across files instead of one per file
+
+
+
+passed | Runtime unit suites including orchestrator | runtime-unit | exit=0 signal=none durationMs=18709
+command=["pnpm","--filter","@agent-studio/runtime","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=runtime-unit.log; final 16384 bytes (earlier output omitted)
+[orchestrator fixture measurements] {"fixture":"two authored timed fake writers and one independent fake judge; no provider/model quality benchmark","runs":[{"maxConcurrency":1,"elapsedMs":122.01068400000003,"peakConcurrentCalls":1,"calls":3,"chargedTokens":60,"edits":[{"path":"a.ts","beforeHash":"ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb","text":"a fixed"},{"path":"b.ts","beforeHash":"3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d","text":"b fixed"}]},{"maxConcurrency":2,"elapsedMs":81.49281100000002,"peakConcurrentCalls":2,"calls":3,"chargedTokens":60,"edits":[{"path":"a.ts","beforeHash":"ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb","text":"a fixed"},{"path":"b.ts","beforeHash":"3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d","text":"b fixed"}]}],"rssSampleBytes":105885696,"latencyGainGeneralized":false}
+
+ ✓ test/orchestrator-scheduler.test.ts (20 tests) 365ms
+ ✓ test/direct-edit-request.test.ts (28 tests) 285ms
+(node:3062721) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/worker.test.ts (32 tests) 246ms
+(node:3062728) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/review-fixes.test.ts (14 tests) 253ms
+ ✓ test/mcp-tool-gateway.test.ts (6 tests) 233ms
+(node:3062767) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/mcp-stdio.test.ts (6 tests) 165ms
+ ✓ test/reviewer-service.test.ts (17 tests) 207ms
+(node:3062846) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/model-assets.test.ts (9 tests) 144ms
+ ✓ test/catalog-regression.test.ts (1 test) 154ms
+(node:3062884) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/project-context-chat.test.ts (8 tests) 116ms
+(node:3062891) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/orchestration-models.test.ts (5 tests) 102ms
+(node:3062944) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/mcp-host.test.ts (5 tests) 106ms
+(node:3062951) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/provider-chat-workflow.test.ts (6 tests) 96ms
+ ✓ test/models-gateway.test.ts (35 tests) 101ms
+(node:3062999) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/review-service.test.ts (15 tests) 99ms
+(node:3063070) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/harness-native-turn.test.ts (22 tests) 92ms
+ ✓ test/reviewer-persistence.test.ts (11 tests) 94ms
+(node:3063113) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3063103) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/direct-edit-prepare.test.ts (13 tests) 82ms
+ ✓ test/persistence.test.ts (16 tests) 75ms
+(node:3063134) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/model-context-memory.test.ts (3 tests) 83ms
+ ✓ test/workflow-persistence.test.ts (10 tests) 67ms
+(node:3063141) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/project-edit.test.ts (10 tests) 71ms
+(node:3063168) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/models-worker.test.ts (7 tests) 65ms
+(node:3063210) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | test/context-baseline.test.ts > measures scoped orchestration reads with cache=false
+{"capturedFilesDigest":"2a0603670b8249bb04d58816b4bac71057165ac9eb136a6fa0d2bffcfd71e205","profile":"authored eight-file orchestration capture plus three assessments; no inference","sourceReads":32,"workspaceChecks":4,"sourceBytesPerCapture":8425}
+
+stdout | test/context-baseline.test.ts > measures scoped orchestration reads with cache=true
+{"capturedFilesDigest":"2a0603670b8249bb04d58816b4bac71057165ac9eb136a6fa0d2bffcfd71e205","profile":"authored eight-file orchestration capture plus three assessments; no inference","sourceReads":8,"workspaceChecks":4,"sourceBytesPerCapture":8425}
+
+ ✓ test/context-baseline.test.ts (2 tests) 54ms
+(node:3063221) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/models/adapters-fixtures.test.ts (117 tests) 61ms
+ ✓ test/context-invalidation.test.ts (5 tests) 57ms
+ ✓ test/mcp-oauth.test.ts (6 tests) 54ms
+(node:3063263) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/replay-regression.test.ts (3 tests) 52ms
+(node:3063274) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/task-context.test.ts (7 tests) 48ms
+ ✓ test/mcp-peer.test.ts (4 tests) 44ms
+ ✓ test/mcp-http.test.ts (4 tests) 52ms
+(node:3063289) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/context-benchmark.test.ts (1 test) 47ms
+ ✓ test/models/adapters-requests.test.ts (60 tests) 35ms
+(node:3063323) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/context-service.test.ts (1 test) 41ms
+ ✓ test/harness-provider-relay.test.ts (3 tests) 36ms
+(node:3063425) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+stdout | test/reviewer-analyzers.test.ts > bounded read-only static candidates > measures candidate precision and recall on the separate labeled synthetic set
+[reviewer fixture candidate metrics] {"cases":9,"tp":4,"fp":0,"fn":0,"tn":5,"precision":1,"recall":1,"limitation":"nine authored synthetic cases; not general review accuracy"}
+
+ ✓ test/reviewer-analyzers.test.ts (6 tests) 35ms
+ ✓ test/orchestration-persistence.test.ts (3 tests) 34ms
+(node:3063472) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/model-probe-config.test.ts (4 tests) 31ms
+(node:3063479) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/context-persistence.test.ts (1 test) 30ms
+ ✓ test/harness-rpc.test.ts (4 tests) 31ms
+ ✓ test/syntax-check.test.ts (14 tests) 31ms
+ ✓ test/workflow-fake.test.ts (5 tests) 28ms
+(node:3063633) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3063619) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/production-models.test.ts (2 tests) 25ms
+ ✓ test/evaluation-adversarial.test.ts (4 tests) 26ms
+ ✓ test/reviewer-fake.test.ts (3 tests) 25ms
+ ✓ test/bounded-wait.test.ts (3 tests) 23ms
+(node:3063662) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/project-edit-prompt.test.ts (4 tests) 24ms
+(node:3063677) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/reviewer-fixtures.test.ts (6 tests) 21ms
+ ✓ test/harness-codex.test.ts (13 tests) 19ms
+(node:3063684) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/mcp-persistence.test.ts (3 tests) 21ms
+ ✓ test/mcp-schema.test.ts (3 tests) 16ms
+ ✓ test/context-engine.test.ts (3 tests) 19ms
+(node:3063736) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/harness-service.test.ts (1 test) 18ms
+ ✓ test/safety-service.test.ts (5 tests) 15ms
+ ✓ test/mcp-config.test.ts (4 tests) 14ms
+ ✓ test/native-mcp.test.ts (5 tests) 14ms
+ ✓ test/native-harness.test.ts (7 tests) 14ms
+ ✓ test/model-tool-loop.test.ts (3 tests) 12ms
+ ✓ test/context-cache.test.ts (6 tests) 15ms
+ ✓ test/models/parsers.test.ts (16 tests) 13ms
+(node:3063877) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3063884) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/context-migration.test.ts (1 test) 11ms
+ ✓ test/orchestration-migration.test.ts (1 test) 10ms
+ ✓ test/review-comments.test.ts (3 tests) 8ms
+ ✓ test/models/adapters-tools.test.ts (5 tests) 10ms
+ ✓ test/harness-conformance.test.ts (3 tests) 10ms
+ ✓ test/domain.test.ts (8 tests) 8ms
+ ✓ test/context-dispatch.test.ts (2 tests) 9ms
+ ✓ test/harness-fixture.test.ts (1 test) 8ms
+ ✓ test/models/gemini-replay.test.ts (1 test) 6ms
+ ✓ test/harness-account.test.ts (6 tests) 6ms
+ ✓ test/native-patch-transport.test.ts (7 tests) 7ms
+ ✓ test/mcp-credentials.test.ts (3 tests) 6ms
+ ✓ test/orchestration-reader-prompt.test.ts (2 tests) 3ms
+ ✓ test/reviewer-provenance.test.ts (3 tests) 5ms
+ ↓ test/live/live-provider.test.ts (1 test | 1 skipped)
+ ↓ test/live/live-tools.test.ts (1 test | 1 skipped)
+
+ Test Files  81 passed | 2 skipped (83)
+      Tests  820 passed | 2 skipped (822)
+   Start at  22:52:55
+   Duration  18.31s (import 64%, tests 34%, transform 1%, worker 1%)
+
+     Import  202 modules were evaluated 342 times · 16.65s total, 64% of tracked time
+             ~1.68s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+
+
+passed | Extension UI, consent and replay unit suites | extension-unit | exit=0 signal=none durationMs=8198
+command=["pnpm","--filter","agent-studio-vscode","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=extension-unit.log; final 8673 bytes
+$ vitest run --config vitest.config.mts
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+(node:3064259) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3064261) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/unit/session-controller.test.ts (31 tests) 312ms
+ ✓ test/unit/safety-command.test.ts (23 tests) 385ms
+   ✓ isolated command approval (10)
+     ✓ bounds an endlessly running broker response and cancels once without claiming success 365ms
+ ✓ test/unit/frontend-process-bounds.test.ts (5 tests) 109ms
+ ✓ test/unit/chat-edit.test.ts (61 tests) 212ms
+(node:3064354) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3064360) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/unit/handshake.test.ts (19 tests) 58ms
+ ✓ test/unit/history-recovery.test.ts (6 tests) 38ms
+ ✓ test/unit/model-commands.test.ts (30 tests) 29ms
+ ✓ test/unit/orchestration-editor-approval.test.ts (12 tests) 34ms
+ ✓ test/unit/model-view.test.ts (14 tests) 26ms
+(node:3064395) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/unit/rpc-client.test.ts (23 tests) 27ms
+(node:3064416) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/unit/chat-command.test.ts (142 tests) 26ms
+ ✓ test/unit/model-rpc.test.ts (20 tests) 26ms
+ ✓ test/unit/agent-loop.test.ts (8 tests) 19ms
+ ✓ test/unit/agent-templates.test.ts (6 tests) 22ms
+ ✓ test/unit/project-scope.test.ts (44 tests) 16ms
+ ✓ test/unit/patch-controls.test.ts (20 tests) 17ms
+ ✓ test/unit/shared-models.test.ts (9 tests) 15ms
+ ✓ test/unit/activity.test.ts (10 tests) 19ms
+ ✓ test/unit/webview-messages.test.ts (30 tests) 12ms
+ ✓ test/unit/workflow-controls.test.ts (22 tests) 15ms
+ ✓ test/unit/model-settings.test.ts (12 tests) 12ms
+(node:3064607) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/unit/reviewer-controls.test.ts (10 tests) 11ms
+ ✓ test/unit/project-controls.test.ts (8 tests) 11ms
+ ✓ test/unit/credentials.test.ts (11 tests) 10ms
+ ✓ test/unit/mcp-controls.test.ts (7 tests) 11ms
+ ✓ test/unit/direct-edit-ui.test.ts (4 tests) 9ms
+(node:3064707) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/unit/mcp-rpc.test.ts (3 tests) 9ms
+ ✓ test/unit/model-stages.test.ts (2 tests) 8ms
+(node:3064721) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/unit/harness-controls.test.ts (2 tests) 7ms
+ ✓ test/unit/orchestration-controls.test.ts (8 tests) 8ms
+ ✓ test/unit/chat-actions.test.ts (3 tests) 7ms
+(node:3064839) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/unit/patch-rpc.test.ts (2 tests) 7ms
+(node:3064838) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/unit/reviewer-rpc.test.ts (2 tests) 8ms
+ ✓ test/unit/mode-picker.test.ts (4 tests) 6ms
+(node:3064852) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/unit/context-rpc.test.ts (1 test) 7ms
+ ✓ test/unit/model-catalog.test.ts (4 tests) 7ms
+(node:3064866) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/unit/orchestration-rpc.test.ts (2 tests) 7ms
+ ✓ test/unit/project-selection.test.ts (5 tests) 5ms
+ ✓ test/unit/plan-document.test.ts (3 tests) 6ms
+ ✓ test/unit/task-estimate.test.ts (5 tests) 5ms
+(node:3064924) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/unit/autonomy-rpc.test.ts (1 test) 6ms
+ ✓ test/unit/scripted-approval.test.ts (4 tests) 4ms
+ ✓ test/unit/chat-content.test.ts (4 tests) 4ms
+ ✓ test/unit/local-models.test.ts (2 tests) 6ms
+(node:3065010) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/unit/workflow-rpc.test.ts (1 test) 4ms
+ ✓ test/unit/storage.test.ts (1 test) 5ms
+ ✓ test/unit/context-log.test.ts (1 test) 4ms
+
+ Test Files  47 passed (47)
+      Tests  647 passed (647)
+   Start at  22:53:14
+   Duration  7.79s (import 78%, tests 17%, transform 3%, worker 2%)
+
+     Import  169 modules were evaluated 397 times · 7.49s total, 78% of tracked time
+             ~1.08s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+
+
+passed | Release artifact validation | release-regressions | exit=0 signal=none durationMs=115
+command=["/usr/bin/node","apps/vscode-extension/scripts/release-artifacts.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=release-regressions.log; final 1561 bytes
+TAP version 13
+# Subtest: shared installed product verification rejects changed bytes, symlinks and writable native binaries
+ok 1 - shared installed product verification rejects changed bytes, symlinks and writable native binaries
+  ---
+  duration_ms: 6.648013
+  type: 'test'
+  ...
+# Subtest: CRC and bounded ZIP decoding reject corruption, duplicate/traversal/symlink entries
+ok 2 - CRC and bounded ZIP decoding reject corruption, duplicate/traversal/symlink entries
+  ---
+  duration_ms: 2.683911
+  type: 'test'
+  ...
+# Subtest: normalization fixes entry order, metadata and timestamps without changing content
+ok 3 - normalization fixes entry order, metadata and timestamps without changing content
+  ---
+  duration_ms: 1.34961
+  type: 'test'
+  ...
+# Subtest: release allowlist, native target/hashes, identity and all license evidence fail closed
+ok 4 - release allowlist, native target/hashes, identity and all license evidence fail closed
+  ---
+  duration_ms: 2.346539
+  type: 'test'
+  ...
+# Subtest: Cargo legacy slash preserves declared metadata, OR semantics and both license texts
+ok 5 - Cargo legacy slash preserves declared metadata, OR semantics and both license texts
+  ---
+  duration_ms: 1.943814
+  type: 'test'
+  ...
+# Subtest: installed package preserves every original field and limits installer metadata
+ok 6 - installed package preserves every original field and limits installer metadata
+  ---
+  duration_ms: 0.835206
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23.981487
+
+
+passed | Toolchain, build and static checks | install-regressions | exit=0 signal=none durationMs=113
+command=["/usr/bin/node","apps/vscode-extension/scripts/install.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=install-regressions.log; final 2327 bytes
+TAP version 13
+# Subtest: stable version comparison is numeric across patch, minor and major
+ok 1 - stable version comparison is numeric across patch, minor and major
+  ---
+  duration_ms: 1.263038
+  type: 'test'
+  ...
+# Subtest: unsupported or malformed versions fail closed
+ok 2 - unsupported or malformed versions fail closed
+  ---
+  duration_ms: 0.305072
+  type: 'test'
+  ...
+# Subtest: installed extension lookup is exact, bounded and rejects ambiguous versions
+ok 3 - installed extension lookup is exact, bounded and rejects ambiguous versions
+  ---
+  duration_ms: 0.305864
+  type: 'test'
+  ...
+# Subtest: first installation and a newer candidate validate, recheck, install once and verify
+ok 4 - first installation and a newer candidate validate, recheck, install once and verify
+  ---
+  duration_ms: 1.059867
+  type: 'test'
+  ...
+# Subtest: equal or newer installed versions perform no installation or downgrade
+ok 5 - equal or newer installed versions perform no installation or downgrade
+  ---
+  duration_ms: 0.24028
+  type: 'test'
+  ...
+# Subtest: a concurrent install is rechecked before any mutation
+ok 6 - a concurrent install is rechecked before any mutation
+  ---
+  duration_ms: 0.84251
+  type: 'test'
+  ...
+# Subtest: invalid archives and failed installs never retry or claim success
+ok 7 - invalid archives and failed installs never retry or claim success
+  ---
+  duration_ms: 0.404839
+  type: 'test'
+  ...
+# Subtest: wrong post-install version or changed product bytes cannot pass verification
+ok 8 - wrong post-install version or changed product bytes cannot pass verification
+  ---
+  duration_ms: 0.20278
+  type: 'test'
+  ...
+# Subtest: extension handshake build matches its release version
+ok 9 - extension handshake build matches its release version
+  ---
+  duration_ms: 0.422772
+  type: 'test'
+  ...
+# Subtest: runtime handshake build matches the extension release
+ok 10 - runtime handshake build matches the extension release
+  ---
+  duration_ms: 0.481823
+  type: 'test'
+  ...
+# Subtest: installation requires explicit consent and rechecks versions after waiting
+ok 11 - installation requires explicit consent and rechecks versions after waiting
+  ---
+  duration_ms: 0.280476
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15.257822
+
+
+passed | Developer process lifecycle | ci-regressions | exit=0 signal=none durationMs=370
+command=["/usr/bin/node","scripts/ci.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=ci-regressions.log; final 2534 bytes
+[ci] checks/pnpm-version
+[ci] checks/pnpm-version
+[ci] release/pnpm-version
+[ci] release/rustc-version
+[ci] release/cargo-version
+[ci] release/release-first
+[ci] release/release-repeat
+[ci] checks/pnpm-version
+[ci] checks/rustc-version
+[ci] checks/cargo-version
+[ci] checks/workspace-build
+[ci] checks/typecheck
+[ci] checks/lint
+[ci] checks/contracts-unit
+[ci] checks/runtime-unit
+[ci] checks/extension-unit
+[ci] checks/release-regressions
+[ci] checks/install-regressions
+[ci] checks/ci-regressions
+[ci] checks/report-regressions
+[ci] checks/budget-regressions
+[ci] checks/real-code-regressions
+[ci] checks/rust-format
+[ci] checks/rust-clippy
+[ci] checks/rust-unit
+TAP version 13
+# Subtest: unsupported Linux architectures and other OS fail before any command
+ok 1 - unsupported Linux architectures and other OS fail before any command
+  ---
+  duration_ms: 1.673137
+  type: 'test'
+  ...
+# Subtest: developer CI strips provider credentials, live toggles and execution overrides
+ok 2 - developer CI strips provider credentials, live toggles and execution overrides
+  ---
+  duration_ms: 0.324227
+  type: 'test'
+  ...
+# Subtest: first command failure persists evidence and never launches later work
+ok 3 - first command failure persists evidence and never launches later work
+  ---
+  duration_ms: 8.883303
+  type: 'test'
+  ...
+# Subtest: wrong pinned toolchain stops before builds even when executable exits zero
+ok 4 - wrong pinned toolchain stops before builds even when executable exits zero
+  ---
+  duration_ms: 2.69393
+  type: 'test'
+  ...
+# Subtest: two successful packaging commands with different bytes fail the reproducibility gate
+ok 5 - two successful packaging commands with different bytes fail the reproducibility gate
+  ---
+  duration_ms: 5.202382
+  type: 'test'
+  ...
+# Subtest: successful commands cannot certify a source tree changed during verification
+ok 6 - successful commands cannot certify a source tree changed during verification
+  ---
+  duration_ms: 23.965777
+  type: 'test'
+  ...
+# Subtest: source freeze includes the shared compiler configuration
+ok 7 - source freeze includes the shared compiler configuration
+  ---
+  duration_ms: 0.641843
+  type: 'test'
+  ...
+# Subtest: cancelled verification kills its remaining process group after the direct child exits
+ok 8 - cancelled verification kills its remaining process group after the direct child exits
+  ---
+  duration_ms: 229.346842
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 278.360424
+
+
+passed | Persistent result reporting | report-regressions | exit=0 signal=none durationMs=111
+command=["/usr/bin/node","scripts/ci-report.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=report-regressions.log; final 1270 bytes
+[ci] checks/pnpm-version
+TAP version 13
+# Subtest: CI retains readable failed results instead of closing with only an evidence path
+ok 1 - CI retains readable failed results instead of closing with only an evidence path
+  ---
+  duration_ms: 9.019238
+  type: 'test'
+  ...
+# Subtest: report escapes log HTML, redacts credentials and preserves failed/not-run scope
+ok 2 - report escapes log HTML, redacts credentials and preserves failed/not-run scope
+  ---
+  duration_ms: 1.492598
+  type: 'test'
+  ...
+# Subtest: tail reading is bounded and never follows links or arbitrary log paths
+ok 3 - tail reading is bounded and never follows links or arbitrary log paths
+  ---
+  duration_ms: 1.664721
+  type: 'test'
+  ...
+# Subtest: a truncated credential line and split UTF-8 prefix are discarded before rendering
+ok 4 - a truncated credential line and split UTF-8 prefix are discarded before rendering
+  ---
+  duration_ms: 1.927283
+  type: 'test'
+  ...
+# Subtest: aborted steps and failed validation remain visible with actual exit evidence
+ok 5 - aborted steps and failed validation remain visible with actual exit evidence
+  ---
+  duration_ms: 0.706846
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21.840052
+
+
+passed | Inference budget contracts | budget-regressions | exit=0 signal=none durationMs=105
+command=["/usr/bin/node","packages/runtime/test/live/api-test-budget.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=budget-regressions.log; final 1367 bytes
+TAP version 13
+# Subtest: reservations survive a fresh reader and failures; twenty-fifth request is refused
+ok 1 - reservations survive a fresh reader and failures; twenty-fifth request is refused
+  ---
+  duration_ms: 5.045107
+  type: 'test'
+  ...
+# Subtest: explicit six-dollar authorization preserves all prior three-dollar reservations
+ok 2 - explicit six-dollar authorization preserves all prior three-dollar reservations
+  ---
+  duration_ms: 1.313934
+  type: 'test'
+  ...
+# Subtest: unknown models, tool charges, enlarged bodies and endpoints cannot consume a reservation
+ok 3 - unknown models, tool charges, enlarged bodies and endpoints cannot consume a reservation
+  ---
+  duration_ms: 0.411672
+  type: 'test'
+  ...
+# Subtest: real-code comparison allows bounded text and output within a conservative quarter-dollar hold
+ok 4 - real-code comparison allows bounded text and output within a conservative quarter-dollar hold
+  ---
+  duration_ms: 0.331732
+  type: 'test'
+  ...
+# Subtest: completed reported usage can conservatively settle a hold while failed and unknown outcomes remain charged
+ok 5 - completed reported usage can conservatively settle a hold while failed and unknown outcomes remain charged
+  ---
+  duration_ms: 3.599929
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18.130207
+
+
+passed | Authored real-code evaluator | real-code-regressions | exit=0 signal=none durationMs=496
+command=["/usr/bin/node","packages/runtime/test/live/evaluation-real-code.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=real-code-regressions.log; final 1790 bytes
+TAP version 13
+# Subtest: real code fixture reproduces boundary failures before any model proposals
+ok 1 - real code fixture reproduces boundary failures before any model proposals
+  ---
+  duration_ms: 8.612095
+  type: 'test'
+  ...
+# Subtest: restricted scorer accepts correction and never executes model code or ambient access
+ok 2 - restricted scorer accepts correction and never executes model code or ambient access
+  ---
+  duration_ms: 2.839343
+  type: 'test'
+  ...
+# Subtest: live integration contract uses fourteen fake dispatches and preserves original files
+ok 3 - live integration contract uses fourteen fake dispatches and preserves original files
+  ---
+  duration_ms: 65.868231
+  type: 'test'
+  ...
+# Subtest: rejected correct proposals preserve judge diagnosis and never become baseline scores
+ok 4 - rejected correct proposals preserve judge diagnosis and never become baseline scores
+  ---
+  duration_ms: 10.182649
+  type: 'test'
+  ...
+# Subtest: stages whitelisted TypeScript as JavaScript while retaining originals and fixed trusted tests
+ok 5 - stages whitelisted TypeScript as JavaScript while retaining originals and fixed trusted tests
+  ---
+  duration_ms: 4.521286
+  type: 'test'
+  ...
+# Subtest: runs an explicit local-only subset serially without touching the cloud callback
+ok 6 - runs an explicit local-only subset serially without touching the cloud callback
+  ---
+  duration_ms: 5.469202
+  type: 'test'
+  ...
+# Subtest: local proposal decoding schema scopes provenance without forcing code or judge acceptance
+ok 7 - local proposal decoding schema scopes provenance without forcing code or judge acceptance
+  ---
+  duration_ms: 0.558747
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106.106535
+
+
+passed | Toolchain, build and static checks | rust-format | exit=0 signal=none durationMs=138
+command=["cargo","fmt","--all","--","--check"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=rust-format.log; final 0 bytes
+
+
+passed | Toolchain, build and static checks | rust-clippy | exit=0 signal=none durationMs=75
+command=["cargo","clippy","--workspace","--all-targets","--locked","--offline","--","-D","warnings"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=rust-clippy.log; final 72 bytes
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+
+
+passed | Native default unit and conformance suites | rust-unit | exit=0 signal=none durationMs=2434
+command=["cargo","test","--workspace","--locked","--offline"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=rust-unit.log; final 16224 bytes
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/build/agentstudio-native-core/99ff453a888990cf/out/agentstudio_native_core-99ff453a888990cf)
+
+running 50 tests
+test Authorization=[REDACTED]
+test broker::tests::mismatch_rejects_and_closes ... ok
+test cgroup::tests::accepts_only_the_expected_unified_scope_path ... ok
+test broker::tests::handshake_then_capabilities_then_denied ... ok
+test cgroup::tests::launcher_command_has_a_minimal_environment ... ok
+test cgroup::tests::scope_arguments_are_fixed_and_end_with_a_delimiter ... ok
+test broker::tests::never_panics_on_junk ... ok
+test cgroup::tests::runtime_dir_selection_handles_scrubbed_environment_without_trusting_invalid_values ... ok
+test broker::tests::pre_handshake_request_and_post_handshake_hello_close ... ok
+test cgroup::tests::unit_names_are_unique_and_safe ... ok
+test cgroup::tests::verifies_kernel_reported_limits ... ok
+test framing::tests::poison_keeps_original_reason ... ok
+test framing::tests::read_frame_does_not_consume_oversize_body ... ok
+test framing::tests::read_frame_eof_and_truncation ... ok
+test negotiate::tests::basics ... ok
+test framing::tests::roundtrip_and_split_chunks ... ok
+test protocol::tests::error_code_wire_names ... ok
+test protocol::tests::method_matcher ... ok
+test protocol::tests::limits ... ok
+test protocol::tests::ids ... ok
+test protocol::tests::serializes_with_type_tag ... ok
+test protocol::tests::required_keys_and_response_exclusivity ... ok
+test safety_server::harness::tests::harness_evidence_cancelled_is_never_success_analytics ... ok
+test safety_server::harness::tests::harness_evidence_success_requires_a_verified_clean_exit_without_diagnostics ... ok
+test safety_server::command_tests::command_worker_panic_cannot_leave_execution_running ... ok
+test safety_server::harness::tests::prepared_context_input_matches_exact_utf8_contract_boundary ... ok
+test safety_server::mcp_stdio::tests::harness_evidence_expected_cancel_cleanup_still_succeeds ... ok
+test safety_server::mcp_stdio::tests::harness_evidence_worker_error_cleans_context_but_never_confirms_success ... ok
+test sandbox::harness_relay::tests::rejects_smuggling_ambiguous_auth_and_nonresponses_routes ... ok
+test seccomp::tests::clone_with_namespace_flags_is_denied ... ok
+test seccomp::tests::deny_table_is_sorted_unique_and_excludes_argument_checked_syscalls ... ok
+test seccomp::tests::harness_adds_execveat_denial_without_claiming_execve_mediation ... ok
+test seccomp::tests::only_default_personality_is_allowed ... ok
+test sandbox::harness::diagnostic_tests::harness_failure_diagnostics_are_bounded_fixed_classifications ... ok
+test sandbox::harness::address_tests::expanded_virtual_space_never_uses_degraded_physical_enforcement ... ok
+test safety_server::mcp_stdio::tests::process_worker_panic_records_one_fixed_unknown_terminal_and_strict_cleanup ... ok
+test safety_server::mcp_stdio::tests::mcp_evidence_cancelled_and_nonzero_are_not_success ... ok
+test safety_server::mcp_stdio::tests::harness_evidence_worker_panic_cleans_context_but_is_unknown ... ok
+test safety_server::mcp_stdio::tests::harness_evidence_missing_or_nonzero_completion_is_never_confirmed ... ok
+test safety_server::mcp_stdio::tests::mcp_evidence_worker_failure_is_unknown_after_cleanup ... ok
+test safety_server::mcp_stdio::tests::mcp_process_cleanup_rejects_panic_missing_and_nonzero_completion ... ok
+test seccomp::tests::foreign_architectures_and_x32_are_killed ... ok
+test seccomp::tests::program_is_bounded_and_encoded_as_sock_filter_array ... ok
+test seccomp::tests::pipe_holds_the_complete_program ... ok
+test seccomp::tests::every_listed_syscall_is_denied_with_eperm ... ok
+test seccomp::tests::ordinary_syscalls_are_allowed ... ok
+test safety_server::mcp_stdio::tests::mcp_process_cleanup_accepts_expected_cancel_and_clean_exit ... ok
+test seccomp::tests::terminal_injection_ioctls_are_denied ... ok
+test framing::tests::encode_rejects_oversize ... ok
+test sandbox::harness_relay::tests::forwards_one_bounded_request_to_uds_without_ambient_headers ... ok
+
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/bin/agentstudio-core.rs (target/debug/build/agentstudio-native-core/c6804c088810b65a/out/agentstudio_core-c6804c088810b65a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/agentstudio-exec-shim.rs (target/debug/build/agentstudio-native-core/6f11326ce66357f0/out/agentstudio_exec_shim-6f11326ce66357f0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/authorization_security.rs (target/debug/build/agentstudio-native-core/6780b0faee498e8c/out/authorization_security-6780b0faee498e8c)
+
+running 6 tests
+test approvals_do_not_broaden_mode_trust_or_snapshot_authority ... ok
+test exact_action_requires_approval_then_consumes_once ... ok
+test denied_and_expired_receipts_are_terminal_for_dispatch ... ok
+test mutation_of_approved_arguments_or_bootstrap_user_cannot_consume ... ok
+test validation_caps_bytes_and_rejects_noncanonical_scope ... ok
+test decision_capacity_does_not_evict_consumed_approval ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/autonomy_authorization_security.rs (target/debug/build/agentstudio-native-core/ff5d2cd92a91f51d/out/autonomy_authorization_security-ff5d2cd92a91f51d)
+
+running 8 tests
+test grant_digest_matches_the_shared_typescript_fixture ... ok
+test an_old_grant_decision_cannot_be_replayed_after_broker_restart ... ok
+test edit_reservations_are_finite_and_bound_to_budget_scope_and_model ... ok
+test revocation_invalidates_an_unconsumed_derived_receipt ... ok
+test exact_command_scope_and_attempt_count_are_enforced ... ok
+test grant_requires_auto_writer_and_exact_displayed_digest ... ok
+test repeat_broker_execution_is_only_for_consumed_actions_in_the_same_live_grant ... ok
+test revocation_expiry_restart_and_identity_changes_fail_closed ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/conformance.rs (target/debug/build/agentstudio-native-core/1845f9048d3ee04e/out/conformance-1845f9048d3ee04e)
+
+running 3 tests
+test handshake_fixture ... ok
+test frames_fixture ... ok
+test messages_fixture ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/core_process.rs (target/debug/build/agentstudio-native-core/9b81f36f7a7bc124/out/core_process-9b81f36f7a7bc124)
+
+running 14 tests
+test malformed_action_with_valid_receipt_never_executes_or_records_false_consumption ... ignored, requires approved local Git and Linux namespaces; strict private-wire negative chain
+test mcp_dispatch_is_journaled_before_permission_and_rejects_replay_and_schema_drift ... ignored, requires a clean Git fixture and real Linux Bubblewrap profile probe
+test patch_workspace_rechecks_original_before_plan_approval ... ignored, requires a local Git repository and real Linux Bubblewrap namespaces
+test safety_v2_runs_only_after_digest_bound_approval_and_detects_journal_loss ... ignored, requires a local Git repository and real Linux Bubblewrap namespaces
+test missing_fd3_exits_64_without_stdio_fallback ... ok
+test non_socket_fd3_exits_64 ... ok
+test invalid_json_after_handshake_closes ... ok
+test handshake_capabilities_denied_method_and_clean_close ... ok
+test oversize_header_closes_without_reading_body ... ok
+test notification_with_id_after_handshake_closes ... ok
+test request_before_handshake_closes ... ok
+test version_mismatch_rejects_then_exits ... ok
+test inherited_descriptors_are_sealed_before_serving ... ok
+test safety_endpoint_negotiates_v2_only_and_returns_typed_snapshot_refusal ... ok
+
+test result: ok. 10 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.81s
+
+     Running tests/harness_context_security.rs (target/debug/build/agentstudio-native-core/06add6b1568b2fa4/out/harness_context_security-06add6b1568b2fa4)
+
+running 5 tests
+test projection_contains_only_neutral_bound_text_and_cleans_up_its_own_root ... ok
+test scope_validation_and_hash_mismatch_fail_closed ... ok
+test extra_instruction_files_and_replaced_directory_identity_are_rejected ... ok
+test source_drift_and_symlinks_cannot_enter_the_projection ... ok
+test oversized_nontext_and_tampered_bundles_are_rejected ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/harness_profile_security.rs (target/debug/build/agentstudio-native-core/13c7084c12397008/out/harness_profile_security-13c7084c12397008)
+
+running 8 tests
+test actual_harness_profile_excludes_original_tools_credentials_writes_and_host_network ... ignored, requires real Linux Bubblewrap namespaces on an approved host; authored probe only
+test actual_harness_relay_crosses_only_pinned_uds_from_isolated_loopback ... ignored, requires approved real Linux namespaces; authored static HTTP fixture, no Codex/provider
+test harness_request_refuses_general_commands_secrets_and_unbounded_profiles ... ok
+test mcp_and_harness_receipts_cannot_cross_purposes_or_change_bound_context ... ok
+test lost_approval_response_cannot_mint_a_second_receipt_or_authorize_a_wrong_token ... ok
+test relay_uses_canonical_cross_language_digest_and_distinct_receipt_purpose ... ok
+test relay_requires_explicit_unexpired_unrevoked_consent_even_in_auto ... ok
+test executable_is_exact_hash_pinned_static_elf_and_not_a_symlink ... ok
+
+test result: ok. 6 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/mcp_authorization_security.rs (target/debug/build/agentstudio-native-core/2f3d28bf39c0c10e/out/mcp_authorization_security-2f3d28bf39c0c10e)
+
+running 8 tests
+test manual_approval_binds_exact_arguments_and_is_consumed_once ... ok
+test outcomes_are_single_use_and_survive_disconnection_after_dispatch ... ok
+test repeated_discovery_preserves_classification_but_never_resurrects_denials ... ok
+test denial_expiry_and_receipts_from_other_brokers_never_dispatch ... ok
+test changed_schema_disconnect_or_reclassification_revokes_pending_receipts ... ok
+test strict_wire_validation_and_canonical_digest_are_stable ... ok
+test stale_user_classification_and_scope_forgery_are_rejected ... ok
+test server_hints_or_request_classification_cannot_authorize_read_only_modes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mcp_launch_security.rs (target/debug/build/agentstudio-native-core/a5aa11853923495c/out/mcp_launch_security-a5aa11853923495c)
+
+running 2 tests
+test local_server_always_requires_exact_single_use_approval ... ok
+test launch_rejects_loader_env_protected_mounts_expiry_and_scope_changes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/patch_authorization_security.rs (target/debug/build/agentstudio-native-core/68a651a00ed46c6c/out/patch_authorization_security-68a651a00ed46c6c)
+
+running 4 tests
+test denied_decision_and_wrong_shown_digest_cannot_create_authority ... ok
+test read_only_modes_and_untrusted_workspaces_cannot_approve_patch_even_in_auto ... ok
+test exact_patch_approval_remains_manual_single_use_expiring_and_connection_bound ... ok
+test receipt_binds_revision_base_editor_review_recovery_and_authority_context ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/patch_security.rs (target/debug/build/agentstudio-native-core/871f78a2c6f72e70/out/patch_security-871f78a2c6f72e70)
+
+running 18 tests
+test patch_paths_reject_escape_secret_git_case_and_platform_aliases ... ok
+test immutable_revision_digest_binds_base_all_bytes_paths_and_modes ... ok
+test scratch_binary_symlink_and_permission_changes_are_rejected ... ok
+test recovery_refuses_drift_and_preserves_both_manual_edits_and_backups ... ok
+test recovery_observation_binds_all_permission_bits_and_refuses_leaf_symlink ... ok
+test verification_restore_checks_all_blobs_before_changing_private_files ... ok
+test captures_complete_immutable_diff_without_original_writes_and_applies_exact_blobs ... ok
+test interrupted_multi_file_apply_survives_restart_and_recovers_only_with_explicit_state ... ok
+test revisions_keep_session_base_and_mandatory_verification_contract ... ok
+test new_revision_and_changed_base_refuse_old_apply_and_scope_omissions ... ok
+test apply_and_rollback_preserve_exact_original_permissions_and_detect_mode_drift ... ok
+test pending_and_failed_tests_block_apply_and_success_binds_exact_scratch ... ok
+test verification_restore_preserves_unrelated_scratch_changes_and_original_drift ... ok
+test verification_rejects_changed_scratch_and_cannot_reuse_previous_revision_pass ... ok
+test verification_restore_rejects_forged_superseded_and_permission_changed_candidates ... ok
+test cancelling_untouched_rollback_is_metadata_only_and_never_abandons_partial_apply ... ok
+test verification_restores_exact_saved_candidate_only_into_pristine_scratch ... ok
+test verification_restore_journals_intent_before_first_private_write ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+
+     Running tests/sandbox_security.rs (target/debug/build/agentstudio-native-core/896ca62e544c5cc9/out/sandbox_security-896ca62e544c5cc9)
+
+running 14 tests
+test aggregate_memory_limit_kills_allocation_beyond_the_cap ... ignored, requires real Linux Bubblewrap namespaces and a systemd user manager on an approved host
+test aggregate_task_limit_caps_the_whole_command_tree ... ignored, requires real Linux Bubblewrap namespaces and a systemd user manager on an approved host
+test approved_commands_still_succeed_under_aggregate_limits ... ignored, requires real Linux Bubblewrap namespaces and a systemd user manager on an approved host
+test cannot_read_host_sentinel_outside_private_scratch ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test denied_syscalls_fail_inside_the_sandbox ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test denies_host_loopback_and_scrubs_the_command_environment ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test enforces_output_and_wall_clock_limits ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test kills_detached_descendants_on_cancellation ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test mcp_stdio_is_bidirectional_read_only_and_cancellable ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test only_private_scratch_is_writable_and_environment_is_exact ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test seccomp_child_inside_sandbox ... ignored, child half of denied_syscalls_fail_inside_the_sandbox
+test seccomp_filter_is_active_and_ordinary_commands_still_work ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test silent_cpu_loop_is_stopped_by_the_existing_native_deadline ... ignored, requires approved Linux namespaces; fixed authored CPU loop with120ms deadline, no allocations
+test rejects_an_original_workspace_used_as_scratch ... ok
+
+test result: ok. 1 passed; 0 failed; 13 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/workspace_security.rs (target/debug/build/agentstudio-native-core/38cb63a4f0c53b9c/out/workspace_security-38cb63a4f0c53b9c)
+
+running 4 tests
+test rejects_symlink_roots_git_indirection_and_tracked_symlinks ... ok
+test never_executes_original_git_settings_or_copies_credential_paths ... ok
+test snapshot_is_independent_and_omits_ignored_files ... ok
+test rejects_untracked_staged_and_unstaged_changes_and_detects_drift ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+   Doc-tests agentstudio_native_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+
+Unverified gates:
+- hosted CI is not established by this local run
+- human security/release acceptance
+- live provider/model quality
+- other operating systems and Remote/WSL

@@ -1,0 +1,10 @@
+{
+  "hash-copy": "exact Pong request reaches immutable review",
+  "keybinding": "reviewed candidate executes with live Python assertions",
+  "token-repeat": "exact Pong request reaches immutable review",
+  "python-syntax": "reviewed candidate executes with live Python assertions",
+  "review-timeout": "Deadline: independent source review and Python runtime proof",
+  "feedback-dirty-draft": "Deadline: revised diff",
+  "feedback-read-race": "another patch operation is in progress",
+  "feedback-verification": "Deadline: verification"
+}

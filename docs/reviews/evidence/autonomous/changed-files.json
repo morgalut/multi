@@ -1,0 +1,146 @@
+[
+  {
+    "path": "README.md",
+    "sha256": "fa4eaeca1fd6f05596ca45aa0beb168caf55c87bc6535ceee418123242abab27"
+  },
+  {
+    "path": "docs/INSTALL.md",
+    "sha256": "88a88ee0ce858bf622c6b5d38afe65c3e0f31fe0b13c9862c71180b267f30c82"
+  },
+  {
+    "path": "docs/STATUS.md",
+    "sha256": "267fb780df3f9e3a267a49a0696d5a7873a4f85a533e29eac55501fd06d7f2f0"
+  },
+  {
+    "path": "docs/adr/0031-bounded-autonomous-plan-execution.md",
+    "sha256": "f11ac493606bef380a1a1b76e375151e0b8d5bb29643ad7cae68cea66367812b"
+  },
+  {
+    "path": "apps/vscode-extension/package.json",
+    "sha256": "e8563011ab367075bc5cf2113c10359b36ca56b26ee4a7f758ff65e8ef44aae4"
+  },
+  {
+    "path": "apps/vscode-extension/src/studio.ts",
+    "sha256": "187c1fe377d392ead6f2fb68c1a555c345271cc9b8d6ed2968297818e6b636ea"
+  },
+  {
+    "path": "packages/runtime/src/worker/main.ts",
+    "sha256": "4374b819eed860c122bae21e252f2aff2bbc69552e2764a11354c058b00f721a"
+  },
+  {
+    "path": "apps/vscode-extension/src/extension.ts",
+    "sha256": "22eb53333523e443d79a8d832b1a79eeeeefadbb76fe0784574bdb6f45eff263"
+  },
+  {
+    "path": "apps/vscode-extension/src/orchestration/editor.ts",
+    "sha256": "19d3c466afd2f462081b869486c1db4c4a9e14765c4b33efd5cf1db008a49b50"
+  },
+  {
+    "path": "apps/vscode-extension/test/unit/orchestration-editor-approval.test.ts",
+    "sha256": "ee48cd0c553204136755def2ed800bd64aef8c0ce8991e65e737f2ef1ca7ca45"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/suite/phase1.ts",
+    "sha256": "ab23fff58ef78df7151f9ed3cbe3fbf6a6e695bc4fbbdf42ea7584d7b6fea9f5"
+  },
+  {
+    "path": "apps/vscode-extension/test/e2e/suite/phase9.ts",
+    "sha256": "b578ebd13f1fb8e035ae388d1d72e06b3baea39fb38c8c4f0809ed57d963e49c"
+  },
+  {
+    "path": "docs/reviews/AUTONOMOUS-PLAN-COMPLETION.md",
+    "sha256": "2706c90c884dcfa5b01503003506728cf78d15c3586b6b389018e26647171c0d"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/checks-contracts-unit.txt",
+    "sha256": "9d77c0692a2220dddc243a76095203ebdb5eea7a8197e115e9fa2c3bf489fa4e"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/checks-evidence.json",
+    "sha256": "e29523a109fa22a39b90e05804a6354e106345f16adaeed8c9249a80c75c6241"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/checks-extension-unit.txt",
+    "sha256": "a55db485a5ac8020d6f90b93feef976e72fab7d43b388121c5eb3f2715f5b12b"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/checks-lint.txt",
+    "sha256": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/checks-runtime-unit.txt",
+    "sha256": "520f34c2ea793f604b79d4e23eb89328acbb522b430fbd703c5f98e9d766b040"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/checks-rust-unit.txt",
+    "sha256": "2689e5752c673550b6b612fd66fec54bd20291bbe8cb2002c323a77c1946483b"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/checks-summary.txt",
+    "sha256": "ada8dce31edc0f3f8320543ebd4420a22e4aa5633fbef15a210cdd9aef7241fd"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/checks-typecheck.txt",
+    "sha256": "e7c14c6dcd6f175302a82d1335b905b6755a1d4e558e154fe799e13e5774cd04"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/desktop-desktop-e2e.txt",
+    "sha256": "39143f1fcefa567d0ee76c55d539651361d886654263226150148c51ce950bdf"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/desktop-evidence.json",
+    "sha256": "33e568a1a11b1d599d2d3df4f7ab371f53c7ca2838e3f8a235558cb207c0c762"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/desktop-extension-integration.txt",
+    "sha256": "57c7415551ca293194a9147610469ee488ff989f8246d79d31b0242c9913d71c"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/desktop-install-uninstall.txt",
+    "sha256": "1e2502f53551f5986f48793c39f82fd35736a13d867289bd9b0ea32547a7c431"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/desktop-runtime-integration.txt",
+    "sha256": "de6484182a9fbc7370bf4bb0ce33a08d7c737f4e217d6885a4e5657955f94a1b"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/desktop-summary.txt",
+    "sha256": "e8492824ba929b51a69515d3021f0800d902c79d705ab8676bb6f3dc0e520469"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/failed-fixture-typecheck.txt",
+    "sha256": "295e4adac499e0093586d40d2228cdee9f129681322415031d2ee577cb2b07e4"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/failed-sandbox-build.txt",
+    "sha256": "a5c468956edcb81a317318b74af9f636760168c51d22389734bb6f54e54ad95c"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/failed-toolchain-summary.txt",
+    "sha256": "535ef222a50403595149772e4a891ca5a3be54ad92447ef6f19f39476735836f"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/owner-install.txt",
+    "sha256": "8a319299cb3515bee4314c9ba468de36841e4c466d6236c9d4c8089db401ca8a"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/owner-repeat.txt",
+    "sha256": "6f66d6f2beed96497ac46fc836e90aebfbde9b555b04a3d6496ec0d82cab238d"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/release-evidence.json",
+    "sha256": "c93af2357b7307875a5ba7afb97c40422d8a68dfa5ef1e2e2a10f57e0846afa6"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/release-release-verify.txt",
+    "sha256": "17fbe29c9253220e0703e5c852a6dbf43868997f57e4041f69db73901e880e5e"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/release-summary.txt",
+    "sha256": "80f1811661e33d2931892458ed2271a600d5d879e955c1c4461432cfdab9864e"
+  },
+  {
+    "path": "docs/reviews/evidence/autonomous/targeted-editor.txt",
+    "sha256": "08ba0877bedb72490b0b048625b5f0a2c2f095e38064e96cbc015097948bfbdf"
+  }
+]

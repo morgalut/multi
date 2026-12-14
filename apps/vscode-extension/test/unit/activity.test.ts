@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Event, EventPayload } from "@agent-studio/contracts";
+import { TASK_CONTEXT_PREFIX, type Event, type EventPayload } from "@agent-studio/contracts";
 import { buildActivity, updateActivity, MAX_ACTIVITY_ITEMS } from "../../src/activity.js";
 import { Redactor } from "../../src/redaction.js";
 import { StructuredLog } from "../../src/structured-log.js";
@@ -63,4 +63,9 @@ it("puts the redacted error in the diagnostic title",()=>{
  log.log("warn","Model failed: private-fixture-value\nProvider details");
  expect(log.diagnostics()[0]?.title).toBe("Model failed: [REDACTED]");
  expect(log.diagnostics()[0]?.detail).toContain("Provider details");
+});
+
+it("shows versioned task context without exposing its body as a generic diagnostic",()=>{
+ const rows=buildActivity([event(1,{kind:'log',level:'info',message:TASK_CONTEXT_PREFIX+JSON.stringify({runId:rid,note:{id:sid,version:1,body:'PRIVATE_NOTE',createdAt:new Date().toISOString()}})})]);
+ expect(rows[0]).toMatchObject({category:'context',title:'Task context v1 queued',runId:rid});expect(rows[0]?.detail).toContain('next model request');expect(JSON.stringify(rows)).not.toContain('PRIVATE_NOTE');
 });

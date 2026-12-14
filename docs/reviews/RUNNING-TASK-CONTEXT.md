@@ -1,0 +1,38 @@
+Stage / task ID: running-task-context / v0.1.12
+Status: proposed
+Base commit / workspace: c0121406783135054f2785816f1e27ab2ea5f7d6; authorized stage01-review-fixes development copy. Original checkout preserved.
+
+Summary and requirements covered: Task context button remains available during a background writer run. Native input captures bounded notes; runtime checks a live grant, versions and retains notes through the existing session event store. Each generation pins its context version. Completion closes the grant atomically only when the current note version matches the completed generation. Late notes cause another bounded edit/test step or a truthful incomplete result. Unknown submission/finalization is reconciled read-only or stopped, never resent. Context grants no permissions.
+
+Changed paths and key decisions: agents/editor.ts and loop.ts; webview/messages.ts and client/main.ts; activity.ts; extension.ts and studio.ts; contracts/autonomy.ts; runtime application/runtime-service.ts and workflow/code-service.ts; local Ollama adapter; regression tests and explicit test/live agent-context runners. Broader v0.1.12 grant/template changes are recorded in ADR0032. Native grants, session/usage owner, event writer and patch gateway remain the sole authorities. All-file native diffs remain the default; no automatic original Apply.
+
+Tests and retained evidence:
+- Red/green UI regressions: /tmp/agentstudio-context-ux-before.log (2 failures), /tmp/agentstudio-context-ux-after.log (exit0).
+- Extension suite: /tmp/agentstudio-context-extension-final.log, exit0,645 passed before final extra loop checks.
+- Runtime suite: /tmp/agentstudio-context-runtime-full.log, exit0,818 passed/2 skipped before final sampler change and credential test.
+- SQLite durability/version/secret/control-race tests: /tmp/agentstudio-context-secret-final.log, exit0,6 passed.
+- Real VS Code/runtime/native authored-inference flow: /tmp/agentstudio-context-editor-live.log, exit0,4 passed; no model-quality claim.
+- Initial real local failures: /tmp/agentstudio-context-real-NM3Slo/result.json and /tmp/agentstudio-context-real-Qgc323/result.json. Both stopped at the approved attempt cap, unapplied. Diagnostic captures showed the model echoed the input envelope rather than returning edits.
+- Corrected real local test: node apps/vscode-extension/test/live/run-agent-context.cjs (run from repository root with built --e2e --native extension); /tmp/agentstudio-context-real-fixed.log, exit0. Evidence /tmp/agentstudio-context-real-ZJIC1S/result.json:10 checks passed, native exits[1,0], context versions[0,1], final contextVersionUsed1, stdout "context verified\n", originalAppliedfalse. Local qwen3:4b, no keys/cloud calls or automatic model fallback. Runner uses a bounded loopback diagnostic relay and retains only this disposable fixture's model output.
+- First full check gate stopped at a test-only private-field TypeScript access; corrected to public credential provisioning. Failure retained at /tmp/agent-studio-ci-DS9vk1. Final gates passed; details below.
+
+Security and permission boundaries checked: notes cannot change scope, command, mode, policy, model, egress, attempt cap or source approval. Credential-bearing notes refused before persistence. No extra model call outside cap. Session/run isolation; contiguous versions; duplicate idempotency; raced finalization; stale UI and unknown outcomes covered. Model-output grammar is a sampler hint only; unchanged strict v3 validation and scoped pinned hashes still gate proposals.
+
+Skipped tests / blockers / unresolved risks: Linux x64 desktop only verified. Context control currently applies to bounded background writers, not already approved graph topology or mid-token provider changes. A passed command proves only its assertions. Human production/security gates are not self-accepted. Packaging and owner-profile installation passed; owner reload is pending. Hosted CI must be checked separately for the exact published revision.
+
+Diff and rollback / recovery notes: changes remain in the development copy. Retained events/proofs survive template/dashboard deletion. New v16 methods fail before dispatch against older peers. No schema migration. Reinstalling prior extension does not replay grants, commands or edits.
+Gate checklist: runtime durability/race pass; native live repair pass; real local model context pass; full checks/release/desktop pass for final executable source; human security gate not run.
+Next stage (do not start without approval): no new dependent stage; finish current release verification.
+
+Final verification and installation:
+
+- `PATH=/home/mor/.cache/node/corepack/pnpm/12.26.0:$PATH node scripts/ci.mjs --checks` → exit0,1,739 TypeScript tests (272 contracts,820 runtime,647 extension),125 Rust defaults,42 helper regressions; formatter/clippy/lint/typechecks pass. Runtime retains2 optional skips, Rust19 ignored. [Recorded gate](evidence/running-task-context/checks-evidence.json), [counts and commands](evidence/running-task-context/checks-summary.txt).
+- Same prefix, `node scripts/ci.mjs --release` → exit0, two identical verified production VSIX archives. SHA256 `4e602190f357274c57092fb67a2053ca90f2c199268d0d728b67f9950ccd8e4f`. [Gate](evidence/running-task-context/release-evidence.json).
+- Same prefix, `node scripts/ci.mjs --desktop` → exit0,22 integrations (4 optional skips),89 editor tests across14 launches, fresh-profile install/uninstall passed. [Gate](evidence/running-task-context/desktop-evidence.json), [summary](evidence/running-task-context/desktop-summary.txt). Earlier default-handshake assertion15 was updated to16; explicit old-peer tests remain unchanged. Failed run retained at `/tmp/agent-studio-ci-qXjk47`.
+- All three final gates recorded the same before/after public-input fingerprint `8fa3edc70b731cc1c971a059011119ad342395d348137ce4ca577c199f01e050`. Their original log directories are `/tmp/agent-studio-ci-t5douB`, `/tmp/agent-studio-ci-HZ54ff`, `/tmp/agent-studio-ci-kzhyhE`. Compact gate evidence is retained here; full logs remain at those host paths. VS Code built-in SDK receipt warnings are separate from Agent Studio outcomes.
+- Real local test repeated after desktop build: `node apps/vscode-extension/test/live/run-agent-context.cjs` → exit0,10 observed checks. [Final actual result](evidence/running-task-context/real-local-result.json); [generated shell program](evidence/running-task-context/main.sh), SHA256 `1eb24eede1c2138de43de4624629f393b97d487aabfc36cb1b5cc751ca383f30`, equals the exact native verified revision hash. Its fixed assertions ran inside the native sandbox. [Earlier failed real result](evidence/running-task-context/real-local-failure.json) remains unapplied. No credentials, cloud calls or provider retries. This one simple program is not proof of arbitrary task correctness.
+- `node apps/vscode-extension/scripts/install.mjs --approve-install=4e602190f357274c57092fb67a2053ca90f2c199268d0d728b67f9950ccd8e4f` → exit0, installed/byte-verified0.1.12; identical repetition → exit0, skipped same version. [Install](evidence/running-task-context/owner-install.log), [repeat](evidence/running-task-context/owner-repeat.log). The open owner editor was not reloaded, so activation is not claimed.
+
+Documentation/evidence was finalized after these executable-source gates. Human production/security acceptance and other platforms remain unverified. No new dependent stage was started. The original owner checkout was preserved; all implementation occurred in the authorized development copy.
+
+[Exact changed paths](evidence/running-task-context/changed-paths.txt). Review rollback is the preceding branch commit c012140; no original files or mandatory production gates were modified.

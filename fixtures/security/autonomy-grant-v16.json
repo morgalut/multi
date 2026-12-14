@@ -1,0 +1,24 @@
+{
+  "grant": {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "workspaceId": "fixture",
+    "mode": "CODE",
+    "policyVersion": 1,
+    "snapshotDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "modelId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "scope": [
+      "main.txt"
+    ],
+    "argv": [
+      "/bin/cat",
+      "/work/main.txt"
+    ],
+    "maxAttempts": 2,
+    "maxOutputTokens": 4096,
+    "maxContextBytes": 32768,
+    "expiresAt": 200000,
+    "brokerNonce": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  },
+  "digest": "b4c47f71fe04d985372d6356f1837a3b69e2b4fd4f0818906e1a70c97b22c6ad"
+}

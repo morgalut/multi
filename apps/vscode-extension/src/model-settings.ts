@@ -31,7 +31,7 @@ export async function openModelSettings(deps: ModelSettingsDeps): Promise<void> 
         { label: 'Import local GGUF path', detail: 'Stream a selected local model file into your local Ollama store.', value: 'import' },
         { label: 'Download local model', detail: 'Ask your local Ollama server to download a named model.', value: 'pull' },
         { label: 'Refresh models', value: 'refresh' }, { label: 'Remove connection', value: 'remove' },
-    ], { title: 'Agent Studio model settings', placeHolder: 'Configure the model used by chat' });
+    ], { title: 'Agent Studio model settings', placeHolder: 'Saved API keys work across projects; model choices stay per session' });
     if (!action)
         return;
     const use = async (models: readonly ModelInfo[]) => {
@@ -125,7 +125,7 @@ export async function openModelSettings(deps: ModelSettingsDeps): Promise<void> 
         const selected = await ui.pick(connections.filter(c => c.kind !== 'fake').map(c => ({ label: c.label, value: c })), { title: 'Update API key', placeHolder: 'Connection whose credential should be replaced' });
         if (!selected)
             return;
-        const secret = await ui.input({ title: 'Update API key', prompt: 'API key (stored only in VS Code SecretStorage)', password: true, validate: validateSecret });
+        const secret = await ui.input({ title: 'Update API key', prompt: 'API key (saved securely for all projects in this VS Code profile)', password: true, validate: validateSecret });
         if (secret === undefined)
             return;
         const current = (await listModelConnections(deps.rpc)).find(c => c.id === selected.id);

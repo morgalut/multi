@@ -6,7 +6,7 @@ import { getApi, waitFor } from "./common.js";
 export function registerPhase11(): void {
   suite("Agent Studio E2E — launch 11 (external harness compatibility)", function () {
     this.timeout(30000); let api: AgentStudioTestApi;
-    suiteSetup(async () => { api = await getApi(); assert.equal(api.protocolVersion(), 15); });
+    suiteSetup(async () => { api = await getApi(); assert.equal(api.protocolVersion(), 16); });
     test("explains Codex containment gaps in the UI and durable activity log without changing model/session", async () => {
       const before = api.session(), model = api.binding();
       api.scriptModelUi(["Codex App Server"]); await vscode.commands.executeCommand("agentStudio.harness.inspect"); assert.equal(api.modelUiRemaining(), 0);

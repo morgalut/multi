@@ -329,9 +329,13 @@ describe("runs through the gateway", () => {
       { role: "system", content: expect.stringContaining("Session mode: PLAN. Policy version: 0.") },
       { role: "user", content: "first" },
       { role: "assistant", content: "answer 1" },
+      {role:"system",content:expect.stringContaining("saved PLAN.md")},
+      {role:"user",content:expect.stringContaining('"markdown":"answer 1"')},
       { role: "user", content: "second" },
     ]);
     expect(JSON.stringify(seen)).not.toContain("other session");
+    expect((seen[2]?.messages as Array<{content:string}>).some(m=>m.content.includes('"markdown":"answer 1"'))).toBe(true);
+    expect((seen[2]?.messages as Array<{content:string}>).some(m=>m.content.includes('"markdown":"answer 2"'))).toBe(false);
     const bound = (await events(service, s.id)).filter((e) => e.payload.kind === "model.run_bound" && e.payload.runId === runId);
     expect(bound.map((e) => (e.payload.kind === "model.run_bound" ? e.payload.binding.modelId : ""))).toEqual(["a"]);
     expect(CONTEXT_MAX_TURNS).toBe(20);
@@ -508,3 +512,30 @@ it("records unresponsive cancellation as one unknown outcome and discards all la
 it("redacts unknown authorization-style Gemini key shapes from diagnostics",()=>{
  const value="AQ."+"fixture_value_".repeat(4),vault=new CredentialVault();expect(vault.redact("Provider diagnostic: "+value)).not.toContain(value);
 });
+
+ it("uses a portable sampling schema for file selection and pins the saved plan in workflow context", async()=>{
+ const seen: unknown[]=[];
+ const adapter:ProviderAdapter={kind:"openai_compatible",listModels:async()=>[{modelId:"a",displayName:"a",capabilities:{}}],async *stream(_ctx,request){seen.push(request);yield {type:"text_delta",text:seen.length===1?"# Python Pong plan\nUse tkinter and verify scoring.":'{"paths":["pong.py"]}'};yield {type:"finish",reason:"stop"};}};
+ const {service}=make([adapter]);await upsert(service,conn(CLOUD_ID));await service.handle("models.probe",{connectionId:CLOUD_ID});const session=await create(service,"PLAN");
+ await service.handle("session.setModel",{sessionId:session.id,model:{connectionId:CLOUD_ID,modelId:"a"},fallback:null});await send(service,session.id,"Plan Pong");
+ await service.handle("session.setMode",{sessionId:session.id,mode:"CODE",expectedPolicyVersion:0});const pin=service.workflowModel(session.id);
+ const result=await service.workflowInfer({sessionId:session.id,modelDigest:pin.modelDigest,planRevisionId:null,taskId:null,phase:"plan",projectScope:true,packet:{instruction:"create pong game in python",candidates:["README.md"],activePath:null,files:[]},maxOutputTokens:2048,maxContextBytes:32768},new AbortController().signal);
+ expect(JSON.parse(result.text)).toEqual({paths:["pong.py"]});
+ expect(seen[1]).toMatchObject({responseFormat:{type:"object",properties:{paths:{type:"array",items:{type:"string"},maxItems:8}},additionalProperties:false},maxOutputTokens:2048});
+ expect(JSON.stringify(seen[1])).toContain("Use tkinter and verify scoring.");
+ });
+
+it('keeps saved plan context after history eviction and an actual SQLite/runtime reopen',async()=>{
+ const seen:Array<readonly {role:string;content:string}[]>=[];
+ const adapter:ProviderAdapter={kind:'openai_compatible',listModels:async()=>[{modelId:'a',displayName:'a',capabilities:{}}],async *stream(_ctx,request){seen.push(request.messages);yield{type:'text_delta',text:seen.length===1?'# Original plan\nCreate pong.py and verify controls.':'Short answer'};yield{type:'finish',reason:'stop'};}};
+ let fixture=make([adapter]);await upsert(fixture.service,conn(CLOUD_ID));await fixture.service.handle('models.probe',{connectionId:CLOUD_ID});const session=await create(fixture.service,'PLAN');await fixture.service.handle('session.setModel',{sessionId:session.id,model:{connectionId:CLOUD_ID,modelId:'a'},fallback:null});
+ await send(fixture.service,session.id,'Plan Pong');for(let i=0;i<CONTEXT_MAX_TURNS+1;i++)await send(fixture.service,session.id,'Follow-up '+i);
+ expect(seen.at(-1)!.some(m=>m.role==='assistant'&&m.content.startsWith('# Original plan'))).toBe(false);
+ expect(seen.at(-1)!.some(m=>m.content.includes('"markdown":"# Original plan'))).toBe(true);
+ await fixture.service.dispose();fixture.uow.close();cleanups.splice(-2);
+ fixture=make([adapter]);await send(fixture.service,session.id,'What file is in my saved plan?');
+ expect(seen.at(-1)!.some(m=>m.content.includes('"markdown":"# Original plan'))).toBe(true);
+ const other=await create(fixture.service,'PLAN');await fixture.service.handle('session.setModel',{sessionId:other.id,model:{connectionId:CLOUD_ID,modelId:'a'},fallback:null});await send(fixture.service,other.id,'Different task');expect(JSON.stringify(seen.at(-1))).not.toContain('Original plan');
+});
+
+it('refuses registered credentials in chat and workflow prompts before provider dispatch or user-message persistence',async()=>{const seen:unknown[]=[];const adapter:ProviderAdapter={kind:'openai_compatible',listModels:async()=>[{modelId:'a',displayName:'a',capabilities:{}}],async *stream(_ctx,request){seen.push(request);yield{type:'finish',reason:'stop'};}};const {service,vault}=make([adapter]);await upsert(service,conn(CLOUD_ID));await service.handle('models.probe',{connectionId:CLOUD_ID});const session=await create(service,'CODE');await service.handle('session.setModel',{sessionId:session.id,model:{connectionId:CLOUD_ID,modelId:'a'},fallback:null});const credential='fixture-private-credential-not-a-provider-key';vault.provide(CLOUD_ID,credential);await expect(service.handle('chat.send',{sessionId:session.id,text:credential})).rejects.toMatchObject({code:'POLICY_DENIED'});const pin=service.workflowModel(session.id);await expect(service.workflowInfer({sessionId:session.id,modelDigest:pin.modelDigest,planRevisionId:null,taskId:null,phase:'plan',packet:{files:[],instruction:credential},maxOutputTokens:256,maxContextBytes:32768},new AbortController().signal)).rejects.toMatchObject({code:'POLICY_DENIED'});expect(seen).toEqual([]);expect((await events(service,session.id)).some(e=>e.payload.kind==='chat.user_message')).toBe(false);});
