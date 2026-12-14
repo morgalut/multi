@@ -62,6 +62,7 @@ export interface RunTarget {
 }
 
 export interface GatewayRunInput {
+  readonly responseFormat?: "json" | Readonly<Record<string, unknown>>;
   readonly primary: RunTarget;
   readonly fallback: RunTarget | null;
   readonly messages: readonly ChatMessage[];
@@ -416,7 +417,7 @@ export class ModelGateway {
       const adapter = this.deps.registry.get(target.connection.kind), context = this.context(target.connection);
       if (signal.aborted) return { kind: "cancelled" };
       const stream = adapter.stream(context, { modelId: target.binding.modelId, messages: input.messages, maxOutputTokens,
-        ...(input.tools?.length ? { tools: input.tools } : {}) }, local.signal);
+        ...(input.tools?.length ? { tools: input.tools } : {}), ...(input.responseFormat ? {responseFormat:input.responseFormat} : {}) }, local.signal);
       if (signal.aborted) return { kind: "cancelled" };
       iterator = stream[Symbol.asyncIterator]();
       let pulled = false;

@@ -45,7 +45,7 @@ export function registerPhase5():void {
     });
     suiteTeardown(async()=>{server?.closeAllConnections();if(server)await new Promise<void>(resolve=>server.close(()=>resolve()));});
     test("adds an MCP server and scoped secret without connecting",async()=>{
-      assert.equal(api.protocolVersion(),14);
+      assert.equal(api.protocolVersion(),15);
       api.scriptModelUi(["fixture",`http://127.0.0.1:${port}/mcp`,"Bearer","Add Server",MCP_SECRET]);
       await vscode.commands.executeCommand("agentStudio.mcp.add");
       const state=await api.mcpState();assert.equal(state.servers.length,1);assert.equal(state.statuses[0]?.state,"disconnected");assert.equal(calls,0);

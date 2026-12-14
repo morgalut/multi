@@ -44,7 +44,7 @@ import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worke
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 
 export const MODEL_LABEL = "Configure a real API or local model using ⚙";
-export const EXTENSION_BUILD = "0.1.6";
+export const EXTENSION_BUILD = "0.1.8";
 
 export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
 import { StructuredLog } from "./structured-log.js";
@@ -314,7 +314,7 @@ export class AgentStudio implements vscode.Disposable {
       if (this.session?.status !== base.session.status || canonicalJson({ model: this.binding, connections: this.connectionsCache, models: this.modelsCache }) !== modelState) throw new Error("The workflow model, capabilities or session state changed. Review the current plan again.");
     };
     assertCurrent();
-    return { ...base, version: connection.rpc.version, model, assertCurrent, request: (method, params) => connection.rpc.request(method, params, ["workflow.plan.create","workflow.edit.prepare","workflow.edit.request"].includes(method) ? 180000 : undefined) };
+    return { ...base, version: connection.rpc.version, model, assertCurrent, request: (method, params) => connection.rpc.request(method, params, method==="workflow.edit.locate"?45000:["workflow.plan.create","workflow.edit.prepare","workflow.edit.request"].includes(method) ? 180000 : undefined) };
   }
 
   harnessContext(): HarnessContext {

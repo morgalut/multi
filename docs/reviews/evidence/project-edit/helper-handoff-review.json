@@ -1,0 +1,37 @@
+{
+  "sourceHandoff": "/tmp/agentstudio-claude-handoff-to-codex.md",
+  "ownerChoices": "extra repair calls and automatic root guidance remain disabled",
+  "patches": [
+    {
+      "patch": "A",
+      "sha256": "fe089a6b40141f12ac80a00745d5114745fa8231760f7dbfe49db1465d09e7a6",
+      "integration": "merged with existing progress handling; combined tests passed"
+    },
+    {
+      "patch": "B",
+      "sha256": "3db07f5085801f6dc8757256889c7edaacf604d5658b764e796d5cac5a8fb9cf",
+      "integration": "merged narrowing/prompt with bounded replan; combined tests passed"
+    },
+    {
+      "patch": "C",
+      "sha256": "f02655d840b26f1e4114f06587954a27b6f97d44e447830809c48628b1aab8cb",
+      "integration": "parse-only checker integrated after review fixes; extra call not enabled"
+    },
+    {
+      "patch": "D",
+      "sha256": "8af7b6bfed2dd771ba19513efac71c23c2ff4cb75c500bfb38fe2def2ef80135",
+      "integration": "merged command routing and tightened control characters; real command tests passed"
+    },
+    {
+      "patch": "E",
+      "sha256": "4201d8d707a84198b1c3994c0be90d8100c7b883cfccf1d212d9799d8b744823",
+      "integration": "not integrated; frozen-schema/opt-in/security gates documented"
+    },
+    {
+      "patch": "F",
+      "sha256": "f0b29f096456a1c79bc00299eff35bcf0bf2677a85addc9e9685c80942ca27e1",
+      "integration": "merged, nonempty schema and runtime/gateway prompt/format wired; literal replacements validated"
+    }
+  ],
+  "newDirectoryC1": "not integrated; planned-vs-created directory recovery ownership requires redesign"
+}

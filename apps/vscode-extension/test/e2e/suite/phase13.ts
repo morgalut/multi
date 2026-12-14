@@ -17,25 +17,28 @@ export function registerPhase13(): void {
       api.scriptModelUi(answers);
       await api.postWebviewMessage({ type: "editAction", action, requestId, sessionId, planRevisionId, planDigest, taskId, patchRevisionId });
     };
-    suiteSetup(async () => { api = await getApi(); assert.equal(api.protocolVersion(), 14); unchanged(); });
+    suiteSetup(async () => { api = await getApi(); assert.equal(api.protocolVersion(), 15); unchanged(); });
     test("PLAN refuses an edit before file selection or generation", async () => {
       api.scriptModelUi([]);
-      await api.postWebviewMessage({ type: "edit", text: "Append the direct edit fixture marker." });
+      await api.postWebviewMessage({ type: "edit", text: "Append the direct edit fixture marker to src/hello.txt." });
       assert.equal(api.viewState().edit, null); unchanged();
       assert.equal(api.events().filter(e => e.payload.kind === "workflow.model_result").length, 0);
     });
-    test("cancelled file selection leaves no edit request", async () => {
+    test("optional manual file selection can be cancelled without a request", async () => {
       await vscode.commands.executeCommand("agentStudio.setMode.code"); api.scriptModelUi([]);
-      await api.postWebviewMessage({ type: "edit", text: "Append the direct edit fixture marker." });
+      api.scriptModelUi(["Append the direct edit fixture marker."]);
+      await vscode.commands.executeCommand("agentStudio.editSelectedFiles");
       assert.equal(api.viewState().edit, null); unchanged();
     });
-    test("one coding call automatically stages a native diff without original writes", async () => {
-      api.scriptModelUi([JSON.stringify(["src/hello.txt"])]);
-      await api.postWebviewMessage({ type: "edit", text: "Append the direct edit fixture marker." });
+    test("automatic discovery and one coding call stage a diff with no file picker or original writes", async () => {
+      const promptCount=api.modelUiPrompts().length;
+      api.scriptModelUi([]);
+      await api.postWebviewMessage({ type: "edit", text: "Append the direct edit fixture marker to src/hello.txt." });
+      assert.equal(api.modelUiPrompts().length,promptCount,'No file picker or diff picker is needed');
       assert.equal(api.viewState().edit?.state, "review_pending", api.modelUiMessages().join("\n"));
       assert.ok(api.viewState().edit?.patchRevisionId); assert.equal(api.modelUiRemaining(), 0); unchanged();
       const calls = api.events().filter(e => e.payload.kind === "workflow.model_result");
-      assert.equal(calls.length, 1); assert.equal(calls[0]?.payload.kind === "workflow.model_result" && calls[0].payload.phase, "code");
+      assert.equal(calls.length, 2); assert.equal(calls[0]?.payload.kind === "workflow.model_result" && calls[0].payload.phase, "plan"); assert.equal(calls[1]?.payload.kind === "workflow.model_result" && calls[1].payload.phase, "code");
       assert.equal(api.events().filter(e => e.payload.kind === "workflow.decision").length, 0);
     });
     test("missing verification approval cannot apply", async () => {
@@ -56,6 +59,15 @@ export function registerPhase13(): void {
       await action("refresh"); assert.equal(api.viewState().edit?.state, "applied");
       await action("rollback", ["Approve and Roll Back"]);
       assert.equal(api.viewState().edit?.state, "rolled_back", api.modelUiMessages().join("\n")); unchanged();
+    });
+    test("discovers the active file for a natural-language request with no path or picker", async()=>{
+      const document=await vscode.workspace.openTextDocument(vscode.Uri.file(target));await vscode.window.showTextDocument(document);
+      const before=api.events().filter(e=>e.payload.kind==='workflow.model_result').length;
+      api.scriptModelUi([]);await api.postWebviewMessage({type:'edit',text:'Improve the greeting in the active file.'});
+      assert.equal(api.viewState().edit?.state,'review_pending',api.modelUiMessages().join('\n'));assert.deepEqual(api.viewState().edit?.paths,['src/hello.txt']);
+      const calls=api.events().filter(e=>e.payload.kind==='workflow.model_result').slice(before);assert.equal(calls.length,2);assert.equal(calls[0]?.payload.kind==='workflow.model_result'&&calls[0].payload.phase,'plan');assert.equal(calls[1]?.payload.kind==='workflow.model_result'&&calls[1].payload.phase,'code');
+      assert.equal(api.modelUiRemaining(),0);unchanged();
+      await action('cancel');assert.equal(api.viewState().edit?.state,'discarded');unchanged();
     });
   });
 }

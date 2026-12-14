@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "methods": {
+      "additionalProperties": false,
+      "properties": {
+        "workflow.edit.locate": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "activePath": {
+                  "anyOf": [
+                    {
+                      "maxLength": 512,
+                      "minLength": 1,
+                      "pattern": "^[\\x20-\\x7e]+$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "candidates": {
+                  "items": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[\\x20-\\x7e]+$",
+                    "type": "string"
+                  },
+                  "maxItems": 256,
+                  "type": "array"
+                },
+                "expectedModelDigest": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "instruction": {
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "sessionId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sessionId",
+                "expectedModelDigest",
+                "instruction",
+                "candidates",
+                "activePath"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "paths": {
+                  "items": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[\\x20-\\x7e]+$",
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "paths"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "workflow.edit.locate"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "methods"
+  ],
+  "type": "object"
+}

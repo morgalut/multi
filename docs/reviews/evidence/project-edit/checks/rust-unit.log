@@ -1,0 +1,227 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/build/agentstudio-native-core/99ff453a888990cf/out/agentstudio_native_core-99ff453a888990cf)
+
+running 50 tests
+test authorization::ct_eq_tests::compares_whole_values ... ok
+test broker::tests::mismatch_rejects_and_closes ... ok
+test cgroup::tests::accepts_only_the_expected_unified_scope_path ... ok
+test broker::tests::handshake_then_capabilities_then_denied ... ok
+test broker::tests::pre_handshake_request_and_post_handshake_hello_close ... ok
+test cgroup::tests::launcher_command_has_a_minimal_environment ... ok
+test broker::tests::never_panics_on_junk ... ok
+test cgroup::tests::verifies_kernel_reported_limits ... ok
+test cgroup::tests::unit_names_are_unique_and_safe ... ok
+test cgroup::tests::scope_arguments_are_fixed_and_end_with_a_delimiter ... ok
+test cgroup::tests::runtime_dir_selection_handles_scrubbed_environment_without_trusting_invalid_values ... ok
+test framing::tests::poison_keeps_original_reason ... ok
+test framing::tests::read_frame_does_not_consume_oversize_body ... ok
+test framing::tests::read_frame_eof_and_truncation ... ok
+test negotiate::tests::basics ... ok
+test framing::tests::roundtrip_and_split_chunks ... ok
+test protocol::tests::error_code_wire_names ... ok
+test protocol::tests::method_matcher ... ok
+test protocol::tests::limits ... ok
+test protocol::tests::ids ... ok
+test protocol::tests::serializes_with_type_tag ... ok
+test protocol::tests::required_keys_and_response_exclusivity ... ok
+test safety_server::harness::tests::harness_evidence_cancelled_is_never_success_analytics ... ok
+test safety_server::harness::tests::harness_evidence_success_requires_a_verified_clean_exit_without_diagnostics ... ok
+test safety_server::harness::tests::prepared_context_input_matches_exact_utf8_contract_boundary ... ok
+test safety_server::mcp_stdio::tests::harness_evidence_expected_cancel_cleanup_still_succeeds ... ok
+test safety_server::mcp_stdio::tests::mcp_evidence_cancelled_and_nonzero_are_not_success ... ok
+test safety_server::mcp_stdio::tests::harness_evidence_missing_or_nonzero_completion_is_never_confirmed ... ok
+test sandbox::harness::address_tests::expanded_virtual_space_never_uses_degraded_physical_enforcement ... ok
+test safety_server::mcp_stdio::tests::harness_evidence_worker_error_cleans_context_but_never_confirms_success ... ok
+test sandbox::harness_relay::tests::rejects_smuggling_ambiguous_auth_and_nonresponses_routes ... ok
+test safety_server::command_tests::command_worker_panic_cannot_leave_execution_running ... ok
+test seccomp::tests::foreign_architectures_and_x32_are_killed ... ok
+test seccomp::tests::only_default_personality_is_allowed ... ok
+test sandbox::harness::diagnostic_tests::harness_failure_diagnostics_are_bounded_fixed_classifications ... ok
+test seccomp::tests::pipe_holds_the_complete_program ... ok
+test seccomp::tests::harness_adds_execveat_denial_without_claiming_execve_mediation ... ok
+test safety_server::mcp_stdio::tests::process_worker_panic_records_one_fixed_unknown_terminal_and_strict_cleanup ... ok
+test seccomp::tests::terminal_injection_ioctls_are_denied ... ok
+test safety_server::mcp_stdio::tests::mcp_evidence_worker_failure_is_unknown_after_cleanup ... ok
+test seccomp::tests::clone_with_namespace_flags_is_denied ... ok
+test safety_server::mcp_stdio::tests::mcp_process_cleanup_accepts_expected_cancel_and_clean_exit ... ok
+test safety_server::mcp_stdio::tests::harness_evidence_worker_panic_cleans_context_but_is_unknown ... ok
+test seccomp::tests::program_is_bounded_and_encoded_as_sock_filter_array ... ok
+test seccomp::tests::deny_table_is_sorted_unique_and_excludes_argument_checked_syscalls ... ok
+test seccomp::tests::ordinary_syscalls_are_allowed ... ok
+test seccomp::tests::every_listed_syscall_is_denied_with_eperm ... ok
+test safety_server::mcp_stdio::tests::mcp_process_cleanup_rejects_panic_missing_and_nonzero_completion ... ok
+test framing::tests::encode_rejects_oversize ... ok
+test sandbox::harness_relay::tests::forwards_one_bounded_request_to_uds_without_ambient_headers ... ok
+
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/bin/agentstudio-core.rs (target/debug/build/agentstudio-native-core/c6804c088810b65a/out/agentstudio_core-c6804c088810b65a)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/agentstudio-exec-shim.rs (target/debug/build/agentstudio-native-core/6f11326ce66357f0/out/agentstudio_exec_shim-6f11326ce66357f0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/authorization_security.rs (target/debug/build/agentstudio-native-core/6780b0faee498e8c/out/authorization_security-6780b0faee498e8c)
+
+running 6 tests
+test approvals_do_not_broaden_mode_trust_or_snapshot_authority ... ok
+test denied_and_expired_receipts_are_terminal_for_dispatch ... ok
+test exact_action_requires_approval_then_consumes_once ... ok
+test mutation_of_approved_arguments_or_bootstrap_user_cannot_consume ... ok
+test validation_caps_bytes_and_rejects_noncanonical_scope ... ok
+test decision_capacity_does_not_evict_consumed_approval ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/conformance.rs (target/debug/build/agentstudio-native-core/1845f9048d3ee04e/out/conformance-1845f9048d3ee04e)
+
+running 3 tests
+test handshake_fixture ... ok
+test frames_fixture ... ok
+test messages_fixture ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/core_process.rs (target/debug/build/agentstudio-native-core/9b81f36f7a7bc124/out/core_process-9b81f36f7a7bc124)
+
+running 14 tests
+test malformed_action_with_valid_receipt_never_executes_or_records_false_consumption ... ignored, requires approved local Git and Linux namespaces; strict private-wire negative chain
+test mcp_dispatch_is_journaled_before_permission_and_rejects_replay_and_schema_drift ... ignored, requires a clean Git fixture and real Linux Bubblewrap profile probe
+test patch_workspace_rechecks_original_before_plan_approval ... ignored, requires a local Git repository and real Linux Bubblewrap namespaces
+test safety_v2_runs_only_after_digest_bound_approval_and_detects_journal_loss ... ignored, requires a local Git repository and real Linux Bubblewrap namespaces
+test missing_fd3_exits_64_without_stdio_fallback ... ok
+test non_socket_fd3_exits_64 ... ok
+test invalid_json_after_handshake_closes ... ok
+test handshake_capabilities_denied_method_and_clean_close ... ok
+test oversize_header_closes_without_reading_body ... ok
+test notification_with_id_after_handshake_closes ... ok
+test request_before_handshake_closes ... ok
+test version_mismatch_rejects_then_exits ... ok
+test inherited_descriptors_are_sealed_before_serving ... ok
+test safety_endpoint_negotiates_v2_only_and_returns_typed_snapshot_refusal ... ok
+
+test result: ok. 10 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.77s
+
+     Running tests/harness_context_security.rs (target/debug/build/agentstudio-native-core/06add6b1568b2fa4/out/harness_context_security-06add6b1568b2fa4)
+
+running 5 tests
+test extra_instruction_files_and_replaced_directory_identity_are_rejected ... ok
+test scope_validation_and_hash_mismatch_fail_closed ... ok
+test projection_contains_only_neutral_bound_text_and_cleans_up_its_own_root ... ok
+test source_drift_and_symlinks_cannot_enter_the_projection ... ok
+test oversized_nontext_and_tampered_bundles_are_rejected ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/harness_profile_security.rs (target/debug/build/agentstudio-native-core/13c7084c12397008/out/harness_profile_security-13c7084c12397008)
+
+running 8 tests
+test actual_harness_profile_excludes_original_tools_credentials_writes_and_host_network ... ignored, requires real Linux Bubblewrap namespaces on an approved host; authored probe only
+test actual_harness_relay_crosses_only_pinned_uds_from_isolated_loopback ... ignored, requires approved real Linux namespaces; authored static HTTP fixture, no Codex/provider
+test harness_request_refuses_general_commands_secrets_and_unbounded_profiles ... ok
+test mcp_and_harness_receipts_cannot_cross_purposes_or_change_bound_context ... ok
+test lost_approval_response_cannot_mint_a_second_receipt_or_authorize_a_wrong_token ... ok
+test relay_uses_canonical_cross_language_digest_and_distinct_receipt_purpose ... ok
+test relay_requires_explicit_unexpired_unrevoked_consent_even_in_auto ... ok
+test executable_is_exact_hash_pinned_static_elf_and_not_a_symlink ... ok
+
+test result: ok. 6 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/mcp_authorization_security.rs (target/debug/build/agentstudio-native-core/2f3d28bf39c0c10e/out/mcp_authorization_security-2f3d28bf39c0c10e)
+
+running 8 tests
+test manual_approval_binds_exact_arguments_and_is_consumed_once ... ok
+test denial_expiry_and_receipts_from_other_brokers_never_dispatch ... ok
+test strict_wire_validation_and_canonical_digest_are_stable ... ok
+test outcomes_are_single_use_and_survive_disconnection_after_dispatch ... ok
+test changed_schema_disconnect_or_reclassification_revokes_pending_receipts ... ok
+test stale_user_classification_and_scope_forgery_are_rejected ... ok
+test repeated_discovery_preserves_classification_but_never_resurrects_denials ... ok
+test server_hints_or_request_classification_cannot_authorize_read_only_modes ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mcp_launch_security.rs (target/debug/build/agentstudio-native-core/a5aa11853923495c/out/mcp_launch_security-a5aa11853923495c)
+
+running 2 tests
+test launch_rejects_loader_env_protected_mounts_expiry_and_scope_changes ... ok
+test local_server_always_requires_exact_single_use_approval ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/patch_authorization_security.rs (target/debug/build/agentstudio-native-core/68a651a00ed46c6c/out/patch_authorization_security-68a651a00ed46c6c)
+
+running 4 tests
+test denied_decision_and_wrong_shown_digest_cannot_create_authority ... ok
+test read_only_modes_and_untrusted_workspaces_cannot_approve_patch_even_in_auto ... ok
+test exact_patch_approval_remains_manual_single_use_expiring_and_connection_bound ... ok
+test receipt_binds_revision_base_editor_review_recovery_and_authority_context ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/patch_security.rs (target/debug/build/agentstudio-native-core/871f78a2c6f72e70/out/patch_security-871f78a2c6f72e70)
+
+running 18 tests
+test patch_paths_reject_escape_secret_git_case_and_platform_aliases ... ok
+test immutable_revision_digest_binds_base_all_bytes_paths_and_modes ... ok
+test scratch_binary_symlink_and_permission_changes_are_rejected ... ok
+test recovery_refuses_drift_and_preserves_both_manual_edits_and_backups ... ok
+test recovery_observation_binds_all_permission_bits_and_refuses_leaf_symlink ... ok
+test verification_restore_checks_all_blobs_before_changing_private_files ... ok
+test interrupted_multi_file_apply_survives_restart_and_recovers_only_with_explicit_state ... ok
+test captures_complete_immutable_diff_without_original_writes_and_applies_exact_blobs ... ok
+test revisions_keep_session_base_and_mandatory_verification_contract ... ok
+test apply_and_rollback_preserve_exact_original_permissions_and_detect_mode_drift ... ok
+test new_revision_and_changed_base_refuse_old_apply_and_scope_omissions ... ok
+test cancelling_untouched_rollback_is_metadata_only_and_never_abandons_partial_apply ... ok
+test verification_rejects_changed_scratch_and_cannot_reuse_previous_revision_pass ... ok
+test verification_restore_preserves_unrelated_scratch_changes_and_original_drift ... ok
+test pending_and_failed_tests_block_apply_and_success_binds_exact_scratch ... ok
+test verification_restore_rejects_forged_superseded_and_permission_changed_candidates ... ok
+test verification_restores_exact_saved_candidate_only_into_pristine_scratch ... ok
+test verification_restore_journals_intent_before_first_private_write ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+
+     Running tests/sandbox_security.rs (target/debug/build/agentstudio-native-core/896ca62e544c5cc9/out/sandbox_security-896ca62e544c5cc9)
+
+running 14 tests
+test aggregate_memory_limit_kills_allocation_beyond_the_cap ... ignored, requires real Linux Bubblewrap namespaces and a systemd user manager on an approved host
+test aggregate_task_limit_caps_the_whole_command_tree ... ignored, requires real Linux Bubblewrap namespaces and a systemd user manager on an approved host
+test approved_commands_still_succeed_under_aggregate_limits ... ignored, requires real Linux Bubblewrap namespaces and a systemd user manager on an approved host
+test cannot_read_host_sentinel_outside_private_scratch ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test denied_syscalls_fail_inside_the_sandbox ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test denies_host_loopback_and_scrubs_the_command_environment ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test enforces_output_and_wall_clock_limits ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test kills_detached_descendants_on_cancellation ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test mcp_stdio_is_bidirectional_read_only_and_cancellable ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test only_private_scratch_is_writable_and_environment_is_exact ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test seccomp_child_inside_sandbox ... ignored, child half of denied_syscalls_fail_inside_the_sandbox
+test seccomp_filter_is_active_and_ordinary_commands_still_work ... ignored, requires real Linux Bubblewrap namespaces on an approved host
+test silent_cpu_loop_is_stopped_by_the_existing_native_deadline ... ignored, requires approved Linux namespaces; fixed authored CPU loop with120ms deadline, no allocations
+test rejects_an_original_workspace_used_as_scratch ... ok
+
+test result: ok. 1 passed; 0 failed; 13 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/workspace_security.rs (target/debug/build/agentstudio-native-core/38cb63a4f0c53b9c/out/workspace_security-38cb63a4f0c53b9c)
+
+running 4 tests
+test rejects_symlink_roots_git_indirection_and_tracked_symlinks ... ok
+test never_executes_original_git_settings_or_copies_credential_paths ... ok
+test snapshot_is_independent_and_omits_ignored_files ... ok
+test rejects_untracked_staged_and_unstaged_changes_and_detects_drift ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+   Doc-tests agentstudio_native_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

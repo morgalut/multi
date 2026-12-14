@@ -35,6 +35,8 @@ export interface ToolSpec {
 }
 
 export interface ChatRequest {
+  /** Optional trusted structured-output hint; adapters may support it without granting tool authority. */
+  readonly responseFormat?: "json" | Readonly<Record<string, unknown>>;
   readonly modelId: string;
   readonly messages: readonly ChatMessage[];
   /** Hard upper bound requested from the provider; the gateway always sets it. */

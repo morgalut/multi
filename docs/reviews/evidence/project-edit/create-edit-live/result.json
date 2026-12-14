@@ -1,0 +1,329 @@
+{
+  "test": "actual Ollama direct edit -> native verification -> exact apply -> restart -> rollback",
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "cloudCalls": 0,
+  "checks": [
+    "protocol15 ready",
+    "real local model selected without API key",
+    "real model produced immutable review diff",
+    "new file not created before Apply",
+    "filename discovered automatically in project",
+    "immutable preview contains only reviewed Hello World command",
+    "actual Ollama discovers scope then performs one coding inference",
+    "missing consent leaves originals absent",
+    "real generated code passes native isolated execution",
+    "actual command exits zero",
+    "exact approval creates real original file",
+    "applied file exactly matches the reviewed safe program",
+    "generated program prints Hello World",
+    "restart recovers applied state without regeneration",
+    "exact rollback removes new file",
+    "existing file edit stages without choosing files",
+    "existing file stays unchanged before Apply",
+    "existing-file immutable diff matches the requested edit",
+    "existing-file actual native verification passes",
+    "verification does not alter the original existing file",
+    "approved existing-file edit changes the real original",
+    "existing-file rollback restores exact original bytes",
+    "existing-file edit discovers scope then performs one coding round"
+  ],
+  "startedAt": "2026-12-14T15:21:47.755Z",
+  "prompts": [
+    {
+      "kind": "pick",
+      "title": "Agent Studio model settings",
+      "shown": [
+        "Connect local Ollama (no API key) —  — Connect to the local server, browse models and download public weights without a key.",
+        "Use local Ollama without API key —  — Remove a credential requirement from an existing local Ollama connection.",
+        "Add API key or local server —  — Cloud API credentials, Ollama, LM Studio or another OpenAI-compatible endpoint.",
+        "Choose model for a stage —  — Compare capabilities for planning, coding and review; applies to the next action.",
+        "Assign models to orchestration tasks —  — Choose a model for each task before reviewing a new immutable plan.",
+        "Browse local models —  — Pick an installed model or explicitly download and use a catalog model.",
+        "Accounts & sign-in —  — Review ChatGPT/Codex, Gemini and Claude account access and API setup.",
+        "Select chat model —  — Choose a configured real model for future messages.",
+        "Update API key —  — Store a replacement key in VS Code SecretStorage.",
+        "Import local GGUF path —  — Stream a selected local model file into your local Ollama store.",
+        "Download local model —  — Ask your local Ollama server to download a named model.",
+        "Refresh models —  — ",
+        "Remove connection —  — "
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Add model connection",
+      "shown": [
+        "A name for this connection (shown in the model picker)."
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Add model connection",
+      "shown": [
+        "Base URL. Default for Ollama: http://127.0.0.1:11434. Remote endpoints must use https; http is allowed only for loopback."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Allow this connection to contact only: 127.0.0.1?",
+      "shown": [
+        "Egress allowlist for \"Fresh direct edit verification\": 127.0.0.1. The runtime refuses any other host, including redirects, and never sends the API key elsewhere. This is a loopback address (this machine)."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Local models",
+      "shown": [
+        "Use bge-m3:latest — Installed on this server — bge-m3:latest",
+        "Use embeddinggemma:latest — Installed on this server — embeddinggemma:latest",
+        "Use granite-embedding:278m — Installed on this server — granite-embedding:278m",
+        "Use qwen3:4b — Installed on this server — qwen3:4b",
+        "Use qwen3:8b — Installed on this server — qwen3:8b",
+        "Download qwen2.5-coder:1.5b — Code-focused · 1.5B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:1.5b. No measured quality ranking.",
+        "Download qwen2.5-coder:3b — Code-focused · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:3b. No measured quality ranking.",
+        "Download llama3.2:3b — General chat · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/llama3.2:3b. No measured quality ranking.",
+        "Download gemma3:1b — General chat · 1B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/gemma3:1b. No measured quality ranking.",
+        "Enter another Ollama model name — Custom model/tag — "
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Agent Studio model settings",
+      "shown": [
+        "Connect local Ollama (no API key) —  — Connect to the local server, browse models and download public weights without a key.",
+        "Use local Ollama without API key —  — Remove a credential requirement from an existing local Ollama connection.",
+        "Add API key or local server —  — Cloud API credentials, Ollama, LM Studio or another OpenAI-compatible endpoint.",
+        "Choose model for a stage —  — Compare capabilities for planning, coding and review; applies to the next action.",
+        "Assign models to orchestration tasks —  — Choose a model for each task before reviewing a new immutable plan.",
+        "Browse local models —  — Pick an installed model or explicitly download and use a catalog model.",
+        "Accounts & sign-in —  — Review ChatGPT/Codex, Gemini and Claude account access and API setup.",
+        "Select chat model —  — Choose a configured real model for future messages.",
+        "Update API key —  — Store a replacement key in VS Code SecretStorage.",
+        "Import local GGUF path —  — Stream a selected local model file into your local Ollama store.",
+        "Download local model —  — Ask your local Ollama server to download a named model.",
+        "Refresh models —  — ",
+        "Remove connection —  — "
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Local Ollama model store",
+      "shown": [
+        "Fresh direct edit verification — http://127.0.0.1:11434 — "
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Local models",
+      "shown": [
+        "Use bge-m3:latest — Installed on this server — bge-m3:latest",
+        "Use embeddinggemma:latest — Installed on this server — embeddinggemma:latest",
+        "Use granite-embedding:278m — Installed on this server — granite-embedding:278m",
+        "Use qwen3:4b — Installed on this server — qwen3:4b",
+        "Use qwen3:8b — Installed on this server — qwen3:8b",
+        "Download qwen2.5-coder:1.5b — Code-focused · 1.5B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:1.5b. No measured quality ranking.",
+        "Download qwen2.5-coder:3b — Code-focused · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:3b. No measured quality ranking.",
+        "Download llama3.2:3b — General chat · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/llama3.2:3b. No measured quality ranking.",
+        "Download gemma3:1b — General chat · 1B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/gemma3:1b. No measured quality ranking.",
+        "Enter another Ollama model name — Custom model/tag — "
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Patch verification command",
+      "shown": [
+        "Enter your project test argv. A zero exit status records this command result; choose checks covering the requested change."
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Patch verification command",
+      "shown": [
+        "Enter your project test argv. A zero exit status records this command result; choose checks covering the requested change."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Approve one patch verification command?",
+      "shown": [
+        "Exact argv: [\"/bin/sh\",\"/work/hello.sh\"]\nDirectory: scratch root\nNetwork: denied; timeout 30 s; output 8192 bytes\nRevision: c63c40f4-ab20-4e5a-a1b2-88b6ca350f40\nPatch: 6aa7f7650407355d650929d994434c41c2f8b5058b2877a142401537c47a30d6\nBase: ee5d78b745dde522057568ca2c4e1500529b4ce8\nCommand digest: 67ffcb6531555ff66d75ea2f4beceb521d3909facd197eb1232df0138b98b84b\nSandbox: Scoped runtime: static BusyBox applets and workspace files only; host /usr contents are hidden. Per-process limits, aggregate cgroup limits (memory, tasks, CPU) and a verified seccomp syscall filter are active."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Review patch apply",
+      "shown": [
+        "Action: apply. Revision 1: c63c40f4-ab20-4e5a-a1b2-88b6ca350f40\n\nWorkspace: \"/tmp/agentstudio-direct-edit-real-CxehJ9/workspace\"\nBase: ee5d78b745dde522057568ca2c4e1500529b4ce8\nBase manifest: 606daae04ec409da8dd9187a2b4da82727bcd675bb979f0743bc0ab5daba1755\n\nPatch digest: 6aa7f7650407355d650929d994434c41c2f8b5058b2877a142401537c47a30d6\nRequest digest: 9922e69ef334296f95c93508f8409fd011da828de6451e799fb6231dc26a6532\nReview digest: e8929cc789b3bd35d415e1b93051cec33d222f44c2aa8e5895fdee386f85991a\n\nChanged paths (before → after; null means absent):\n\"hello.sh\"\nnull → 82dfc7ee27e904a1bdbcdf7d7957506f4ead2e4fd41083bdca843cca4179f630\n\nTests: 0a83e4df-eaab-4467-b3a6-f9111e9ebf78: passed (exit 0)\n\nComments: 0; unresolved blocking: 0.\n\nSession: fb9b9d1a-9000-4ba1-ac51-31c48206a699; mode CODE; MANUAL; policy version 1.\n\nRecovery transaction: none\nObserved filesystem: 4fb62348858c2f6fbd6db27fa4c11edd8559119869d1034e2bd3390fd92b1a04\nExpires: 2026-12-14T15:23:50.171Z\n\nThe broker checks exact approved bytes and current disk state. Backups are retained. Interrupted changes require explicit recovery."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Review patch rollback",
+      "shown": [
+        "Action: rollback. Revision 1: c63c40f4-ab20-4e5a-a1b2-88b6ca350f40\n\nWorkspace: \"/tmp/agentstudio-direct-edit-real-CxehJ9/workspace\"\nBase: ee5d78b745dde522057568ca2c4e1500529b4ce8\nBase manifest: 606daae04ec409da8dd9187a2b4da82727bcd675bb979f0743bc0ab5daba1755\n\nPatch digest: 6aa7f7650407355d650929d994434c41c2f8b5058b2877a142401537c47a30d6\nRequest digest: 6cc9802d006cf66e1964716063b9cfee72eeb45949bf11f8c7d9a3cf72f03dca\nReview digest: 2d377d3d940fa0310b9fa484e6beeb2f42f658e80d8252bd5c6180ee6db4550d\n\nChanged paths (before → after; null means absent):\n\"hello.sh\"\nnull → 82dfc7ee27e904a1bdbcdf7d7957506f4ead2e4fd41083bdca843cca4179f630\n\nTests: 0a83e4df-eaab-4467-b3a6-f9111e9ebf78: passed (exit 0)\n\nComments: 0; unresolved blocking: 0.\n\nSession: fb9b9d1a-9000-4ba1-ac51-31c48206a699; mode CODE; MANUAL; policy version 1.\n\nRecovery transaction: 5db2c97d-67e1-43f3-a23d-0c29e25cf7c0\nObserved filesystem: c1be92d459cf03d7893766c714e7a8a45cf66482a5cd9e69990a0f8cab692342\nExpires: 2026-12-14T15:23:50.538Z\n\nThe broker checks exact approved bytes and current disk state. Backups are retained. Interrupted changes require explicit recovery."
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Patch verification command",
+      "shown": [
+        "Enter your project test argv. A zero exit status records this command result; choose checks covering the requested change."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Approve one patch verification command?",
+      "shown": [
+        "Exact argv: [\"/bin/busybox\",\"grep\",\"-Fx\",\"Hello World edit test.\",\"/work/README.md\"]\nDirectory: scratch root\nNetwork: denied; timeout 30 s; output 8192 bytes\nRevision: 56933ca3-9983-4b3b-90f5-6485b718160f\nPatch: 609308314e07d88d6cca1b86b4bcbc8a118a9226a66e9d82cd3828b6751a6500\nBase: ee5d78b745dde522057568ca2c4e1500529b4ce8\nCommand digest: 0f391faeafee5b79ea7a100d633d7326f25c67625459737dceebd90fe10d3886\nSandbox: Scoped runtime: static BusyBox applets and workspace files only; host /usr contents are hidden. Per-process limits, aggregate cgroup limits (memory, tasks, CPU) and a verified seccomp syscall filter are active."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Review patch apply",
+      "shown": [
+        "Action: apply. Revision 1: 56933ca3-9983-4b3b-90f5-6485b718160f\n\nWorkspace: \"/tmp/agentstudio-direct-edit-real-CxehJ9/workspace\"\nBase: ee5d78b745dde522057568ca2c4e1500529b4ce8\nBase manifest: 606daae04ec409da8dd9187a2b4da82727bcd675bb979f0743bc0ab5daba1755\n\nPatch digest: 609308314e07d88d6cca1b86b4bcbc8a118a9226a66e9d82cd3828b6751a6500\nRequest digest: 4840389f03360f6840894a47430dc9814d37aa0699761dda65cfee1725b36a45\nReview digest: 8faa6d6cfb58aa1ad6cef8f9565f9f1663354e116145ad602b5928dd1a9016e7\n\nChanged paths (before → after; null means absent):\n\"README.md\"\na38e5c32c70b517d6a883d307dc8a01ac92e887bf3642ea53de2de022e3c5434 → eb32b621b7822c64bf82d4824ba049dd0a3b18675f9b55a725039e4b1567f2ce\n\nTests: 521ad479-c81b-48be-abbf-041bc6cb94b6: passed (exit 0)\n\nComments: 0; unresolved blocking: 0.\n\nSession: fb9b9d1a-9000-4ba1-ac51-31c48206a699; mode CODE; MANUAL; policy version 1.\n\nRecovery transaction: none\nObserved filesystem: 4fb62348858c2f6fbd6db27fa4c11edd8559119869d1034e2bd3390fd92b1a04\nExpires: 2026-12-14T15:23:52.523Z\n\nThe broker checks exact approved bytes and current disk state. Backups are retained. Interrupted changes require explicit recovery."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Review patch rollback",
+      "shown": [
+        "Action: rollback. Revision 1: 56933ca3-9983-4b3b-90f5-6485b718160f\n\nWorkspace: \"/tmp/agentstudio-direct-edit-real-CxehJ9/workspace\"\nBase: ee5d78b745dde522057568ca2c4e1500529b4ce8\nBase manifest: 606daae04ec409da8dd9187a2b4da82727bcd675bb979f0743bc0ab5daba1755\n\nPatch digest: 609308314e07d88d6cca1b86b4bcbc8a118a9226a66e9d82cd3828b6751a6500\nRequest digest: 063225bd84da16c349a7a8d05361e67467911eb0845f13da9a01d54a5122cde2\nReview digest: c38898eb9d5bedcf45b400791275227d591c9d0612e604723226fbd34daef317\n\nChanged paths (before → after; null means absent):\n\"README.md\"\na38e5c32c70b517d6a883d307dc8a01ac92e887bf3642ea53de2de022e3c5434 → eb32b621b7822c64bf82d4824ba049dd0a3b18675f9b55a725039e4b1567f2ce\n\nTests: 521ad479-c81b-48be-abbf-041bc6cb94b6: passed (exit 0)\n\nComments: 0; unresolved blocking: 0.\n\nSession: fb9b9d1a-9000-4ba1-ac51-31c48206a699; mode CODE; MANUAL; policy version 1.\n\nRecovery transaction: c941975c-398a-4c3b-9b17-f0a57f2d9a6b\nObserved filesystem: bf54733a0a2046fd1dac9ecadea7f2884bf85df58924aaa8273d3f642e545332\nExpires: 2026-12-14T15:23:52.571Z\n\nThe broker checks exact approved bytes and current disk state. Backups are retained. Interrupted changes require explicit recovery."
+      ]
+    }
+  ],
+  "messages": [
+    "info: Connection \"Fresh direct edit verification\" added: 5 model(s) found. Billing local, data local_only, cost unknown.",
+    "info: Selected qwen3:8b. Ollama loads it when you send the next chat message; this action starts no inference.",
+    "warn: The required verification has not passed. The original files were not changed.",
+    "info: Revision verification: passed.",
+    "info: Patch state: applied.",
+    "info: Patch state: rolled_back.",
+    "info: Revision verification: passed.",
+    "info: Patch state: applied.",
+    "info: Patch state: rolled_back."
+  ],
+  "card": {
+    "requestId": "6e221b61-ace6-401d-9b79-e31b19769c25",
+    "sessionId": "fb9b9d1a-9000-4ba1-ac51-31c48206a699",
+    "planRevisionId": "c0be1f5f-0c1b-488b-ac7c-c65c5e45cde3",
+    "planDigest": "ec98d67294c18e53158c8b7cc22caa110f395a21ac66c3e865ddde48174df4f6",
+    "taskId": "a9eb8b48-2571-47c7-9406-3bcfd4b10de1",
+    "patchRevisionId": "c63c40f4-ab20-4e5a-a1b2-88b6ca350f40",
+    "instruction": "Add a new shell script containing only the single command echo Hello World. Pick a filename inside this project. No shebang, comments or other commands. Return complete edits.",
+    "paths": [
+      "hello.sh"
+    ],
+    "startedAt": "2026-12-14T15:21:48.195Z",
+    "progressStartedAt": "2026-12-14T15:21:49.554Z",
+    "progressDetail": "Review the proposed changes before verification and Apply",
+    "model": "ollama/qwen3:8b",
+    "state": "review_pending",
+    "busy": false,
+    "stale": false,
+    "uncertain": false,
+    "editCount": 1,
+    "verification": "pending",
+    "testsRequired": true,
+    "error": null
+  },
+  "events": [
+    {
+      "id": "1d54beae-99d1-48c6-9c1d-2e9c91ac9f65",
+      "sessionId": "fb9b9d1a-9000-4ba1-ac51-31c48206a699",
+      "seq": 6,
+      "traceId": "94cc3c68-56d3-4880-8528-80170ca0bc3e",
+      "timestamp": "2026-12-14T15:21:48.400Z",
+      "payload": {
+        "kind": "workflow.model_result",
+        "runId": "94cc3c68-56d3-4880-8528-80170ca0bc3e",
+        "planRevisionId": null,
+        "taskId": null,
+        "phase": "plan",
+        "model": {
+          "connectionId": "0c4ff39f-fa7e-4a29-a9dd-f261c48c72b2",
+          "modelId": "qwen3:8b",
+          "providerKind": "ollama",
+          "capabilityVersion": "d4fa136b2cf10df448e60398cc741fa1116e88f5fc366c149a1c27a36215a750",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "usage": {
+          "inputTokens": 368,
+          "outputTokens": 7,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "finishReason": "stop"
+      }
+    },
+    {
+      "id": "4b18f08d-3306-457c-a579-e7027ad852c5",
+      "sessionId": "fb9b9d1a-9000-4ba1-ac51-31c48206a699",
+      "seq": 12,
+      "traceId": "1e7930c1-19fe-4219-8d2d-d7f22165cfe3",
+      "timestamp": "2026-12-14T15:21:49.335Z",
+      "payload": {
+        "kind": "workflow.model_result",
+        "runId": "1e7930c1-19fe-4219-8d2d-d7f22165cfe3",
+        "planRevisionId": "c0be1f5f-0c1b-488b-ac7c-c65c5e45cde3",
+        "taskId": "a9eb8b48-2571-47c7-9406-3bcfd4b10de1",
+        "phase": "code",
+        "model": {
+          "connectionId": "0c4ff39f-fa7e-4a29-a9dd-f261c48c72b2",
+          "modelId": "qwen3:8b",
+          "providerKind": "ollama",
+          "capabilityVersion": "d4fa136b2cf10df448e60398cc741fa1116e88f5fc366c149a1c27a36215a750",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "usage": {
+          "inputTokens": 1331,
+          "outputTokens": 84,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "finishReason": "stop"
+      }
+    }
+  ],
+  "preview": "echo Hello World\n",
+  "tests": [
+    {
+      "actionId": "0a83e4df-eaab-4467-b3a6-f9111e9ebf78",
+      "state": "passed",
+      "exitCode": 0,
+      "requestDigest": "67ffcb6531555ff66d75ea2f4beceb521d3909facd197eb1232df0138b98b84b"
+    }
+  ],
+  "generated": "echo Hello World\n",
+  "existingEdit": {
+    "requestId": "3b3675a3-cee1-4664-ad20-edf0ffecb662",
+    "sessionId": "fb9b9d1a-9000-4ba1-ac51-31c48206a699",
+    "planRevisionId": "8da461ed-3c39-4e9e-b8ee-9d25cb4311ae",
+    "planDigest": "314c1b1e67922b5a68bdd852f3c71be684e45736512b19d28e816a3b42a8c6af",
+    "taskId": "abed23e2-5053-42fa-bdfd-1af102921d90",
+    "patchRevisionId": "56933ca3-9983-4b3b-90f5-6485b718160f",
+    "instruction": "Edit README.md. Replace its entire content with exactly one line: Hello World edit test. Keep all other files unchanged. Return complete edits.",
+    "paths": [
+      "README.md"
+    ],
+    "startedAt": "2026-12-14T15:21:50.545Z",
+    "progressStartedAt": "2026-12-14T15:21:51.917Z",
+    "progressDetail": "Review the proposed changes before verification and Apply",
+    "model": "ollama/qwen3:8b",
+    "state": "review_pending",
+    "busy": false,
+    "stale": false,
+    "uncertain": false,
+    "editCount": 1,
+    "verification": "pending",
+    "testsRequired": true,
+    "error": null
+  },
+  "existingPreview": "Hello World edit test.",
+  "status": "passed",
+  "finishedAt": "2026-12-14T15:21:52.575Z"
+}

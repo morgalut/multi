@@ -1,0 +1,20 @@
+[
+  {
+    "instruction": "Edit README.md to say Hello World.",
+    "status": 200,
+    "content": "{\"paths\":[\"README.md\"]}",
+    "finish": "stop"
+  },
+  {
+    "instruction": "Edit README.md. Replace its entire content with exactly one line: Hello World edit test. Keep all other files unchanged. Return complete edits.",
+    "status": 200,
+    "content": "{\"paths\":[\"README.md\"]}",
+    "finish": "stop"
+  },
+  {
+    "instruction": "Add a new shell script containing only the single command echo Hello World. Pick a filename inside this project. No shebang, comments or other commands. Return complete edits.",
+    "status": 200,
+    "content": "{\"paths\":[\"hello.sh\"]}",
+    "finish": "stop"
+  }
+]

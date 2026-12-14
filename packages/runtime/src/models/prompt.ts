@@ -9,7 +9,9 @@ import type { ChatMessage } from "./types.js";
 export function systemPrompt(mode: Mode, policyVersion: number): string {
   return (
     `You are the Agent Studio assistant. Session mode: ${mode}. Policy version: ${policyVersion}. ` +
-    "You cannot execute tools or change files directly; any tool request you make is recorded for human review only."
+    (["CODE","ORCHESTRATOR"].includes(mode)
+      ? "Propose project edits in scratch. In text-only Chat use Edit files. Originals need verified exact diff approval. No tool execution."
+      : "Read-only mode. For file changes choose CODE. No tool execution.")
   );
 }
 

@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { performance } from "node:perf_hooks";
 import { DIRECT_EDIT_PROTOCOL_VERSION, PatchPath, type PatchView, type WorkflowPlanView, type WorkflowTask } from "@agent-studio/contracts";
+import { ScopeSelectionError } from "./project-scope.js";
 import { RpcRequestError } from "../rpc-client.js";
 import type { ModelUi } from "../model-commands.js";
 import type { PatchEditor } from "../comments/editor.js";
@@ -20,7 +21,7 @@ type Record_ = { plan: WorkflowPlanView; task: WorkflowTask };
 export interface ChatEditDeps {
   readonly context: () => Promise<WorkflowContext>;
   readonly currentSessionId: () => string | undefined;
-  readonly chooseFiles: () => Promise<string[] | undefined>;
+  readonly chooseFiles: (instruction:string,manual:boolean,report?:(detail:string)=>void) => Promise<string[] | undefined>;
   readonly patch: Pick<PatchEditor, "run" | "openRevision" | "state">;
   readonly ui: ModelUi;
   readonly changed: () => void;
@@ -33,6 +34,18 @@ const ANCHOR = ["requestId", "sessionId", "planRevisionId", "planDigest", "taskI
 const UNCERTAIN_REMOTE = new Set(["UNKNOWN_OUTCOME", "INTERNAL", "PERSISTENCE_UNAVAILABLE", "PROTOCOL_ERROR"]);
 const definite = (e: unknown) => e instanceof RpcRequestError && (e.kind === "invalid_params" || e.kind === "capacity" || e.kind === "remote" && !UNCERTAIN_REMOTE.has(e.code));
 const message = (e: unknown) => e instanceof Error ? e.message : String(e);
+/** Schema failures (e.g. a discovered file list) carry a JSON issue dump; show the first issue instead. */
+function reason(e: unknown): string {
+  const issues = e instanceof Error && e.name === "ZodError" ? (e as Error & { issues?: unknown }).issues : undefined;
+  const first = Array.isArray(issues) ? issues[0] as { message?: unknown; path?: unknown } | undefined : undefined;
+  if (!first) return message(e);
+  const where = Array.isArray(first.path) && first.path.length ? ` at ${first.path.join(".")}` : "";
+  return `Invalid project file list${where}: ${typeof first.message === "string" ? first.message : "rejected"}.`;
+}
+const AUTO_HINT = "Name the file, e.g. 'create tictactoe.html', or use Choose files.";
+const MANUAL_HINT = "Use Choose files again and select 1-8 files inside the project.";
+/** Only typed file discovery/selection refusals get a file hint; runtime, model, mode, context and IO errors do not. */
+const fileSelectionFailure = (e: unknown) => e instanceof ScopeSelectionError || e instanceof SyntaxError || e instanceof Error && e.name === "ZodError";
 const cut = (text: string, max: number) => { let out = ""; for (const ch of text) { if (out.length + ch.length > max) break; out += ch; } return out; };
 function verification(view: PatchView | null): EditView["verification"] {
   if (!view || view.tests.length === 0) return "not_run";
@@ -46,6 +59,7 @@ export class ChatEditController {
   private observing = false;
   private disposed = false;
   private observation = 0;
+  private unsent: string | null = null;
   constructor(private readonly deps: ChatEditDeps) {}
   get busy(): boolean { return this.operating || this.observing; }
   /** The card for the current session only; a foreign session sees nothing. */
@@ -53,26 +67,33 @@ export class ChatEditController {
   dispose(): void { this.disposed = true; this.observation++; this.current = null; }
 
   /** Explicit chat edit request: pick bounded scope, then one private generation/staging request. Never resent automatically. */
-  async request(text: string): Promise<void> {
+  async request(text: string, manual=false): Promise<void> {
     const instruction = text.trim();
     if (!instruction || instruction.length > 4096) throw new Error("Describe the edit in 1-4096 characters.");
     const prior = this.view();
     if (this.operating || this.observing || prior && (prior.uncertain || ["requesting", "generating", "staging"].includes(prior.state))) throw new Error("Finish, cancel or refresh the current edit request first.");
-    await this.exclusive(async () => {
-      const c = await this.writer();
+    if(this.disposed)throw Error('This editing controller is closed.');
+    const requestId=randomUUID(),startedAt=new Date().toISOString(),previous=this.current;
+    let sent=false, context:WorkflowContext|undefined, validatedPaths:string[]=[];
+    try{await this.exclusive(async () => {
+      const c = await this.writer();context=c;
       if ((c.version ?? 0) < DIRECT_EDIT_VERSION) throw new Error("Direct file editing requires runtime protocol v14. Restart Agent Studio to update the runtime.");
       const editor = c.editorDigest();
-      const picked = await this.deps.chooseFiles();
-      if (!picked) return;
-      const paths = [...picked];
-      if (paths.length < 1 || paths.length > 8 || new Set(paths).size !== paths.length || paths.some(p => !PatchPath.safeParse(p).success)) throw new Error("Choose 1-8 unique files inside the workspace.");
-      c.assertCurrent();
-      if (c.editorDigest() !== editor) throw new Error("Editor state changed while choosing files. Save or close changed editors and request the edit again.");
       const model = c.modelDigest && c.model ? { model: c.model, modelDigest: c.modelDigest } : await c.request("workflow.model", { sessionId: c.session.id });
       c.assertCurrent();
-      const args = { sessionId: c.session.id, requestId: randomUUID(), expectedModelDigest: model.modelDigest, instruction, scope: paths, acceptance: [cut(`Only the selected files change, as the user asked: ${instruction}`, 1024)], budget: { ...EDIT_BUDGET }, verification: "required" as const };
+      if(!manual)this.set({requestId,sessionId:c.session.id,planRevisionId:null,planDigest:null,taskId:null,patchRevisionId:null,instruction:this.deps.redact(instruction),paths:[],model:cut(model.model?`${model.model.providerKind}/${model.model.modelId}`:'selected model',256),state:'locating',busy:true,stale:false,uncertain:false,editCount:0,verification:'not_run',testsRequired:true,error:null,startedAt,progressStartedAt:startedAt,progressDetail:'Finding relevant files in the open project'});
+      const picked = await this.deps.chooseFiles(instruction,manual,detail=>{if(this.current?.requestId===requestId)this.patchView({progressDetail:cut(this.deps.redact(detail),512)});});
+      if (!picked) {this.current=previous;this.notify();return;}
+      if(this.disposed)throw Error('This editing controller is closed.');
+      const paths = [...picked];
+      if (paths.length < 1 || paths.length > 8 || new Set(paths).size !== paths.length || paths.some(p => !PatchPath.safeParse(p).success)) throw new ScopeSelectionError("Choose 1-8 unique files inside the workspace.");
+      validatedPaths=paths;
+      c.assertCurrent();
+      if (c.editorDigest() !== editor) throw new Error("Editor state changed while choosing files. Save or close changed editors and request the edit again.");
+      const args = { sessionId: c.session.id, requestId, expectedModelDigest: model.modelDigest, instruction, scope: paths, acceptance: [cut(`Only the selected files change, as the user asked: ${instruction}`, 1024)], budget: { ...EDIT_BUDGET }, verification: "required" as const };
+      sent=true;
       // Keep the request id before sending, so a lost response can be reconciled read-only.
-      this.set({ requestId: args.requestId, sessionId: c.session.id, planRevisionId: null, planDigest: null, taskId: null, patchRevisionId: null, instruction: this.deps.redact(instruction), paths, model: cut(model.model ? `${model.model.providerKind}/${model.model.modelId}` : "default", 256), state: "requesting", busy: true, stale: false, uncertain: false, editCount: 0, verification: "not_run", testsRequired: true, error: null });
+      this.set({ requestId: args.requestId, sessionId: c.session.id, planRevisionId: null, planDigest: null, taskId: null, patchRevisionId: null, instruction: this.deps.redact(instruction), paths, startedAt,progressStartedAt:new Date().toISOString(),progressDetail:'Preparing the scoped editing request', model: cut(model.model ? `${model.model.providerKind}/${model.model.modelId}` : "default", 256), state: "requesting", busy: true, stale: false, uncertain: false, editCount: 0, verification: "not_run", testsRequired: true, error: null });
       let record: Record_;
       try { record = await c.request("workflow.edit.request", args); }
       catch (error) {
@@ -81,13 +102,17 @@ export class ChatEditController {
         return;
       }
       this.adopt(record);
-    });
+    });}catch(error){
+      if(!sent){this.current=previous;this.failBeforeSend(requestId,context,instruction,validatedPaths,error,fileSelectionFailure(error)?manual?MANUAL_HINT:AUTO_HINT:null);}
+      throw error;
+    }
     await this.observe();
   }
 
   async action(input: EditActionRequest): Promise<void> {
     const view = this.view();
     if (!view || ANCHOR.some(key => view[key] !== input[key])) throw new Error("This edit card is out of date. Refresh it before acting.");
+    if(view.requestId===this.unsent){if(input.action==='refresh')return;throw Error('This edit request was never sent, so there is nothing to act on. Request the edit again.');}
     if (input.action === "refresh") return this.exclusive(() => this.refresh(view));
     if (view.uncertain && input.action !== "review") throw new Error("The edit request outcome is unknown. Refresh it before any change.");
     if (input.action === "cancel") return this.exclusive(() => this.cancel(view), true);
@@ -135,13 +160,23 @@ export class ChatEditController {
     this.operating = true; this.notify();
     try { return await work(); } finally { this.operating = false; this.notify(); }
   }
+  private failBeforeSend(requestId: string, c: WorkflowContext | undefined, instruction: string, paths: string[], error: unknown, hint: string | null): void {
+    const prior = this.current;
+    if (prior && prior.requestId !== this.unsent && (prior.taskId !== null || prior.uncertain || !["failed", "refused"].includes(prior.state))) return;
+    const sessionId = c?.session.id ?? this.deps.currentSessionId();
+    if (!sessionId) return;
+    const tail = hint ? ` ${hint}` : "";
+    const text = cut(this.deps.redact(reason(error)), 1024 - tail.length) + tail;
+    this.unsent = requestId;
+    this.set({ requestId, sessionId, planRevisionId: null, planDigest: null, taskId: null, patchRevisionId: null, instruction: this.deps.redact(instruction), paths, model: cut(c?.model ? `${c.model.providerKind}/${c.model.modelId}` : "default", 256), state: definite(error) ? "refused" : "failed", busy: false, stale: false, uncertain: false, editCount: 0, verification: "not_run", testsRequired: false, error: text });
+  }
   private notify(): void { if (!this.disposed) this.deps.changed(); }
   private set(view: EditView): void { if (this.disposed) return; this.current = view; this.notify(); }
-  private patchView(change: Partial<EditView>): void { if (this.current) this.set({ ...this.current, ...change, ...(change.error ? { error: cut(this.deps.redact(change.error), 1024) } : {}) }); }
+  private patchView(change: Partial<EditView>): void { if (this.current) this.set({ ...this.current, ...((change.state&&change.state!==this.current.state)||(change.progressDetail&&change.progressDetail!==this.current.progressDetail)?{progressStartedAt:new Date().toISOString()}:{}), ...change, ...(change.error ? { error: cut(this.deps.redact(change.error), 1024) } : {}) }); }
   private adopt(record: Record_): void {
     const t = record.task;
     const state = t.state === "running" ? (t.editsDigest ? "staging" : "generating") : t.state;
-    this.patchView({ planRevisionId: record.plan.revision.id, planDigest: record.plan.planDigest, taskId: t.id, patchRevisionId: t.patchRevisionId, state, editCount: t.editCount, uncertain: false, stale: false, error: t.error ? t.error.message : null });
+    this.patchView({ planRevisionId: record.plan.revision.id, planDigest: record.plan.planDigest, taskId: t.id, patchRevisionId: t.patchRevisionId, state, progressDetail:state==='generating'?'Model generating proposed file changes':state==='staging'?'Capturing the immutable review diff':state==='review_pending'?'Review the proposed changes before verification and Apply':`Task ${state}`, editCount: t.editCount, uncertain: false, stale: false, error: t.error ? t.error.message : null });
   }
   private async lookup(c: WorkflowContext, requestId: string): Promise<Record_ | null> {
     const record = await c.request("workflow.edit.get", { sessionId: c.session.id, requestId }); c.assertCurrent();
@@ -172,10 +207,10 @@ export class ChatEditController {
   private async showReady(c: WorkflowContext, task: WorkflowTask): Promise<void> {
     if (task.state !== "review_pending" || !task.patchRevisionId) return;
     c.assertCurrent();
-    try { await this.open(task.patchRevisionId); } catch (error) { this.patchView({ error: `Diff ready but could not be opened: ${message(error)}` }); }
+    try { await this.open(task.patchRevisionId, "first"); } catch (error) { this.patchView({ error: `Diff ready but could not be opened: ${message(error)}` }); }
   }
   /** Opens the real immutable native diff for exactly this revision and refuses any other native selection. */
-  private async open(revisionId: string, showDiff = true): Promise<PatchView> {
+  private async open(revisionId: string, showDiff: boolean|"first" = true): Promise<PatchView> {
     await this.deps.patch.openRevision(revisionId, showDiff);
     return this.selected(revisionId);
   }
@@ -188,6 +223,7 @@ export class ChatEditController {
   private async verify(c: WorkflowContext, revisionId: string): Promise<void> {
     const view = await this.open(revisionId, false);
     if (view.state !== "review_pending") throw new Error(`This diff is ${view.state}; it cannot be verified.`);
+    this.patchView({progressDetail:"Verification requested: waiting for command input, approval or result"});
     c.assertCurrent(); await this.deps.patch.run("runTest"); this.selected(revisionId);
   }
   private async apply(c: WorkflowContext, revisionId: string): Promise<void> {
@@ -195,11 +231,13 @@ export class ChatEditController {
     if (view.state !== "review_pending") throw new Error(`This diff is ${view.state}; it cannot be applied.`);
     if (verification(view) === "failed") throw new Error("Verification failed. The original files were not changed.");
     if (verification(view) !== "passed") {
+      this.patchView({progressDetail:"Verification requested: waiting for command input, approval or result"});
       c.assertCurrent(); await this.deps.patch.run("runTest"); view = this.selected(revisionId);
       if (verification(view) !== "passed") { this.deps.ui.warn("The required verification has not passed. The original files were not changed."); return; }
     }
     c.assertCurrent(); view = await this.open(revisionId, false);
     if (view.state !== "review_pending" || verification(view) !== "passed") throw new Error("The diff changed before applying. The original files were not changed.");
+    this.patchView({progressDetail:"Waiting for exact source Apply approval and completion"});
     await this.deps.patch.run("apply");
     const after = this.selected(revisionId);
     this.patchView({ state: after.state === "applied" ? "applied" : this.current?.state ?? "review_pending" });
@@ -208,6 +246,7 @@ export class ChatEditController {
   private async rollback(c: WorkflowContext, revisionId: string): Promise<void> {
     const view = await this.open(revisionId, false);
     if (view.state !== "applied") throw new Error("Only an applied edit can be rolled back.");
+    this.patchView({progressDetail:"Waiting for exact rollback approval and completion"});
     c.assertCurrent(); await this.deps.patch.run("rollback");
     const after = this.selected(revisionId); if (after.state === "rolled_back") this.patchView({ state: "rolled_back" });
   }
@@ -223,7 +262,7 @@ export class ChatEditController {
     if (record.task.state === "review_pending" && record.task.patchRevisionId) {
       // workflow.task.cancel is a no-op here: discard by rejecting the exact immutable revision (writer pin required).
       const w = await this.writer(); this.sameSession(w, view);
-      const patch = await this.open(record.task.patchRevisionId);
+      const patch = await this.open(record.task.patchRevisionId, false);
       if (patch.state === "applied") throw new Error("This edit is applied. Use Roll back instead.");
       if (patch.state !== "review_pending") { this.patchView({ state: patch.state }); return; }
       await this.deps.patch.run("reject");

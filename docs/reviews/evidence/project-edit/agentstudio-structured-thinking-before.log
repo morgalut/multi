@@ -1,0 +1,40 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+ ❯ test/models/adapters-requests.test.ts (58 tests | 1 failed) 41ms
+   × uses native structured JSON for trusted loopback Ollama workflow requests only 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/models/adapters-requests.test.ts > uses native structured JSON for trusted loopback Ollama workflow requests only
+AssertionError: expected { model: 'test-model', …(4) } to match object { …(2) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -9,7 +9,6 @@
+      "required": [
+        "edits",
+      ],
+      "type": "object",
+    },
+-   "think": false,
+  }
+
+ ❯ test/models/adapters-requests.test.ts:264:46
+    262|  const local=connectionFor('ollama'),http=new FakeTransport(fixtureRes…
+    263|  await collect(adapter('ollama').stream({connection:local,http},{...RE…
+    264|  expect(JSON.parse(http.requests[0]!.body!)).toMatchObject({format:sch…
+       |                                              ^
+    265|  const remote={...local,baseUrl:'https://ollama.com',allowedHosts:['ol…
+    266|  await collect(adapter('ollama').stream({connection:remote,http:other}…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 57 passed (58)
+   Start at  16:50:17
+   Duration  328ms (import 44%, transform 33%, tests 21%, worker 2%)
+

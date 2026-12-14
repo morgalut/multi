@@ -24,3 +24,5 @@ export * from "./context.js";
 
 export * from "./project-context.js";
 export * from "./direct-edit.js";
+
+export * from "./project-edit.js";

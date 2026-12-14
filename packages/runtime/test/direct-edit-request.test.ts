@@ -204,3 +204,28 @@ describe("workflow.edit.request (v14 scoped private request, required verificati
     await expect(get(task.approvalId)).rejects.toMatchObject({ code: "CONFLICT" });
   });
 });
+
+it('takes a fresh native lease only after completed rollback, before preparing the next edit',async()=>{
+ vi.spyOn(service,'workflowInfer').mockResolvedValue(code(okEdit()));
+ const first=await request();await settle(first.task.id);
+ const index=review.handle.mock.calls.findIndex(([m])=>m==='patch.capture');
+ const patch=await review.handle.mock.results[index]!.value as object;
+ const original=review.handle.getMockImplementation()!;
+ review.handle.mockImplementation(async(method,input)=>method==='patch.get'?{...patch,state:'rolled_back'}:method==='patch.status'?{state:'idle',transactionId:null,revisionId:null,observedStateDigest:'b'.repeat(64)}:method==='patch.test.poll'?{state:'idle',stdout:'',stderr:'',exitCode:null,cancelled:false,timedOut:false,outputExceeded:false,error:null}:original(method,input));
+ const before=review.handle.mock.calls.length;
+ const next=await request({requestId:'00000000-0000-4000-8000-0000000000e2'});expect((await settle(next.task.id)).state).toBe('review_pending');
+ const methods=review.handle.mock.calls.slice(before).map(([m])=>m);
+ expect(methods.indexOf('patch.close')).toBeLessThan(methods.indexOf('patch.prepare'));
+ expect(methods.indexOf('patch.status')).toBeLessThan(methods.indexOf('patch.close'));
+});
+
+it('preserves a running verification process when another edit asks for a fresh lease',async()=>{
+ const infer=vi.spyOn(service,'workflowInfer').mockResolvedValue(code(okEdit()));
+ const first=await request();await settle(first.task.id);
+ const index=review.handle.mock.calls.findIndex(([m])=>m==='patch.capture');const patch=await review.handle.mock.results[index]!.value as object;
+ const original=review.handle.getMockImplementation()!;
+ review.handle.mockImplementation(async(method,input)=>method==='patch.get'?{...patch,state:'rolled_back'}:method==='patch.status'?{state:'idle',transactionId:null,revisionId:null,observedStateDigest:'b'.repeat(64)}:method==='patch.test.poll'?{state:'running',stdout:'',stderr:'',exitCode:null,cancelled:false,timedOut:false,outputExceeded:false,error:null}:original(method,input));
+ const before=review.handle.mock.calls.length;
+ await expect(request({requestId:'00000000-0000-4000-8000-0000000000e2'})).rejects.toMatchObject({code:'CONFLICT'});
+ expect(review.handle.mock.calls.slice(before).some(([m])=>m==='patch.close')).toBe(false);expect(infer).toHaveBeenCalledTimes(1);
+});

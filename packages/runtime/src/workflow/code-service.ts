@@ -1,16 +1,17 @@
 import type { ScopedReadPort } from "../context/read-cache.js";
 /** Single-model plan/code orchestration. Models propose bounded JSON; only trusted UI approves scratch batches. */
 import { createHash } from "node:crypto";
-import { canonicalJson, DirectEditRuntimeMethods, type DirectEditRecord, WorkflowRuntimeMethods, WorkflowPlanRevision, WorkflowPlanView, WorkflowPlanOutput, WorkflowCodeOutput, WorkflowTask, PatchRuntimeMethods, type WorkflowApprovalRequest, type WorkflowEditApprovalRequest, type WorkflowEdit, type Session, type Usage, type EventPayload, type PatchView, type ReviewComment } from "@agent-studio/contracts";
+import { canonicalJson, ProjectEditRuntimeMethods, ProjectEditScope, DirectEditRuntimeMethods, type DirectEditRecord, WorkflowRuntimeMethods, WorkflowPlanRevision, WorkflowPlanView, WorkflowPlanOutput, WorkflowCodeOutputV2, WorkflowEdit as WorkflowEditSchema, WorkflowTask, PatchRuntimeMethods, type WorkflowApprovalRequest, type WorkflowEditApprovalRequest, type WorkflowEdit, type WorkflowReplacementEdit, type Session, type Usage, type EventPayload, type PatchView, type ReviewComment } from "@agent-studio/contracts";
 import type { RuntimeService } from "../application/runtime-service.js";
 import type { ReviewService } from "../review/review-service.js";
 import type { UnitOfWork, Clock, IdGenerator } from "../ports/index.js";
+import {checkSyntax,formatDiagnostics} from "./syntax-check.js";
 import { DomainError, isDomainError } from "../domain/errors.js";
 
 const hash = (v: unknown) => createHash("sha256").update(canonicalJson(v)).digest("hex");
 const textHash = (v: string) => createHash("sha256").update(v).digest("hex");
 /** v6 workflow methods stay frozen; v14 adds only the deterministic direct-edit preparation. */
-const Methods = { ...WorkflowRuntimeMethods, ...DirectEditRuntimeMethods };
+const Methods = { ...WorkflowRuntimeMethods, ...DirectEditRuntimeMethods, ...ProjectEditRuntimeMethods };
 type Method = keyof typeof Methods;
 const bounded = (value: string, max: number) => { let out = ""; for (const ch of value) { if (out.length + ch.length > max) break; out += ch; } return out; };
 type DirectRequest = ReturnType<(typeof DirectEditRuntimeMethods)["workflow.edit.request"]["params"]["parse"]>;
@@ -19,6 +20,21 @@ const directMarker = (input: DirectRequest) => `Direct edit request ${input.requ
 const sum = (a: number | null, b: number | null) => a === null || b === null || !Number.isSafeInteger(a + b) ? null : a + b;
 export interface CodeServiceDeps { reads?: ScopedReadPort; service: RuntimeService; review: Pick<ReviewService, "handle">; uow: UnitOfWork; ids: IdGenerator; clock: Clock }
 type Active = { pin: Session; controller: AbortController; done: Promise<void>; mutationStarted: boolean };
+/** Deterministically converts an untrusted exact search/replace proposal into a full-text WorkflowEdit.
+ *  Each oldText must occur exactly once (overlapping occurrences count) in the text produced by the previous replacement. */
+export function applyReplacements(edit: WorkflowReplacementEdit, base: string): WorkflowEdit {
+  if (base.length === 0) throw new DomainError("INVALID_MESSAGE", `replacement edit for ${edit.path} targets an empty or new file; return full text`);
+  let text = base;
+  edit.replacements.forEach(({ oldText, newText }, index) => {
+    let count = 0, at = -1;
+    for (let i = text.indexOf(oldText); i !== -1; i = text.indexOf(oldText, i + 1)) { count++; at = i; }
+    if (count !== 1) throw new DomainError("INVALID_MESSAGE", `replacement ${index + 1} for ${edit.path}: oldText matched ${count} times`);
+    text = text.slice(0, at) + newText + text.slice(at + oldText.length);
+  });
+  const checked = WorkflowEditSchema.safeParse({ path: edit.path, beforeHash: edit.beforeHash, text });
+  if (!checked.success) throw new DomainError("BUDGET_EXCEEDED", `replacement result for ${edit.path} exceeds the full-text edit bound`);
+  return checked.data;
+}
 export class CodeService {
   private readonly active = new Map<string, Active>();
   private readonly planRequests = new Map<string, { request: WorkflowApprovalRequest; digest: string }>();
@@ -106,7 +122,23 @@ export class CodeService {
   }
   private async execute(method: Method, raw: unknown): Promise<unknown> {
     const p = Methods[method].params.parse(raw);
-    const pin = this.session(p.sessionId, ["workflow.edit.prepare", "workflow.edit.request", "workflow.plan.assess", "workflow.plan.decide", "workflow.task.start", "workflow.task.assess", "workflow.task.decide"].includes(method));
+    const pin = this.session(p.sessionId, ["workflow.edit.locate", "workflow.edit.prepare", "workflow.edit.request", "workflow.plan.assess", "workflow.plan.decide", "workflow.task.start", "workflow.task.assess", "workflow.task.decide"].includes(method));
+    if (method === "workflow.edit.locate") {
+      const input=ProjectEditRuntimeMethods[method].params.parse(raw);
+      this.assertPin(pin,input.expectedModelDigest);
+      if(this.active.size)throw new DomainError("CONFLICT","Finish the running workflow before discovering another edit scope.");
+      this.deps.service.recordEvent(pin.id,{kind:"log",level:"info",message:`Finding files for the user's project edit request: ${input.candidates.length} bounded path names, no source bodies; original files unchanged.`});
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);this.planners.add(controller);
+      try {
+        const result=await this.deps.service.workflowInfer({sessionId:pin.id,phase:"plan",planRevisionId:null,taskId:null,modelDigest:input.expectedModelDigest,packet:{instruction:input.instruction,candidates:input.candidates,activePath:input.activePath,files:[]},maxOutputTokens:2048,maxContextBytes:32768,projectScope:true},controller.signal);
+        this.assertPin(pin,input.expectedModelDigest);
+        let rawScope:unknown;try{rawScope=JSON.parse(result.text);}catch{throw new DomainError("INVALID_MESSAGE","The model returned invalid project scope. Name the file or use Choose files.");}
+        const parsedScope=ProjectEditScope.safeParse(rawScope);if(!parsedScope.success)throw new DomainError("INVALID_MESSAGE","The model must locate1-8 safe project paths. Name the file or use Choose files.");
+        const scope=parsedScope.data;
+        this.deps.service.recordEvent(pin.id,{kind:"log",level:"info",message:`Project edit scope proposed: ${scope.paths.length} file(s), digest ${hash(scope)}. Native capture validates each path; no source apply authorized.`});
+        return scope;
+      } finally {clearTimeout(timer);this.planners.delete(controller);}
+    }
     if (method === "workflow.edit.prepare") return this.prepareEdit(pin, Methods[method].params.parse(raw));
     if (method === "workflow.edit.request") return this.requestEdit(pin, Methods[method].params.parse(raw));
     if (method === "workflow.edit.get") return this.directRecord(pin, Methods[method].params.parse(raw).requestId, null);
@@ -202,6 +234,19 @@ export class CodeService {
     const tasks = this.deps.uow.read(tx => tx.workflow.tasks(pin.id));
     if (this.active.size || tasks.some(t => t.state === "waiting_approval" || t.state === "running")) throw new DomainError("CONFLICT", "finish, cancel or inspect the existing workflow task");
     if (tasks.length >= 128) throw new DomainError("BUDGET_EXCEEDED", "task history limit reached");
+    // Completed recovery can leave a read-only lease. A new explicit edit needs fresh base/isolation checks.
+    const previous=[...tasks].sort((a,b)=>b.startedAt.localeCompare(a.startedAt)||b.id.localeCompare(a.id))[0];
+    if(previous?.patchRevisionId){
+      const patch=await this.review(pin,"patch.get",{sessionId:pin.id,revisionId:previous.patchRevisionId});
+      if(["applied","rolled_back","rejected"].includes(patch.state)){
+        const status=await this.review(pin,"patch.status",{sessionId:pin.id});
+        if(status.state!=="idle")throw new DomainError("CONFLICT","Complete explicit patch recovery before requesting another edit.");
+        const run=await this.review(pin,"patch.test.poll",{sessionId:pin.id});
+        if(run.state==="running")throw new DomainError("CONFLICT","Wait for verification or cancel that exact command before starting another edit.");
+        this.deps.service.recordEvent(pin.id,{kind:"log",level:"info",message:`New edit after completed revision ${patch.revision.id}: releasing its old native lease; fresh base and isolation checks remain required.`});
+        await this.review(pin,"patch.close",{sessionId:pin.id});
+      }
+    }
     const { requestId, sessionId, expectedModelDigest, instruction, scope, acceptance, budget } = input;
     const authored = {
       summary: bounded(`User-authored direct edit request (no planning model): ${input.instruction}`, 2048),
@@ -242,7 +287,7 @@ export class CodeService {
     let patch: PatchView | null = null;
     if (input.parentRevisionId) { patch = await this.review(pin, "patch.get", { sessionId: pin.id, revisionId: input.parentRevisionId }); if (!["review_pending", "changes_requested"].includes(patch.state) || patch.revision.files.some(f => !input.scope.includes(f.path))) throw new DomainError("STALE_BASE", "correction must retain the current patch's full scope"); }
     await this.review(pin, "patch.prepare", { sessionId: pin.id }); const prepared = await this.review(pin, "patch.workspace", { sessionId: pin.id });
-    if (!prepared?.strictExecution) throw new DomainError("UNSUPPORTED_ISOLATION", "trusted workflow snapshot unavailable");
+    if (!prepared?.strictExecution) throw new DomainError("UNSUPPORTED_ISOLATION", `Project editing needs a trusted local Git snapshot and verified isolation. ${prepared?.reason?.slice(0,512)??"Save files and use a clean Git baseline."}`);
     if (patch && (patch.revision.baseCommit !== prepared.baseCommit || patch.revision.baseManifestHash !== prepared.snapshotDigest)) throw new DomainError("STALE_BASE", "parent patch belongs to a different workspace base; do not restore stale patch bytes");
     if (parent && (parent.revision.baseManifestHash !== prepared.snapshotDigest || parent.revision.modelDigest !== this.deps.service.workflowModel(pin.id).modelDigest)) throw new DomainError("STALE_BASE", "parent plan model/base changed");
     const contextFiles = [];
@@ -306,19 +351,28 @@ export class CodeService {
         if (Buffer.byteLength(JSON.stringify(packet)) > plan.budget.maxContextBytes || remaining < 1) throw new DomainError("BUDGET_EXCEEDED", "required workflow context/token budget exhausted");
         const cap = Math.min(remaining, Math.max(256, Math.floor(plan.budget.maxOutputTokens / plan.budget.maxRounds)));
         const result = await this.deps.service.workflowInfer({ sessionId: task.sessionId, phase: "code", planRevisionId: plan.id, taskId: task.id, modelDigest: plan.modelDigest, packet, maxOutputTokens: cap, maxContextBytes: plan.budget.maxContextBytes }, job.controller.signal);
-        this.guard(job, plan.modelDigest); const output = WorkflowCodeOutput.parse(JSON.parse(result.text));
+        this.guard(job, plan.modelDigest);
+        let rawOutput:unknown;try{rawOutput=JSON.parse(result.text);}catch{throw new DomainError("INVALID_MESSAGE","The model returned invalid JSON edit output. No original files changed.");}
+        const checkedOutput=WorkflowCodeOutputV2.safeParse(rawOutput);
+        if(!checkedOutput.success)throw new DomainError("INVALID_MESSAGE",`The model edit output failed its contract at ${checkedOutput.error.issues.slice(0,3).map(issue=>issue.path.join('.')||'root').join(', ')}. No original files changed.`);
+        const output=checkedOutput.data;
         remaining -= result.usage.outputTokens ?? cap;
         if (remaining < 0) throw new DomainError("BUDGET_EXCEEDED", "reported model usage exceeds workflow reservation");
         usage = usage === null ? result.usage : { inputTokens: sum(usage.inputTokens, result.usage.inputTokens), outputTokens: sum(usage.outputTokens, result.usage.outputTokens), costMicroUsd: sum(usage.costMicroUsd, result.usage.costMicroUsd), billing: usage.billing === result.usage.billing ? usage.billing : "unknown" };
         for (const edit of output.edits) {
           calls++; const previous = virtual.get(edit.path);
           if (calls > plan.budget.maxEdits || !previous || previous.hash !== edit.beforeHash) throw new DomainError("POLICY_DENIED", "model edit is outside scope, stale or over budget");
-          const text = edit.text ?? ""; virtual.set(edit.path, { path: edit.path, text, hash: textHash(text) });
-          final.set(edit.path, { ...edit, beforeHash: plan.contextFiles.find(f => f.path === edit.path)!.hash });
+          const full = "replacements" in edit ? applyReplacements(edit, previous.text) : edit;
+          const text = full.text ?? ""; virtual.set(edit.path, { path: edit.path, text, hash: textHash(text) });
+          final.set(edit.path, { ...full, beforeHash: plan.contextFiles.find(f => f.path === edit.path)!.hash });
         }
         if (!output.done) continue;
         const proposedEdits = [...final.values()].sort((a, b) => a.path.localeCompare(b.path));
         if (!proposedEdits.length) throw new DomainError("INVALID_MESSAGE", "workflow proposed no edits");
+        const syntax=checkSyntax(proposedEdits);
+        this.guard(job,plan.modelDigest);
+        if(syntax.diagnostics.length)throw new DomainError('INVALID_MESSAGE',`Proposed syntax failed: ${formatDiagnostics(syntax.diagnostics)}. No extra model call was made; original files unchanged.`.slice(0,1024));
+        this.deps.service.recordEvent(task.sessionId,{kind:'log',level:'info',message:`Syntax parsing: ${syntax.checked.length} checked, ${syntax.skipped.length} skipped. This does not prove runtime behavior.`});
         if (Buffer.byteLength(JSON.stringify(proposedEdits)) > 24 * 1024) throw new DomainError("BUDGET_EXCEEDED", "proposed edit batch exceeds immutable approval frame budget");
         // Only the trusted direct-request call stack keeps the task running into private staging; every other path waits for exact batch approval.
         return this.saveTask(WorkflowTask.parse({ ...task, state: direct ? "running" : "waiting_approval", usage, editCount: calls, proposedEdits, editsDigest: hash(proposedEdits) }));

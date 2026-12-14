@@ -3,6 +3,7 @@ import * as vscode from "vscode";
 import { RpcRequestError } from "../rpc-client.js";
 import type { AgentStudio } from "../studio.js";
 import { WebviewToExtension, type ExtensionToWebview } from "./messages.js";
+import { routeChatText } from "../chat-command.js";
 
 export const CHAT_VIEW_ID = "agentStudio.chat";
 
@@ -20,6 +21,11 @@ export async function handleWebviewMessage(studio: AgentStudio, raw: unknown): P
     return { accepted: false, reason };
   }
   const msg = parsed.data;
+  // Explicit command requests ("run ls", "!ls", "$ ls") are detected host-side and only prefill the approval flow.
+  if ((msg.type === "edit" || msg.type === "send") && routeChatText(msg.text, studio.session?.mode) === "command") {
+    await vscode.commands.executeCommand("agentStudio.runIsolatedCommand", { chatText: msg.text });
+    return { accepted: true };
+  }
   switch (msg.type) {
     case "ready":
       return { accepted: true };
@@ -261,6 +267,12 @@ textarea:focus { outline: none; }
 .edit-card { margin:16px 0; border:1px solid var(--vscode-panel-border); border-left:3px solid var(--vscode-charts-green,var(--vscode-focusBorder)); padding:10px; border-radius:8px; }
 .edit-card p { white-space:pre-wrap; overflow-wrap:anywhere; margin:6px 0; }
 .edit-files { padding-left:20px; overflow-wrap:anywhere; }
+.edit-progress { display:flex;gap:8px;align-items:center;margin:8px 0;color:var(--vscode-descriptionForeground); }
+.edit-progress[hidden] { display:none; }
+.edit-progress::before { content:"";width:10px;height:10px;border:2px solid var(--vscode-panel-border);border-top-color:var(--vscode-progressBar-background,var(--vscode-focusBorder));border-radius:50%;animation:edit-spin 1s linear infinite; }
+.edit-elapsed { margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap; }
+@keyframes edit-spin { to {transform:rotate(360deg);} }
+@media(prefers-reduced-motion:reduce) {.edit-progress::before{animation:none;}}
 .edit-detail { color:var(--vscode-descriptionForeground); }
 .edit-card[data-state="failed"] { border-left-color:var(--vscode-errorForeground); }
 .compose-modes { margin:0 0 6px; }

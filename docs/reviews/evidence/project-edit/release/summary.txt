@@ -1,0 +1,109 @@
+Agent Studio CI — release: passed
+Started: 2026-12-14T15:23:08.636Z; finished: 2026-12-14T15:23:15.270Z
+Source identity: {"host":{"platform":"linux","arch":"x64"},"node":"22.22.1","sourceBefore":{"algorithm":"sha256-public-input-path-and-content-v1","fileCount":916,"bytes":10731457,"sha256":"ba48710c526468291289c538c59965a38c1279ec73ae0b88e0e98f4527174b16"},"sourceAfter":{"algorithm":"sha256-public-input-path-and-content-v1","fileCount":916,"bytes":10731457,"sha256":"ba48710c526468291289c538c59965a38c1279ec73ae0b88e0e98f4527174b16"}}
+
+Step names describe scope, not test pass counts. Read the retained log for actual counts/skips.
+
+passed | Toolchain, build and static checks | pnpm-version | exit=0 signal=none durationMs=86
+command=["pnpm","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=pnpm-version.log; final 8 bytes
+12.26.0
+
+
+passed | Toolchain, build and static checks | rustc-version | exit=0 signal=none durationMs=25
+command=["rustc","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=rustc-version.log; final 37 bytes
+rustc 1.100.1 (20ddd0171 2026-11-25)
+
+
+passed | Toolchain, build and static checks | cargo-version | exit=0 signal=none durationMs=21
+command=["cargo","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=cargo-version.log; final 37 bytes
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+
+
+passed | Release reproducibility and content | release-first | exit=0 signal=none durationMs=3122
+command=["/usr/bin/node","apps/vscode-extension/scripts/build.mjs","--release"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=release-first.log; final 1225 bytes
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+ INFO  Files included in the VSIX:
+agent-studio-vscode-linux-x64.vsix
+├─ [Content_Types].xml 
+├─ extension.vsixmanifest 
+└─ extension/
+   ├─ LICENSE.txt [11.09 KB]
+   ├─ package.json [15.45 KB]
+   ├─ dist/
+   │  ├─ extension.js [1.17 MB]
+   │  ├─ webview.js [523.35 KB]
+   │  └─ worker.js [11.55 MB]
+   ├─ licenses/
+   │  ├─ THIRD_PARTY_LICENSES.txt [363.4 KB]
+   │  ├─ THIRD_PARTY_MANIFEST.json [11.21 KB]
+   │  ├─ typescript-LICENSE.txt [8.98 KB]
+   │  └─ typescript-ThirdPartyNoticeText.txt [36.94 KB]
+   ├─ media/
+   │  ├─ agent-studio.svg [2.65 KB]
+   │  ├─ icon.png [53.42 KB]
+   │  └─ icon.svg [18.5 KB]
+   └─ native/
+      ├─ agentstudio-core [2.4 MB]
+      ├─ agentstudio-exec-shim [1.89 MB]
+      └─ manifest.json [0.19 KB]
+
+ DONE  Packaged: /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/agent-studio-vscode-linux-x64.vsix (17 files, 4.03 MB)
+Verified 17 release entries; sha256=31dac71cbfe2513b5e68f455b820b3d0372f511abaf6bc762e7abcfaea4645ee
+
+
+passed | Release reproducibility and content | release-repeat | exit=0 signal=none durationMs=3097
+command=["/usr/bin/node","apps/vscode-extension/scripts/build.mjs","--release"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=release-repeat.log; final 1225 bytes
+    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+ INFO  Files included in the VSIX:
+agent-studio-vscode-linux-x64.vsix
+├─ [Content_Types].xml 
+├─ extension.vsixmanifest 
+└─ extension/
+   ├─ LICENSE.txt [11.09 KB]
+   ├─ package.json [15.45 KB]
+   ├─ dist/
+   │  ├─ extension.js [1.17 MB]
+   │  ├─ webview.js [523.35 KB]
+   │  └─ worker.js [11.55 MB]
+   ├─ licenses/
+   │  ├─ THIRD_PARTY_LICENSES.txt [363.4 KB]
+   │  ├─ THIRD_PARTY_MANIFEST.json [11.21 KB]
+   │  ├─ typescript-LICENSE.txt [8.98 KB]
+   │  └─ typescript-ThirdPartyNoticeText.txt [36.94 KB]
+   ├─ media/
+   │  ├─ agent-studio.svg [2.65 KB]
+   │  ├─ icon.png [53.42 KB]
+   │  └─ icon.svg [18.5 KB]
+   └─ native/
+      ├─ agentstudio-core [2.4 MB]
+      ├─ agentstudio-exec-shim [1.89 MB]
+      └─ manifest.json [0.19 KB]
+
+ DONE  Packaged: /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/agent-studio-vscode-linux-x64.vsix (17 files, 4.03 MB)
+Verified 17 release entries; sha256=31dac71cbfe2513b5e68f455b820b3d0372f511abaf6bc762e7abcfaea4645ee
+
+
+passed | Release reproducibility and content | release-verify | exit=0 signal=none durationMs=243
+command=["/usr/bin/node","apps/vscode-extension/scripts/release-artifacts.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=release-verify.log; final 114 bytes
+{"target":"linux-x64","files":17,"vsixSha256":"31dac71cbfe2513b5e68f455b820b3d0372f511abaf6bc762e7abcfaea4645ee"}
+
+
+Unverified gates:
+- hosted CI is not established by this local run
+- human security/release acceptance
+- live provider/model quality
+- other operating systems and Remote/WSL

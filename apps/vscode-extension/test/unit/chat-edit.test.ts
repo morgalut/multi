@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { RpcRequestError } from "../../src/rpc-client.js";
 import { ChatEditController, EDIT_BUDGET, OBSERVE, type ChatEditDeps } from "../../src/workflow/chat-edit.js";
-import type { EditActionRequest } from "../../src/webview/messages.js";
+import { ScopeSelectionError, validateDiscoveredPaths } from "../../src/workflow/project-scope.js";
+import { ProjectEditScope } from "@agent-studio/contracts";
+import { EditView, type EditActionRequest } from "../../src/webview/messages.js";
 import type { WorkflowContext } from "../../src/workflow/editor.js";
 
 const SID = "00000000-0000-4000-8000-0000000000a1", OTHER = "00000000-0000-4000-8000-0000000000a2";
@@ -33,7 +35,7 @@ function fixture(opts: { mode?: string; version?: number; picked?: string[] | un
   const context = (): WorkflowContext => ({ version: opts.version ?? 14, session: session as never, workspaceRoot: "/w", model: model as never, modelDigest: "f".repeat(64), request: request as never, assertCurrent: () => { if (!current) throw new Error("workflow context changed"); }, editorDigest: () => editor });
   let selected: string | null = null, selectOverride: string | null = null;
   const patch = {
-    openRevision: vi.fn<(id: string, showDiff?: boolean) => Promise<void>>(async id => { selected = selectOverride ?? id; }),
+    openRevision: vi.fn<(id: string, showDiff?: boolean|"first") => Promise<void>>(async id => { selected = selectOverride ?? id; }),
     state: vi.fn(() => ({ draft: null, selected: selected ? patchView(selected) as never : null })),
     run: vi.fn(async (name: string) => {
       if (name === "runTest") patchState.tests = patchState.tests.map(() => fx.testOutcome);
@@ -66,7 +68,7 @@ describe("ChatEditController request", () => {
     expect(sent[0]![1]).toMatchObject({ sessionId: SID, instruction: "Rename greet to welcome", scope: ["src/a.ts"], verification: "required", budget: { ...EDIT_BUDGET }, expectedModelDigest: "f".repeat(64) });
     expect(sent[0]![1]["requestId"]).toMatch(/^[0-9a-f-]{36}$/);
     expect(new Set(fx.request.mock.calls.map(([m]) => m))).toEqual(new Set(["workflow.edit.request", "workflow.edit.get"]));
-    expect(fx.patch.openRevision).toHaveBeenCalledWith(REV, true);
+    expect(fx.patch.openRevision).toHaveBeenCalledWith(REV, "first");
     expect(fx.patch.run).not.toHaveBeenCalled();
     expect(fx.controller.view()).toMatchObject({ requestId: sent[0]![1]["requestId"], planRevisionId: PLAN, taskId: TASK, patchRevisionId: REV, state: "review_pending", verification: "pending", testsRequired: true, uncertain: false, busy: false, editCount: 1 });
   });
@@ -154,6 +156,169 @@ describe("ChatEditController request", () => {
     await fx.controller.request("use sk-abc123 please");
     expect(fx.controller.view()).toMatchObject({ state: "failed", patchRevisionId: null, instruction: "use [redacted] please" });
     expect(fx.patch.openRevision).not.toHaveBeenCalled();
+  });
+});
+
+describe("ChatEditController pre-request failures stay visible in the chat", () => {
+  type Fx = ReturnType<typeof fixture>;
+  const choose = (fx: Fx, impl: () => Promise<string[] | undefined>) => (fx.deps.chooseFiles as ReturnType<typeof vi.fn>).mockImplementation(impl);
+  const HINT = /Name the file, e\.g\. 'create tictactoe\.html', or use Choose files\./;
+  const MANUAL = /Use Choose files again and select 1-8 files inside the project\./;
+  const cases: Array<[string, Parameters<typeof fixture>[0], ((fx: Fx) => void) | null, string, RegExp, RegExp | null]> = [
+    ["PLAN mode", { mode: "PLAN" }, null, "failed", /Switch to CODE/, null],
+    ["an older runtime", { version: 13 }, null, "failed", /v14/, null],
+    ["a missing parent directory for a model-chosen new file", {}, fx => choose(fx, () => validateDiscoveredPaths(["games/tictactoe.html"], [], async () => "absent")), "failed", /parent directory does not exist/, HINT],
+    ["a model-chosen file outside the project map", {}, fx => choose(fx, () => validateDiscoveredPaths(["private.ts"], [], async () => "file")), "failed", /outside the bounded project map/, HINT],
+    ["a discovery lookup timeout", {}, fx => choose(fx, async () => { throw new ScopeSelectionError("Targeted project lookup timed out. Use Choose files."); }), "failed", /timed out/, HINT],
+    ["invalid JSON from project discovery", {}, fx => choose(fx, async () => JSON.parse("not json") as string[]), "failed", /JSON/, HINT],
+    ["an invalid project scope from discovery", {}, fx => choose(fx, () => validateDiscoveredPaths([], [], async () => "absent")), "failed", /Invalid project file list/, HINT],
+    ["an invalid project scope schema", {}, fx => choose(fx, async () => ProjectEditScope.parse({ paths: [] }).paths), "failed", /Invalid project file list/, HINT],
+    ["a definite runtime refusal of discovery", {}, fx => choose(fx, async () => { throw new RpcRequestError("remote", "STALE_BASE", "model changed", "workflow.edit.locate"); }), "refused", /model changed/, null],
+    ["a discovery transport failure", {}, fx => choose(fx, async () => { throw new RpcRequestError("timeout", "UNKNOWN_OUTCOME", "timed out", "workflow.edit.locate"); }), "failed", /timed out/, null],
+    ["no real model for discovery", {}, fx => choose(fx, async () => { throw new Error("Choose a real model before requesting a project edit."); }), "failed", /real model/, null],
+    ["an old discovery runtime", {}, fx => choose(fx, async () => { throw new Error("Automatic project discovery needs the updated runtime. Reload the window, or use Choose files."); }), "failed", /updated runtime/, null],
+    ["a workflow context change during discovery", {}, fx => choose(fx, async () => { throw new Error("workflow context changed"); }), "failed", /context changed/, null],
+    ["an unsafe selected scope", { picked: ["../secret"] }, null, "failed", /1-8 unique files/, HINT],
+    ["an editor change while choosing files", {}, fx => choose(fx, async () => { fx.setEditor("digest-2"); return ["src/a.ts"]; }), "failed", /Editor state changed/, null],
+    ["a workflow context change while choosing files", {}, fx => choose(fx, async () => { fx.setCurrent(false); return ["src/a.ts"]; }), "failed", /context changed/, null],
+  ];
+  it.each(cases)("shows a %s as a card with the real reason, keeps the throw and sends nothing", async (_name, opts, arrange, state, reason, hint) => {
+    const fx = fixture(opts); arrange?.(fx);
+    await expect(fx.controller.request("make a tic tac toe game")).rejects.toThrow();
+    const view = fx.controller.view();
+    expect(view).not.toBeNull();
+    expect(EditView.safeParse(view).success).toBe(true);
+    expect(view).toMatchObject({ state, sessionId: SID, planRevisionId: null, planDigest: null, taskId: null, patchRevisionId: null, busy: false, uncertain: false, stale: false, instruction: "make a tic tac toe game" });
+    expect(view!.requestId).toMatch(/^[0-9a-f-]{36}$/);
+    expect(view!.error).toMatch(reason);
+    if (hint) expect(view!.error).toMatch(hint);
+    else { expect(view!.error).not.toMatch(HINT); expect(view!.error).not.toMatch(MANUAL); }
+    expect(view!.paths).not.toContain("../secret");
+    expect(fx.calls(...MUTATIONS)).toEqual([]);
+    expect(fx.controller.busy).toBe(false);
+  });
+
+  it("redacts and bounds the failure reason while keeping the hint", async () => {
+    const fx = fixture();
+    choose(fx, async () => { throw new ScopeSelectionError(`locate failed with sk-abc123 ${"x".repeat(3000)}`); });
+    await expect(fx.controller.request("edit")).rejects.toThrow();
+    const error = fx.controller.view()!.error!;
+    expect(error.length).toBeLessThanOrEqual(1024);
+    expect(error).not.toContain("sk-abc123");
+    expect(error).toContain("[redacted]");
+    expect(error).toMatch(HINT);
+  });
+
+  it("uses a manual-selection hint for Choose files failures", async () => {
+    const fx = fixture({ picked: ["a", "a"] });
+    await expect(fx.controller.request("edit", true)).rejects.toThrow(/1-8 unique files/);
+    expect(fx.controller.view()!.error).not.toMatch(HINT);
+    expect(fx.controller.view()!.error).toMatch(MANUAL);
+    const scripted = fixture();
+    choose(scripted, async () => JSON.parse("[oops") as string[]);
+    await expect(scripted.controller.request("edit", true)).rejects.toThrow(SyntaxError);
+    expect(scripted.controller.view()!.error).toMatch(MANUAL);
+  });
+
+  it("adds no file hint to a failure after the selected files validated", async () => {
+    const fx = fixture();
+    (fx.deps.chooseFiles as ReturnType<typeof vi.fn>).mockImplementation(async () => { fx.setEditor("digest-2"); return ["src/a.ts"]; });
+    await expect(fx.controller.request("edit")).rejects.toThrow(/Editor state changed/);
+    expect(fx.controller.view()!.paths).toEqual(["src/a.ts"]);
+    expect(fx.controller.view()!.error).not.toMatch(HINT);
+    const manual = fixture();
+    (manual.deps.chooseFiles as ReturnType<typeof vi.fn>).mockImplementation(async () => { manual.setCurrent(false); return ["src/a.ts"]; });
+    await expect(manual.controller.request("edit", true)).rejects.toThrow(/context changed/);
+    expect(manual.controller.view()!.error).not.toMatch(MANUAL);
+  });
+
+  it.each([
+    ["a staged diff", async (fx: Fx) => { await fx.controller.request("edit"); }, "review_pending"],
+    ["a verified diff", async (fx: Fx) => { await fx.controller.request("edit"); await fx.controller.action(fx.anchor("verify")); }, "review_pending"],
+    ["an applied edit", async (fx: Fx) => { await fx.controller.request("edit"); await fx.controller.action(fx.anchor("apply")); }, "applied"],
+    ["a runtime-failed task", async (fx: Fx) => { await fx.controller.request("edit"); }, "failed"],
+  ] as const)("never replaces %s card (with its real revision controls) by a later pre-send failure", async (_name, arrange, state) => {
+    const fx = fixture(state === "failed" ? { states: ["failed"] } : {});
+    await arrange(fx);
+    const before = fx.controller.view()!;
+    expect(before).toMatchObject({ state, taskId: TASK });
+    const sent = fx.calls(...MUTATIONS).length;
+    choose(fx, () => validateDiscoveredPaths(["games/tictactoe.html"], [], async () => "absent"));
+    await expect(fx.controller.request("make tic tac toe")).rejects.toThrow(/parent directory/);
+    fx.setSession({ mode: "PLAN" });
+    await expect(fx.controller.request("make tic tac toe")).rejects.toThrow(/CODE/);
+    expect(fx.controller.view()).toEqual(before);
+    expect(fx.calls(...MUTATIONS)).toHaveLength(sent);
+  });
+
+  it("replaces an earlier never-sent failure card with the newest failure", async () => {
+    const fx = fixture({ version: 13 });
+    await expect(fx.controller.request("first")).rejects.toThrow(/v14/);
+    const first = fx.controller.view()!;
+    await expect(fx.controller.request("second")).rejects.toThrow(/v14/);
+    expect(fx.controller.view()!.requestId).not.toBe(first.requestId);
+    expect(fx.controller.view()!.instruction).toBe("second");
+  });
+
+  it("keeps the sent request id after a definite refusal, and Refresh still reconciles with workflow.edit.get", async () => {
+    const fx = fixture({ requestError: new RpcRequestError("remote", "STALE_BASE", "model changed", "workflow.edit.request") });
+    await expect(fx.controller.request("edit")).rejects.toThrow(/model changed/);
+    const sentId = fx.calls("workflow.edit.request")[0]![1]["requestId"];
+    expect(fx.controller.view()).toMatchObject({ requestId: sentId, state: "refused", taskId: null, uncertain: false, error: "model changed" });
+    fx.request.mockClear();
+    await fx.controller.action(fx.anchor("refresh"));
+    const reads = fx.calls("workflow.edit.get").map(([, p]) => p);
+    expect(reads.length).toBeGreaterThan(0);
+    expect(reads.every(p => p["sessionId"] === SID && p["requestId"] === sentId)).toBe(true);
+    expect(fx.calls(...MUTATIONS)).toEqual([]);
+  });
+
+  it("still leaves no card when the picker is cancelled", async () => {
+    const fx = fixture({ picked: undefined });
+    await fx.controller.request("edit");
+    expect(fx.controller.view()).toBeNull();
+    expect(fx.calls(...MUTATIONS)).toEqual([]);
+  });
+
+  it("does not replace an active card when a second request is refused as busy", async () => {
+    const fx = fixture({ states: ["running"] });
+    let release!: () => void;
+    const sleep = vi.spyOn(fx.deps.timing!, "sleep").mockImplementationOnce(() => new Promise<void>(resolve => { release = resolve; }));
+    const first = fx.controller.request("edit");
+    await vi.waitFor(() => expect(sleep).toHaveBeenCalled());
+    const before = fx.controller.view()!;
+    expect(before.state).toBe("generating");
+    await expect(fx.controller.request("second")).rejects.toThrow(/in progress|Finish/);
+    expect(fx.controller.view()).toMatchObject({ requestId: before.requestId, state: "generating" });
+    release(); await first;
+    const active = fx.controller.view()!;
+    await expect(fx.controller.request("third")).rejects.toThrow(/Finish, cancel or refresh/);
+    expect(fx.controller.view()).toMatchObject({ requestId: active.requestId, state: active.state });
+  });
+
+  it("refresh on a never-sent card is a harmless local no-op; every other action is refused without any command", async () => {
+    const fx = fixture({ version: 13 });
+    await expect(fx.controller.request("edit")).rejects.toThrow(/v14/);
+    const before = fx.controller.view();
+    fx.request.mockClear();
+    await fx.controller.action(fx.anchor("refresh"));
+    expect(fx.controller.view()).toEqual(before);
+    for (const action of ["review", "verify", "apply", "rollback", "cancel"] as const) await expect(fx.controller.action(fx.anchor(action))).rejects.toThrow(/never sent/);
+    expect(fx.request).not.toHaveBeenCalled();
+    expect(fx.patch.run).not.toHaveBeenCalled();
+    expect(fx.patch.openRevision).not.toHaveBeenCalled();
+  });
+
+  it("allows a new request after a failed card and sends it exactly once", async () => {
+    const fx = fixture();
+    choose(fx, async () => { throw new Error("Targeted project lookup timed out. Use Choose files."); });
+    await expect(fx.controller.request("edit")).rejects.toThrow(/timed out/);
+    const failed = fx.controller.view()!;
+    choose(fx, async () => ["src/a.ts"]);
+    await fx.controller.request("edit");
+    expect(fx.calls("workflow.edit.request")).toHaveLength(1);
+    expect(fx.controller.view()).toMatchObject({ state: "review_pending", taskId: TASK });
+    expect(fx.controller.view()!.requestId).not.toBe(failed.requestId);
   });
 });
 
@@ -283,4 +448,11 @@ describe("ChatEditController actions", () => {
     expect(fresh.view()).toMatchObject({ taskId: TASK, patchRevisionId: REV, state: "review_pending", instruction: "Rename greet" });
     expect(fx.patch.run).not.toHaveBeenCalled();
   });
+});
+it('shows the request and locating progress while scope discovery is still pending',async()=>{
+ const fx=fixture();let release!:()=>void;
+ const choose=vi.spyOn(fx.deps,'chooseFiles').mockImplementation(()=>new Promise(resolve=>{release=()=>resolve(['src/a.ts']);}));
+ const pending=fx.controller.request('Create a game');
+ try{await vi.waitFor(()=>expect(choose).toHaveBeenCalled());expect(fx.controller.view()).toMatchObject({instruction:'Create a game',state:'locating',paths:[],busy:true});}
+ finally{release();await pending;}
 });

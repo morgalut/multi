@@ -76,7 +76,7 @@ const chooseProjectButton=actionButton("▣ Choose project",{type:"selectProject
 chooseProjectButton.title="Choose a project folder in a new VS Code window; the current project stays open.";
 const projectName=el("div","project-name","No project selected");
 const projectActions=new Map<string,HTMLButtonElement>();
-for(const [label,action] of [["＋ Context","attachContext"],["⌘ Code task","codeTask"],["◇ Multi-model task","multiModelTask"],["Tasks","taskControls"],["›_ Run command","runCommand"],["Processes","processes"],["Edit history","editHistory"]] as const){
+for(const [label,action] of [["＋ Context","attachContext"],["⌘ Code task","codeTask"],["◇ Multi-model task","multiModelTask"],["Tasks","taskControls"],["›_ Run command","runCommand"],["Processes","processes"],["Choose files","editSelectedFiles"],["Edit history","editHistory"]] as const){
  const button=actionButton(label,{type:"projectAction",action});button.classList.add("project-action",`action-${action}`);projectActions.set(action,button);projectBar.append(button);
 }
 const projectHeader=el("div","project-header");projectHeader.append(chooseProjectButton,projectName);
@@ -135,7 +135,7 @@ const editView=createEditView(post);
 const composeModes=el('div','bar compose-modes');
 const chatModeButton=el('button','chat-mode-button','Chat'),editModeButton=el('button','edit-mode-button','Edit files');
 chatModeButton.type=editModeButton.type='button';
-let editMode=false,lastState:ViewState|undefined,lastComposerMode:Mode|undefined;
+let editMode=false,lastState:ViewState|undefined,lastComposerMode:Mode|undefined,lastComposerSession:string|undefined;
 const chooseComposeMode=(editing:boolean)=>{editMode=editing;if(lastState)render(lastState);input.focus();};
 chatModeButton.addEventListener('click',()=>chooseComposeMode(false));editModeButton.addEventListener('click',()=>chooseComposeMode(true));
 composeModes.append(chatModeButton,editModeButton);
@@ -261,9 +261,10 @@ function scrollToEnd(): void {
 
 function render(state: ViewState): void {
   lastState=state;
-  if(state.session?.mode!==lastComposerMode){lastComposerMode=state.session?.mode;editMode=lastComposerMode==='CODE';}
+  if(state.session?.mode!==lastComposerMode||state.session?.id!==lastComposerSession){lastComposerMode=state.session?.mode;lastComposerSession=state.session?.id;editMode=lastComposerMode==='CODE'||lastComposerMode==='ORCHESTRATOR';}
   const mayEdit=!!state.project&&!!state.session&&['CODE','ORCHESTRATOR'].includes(state.session.mode);
   if(!mayEdit)editMode=false;
+  composerHint.textContent=state.editBusy?"Finding project files and preparing changes…":editMode?"Describe the change · files are found automatically · review before Apply":"Ctrl/⌘ + Enter to send · Enter for a new line";
   editModeButton.disabled=!mayEdit||state.runtime.status!=='ready'||state.activeRun!==null||!!state.editBusy;
   chatModeButton.setAttribute('aria-pressed',String(!editMode));editModeButton.setAttribute('aria-pressed',String(editMode));
   editView.render(state.edit);
@@ -331,7 +332,7 @@ function render(state: ViewState): void {
   activity.render(state);
   historyNotice.hidden = !state.historyWindowed;
   canSend = ready && state.activeRun === null && state.model !== null && !state.editBusy;
-  sendButton.textContent=editMode?'Request file edits':'Send';
+  sendButton.textContent='Send';
   sendButton.disabled = !canSend;
   cancelButton.hidden = state.activeRun === null;
   sendButton.hidden = state.activeRun !== null;
@@ -340,7 +341,7 @@ function render(state: ViewState): void {
   changeModelButton.setAttribute("aria-label", "Change model");
   input.disabled = !ready || state.model===null || !!state.editBusy;
   input.maxLength=editMode?4096:MAX_CHAT_TEXT;
-  input.placeholder = state.model === null ? "Use Choose model or Change model to enable chat with a saved API/local connection" : editMode?'Describe the file change. Choose its file scope next.':'Ask the selected model… (Ctrl+Enter to send)';
+  input.placeholder = state.model === null ? "Use Choose model or Change model to enable chat with a saved API/local connection" : editMode?'Describe what to change in this project…':'Ask the selected model… (Ctrl+Enter to send)';
   settingsButton.disabled = !ready;
   newSessionButton.disabled = !ready || state.activeRun !== null || !!state.editBusy;
   changeModelButton.disabled = !ready;

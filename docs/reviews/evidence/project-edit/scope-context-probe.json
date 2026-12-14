@@ -1,0 +1,14 @@
+[
+  {
+    "proposed": false,
+    "status": 200,
+    "content": "{\"paths\":[]}",
+    "finish": "stop"
+  },
+  {
+    "proposed": true,
+    "status": 200,
+    "content": "{\"paths\":[]}",
+    "finish": "stop"
+  }
+]

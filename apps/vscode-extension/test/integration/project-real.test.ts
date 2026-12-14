@@ -21,7 +21,7 @@ it.skipIf(process.env["AGENTSTUDIO_LIVE_PROJECT"]!=="1")("live keyless Ollama do
  const checks=proof["checks"] as string[];let connection:WorkerConnection|undefined;
  try{
   connection=await launchWorker({execPath:"/usr/share/code/code",workerPath:join(app,"dist/worker.js"),dbPath:join(dir,"runtime.db"),peer:{name:"project-real-test",build:"1"},safety:{workspaceRoot:workspace,scratchParent:scratch,workspaceTrusted:true,corePath,shimPath,coreDigest:sha(readFileSync(corePath)),shimDigest:sha(readFileSync(shimPath))}});
-  const rpc=connection.rpc;expect(connection.ack.version).toBe(14);
+  const rpc=connection.rpc;expect(connection.ack.version).toBe(15);
   const session=await rpc.request("session.create",{workspaceId:"project-real",mode:"PLAN",policy:"MANUAL"}),id=randomUUID(),model=proof["model"] as string;
   await rpc.request("models.connections.upsert",{connection:{id,kind:"ollama",label:"Real keyless local Ollama",baseUrl:"http://127.0.0.1:11434",allowedHosts:["127.0.0.1"],billing:"local",dataPolicy:"local_only",credentialRef:null,pricing:null}});
   const models=await probeModelCatalog(rpc,id);expect(models.some(item=>item.modelId===model)).toBe(true);checks.push("actual keyless local catalog discovery");

@@ -2,7 +2,7 @@
   "name": "agent-studio-vscode",
   "displayName": "Agent Studio",
   "description": "Review-first coding studio with real local/API models, readable activity and approved isolated commands.",
-  "version": "0.1.6",
+  "version": "0.1.8",
   "private": true,
   "publisher": "agent-studio-dev",
   "license": "Apache-2.0",
@@ -472,6 +472,10 @@
       {
         "command": "agentStudio.editHistory",
         "title": "Agent Studio: Resume Saved Edits"
+      },
+      {
+        "command": "agentStudio.editSelectedFiles",
+        "title": "Agent Studio: Choose Files to Edit"
       }
     ],
     "keybindings": [

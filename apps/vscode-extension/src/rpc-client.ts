@@ -7,6 +7,8 @@
  */
 import {
   DirectEditRuntimeMethods,
+  ProjectEditRuntimeMethods,
+  PROJECT_EDIT_PROTOCOL_VERSION,
   DIRECT_EDIT_PROTOCOL_VERSION,
   ProjectContextRuntimeMethods,
   PROJECT_CONTEXT_PROTOCOL_VERSION,
@@ -58,7 +60,7 @@ export type RpcFailureKind = "remote" | "timeout" | "closed" | "invalid_params" 
  * reconcile by reading state (session.list / events.replay). v1 has no cross-connection idempotency keys
  * (review R-03; protocols/README.md).
  */
-const methods = { ...DirectEditRuntimeMethods, ...ProjectContextRuntimeMethods, ...ModelCatalogRuntimeMethods, ...ModelAssetRuntimeMethods, ...RuntimeMethods, ...SafetyRuntimeMethods, ...ModelRuntimeMethods, ...McpRuntimeMethods, ...PatchRuntimeMethods, ...WorkflowRuntimeMethods, ...ReviewerRuntimeMethods, ...OrchestratorRuntimeMethods, ...ContextRuntimeMethods, ...HarnessRuntimeMethods };
+const methods = { ...ProjectEditRuntimeMethods, ...DirectEditRuntimeMethods, ...ProjectContextRuntimeMethods, ...ModelCatalogRuntimeMethods, ...ModelAssetRuntimeMethods, ...RuntimeMethods, ...SafetyRuntimeMethods, ...ModelRuntimeMethods, ...McpRuntimeMethods, ...PatchRuntimeMethods, ...WorkflowRuntimeMethods, ...ReviewerRuntimeMethods, ...OrchestratorRuntimeMethods, ...ContextRuntimeMethods, ...HarnessRuntimeMethods };
 export type ClientMethod = keyof typeof methods;
 export type ClientParams<M extends ClientMethod> = z.infer<(typeof methods)[M]["params"]>;
 export type ClientResult<M extends ClientMethod> = z.infer<(typeof methods)[M]["result"]>;
@@ -71,7 +73,7 @@ export interface RuntimeRequester {
 
 export const MUTATING_METHODS: ReadonlySet<ClientMethod> = new Set<ClientMethod>([
   "modelAssets.prepare", "modelAssets.start", "modelAssets.cancel",
-  "workflow.edit.prepare", "workflow.edit.request", "context.chat", "context.prepare", "context.clearCache",
+  "workflow.edit.locate", "workflow.edit.prepare", "workflow.edit.request", "context.chat", "context.prepare", "context.clearCache",
   ...(Object.keys(OrchestratorRuntimeMethods).filter(m => !["orchestrator.models", "orchestrator.get", "orchestrator.list"].includes(m)) as (keyof typeof OrchestratorRuntimeMethods)[]),
   "session.create", "session.setMode", "session.setPolicy", "chat.send", "chat.cancel",
   "safety.prepare", "safety.decide", "safety.start", "safety.cancel",
@@ -176,6 +178,7 @@ export class RpcClient {
     if (Object.hasOwn(PatchRuntimeMethods, method) && this.protocolVersion < PATCH_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Patch review requires runtime protocol v5.", method));
     if (Object.hasOwn(WorkflowRuntimeMethods, method) && this.protocolVersion < WORKFLOW_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Plan and code workflows require runtime protocol v6.", method));
     if (Object.hasOwn(ReviewerRuntimeMethods, method) && this.protocolVersion < REVIEWER_PROTOCOL_VERSION) return Promise.reject(new RpcRequestError("remote", "VERSION_MISMATCH", "Standalone review requires runtime protocol v7.", method));
+    if(Object.hasOwn(ProjectEditRuntimeMethods,method)&&this.protocolVersion<PROJECT_EDIT_PROTOCOL_VERSION)return Promise.reject(new RpcRequestError("remote","VERSION_MISMATCH","Automatic project editing requires protocol v15.",method));
     if(Object.hasOwn(DirectEditRuntimeMethods,method)&&this.protocolVersion<DIRECT_EDIT_PROTOCOL_VERSION)return Promise.reject(new RpcRequestError("remote","VERSION_MISMATCH","Direct file editing requires protocol v14.",method));
     if(Object.hasOwn(ProjectContextRuntimeMethods,method)&&this.protocolVersion<PROJECT_CONTEXT_PROTOCOL_VERSION)return Promise.reject(new RpcRequestError("remote","VERSION_MISMATCH","Project context chat requires protocol v13.",method));
     if(Object.hasOwn(ModelCatalogRuntimeMethods,method)&&this.protocolVersion<MODEL_CATALOG_PROTOCOL_VERSION)return Promise.reject(new RpcRequestError("remote","VERSION_MISMATCH","Paged catalogs require runtime protocol v12.",method));

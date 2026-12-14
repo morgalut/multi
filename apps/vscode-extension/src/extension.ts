@@ -1,8 +1,9 @@
-import {selectProjectFiles} from './project-files.js';
+import {selectProjectFiles,automaticEditFiles} from './project-files.js';
 import {ChatEditController} from './workflow/chat-edit.js';
 import {EditActionRequest,EditAction} from './webview/messages.js';
 import { ProjectAction } from "./webview/messages.js";
 import {openModelSettings} from "./model-settings.js";
+import { chatCommandPrefill } from "./chat-command.js";
 import { inspectHarness, HARNESS_INSPECT_COMMAND } from "./harness-controls.js";
 import { ContextEditor, CONTEXT_COMMANDS } from "./context/editor.js";
 /**
@@ -175,7 +176,7 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
   const patchEditor = new PatchEditor(() => s.patchContext(), modelUi);
   const workflowOutput = vscode.window.createOutputChannel("Agent Studio Workflow");
   const workflowEditor = new WorkflowEditor(() => s.workflowContext(), modelUi, revisionId => patchEditor.openRevision(revisionId), workflowOutput, () => s.events);
-  const editController=new ChatEditController({context:()=>workflowEditor.editContext(),currentSessionId:()=>s.session?.id,chooseFiles:()=>selectProjectFiles(()=>s.workflowContext(),modelUi,!!scriptedModels,true),patch:patchEditor,ui:modelUi,changed:()=>s.refreshView(),redact:text=>s.log.redact(text)});
+  const editController=new ChatEditController({context:()=>workflowEditor.editContext(),currentSessionId:()=>s.session?.id,chooseFiles:(instruction,manual,report)=>manual?selectProjectFiles(()=>s.workflowContext(),modelUi,!!scriptedModels,true):automaticEditFiles(()=>workflowEditor.editContext(),instruction,report,fields=>s.log.write('project_edit_scope_narrowed',{sessionId:s.session?.id??null,...fields})),patch:patchEditor,ui:modelUi,changed:()=>s.refreshView(),redact:text=>s.log.redact(text)});
   s.setEditViewProvider(editController);
   const reviewer = new ReviewerEditor(() => s.reviewerContext(), modelUi, plan => workflowEditor.adoptPlan(plan), () => patchEditor.state().selected?.revision.id ?? null);
   const contextEditor = new ContextEditor(() => s.contextContext(), modelUi,(params,scope)=>s.attachProjectContext(params,scope),()=>selectProjectFiles(()=>s.contextContext(),modelUi,!!scriptedModels));
@@ -301,13 +302,13 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     vscode.commands.registerCommand(COMMANDS.togglePolicy, () => runOp(s, () => s.togglePolicy())),
     vscode.commands.registerCommand(COMMANDS.selectMode, () => selectMode(s)),
     vscode.commands.registerCommand(COMMANDS.showLogs, () => channel.show(true)),
-    vscode.commands.registerCommand('agentStudio.editFiles',(raw:unknown)=>runOp(s,async()=>{
+    ...(['agentStudio.editFiles','agentStudio.editSelectedFiles'] as const).map(command=>vscode.commands.registerCommand(command,(raw:unknown)=>runOp(s,async()=>{
       if(!s.session||!['CODE','ORCHESTRATOR'].includes(s.session.mode))throw Error('Switch to CODE mode to request file edits.');
       if(s.viewState().activeRun)throw Error('Finish or cancel the chat response before requesting file edits.');
-      const text=raw===undefined?await modelUi.input({title:'Edit project files',prompt:'Describe the requested change. You will select its file scope next; project files change only after Apply.'}):raw;
+      const text=raw===undefined?await modelUi.input({title:'Edit project files',prompt:'Describe the change. Files are found inside the open project; project files change only after Apply.'}):raw;
       if(text===undefined)return;if(typeof text!=='string')throw Error('Enter a text editing request.');
-      await editController.request(text);
-    })),
+      await editController.request(text,command==='agentStudio.editSelectedFiles');
+    }))),
     vscode.commands.registerCommand('agentStudio.editHistory',()=>runOp(s,()=>editController.resume())),
     vscode.commands.registerCommand('agentStudio.editAction',(raw:unknown)=>runOp(s,async()=>{
       let request=raw;
@@ -322,6 +323,7 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     vscode.commands.registerCommand("agentStudio.projectActions", (raw:unknown) => runOp(s, async()=>{
       const action=raw===undefined?"taskControls":ProjectAction.parse(raw);
       if(action==='editFiles')return vscode.commands.executeCommand('agentStudio.editFiles');
+      if(action==='editSelectedFiles')return vscode.commands.executeCommand('agentStudio.editSelectedFiles');
       if(action==='editHistory')return editController.resume();
       if(action==="attachContext")return contextEditor.run("attach");
       if(action==="codeTask")return vscode.commands.executeCommand(WORKFLOW_COMMANDS.createPlan);
@@ -337,11 +339,15 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
       if(selected)await vscode.commands.executeCommand(selected);
     })),
     vscode.commands.registerCommand(COMMANDS.newSession, () => runOp(s, () => s.newSession())),
-    vscode.commands.registerCommand(COMMANDS.runIsolatedCommand, () => runOp(s, () => s.runIsolatedCommand({
+    vscode.commands.registerCommand(COMMANDS.runIsolatedCommand, (raw?: unknown) => runOp(s, () => {
+      // Optional chat prefill: parsed host-side from chat text only; the human still submits the argv and approves it.
+      const prefill = raw === undefined ? undefined : chatCommandPrefill(raw);
+      return s.runIsolatedCommand({
       promptArgv: async () => scripted ? scripted.takeArgv() : vscode.window.showInputBox({
         title: "Isolated command arguments",
-        prompt: "Enter a JSON array with the executable first and each argument as a separate string.",
-        placeHolder: '["/usr/bin/printf", "hello"]',
+        prompt: prefill?.prompt ?? "Enter a JSON array with the executable first and each argument as a separate string.",
+        placeHolder: '["/bin/busybox", "printf", "hello"]',
+        ...(prefill ? { value: prefill.value } : {}),
         ignoreFocusOut: true,
       }),
       confirm: async (detail) => {
@@ -373,7 +379,7 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
         if (result.stderr) { commandOutput.appendLine("\nStandard error"); commandOutput.appendLine(result.stderr); }
         commandOutput.show(true);
       },
-    }))),
+    });})),
     vscode.commands.registerCommand(COMMANDS.addModelConnection, () => modelOp(() => addModelConnection(s.modelDeps(modelUi)))),
     vscode.commands.registerCommand(COMMANDS.removeModelConnection, () => modelOp(() => removeModelConnection(s.modelDeps(modelUi)))),
     vscode.commands.registerCommand(COMMANDS.refreshModels, () => modelOp(() => refreshModels(s.modelDeps(modelUi)))),

@@ -1,0 +1,581 @@
+$ vitest run --config vitest.config.ts
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime[39m
+
+ [32m✓[39m test/evaluation-matrix.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 736[2mms[22m[39m
+   [33m[2m✓[22m[39m runs the actual scheduler/cache/retrieval/reviewer primitives under matched seeded strategy budgets[33m 375[2mms[22m[39m
+   [33m[2m✓[22m[39m repeats seeded observable outputs without claiming deterministic wall-clock or memory readings[33m 359[2mms[22m[39m
+ [32m✓[39m test/orchestration-service.test.ts [2m([22m[2m19 tests[22m[2m)[22m[33m 1311[2mms[22m[39m
+   [33m[2m✓[22m[39m times out active calls, retains unknown reservations as charged and starts no judge[33m 1016[2mms[22m[39m
+ [32m✓[39m test/code-service.test.ts [2m([22m[2m36 tests[22m[2m)[22m[33m 540[2mms[22m[39m
+ [32m✓[39m test/service.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 412[2mms[22m[39m
+ [32m✓[39m test/architecture.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 391[2mms[22m[39m
+   [32m✓[39m hexagonal boundaries [2m(4)[22m
+     [33m[2m✓[22m[39m recursively forbids process-spawning MCP transports and dynamic module loading[33m 387[2mms[22m[39m
+ [31m❯[39m test/models-service.test.ts [2m([22m[2m21 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 10424[2mms[22m[39m
+   [32m✓[39m connections [2m(3)[22m
+     [32m✓[39m lists the built-in fake connection and its model; the built-in cannot be modified or removed[32m 17[2mms[22m[39m
+     [32m✓[39m validates egress at upsert: https for remote hosts, baseUrl host allowlisted, local_only loopback-only[32m 6[2mms[22m[39m
+     [32m✓[39m stores no secret anywhere in the database[32m 5[2mms[22m[39m
+   [32m✓[39m session model binding [2m(3)[22m
+     [32m✓[39m setModel validates against the probe cache and capabilities, emits session.model_changed, and getModel returns it[32m 12[2mms[22m[39m
+     [32m✓[39m refuses a local_only -> cloud_allowed fallback at selection time[32m 4[2mms[22m[39m
+     [32m✓[39m the binding survives a runtime restart[32m 11[2mms[22m[39m
+   [32m✓[39m runs through the gateway [2m(12)[22m
+     [32m✓[39m a bound run emits run_bound, deltas, finish_reason and usage before stream_finished, and records usage[32m 7[2mms[22m[39m
+     [32m✓[39m an unbound session keeps the Stage 01 event sequence and records unknown usage (cost null)[32m 7[2mms[22m[39m
+     [32m✓[39m records malformed tool calls without executing them[32m 7[2mms[22m[39m
+     [32m✓[39m cancellation mid-stream records model.stream_cancelled[32m 57[2mms[22m[39m
+     [32m✓[39m 429 then success persists a model.retry event[32m 6[2mms[22m[39m
+     [32m✓[39m an error after partial output is not retried and ends in stream_failed[32m 5[2mms[22m[39m
+     [32m✓[39m uses an explicit cloud fallback, recorded in run_bound with usedFallback and reason[32m 5[2mms[22m[39m
+     [32m✓[39m fails chat.send without committing anything when the credential is missing or the connection changed[32m 6[2mms[22m[39m
+     [32m✓[39m sends this session's prior finished turns as context (bounded) and pins the run's binding[32m 104[2mms[22m[39m
+     [32m✓[39m reads model history through lazy reverse iteration[32m 0[2mms[22m[39m
+     [32m✓[39m retains a complete short answer split across more than one event window[32m 1[2mms[22m[39m
+     [32m✓[39m reads a many-delta completed turn from the real SQLite event store[32m 29[2mms[22m[39m
+   [31m❯[39m secret leak [2m(1)[22m
+[31m     [31m×[31m the secret appears in no persisted row, event, error message, result or log line[39m[33m 10005[2mms[22m[39m
+   [32m✓[39m records unresponsive cancellation as one unknown outcome and discards all late state and usage[32m 129[2mms[22m[39m
+   [32m✓[39m redacts unknown authorization-style Gemini key shapes from diagnostics[32m 0[2mms[22m[39m
+[90mstdout[2m | test/orchestrator-scheduler.test.ts[2m > [22m[2mdeterministic bounded orchestration scheduler[2m > [22m[2mrecords actual sequential versus parallel timed fixture observations with equal edits
+[22m[39m[orchestrator fixture measurements] {"fixture":"two authored timed fake writers and one independent fake judge; no provider/model quality benchmark","runs":[{"maxConcurrency":1,"elapsedMs":121.33790100000004,"peakConcurrentCalls":1,"calls":3,"chargedTokens":60,"edits":[{"path":"a.ts","beforeHash":"ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb","text":"a fixed"},{"path":"b.ts","beforeHash":"3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d","text":"b fixed"}]},{"maxConcurrency":2,"elapsedMs":81.51707499999998,"peakConcurrentCalls":2,"calls":3,"chargedTokens":60,"edits":[{"path":"a.ts","beforeHash":"ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb","text":"a fixed"},{"path":"b.ts","beforeHash":"3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d","text":"b fixed"}]}],"rssSampleBytes":104693760,"latencyGainGeneralized":false}
+
+ [32m✓[39m test/orchestrator-scheduler.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 365[2mms[22m[39m
+ [32m✓[39m test/review-fixes.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 240[2mms[22m[39m
+ [32m✓[39m test/worker.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 227[2mms[22m[39m
+ [32m✓[39m test/mcp-tool-gateway.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 233[2mms[22m[39m
+ [32m✓[39m test/reviewer-service.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 211[2mms[22m[39m
+ [32m✓[39m test/direct-edit-request.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 238[2mms[22m[39m
+ [32m✓[39m test/mcp-stdio.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 167[2mms[22m[39m
+ [32m✓[39m test/catalog-regression.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 154[2mms[22m[39m
+ [32m✓[39m test/model-assets.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 138[2mms[22m[39m
+ [32m✓[39m test/mcp-host.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 103[2mms[22m[39m
+ [32m✓[39m test/review-service.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 91[2mms[22m[39m
+ [32m✓[39m test/orchestration-models.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 102[2mms[22m[39m
+ [32m✓[39m test/models-gateway.test.ts [2m([22m[2m35 tests[22m[2m)[22m[32m 96[2mms[22m[39m
+ [32m✓[39m test/provider-chat-workflow.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 88[2mms[22m[39m
+ [32m✓[39m test/project-context-chat.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 90[2mms[22m[39m
+ [32m✓[39m test/harness-native-turn.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 89[2mms[22m[39m
+ [32m✓[39m test/reviewer-persistence.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 88[2mms[22m[39m
+ [32m✓[39m test/persistence.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 77[2mms[22m[39m
+ [32m✓[39m test/direct-edit-prepare.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 79[2mms[22m[39m
+ [32m✓[39m test/model-context-memory.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32m✓[39m test/project-edit.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32m✓[39m test/workflow-persistence.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+ [32m✓[39m test/context-invalidation.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+ [32m✓[39m test/models-worker.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m test/replay-regression.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+[90mstdout[2m | test/context-baseline.test.ts[2m > [22m[2mmeasures scoped orchestration reads with cache=false
+[22m[39m{"capturedFilesDigest":"2a0603670b8249bb04d58816b4bac71057165ac9eb136a6fa0d2bffcfd71e205","profile":"authored eight-file orchestration capture plus three assessments; no inference","sourceReads":32,"workspaceChecks":4,"sourceBytesPerCapture":8425}
+
+[90mstdout[2m | test/context-baseline.test.ts[2m > [22m[2mmeasures scoped orchestration reads with cache=true
+[22m[39m{"capturedFilesDigest":"2a0603670b8249bb04d58816b4bac71057165ac9eb136a6fa0d2bffcfd71e205","profile":"authored eight-file orchestration capture plus three assessments; no inference","sourceReads":8,"workspaceChecks":4,"sourceBytesPerCapture":8425}
+
+ [32m✓[39m test/context-baseline.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 55[2mms[22m[39m
+ [32m✓[39m test/models/adapters-fixtures.test.ts [2m([22m[2m117 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m test/mcp-oauth.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 52[2mms[22m[39m
+ [32m✓[39m test/context-benchmark.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m test/mcp-http.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m test/mcp-peer.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m test/context-service.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m test/models/adapters-requests.test.ts [2m([22m[2m58 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [31m❯[39m test/harness-provider-relay.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 9[2mms[22m[39m
+   [31m❯[39m isolated harness inference-only relay [2m(3)[22m
+[31m     [31m×[31m revokes the socket and aborts in-flight inference synchronously when closed[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m forwards only the pinned context through an injected existing gateway and accepts one turn[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m never delivers a tool request and refuses changed authority before inference[39m[32m 1[2mms[22m[39m
+[90mstdout[2m | test/reviewer-analyzers.test.ts[2m > [22m[2mbounded read-only static candidates[2m > [22m[2mmeasures candidate precision and recall on the separate labeled synthetic set
+[22m[39m[reviewer fixture candidate metrics] {"cases":9,"tp":4,"fp":0,"fn":0,"tn":5,"precision":1,"recall":1,"limitation":"nine authored synthetic cases; not general review accuracy"}
+
+ [32m✓[39m test/reviewer-analyzers.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m test/context-persistence.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m test/project-edit-prompt.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m test/model-probe-config.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m test/orchestration-persistence.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m test/syntax-check.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m test/harness-rpc.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m test/workflow-fake.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m test/evaluation-adversarial.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m test/production-models.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m test/reviewer-fixtures.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m test/reviewer-fake.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m test/mcp-persistence.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m test/bounded-wait.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m test/context-engine.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m test/harness-codex.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m test/harness-service.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m test/mcp-schema.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m test/models/parsers.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m test/context-cache.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m test/native-harness.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m test/model-tool-loop.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m test/safety-service.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m test/mcp-config.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m test/native-mcp.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m test/context-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m test/models/adapters-tools.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m test/orchestration-migration.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m test/harness-conformance.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/review-comments.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m test/context-dispatch.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/domain.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/harness-fixture.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/native-patch-transport.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/models/gemini-replay.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/harness-account.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m test/reviewer-provenance.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/mcp-credentials.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/orchestration-reader-prompt.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [2m[90m↓[39m[22m test/live/live-provider.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m
+ [2m[90m↓[39m[22m test/live/live-tools.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m
+ [31m❯[39m test/models-transport.test.ts [2m([22m[2m35 tests[22m[2m | [22m[31m12 failed[39m[2m)[22m[33m 180059[2mms[22m[39m
+   [32m✓[39m human model mutations refuse even same-origin string-body redirect replay[32m 4[2mms[22m[39m
+[31m   [31m×[31m streams local model bytes once and refuses redirect replay[39m[33m 15005[2mms[22m[39m
+   [32m✓[39m loopback detection [2m(10)[22m
+     [32m✓[39m localhost -> true[32m 0[2mms[22m[39m
+     [32m✓[39m 127.0.0.1 -> true[32m 0[2mms[22m[39m
+     [32m✓[39m 127.255.3.4 -> true[32m 0[2mms[22m[39m
+     [32m✓[39m [::1] -> true[32m 0[2mms[22m[39m
+     [32m✓[39m 128.0.0.1 -> false[32m 0[2mms[22m[39m
+     [32m✓[39m 127.0.0.256 -> false[32m 0[2mms[22m[39m
+     [32m✓[39m localhost.example.com -> false[32m 0[2mms[22m[39m
+     [32m✓[39m a.localhost -> false[32m 0[2mms[22m[39m
+     [32m✓[39m 0.0.0.0 -> false[32m 0[2mms[22m[39m
+     [32m✓[39m [::ffff:127.0.0.1] -> false[32m 0[2mms[22m[39m
+   [32m✓[39m egress policy (checked before any network access) [2m(11)[22m
+     [32m✓[39m refuses hosts outside the allowlist[32m 1[2mms[22m[39m
+     [32m✓[39m requires https for non-loopback hosts[32m 0[2mms[22m[39m
+     [32m✓[39m keeps local_only connections on loopback[32m 0[2mms[22m[39m
+     [32m✓[39m refuses credentials embedded in URLs (userinfo or key-like query parameters)[32m 0[2mms[22m[39m
+     [32m✓[39m refuses caller-supplied Authorization header[32m 1[2mms[22m[39m
+     [32m✓[39m refuses caller-supplied x-api-key header[32m 0[2mms[22m[39m
+     [32m✓[39m refuses caller-supplied X-Goog-Api-Key header[32m 0[2mms[22m[39m
+     [32m✓[39m refuses caller-supplied cookie header[32m 0[2mms[22m[39m
+     [32m✓[39m refuses caller-supplied Proxy-Authorization header[32m 0[2mms[22m[39m
+     [32m✓[39m CREDENTIAL_MISSING when the placement needs a secret and none was provided[32m 0[2mms[22m[39m
+     [32m✓[39m the deny-all transport (fake provider) never reaches the network[32m 0[2mms[22m[39m
+   [31m❯[39m requests to an allowlisted loopback server [2m(12)[22m
+[31m     [31m×[31m attaches the bearer credential and streams the body[39m[33m 15001[2mms[22m[39m
+[31m     [31m×[31m attaches a header-placed credential and sends nothing for placement none[39m[33m 15005[2mms[22m[39m
+[31m     [31m×[31m follows at most 3 same-origin redirects, re-checking each hop[39m[33m 15005[2mms[22m[39m
+[31m     [31m×[31m denies a cross-host redirect; the target never receives the request or the credential[39m[33m 15005[2mms[22m[39m
+[31m     [31m×[31m denies a same-host redirect to another port[39m[33m 15005[2mms[22m[39m
+     [32m✓[39m denies an https -> http downgrade redirect without a second request[32m 1[2mms[22m[39m
+[31m     [31m×[31m caps text() at maxBytes[39m[33m 15003[2mms[22m[39m
+[31m     [31m×[31m connect timeout (no response headers) is a retryable PROVIDER_UNAVAILABLE[39m[33m 15003[2mms[22m[39m
+[31m     [31m×[31m idle-read timeout ends a stalled body stream[39m[33m 15002[2mms[22m[39m
+[31m     [31m×[31m total timeout bounds the whole request and is not retryable[39m[33m 15001[2mms[22m[39m
+[31m     [31m×[31m caller cancellation before and during the body yields CANCELLED[39m[33m 15005[2mms[22m[39m
+[31m     [31m×[31m maps a refused connection to a retryable PROVIDER_UNAVAILABLE without leaking details[39m[33m 15006[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 16 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/harness-provider-relay.test.ts[2m > [22misolated harness inference-only relay[2m > [22mrevokes the socket and aborts in-flight inference synchronously when closed
+[31m[1mDomainError[22m: private harness relay could not listen[39m
+[36m [2m❯[22m Function.open src/models/harnesses/provider-relay.ts:[2m76:42[22m[39m
+    [90m 74|[39m       await new Promise<void>((resolve, reject) => { relay.server.once…
+    [90m 75|[39m       [34mchmodSync[39m(relay[33m.[39msocketPath[33m,[39m [34m0o600[39m)[33m;[39m [35mreturn[39m relay[33m;[39m
+    [90m 76|[39m     } catch { await relay.close(); throw new DomainError("UNSUPPORTED_…
+    [90m   |[39m                                          [31m^[39m
+    [90m 77|[39m   }
+    [90m 78|[39m   [35mprivate[39m [34mreject[39m(res[33m:[39m [33mServerResponse[39m[33m,[39m status[33m:[39m number)[33m:[39m [35mvoid[39m {
+[90m [2m❯[22m test/harness-provider-relay.test.ts:[2m21:19[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/harness-provider-relay.test.ts[2m > [22misolated harness inference-only relay[2m > [22mforwards only the pinned context through an injected existing gateway and accepts one turn
+[31m[1mDomainError[22m: private harness relay could not listen[39m
+[36m [2m❯[22m Function.open src/models/harnesses/provider-relay.ts:[2m76:42[22m[39m
+    [90m 74|[39m       await new Promise<void>((resolve, reject) => { relay.server.once…
+    [90m 75|[39m       [34mchmodSync[39m(relay[33m.[39msocketPath[33m,[39m [34m0o600[39m)[33m;[39m [35mreturn[39m relay[33m;[39m
+    [90m 76|[39m     } catch { await relay.close(); throw new DomainError("UNSUPPORTED_…
+    [90m   |[39m                                          [31m^[39m
+    [90m 77|[39m   }
+    [90m 78|[39m   [35mprivate[39m [34mreject[39m(res[33m:[39m [33mServerResponse[39m[33m,[39m status[33m:[39m number)[33m:[39m [35mvoid[39m {
+[90m [2m❯[22m test/harness-provider-relay.test.ts:[2m40:19[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/harness-provider-relay.test.ts[2m > [22misolated harness inference-only relay[2m > [22mnever delivers a tool request and refuses changed authority before inference
+[31m[1mDomainError[22m: private harness relay could not listen[39m
+[36m [2m❯[22m Function.open src/models/harnesses/provider-relay.ts:[2m76:42[22m[39m
+    [90m 74|[39m       await new Promise<void>((resolve, reject) => { relay.server.once…
+    [90m 75|[39m       [34mchmodSync[39m(relay[33m.[39msocketPath[33m,[39m [34m0o600[39m)[33m;[39m [35mreturn[39m relay[33m;[39m
+    [90m 76|[39m     } catch { await relay.close(); throw new DomainError("UNSUPPORTED_…
+    [90m   |[39m                                          [31m^[39m
+    [90m 77|[39m   }
+    [90m 78|[39m   [35mprivate[39m [34mreject[39m(res[33m:[39m [33mServerResponse[39m[33m,[39m status[33m:[39m number)[33m:[39m [35mvoid[39m {
+[90m [2m❯[22m test/harness-provider-relay.test.ts:[2m57:19[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/models-service.test.ts[2m > [22msecret leak[2m > [22mthe secret appears in no persisted row, event, error message, result or log line
+[31m[1mHookTimeoutError[22m: Hook timed out in 10000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".[39m
+[36m [2m❯[22m test/models-service.test.ts:[2m394:3[22m[39m
+    [90m392|[39m   [35mlet[39m server[33m:[39m [33mServer[39m[33m;[39m
+    [90m393|[39m   [35mlet[39m port [33m=[39m [34m0[39m[33m;[39m
+    [90m394|[39m   [34mbeforeEach[39m([35masync[39m () [33m=>[39m {
+    [90m   |[39m   [31m^[39m
+    [90m395|[39m     // A hostile/buggy provider that echoes the credential back in err…
+    [90m396|[39m     server [33m=[39m [34mcreateServer[39m((q[33m,[39m res) [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/models-transport.test.ts[2m > [22mstreams local model bytes once and refuses redirect replay
+[31m[1mTestTimeoutError[22m: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/models-transport.test.ts:[2m19:1[22m[39m
+    [90m 17|[39m })[33m;[39m
+    [90m 18|[39m
+    [90m 19|[39m it('streams local model bytes once and refuses redirect replay',async(…
+    [90m   |[39m [31m^[39m
+    [90m 20|[39m  const server=await serve((_req,res)=>res.writeHead(307,{location:'/ot…
+    [90m 21|[39m  const vault=new CredentialVault(),c=connection({baseUrl:`http://127.0…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/models-transport.test.ts[2m > [22mrequests to an allowlisted loopback server[2m > [22mattaches the bearer credential and streams the body
+[31m[1mTestTimeoutError[22m: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/models-transport.test.ts:[2m173:3[22m[39m
+    [90m171|[39m
+    [90m172|[39m [34mdescribe[39m([32m"requests to an allowlisted loopback server"[39m[33m,[39m () [33m=>[39m {
+    [90m173|[39m   it("attaches the bearer credential and streams the body", async () =…
+    [90m   |[39m   [31m^[39m
+    [90m174|[39m     [35mconst[39m s [33m=[39m [35mawait[39m [34mserve[39m((_q[33m,[39m res) [33m=>[39m {
+    [90m175|[39m       res[33m.[39m[34mwriteHead[39m([34m200[39m[33m,[39m { [32m"content-type"[39m[33m:[39m [32m"text/plain"[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/models-transport.test.ts[2m > [22mrequests to an allowlisted loopback server[2m > [22mattaches a header-placed credential and sends nothing for placement none
+[31m[1mTestTimeoutError[22m: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/models-transport.test.ts:[2m187:3[22m[39m
+    [90m185|[39m   })[33m;[39m
+    [90m186|[39m
+    [90m187|[39m   it("attaches a header-placed credential and sends nothing for placem…
+    [90m   |[39m   [31m^[39m
+    [90m188|[39m     [35mconst[39m s [33m=[39m [35mawait[39m [34mserve[39m((_q[33m,[39m res) [33m=>[39m res[33m.[39m[34mend[39m([32m"ok"[39m))[33m;[39m
+    [90m189|[39m     [35mconst[39m t [33m=[39m [34mtransport[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/models-transport.test.ts[2m > [22mrequests to an allowlisted loopback server[2m > [22mfollows at most 3 same-origin redirects, re-checking each hop
+[31m[1mTestTimeoutError[22m: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/models-transport.test.ts:[2m197:3[22m[39m
+    [90m195|[39m   })[33m;[39m
+    [90m196|[39m
+    [90m197|[39m   it("follows at most 3 same-origin redirects, re-checking each hop", …
+    [90m   |[39m   [31m^[39m
+    [90m198|[39m     [35mconst[39m s [33m=[39m [35mawait[39m [34mserve[39m((q[33m,[39m res) [33m=>[39m {
+    [90m199|[39m       [35mconst[39m n [33m=[39m [33mNumber[39m(q[33m.[39murl[33m?.[39m[34mslice[39m([34m1[39m) [33m||[39m [32m"0"[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/models-transport.test.ts[2m > [22mrequests to an allowlisted loopback server[2m > [22mdenies a cross-host redirect; the target never receives the request or the credential
+[31m[1mTestTimeoutError[22m: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/models-transport.test.ts:[2m212:3[22m[39m
+    [90m210|[39m   })[33m;[39m
+    [90m211|[39m
+    [90m212|[39m   it("denies a cross-host redirect; the target never receives the requ…
+    [90m   |[39m   [31m^[39m
+    [90m213|[39m     [35mconst[39m target [33m=[39m [35mawait[39m [34mserve[39m((_q[33m,[39m res) [33m=>[39m res[33m.[39m[34mend[39m([32m"stolen"[39m))[33m;[39m
+    [90m214|[39m     [35mconst[39m origin [33m=[39m [35mawait[39m [34mserve[39m((_q[33m,[39m res) [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/models-transport.test.ts[2m > [22mrequests to an allowlisted loopback server[2m > [22mdenies a same-host redirect to another port
+[31m[1mTestTimeoutError[22m: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/models-transport.test.ts:[2m225:3[22m[39m
+    [90m223|[39m   })[33m;[39m
+    [90m224|[39m
+    [90m225|[39m   [34mit[39m([32m"denies a same-host redirect to another port"[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m   |[39m   [31m^[39m
+    [90m226|[39m     [35mconst[39m target [33m=[39m [35mawait[39m [34mserve[39m((_q[33m,[39m res) [33m=>[39m res[33m.[39m[34mend[39m([32m"stolen"[39m))[33m;[39m
+    [90m227|[39m     [35mconst[39m origin [33m=[39m [35mawait[39m [34mserve[39m((_q[33m,[39m res) [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/models-transport.test.ts[2m > [22mrequests to an allowlisted loopback server[2m > [22mcaps text() at maxBytes
+[31m[1mTestTimeoutError[22m: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/models-transport.test.ts:[2m247:3[22m[39m
+    [90m245|[39m   })[33m;[39m
+    [90m246|[39m
+    [90m247|[39m   [34mit[39m([32m"caps text() at maxBytes"[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m   |[39m   [31m^[39m
+    [90m248|[39m     [35mconst[39m s [33m=[39m [35mawait[39m [34mserve[39m((_q[33m,[39m res) [33m=>[39m res[33m.[39m[34mend[39m([32m"x"[39m[33m.[39m[34mrepeat[39m([34m10_000[39m)))[33m;[39m
+    [90m249|[39m     const r = await transport().request(req(`http://127.0.0.1:${s.port…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/models-transport.test.ts[2m > [22mrequests to an allowlisted loopback server[2m > [22mconnect timeout (no response headers) is a retryable PROVIDER_UNAVAILABLE
+[31m[1mTestTimeoutError[22m: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/models-transport.test.ts:[2m254:3[22m[39m
+    [90m252|[39m   })[33m;[39m
+    [90m253|[39m
+    [90m254|[39m   it("connect timeout (no response headers) is a retryable PROVIDER_UN…
+    [90m   |[39m   [31m^[39m
+    [90m255|[39m     [35mconst[39m s [33m=[39m [35mawait[39m [34mserve[39m(() [33m=>[39m {
+    [90m256|[39m       [90m/* never respond */[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/models-transport.test.ts[2m > [22mrequests to an allowlisted loopback server[2m > [22midle-read timeout ends a stalled body stream
+[31m[1mTestTimeoutError[22m: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/models-transport.test.ts:[2m264:3[22m[39m
+    [90m262|[39m   })[33m;[39m
+    [90m263|[39m
+    [90m264|[39m   [34mit[39m([32m"idle-read timeout ends a stalled body stream"[39m[33m,[39m [35masync[39m () [33m=>[39m {
+    [90m   |[39m   [31m^[39m
+    [90m265|[39m     [35mconst[39m s [33m=[39m [35mawait[39m [34mserve[39m((_q[33m,[39m res) [33m=>[39m {
+    [90m266|[39m       res[33m.[39m[34mwriteHead[39m([34m200[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/models-transport.test.ts[2m > [22mrequests to an allowlisted loopback server[2m > [22mtotal timeout bounds the whole request and is not retryable
+[31m[1mTestTimeoutError[22m: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/models-transport.test.ts:[2m281:3[22m[39m
+    [90m279|[39m   })[33m;[39m
+    [90m280|[39m
+    [90m281|[39m   it("total timeout bounds the whole request and is not retryable", as…
+    [90m   |[39m   [31m^[39m
+    [90m282|[39m     [35mconst[39m s [33m=[39m [35mawait[39m [34mserve[39m((_q[33m,[39m res) [33m=>[39m {
+    [90m283|[39m       res[33m.[39m[34mwriteHead[39m([34m200[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/models-transport.test.ts[2m > [22mrequests to an allowlisted loopback server[2m > [22mcaller cancellation before and during the body yields CANCELLED
+[31m[1mTestTimeoutError[22m: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/models-transport.test.ts:[2m293:3[22m[39m
+    [90m291|[39m   })[33m;[39m
+    [90m292|[39m
+    [90m293|[39m   it("caller cancellation before and during the body yields CANCELLED"…
+    [90m   |[39m   [31m^[39m
+    [90m294|[39m     [35mconst[39m s [33m=[39m [35mawait[39m [34mserve[39m((_q[33m,[39m res) [33m=>[39m {
+    [90m295|[39m       res[33m.[39m[34mwriteHead[39m([34m200[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/16]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/models-transport.test.ts[2m > [22mrequests to an allowlisted loopback server[2m > [22mmaps a refused connection to a retryable PROVIDER_UNAVAILABLE without leaking details
+[31m[1mTestTimeoutError[22m: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m test/models-transport.test.ts:[2m307:3[22m[39m
+    [90m305|[39m   })[33m;[39m
+    [90m306|[39m
+    [90m307|[39m   it("maps a refused connection to a retryable PROVIDER_UNAVAILABLE wi…
+    [90m   |[39m   [31m^[39m
+    [90m308|[39m     [35mconst[39m s [33m=[39m [35mawait[39m [34mserve[39m((_q[33m,[39m res) [33m=>[39m res[33m.[39m[34mend[39m())[33m;[39m
+    [90m309|[39m     [35mconst[39m port [33m=[39m s[33m.[39mport[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/16]⎯[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Errors [49m[22m[31m⎯⎯⎯⎯⎯⎯[39m
+[31m[1m
+Vitest caught 13 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+
+[31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: listen EPERM: operation not permitted 127.0.0.1[39m
+[90m [2m❯[22m Server.setupListenHandle [as _listen2] node:net:[2m1912:21[22m[39m
+[90m [2m❯[22m listenInCluster node:net:[2m1991:12[22m[39m
+[90m [2m❯[22m node:net:[2m2200:7[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m89:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }[39m
+[31mThis error originated in "[1mtest/models-service.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe last test to run before this error was "[1mthe secret appears in no persisted row, event, error message, result or log line[22m". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.[39m
+
+[31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: listen EPERM: operation not permitted 127.0.0.1[39m
+[90m [2m❯[22m Server.setupListenHandle [as _listen2] node:net:[2m1912:21[22m[39m
+[90m [2m❯[22m listenInCluster node:net:[2m1991:12[22m[39m
+[90m [2m❯[22m node:net:[2m2200:7[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m89:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }[39m
+[31mThis error originated in "[1mtest/models-transport.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe last test to run before this error was "[1mstreams local model bytes once and refuses redirect replay[22m". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.[39m
+
+[31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: listen EPERM: operation not permitted 127.0.0.1[39m
+[90m [2m❯[22m Server.setupListenHandle [as _listen2] node:net:[2m1912:21[22m[39m
+[90m [2m❯[22m listenInCluster node:net:[2m1991:12[22m[39m
+[90m [2m❯[22m node:net:[2m2200:7[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m89:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }[39m
+[31mThis error originated in "[1mtest/models-transport.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe last test to run before this error was "[1mattaches the bearer credential and streams the body[22m". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.[39m
+
+[31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: listen EPERM: operation not permitted 127.0.0.1[39m
+[90m [2m❯[22m Server.setupListenHandle [as _listen2] node:net:[2m1912:21[22m[39m
+[90m [2m❯[22m listenInCluster node:net:[2m1991:12[22m[39m
+[90m [2m❯[22m node:net:[2m2200:7[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m89:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }[39m
+[31mThis error originated in "[1mtest/models-transport.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe last test to run before this error was "[1mattaches a header-placed credential and sends nothing for placement none[22m". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.[39m
+
+[31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: listen EPERM: operation not permitted 127.0.0.1[39m
+[90m [2m❯[22m Server.setupListenHandle [as _listen2] node:net:[2m1912:21[22m[39m
+[90m [2m❯[22m listenInCluster node:net:[2m1991:12[22m[39m
+[90m [2m❯[22m node:net:[2m2200:7[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m89:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }[39m
+[31mThis error originated in "[1mtest/models-transport.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe last test to run before this error was "[1mfollows at most 3 same-origin redirects, re-checking each hop[22m". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.[39m
+
+[31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: listen EPERM: operation not permitted 127.0.0.1[39m
+[90m [2m❯[22m Server.setupListenHandle [as _listen2] node:net:[2m1912:21[22m[39m
+[90m [2m❯[22m listenInCluster node:net:[2m1991:12[22m[39m
+[90m [2m❯[22m node:net:[2m2200:7[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m89:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }[39m
+[31mThis error originated in "[1mtest/models-transport.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe last test to run before this error was "[1mdenies a cross-host redirect; the target never receives the request or the credential[22m". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.[39m
+
+[31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: listen EPERM: operation not permitted 127.0.0.1[39m
+[90m [2m❯[22m Server.setupListenHandle [as _listen2] node:net:[2m1912:21[22m[39m
+[90m [2m❯[22m listenInCluster node:net:[2m1991:12[22m[39m
+[90m [2m❯[22m node:net:[2m2200:7[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m89:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }[39m
+[31mThis error originated in "[1mtest/models-transport.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe last test to run before this error was "[1mdenies a same-host redirect to another port[22m". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.[39m
+
+[31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: listen EPERM: operation not permitted 127.0.0.1[39m
+[90m [2m❯[22m Server.setupListenHandle [as _listen2] node:net:[2m1912:21[22m[39m
+[90m [2m❯[22m listenInCluster node:net:[2m1991:12[22m[39m
+[90m [2m❯[22m node:net:[2m2200:7[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m89:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }[39m
+[31mThis error originated in "[1mtest/models-transport.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe last test to run before this error was "[1mcaps text() at maxBytes[22m". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.[39m
+
+[31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: listen EPERM: operation not permitted 127.0.0.1[39m
+[90m [2m❯[22m Server.setupListenHandle [as _listen2] node:net:[2m1912:21[22m[39m
+[90m [2m❯[22m listenInCluster node:net:[2m1991:12[22m[39m
+[90m [2m❯[22m node:net:[2m2200:7[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m89:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }[39m
+[31mThis error originated in "[1mtest/models-transport.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe last test to run before this error was "[1mconnect timeout (no response headers) is a retryable PROVIDER_UNAVAILABLE[22m". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.[39m
+
+[31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: listen EPERM: operation not permitted 127.0.0.1[39m
+[90m [2m❯[22m Server.setupListenHandle [as _listen2] node:net:[2m1912:21[22m[39m
+[90m [2m❯[22m listenInCluster node:net:[2m1991:12[22m[39m
+[90m [2m❯[22m node:net:[2m2200:7[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m89:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }[39m
+[31mThis error originated in "[1mtest/models-transport.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe last test to run before this error was "[1midle-read timeout ends a stalled body stream[22m". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.[39m
+
+[31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: listen EPERM: operation not permitted 127.0.0.1[39m
+[90m [2m❯[22m Server.setupListenHandle [as _listen2] node:net:[2m1912:21[22m[39m
+[90m [2m❯[22m listenInCluster node:net:[2m1991:12[22m[39m
+[90m [2m❯[22m node:net:[2m2200:7[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m89:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }[39m
+[31mThis error originated in "[1mtest/models-transport.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe last test to run before this error was "[1mtotal timeout bounds the whole request and is not retryable[22m". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.[39m
+
+[31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: listen EPERM: operation not permitted 127.0.0.1[39m
+[90m [2m❯[22m Server.setupListenHandle [as _listen2] node:net:[2m1912:21[22m[39m
+[90m [2m❯[22m listenInCluster node:net:[2m1991:12[22m[39m
+[90m [2m❯[22m node:net:[2m2200:7[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m89:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }[39m
+[31mThis error originated in "[1mtest/models-transport.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe last test to run before this error was "[1mcaller cancellation before and during the body yields CANCELLED[22m". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.[39m
+
+[31m⎯⎯⎯⎯⎯[39m[1m[41m Uncaught Exception [49m[22m[31m⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: listen EPERM: operation not permitted 127.0.0.1[39m
+[90m [2m❯[22m Server.setupListenHandle [as _listen2] node:net:[2m1912:21[22m[39m
+[90m [2m❯[22m listenInCluster node:net:[2m1991:12[22m[39m
+[90m [2m❯[22m node:net:[2m2200:7[22m[39m
+[90m [2m❯[22m process.processTicksAndRejections node:internal/process/task_queues:[2m89:21[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }[39m
+[31mThis error originated in "[1mtest/models-transport.test.ts[22m" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.[39m
+[31mThe last test to run before this error was "[1mmaps a refused connection to a retryable PROVIDER_UNAVAILABLE without leaking details[22m". This means either:
+- the error was thrown while Vitest was running this test, or
+- the error was thrown after the test completed, and this was the most recent test at that point.[39m
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m77 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (82)[39m
+[2m      Tests [22m [1m[31m16 failed[39m[22m[2m | [22m[1m[32m786 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (804)[39m
+[2m     Errors [22m [1m[31m13 errors[39m[22m
+[2m   Start at [22m 17:00:40
+[2m   Duration [22m 184.17s[2m (tests 92%, import 7%)[22m
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+

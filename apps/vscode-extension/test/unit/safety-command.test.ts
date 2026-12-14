@@ -6,6 +6,7 @@ import { ActionRequestV2, Request, canonicalActionRequestV2, type SafetyRunState
 import { RpcClient } from "../../src/rpc-client.js";
 import { parseCommandArgv, requireCommandSession, runIsolatedCommand, type SafetyCommandUi } from "../../src/safety-command.js";
 import { FakeTransport } from "./helpers.js";
+import { chatCommandPrefill } from "../../src/chat-command.js";
 
 const session: Session = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -125,6 +126,14 @@ describe("isolated command approval", () => {
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining(approved.shownDigest));
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining("Network: denied"));
     expect(showResult).toHaveBeenCalledWith(endState, expect.objectContaining({ requestDigest: approved.shownDigest, sessionId: session.id }));
+  });
+
+  it("a chat prefill still shows the exact argv for approval and dispatches nothing when denied", async () => {
+    const { context, ui, sent, confirm, showResult } = flow({ decision: "deny" });
+    await runIsolatedCommand(context, { ...ui, promptArgv: async () => chatCommandPrefill({ chatText: "run ls -la" }).value });
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('Exact argv: ["/bin/busybox","ls","-la"]'));
+    expect(sent().map((request) => request.method)).toEqual(["safety.prepare", "safety.assess", "safety.decide"]);
+    expect(showResult).not.toHaveBeenCalled();
   });
 
   it("records denial without dispatching", async () => {

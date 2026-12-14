@@ -52,3 +52,7 @@ describe("project action boundaries",()=>{
   expect(config.policy.maxCalls).toBe(4);expect(config.policy.maxPerResource).toBe(1);
  });
 });
+it('refuses automatic discovery on protocol14 before sending a frame',async()=>{
+ const t=new FakeTransport(),rpc=new RpcClient(t,{protocolVersion:14});
+ await expect(rpc.request('workflow.edit.locate',{} as never)).rejects.toMatchObject({code:'VERSION_MISMATCH'});expect(t.sent).toHaveLength(0);rpc.close();
+});
