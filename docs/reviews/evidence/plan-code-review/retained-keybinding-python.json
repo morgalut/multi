@@ -1,0 +1,15 @@
+{
+  "status": "failed",
+  "files": [
+    {
+      "path": "pong.py",
+      "sha256": "0d55aef6cb2731719f99bed965f3a3a64699942a5c8c442c0327030e50585a00"
+    }
+  ],
+  "checks": [
+    "actual Tk window and canvas created",
+    "actual canvas ball advances"
+  ],
+  "execution": "actual /usr/bin/python3 + tkinter GUI, owned reviewed fixture",
+  "error": "live W keyboard event must move left paddle (binding was replaced)"
+}

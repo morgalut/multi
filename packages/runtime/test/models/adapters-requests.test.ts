@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {WorkflowCodeOutputV2JsonSchema} from "@agent-studio/contracts";
+import {WorkflowCodeOutputV2JsonSchema,WorkflowCodeOutputV3JsonSchema} from "@agent-studio/contracts";
 import type { ProviderKind } from "@agent-studio/contracts";
 import { DomainError, isDomainError } from "../../src/domain/errors.js";
 import { remoteAdapters } from "../../src/models/adapters/remote.js";
@@ -273,3 +273,5 @@ it('uses native JSON mode for union schemas unsupported by the tested local Olla
  await collect(adapter('ollama').stream({connection:connectionFor('ollama'),http},{...REQUEST,responseFormat:WorkflowCodeOutputV2JsonSchema},new AbortController().signal));
  expect(http.requests).toHaveLength(1);expect(JSON.parse(http.requests[0]!.body!)).toMatchObject({format:'json',think:false,options:{temperature:0}});
 });
+
+it('uses the tested version 3 code sampler once without changing deterministic file selection',async()=>{const http=new FakeTransport(fixtureResponses(fixture('ollama','stream-text')));await collect(adapter('ollama').stream({connection:connectionFor('ollama'),http},{...REQUEST,responseFormat:WorkflowCodeOutputV3JsonSchema},new AbortController().signal));expect(http.requests).toHaveLength(1);expect(JSON.parse(http.requests[0]!.body!)).toMatchObject({format:'json',think:false,options:{temperature:0.2,num_predict:REQUEST.maxOutputTokens}});});

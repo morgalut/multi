@@ -5,7 +5,7 @@ import { RuntimeService } from "../src/application/runtime-service.js";
 import { SqliteUnitOfWork } from "../src/persistence/sqlite.js";
 import { CodeService } from "../src/workflow/code-service.js";
 import type {ModelGateway} from "../src/models/gateway.js";
-import {WorkflowCodeOutputV2JsonSchema} from "@agent-studio/contracts";
+import {WorkflowCodeOutputV3JsonSchema} from "@agent-studio/contracts";
 import { fixedClock, seqIds, tempDir, type TempDir } from "./helpers.js";
 const hash = (v: unknown) => createHash("sha256").update(canonicalJson(v)).digest("hex");
 const textHash = (v: string) => createHash("sha256").update(v).digest("hex");
@@ -289,7 +289,7 @@ it('routes exact replacement output through the real fake-adapter gateway into i
  const adapter=(service as unknown as {gateway:ModelGateway}).gateway.registry.get('fake');const original=adapter.stream;
  vi.spyOn(adapter,'stream').mockImplementation(async function*(ctx,request,signal){
   if(!request.messages.some(m=>m.role==='system'&&m.content==='agentstudio.workflow.v1:code')){yield* original(ctx,request,signal);return;}
-  expect(request.responseFormat).toEqual(WorkflowCodeOutputV2JsonSchema);
+  expect(request.responseFormat).toEqual(WorkflowCodeOutputV3JsonSchema);
   expect(request.messages.some(m=>m.role==='system'&&m.content.includes('replacements:[{oldText,newText}]'))).toBe(true);
   yield {type:'text_delta',text:JSON.stringify({edits:[{path:'a.txt',beforeHash:textHash(source),replacements:[{oldText:'original',newText:'changed'}]}],done:true})};
   yield {type:'usage',inputTokens:1,outputTokens:40};yield {type:'finish',reason:'stop'};

@@ -1,6 +1,6 @@
 /** Bounded scheduling over isolated immutable text workspaces. No filesystem, native or provider authority. */
 import {createHash} from 'node:crypto';
-import {canonicalJson,OrchestratorPlan,OrchestratorModelOutput,OrchestratorTaskResult,Usage,type OrchestratorTaskSpec,type WorkflowEdit,type OrchestratorTarget} from '@agent-studio/contracts';
+import {canonicalJson,computeCostMicroUsd,OrchestratorPlan,OrchestratorModelOutput,OrchestratorTaskResult,Usage,type OrchestratorTaskSpec,type WorkflowEdit,type OrchestratorTarget} from '@agent-studio/contracts';
 import {DomainError,isDomainError} from '../../domain/errors.js';
 import {BoundedWait,UnsettledResponseError} from '../../domain/bounded-wait.js';
 import type {SchedulerDeps,SchedulerSnapshot} from './ports.js';
@@ -67,7 +67,9 @@ export class OrchestratorScheduler {
  private reserve(task:OrchestratorTaskSpec,target:OrchestratorTarget):{tokens:number;cost:number}|null {
   const p=this.plan.policy,ledger=this.value.ledger,tokens=task.maxContextBytes+task.maxOutputTokens;
   if(target.pricing===null&&p.unknownCost==='deny')return null;
-  const cost=target.pricing===null?p.unknownCostReserveMicroUsd:Math.ceil((task.maxContextBytes*target.pricing.inputPerMTok+task.maxOutputTokens*target.pricing.outputPerMTok)/1_000_000);
+  const priced=computeCostMicroUsd(target.pricing,task.maxContextBytes,task.maxOutputTokens);
+  if(target.pricing!==null&&priced===null)return null;
+  const cost=priced??p.unknownCostReserveMicroUsd;
   const providers=ledger.providers??=[];let provider=providers.find(l=>l.connectionId===target.model.connectionId);if(!provider){provider={connectionId:target.model.connectionId,calls:0,reservedTokens:0,chargedTokens:0};providers.push(provider);}
   const limit=p.providerLimits?.find(l=>l.connectionId===target.model.connectionId);
   if(provider.calls>=(limit?.maxCalls??p.maxCalls)||provider.chargedTokens+provider.reservedTokens+tokens>(limit?.maxTokens??p.maxTokens)||ledger.calls>=p.maxCalls||ledger.chargedTokens+ledger.reservedTokens+tokens>p.maxTokens||ledger.chargedCostMicroUsd+ledger.reservedCostMicroUsd+cost>p.maxCostMicroUsd)return null;

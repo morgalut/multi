@@ -58,3 +58,5 @@ describe("approved project context dispatch",()=>{
   }finally{await f.close();}
  });
 });
+
+it('does not mistake diagnostic truncation for a secret in a large approved source packet',async()=>{const source='export const projectAnswer = "'+'A'.repeat(3000)+'";\n';const f=await fixture(source);try{const run=await f.context.handle('context.chat',f.input) as {runId:string};await f.runtime.settled(run.runId);expect(f.requests).toHaveLength(1);expect(JSON.stringify(f.requests)).toContain('A'.repeat(3000));}finally{await f.close();}});

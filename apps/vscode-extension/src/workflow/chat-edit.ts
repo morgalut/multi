@@ -11,7 +11,7 @@ import { ScopeSelectionError } from "./project-scope.js";
 import { RpcRequestError } from "../rpc-client.js";
 import type { ModelUi } from "../model-commands.js";
 import type { PatchEditor } from "../comments/editor.js";
-import type { EditActionRequest, EditView } from "../webview/messages.js";
+import type { EditActionRequest, EditView, EditAnchor } from "../webview/messages.js";
 import type { WorkflowContext } from "./editor.js";
 
 export const DIRECT_EDIT_VERSION = DIRECT_EDIT_PROTOCOL_VERSION;
@@ -20,9 +20,13 @@ export const OBSERVE = Object.freeze({ deadlineMs: 130000, maxPolls: 520, delayM
 type Record_ = { plan: WorkflowPlanView; task: WorkflowTask };
 export interface ChatEditDeps {
   readonly context: () => Promise<WorkflowContext>;
+  readonly readContext?:()=>Promise<WorkflowContext>;
+  readonly externalBusy?:()=>boolean;
   readonly currentSessionId: () => string | undefined;
   readonly chooseFiles: (instruction:string,manual:boolean,report?:(detail:string)=>void) => Promise<string[] | undefined>;
-  readonly patch: Pick<PatchEditor, "run" | "openRevision" | "state">;
+  readonly estimate?: (model:NonNullable<WorkflowContext["model"]>) => {text:string;limited:boolean};
+  readonly patch: Pick<PatchEditor, "run" | "openRevision" | "state" | "addFileComment">;
+  readonly revise?: (revisionId:string,patchDigest:string)=>Promise<Record_|undefined>;
   readonly ui: ModelUi;
   readonly changed: () => void;
   readonly redact: (text: string) => string;
@@ -60,10 +64,17 @@ export class ChatEditController {
   private disposed = false;
   private observation = 0;
   private unsent: string | null = null;
+  private correction:{requestId:string;taskId:string;planRevisionId:string}|null=null;
   constructor(private readonly deps: ChatEditDeps) {}
   get busy(): boolean { return this.operating || this.observing; }
   /** The card for the current session only; a foreign session sees nothing. */
   view(): EditView | null { return this.current && this.current.sessionId === this.deps.currentSessionId() ? { ...this.current, busy: this.busy } : null; }
+  collaborationSeed(anchor:EditAnchor):{instruction:string;scope:string[]}{
+    const view=this.view();
+    if(!view||ANCHOR.some(key=>view[key]!==anchor[key]))throw Error('This failed edit card changed. Review the current card before choosing two models.');
+    if(this.busy||view.uncertain||!['failed','refused'].includes(view.state))throw Error('Finish or reconcile the current edit before configuring two models.');
+    return {instruction:view.instruction,scope:[...view.paths]};
+  }
   dispose(): void { this.disposed = true; this.observation++; this.current = null; }
 
   /** Explicit chat edit request: pick bounded scope, then one private generation/staging request. Never resent automatically. */
@@ -74,14 +85,17 @@ export class ChatEditController {
     if (this.operating || this.observing || prior && (prior.uncertain || ["requesting", "generating", "staging"].includes(prior.state))) throw new Error("Finish, cancel or refresh the current edit request first.");
     if(this.disposed)throw Error('This editing controller is closed.');
     const requestId=randomUUID(),startedAt=new Date().toISOString(),previous=this.current;
-    let sent=false, context:WorkflowContext|undefined, validatedPaths:string[]=[];
+    let sent=false, context:WorkflowContext|undefined, validatedPaths:string[]=[], estimateText:string|undefined;
     try{await this.exclusive(async () => {
       const c = await this.writer();context=c;
       if ((c.version ?? 0) < DIRECT_EDIT_VERSION) throw new Error("Direct file editing requires runtime protocol v14. Restart Agent Studio to update the runtime.");
       const editor = c.editorDigest();
       const model = c.modelDigest && c.model ? { model: c.model, modelDigest: c.modelDigest } : await c.request("workflow.model", { sessionId: c.session.id });
       c.assertCurrent();
-      if(!manual)this.set({requestId,sessionId:c.session.id,planRevisionId:null,planDigest:null,taskId:null,patchRevisionId:null,instruction:this.deps.redact(instruction),paths:[],model:cut(model.model?`${model.model.providerKind}/${model.model.modelId}`:'selected model',256),state:'locating',busy:true,stale:false,uncertain:false,editCount:0,verification:'not_run',testsRequired:true,error:null,startedAt,progressStartedAt:startedAt,progressDetail:'Finding relevant files in the open project'});
+      const estimate=model.model?this.deps.estimate?.(model.model):undefined;
+      estimateText=estimate?.text;
+      if(estimate?.limited)throw Error(`The selected model cannot fit this task’s bounded context/output reservation. Use two models to split the work, reduce scope or choose a larger model.\n${estimate.text}`);
+      if(!manual)this.set({requestId,sessionId:c.session.id,planRevisionId:null,planDigest:null,taskId:null,patchRevisionId:null,instruction:this.deps.redact(instruction),paths:[],model:cut(model.model?`${model.model.providerKind}/${model.model.modelId}`:'selected model',256),...(estimateText?{estimate:cut(estimateText,4096)}:{}),state:'locating',busy:true,stale:false,uncertain:false,editCount:0,verification:'not_run',testsRequired:true,error:null,startedAt,progressStartedAt:startedAt,progressDetail:estimate?cut(estimate.text,512):'Finding relevant files in the open project'});
       const picked = await this.deps.chooseFiles(instruction,manual,detail=>{if(this.current?.requestId===requestId)this.patchView({progressDetail:cut(this.deps.redact(detail),512)});});
       if (!picked) {this.current=previous;this.notify();return;}
       if(this.disposed)throw Error('This editing controller is closed.');
@@ -93,7 +107,7 @@ export class ChatEditController {
       const args = { sessionId: c.session.id, requestId, expectedModelDigest: model.modelDigest, instruction, scope: paths, acceptance: [cut(`Only the selected files change, as the user asked: ${instruction}`, 1024)], budget: { ...EDIT_BUDGET }, verification: "required" as const };
       sent=true;
       // Keep the request id before sending, so a lost response can be reconciled read-only.
-      this.set({ requestId: args.requestId, sessionId: c.session.id, planRevisionId: null, planDigest: null, taskId: null, patchRevisionId: null, instruction: this.deps.redact(instruction), paths, startedAt,progressStartedAt:new Date().toISOString(),progressDetail:'Preparing the scoped editing request', model: cut(model.model ? `${model.model.providerKind}/${model.model.modelId}` : "default", 256), state: "requesting", busy: true, stale: false, uncertain: false, editCount: 0, verification: "not_run", testsRequired: true, error: null });
+      this.set({ requestId: args.requestId, sessionId: c.session.id, planRevisionId: null, planDigest: null, taskId: null, patchRevisionId: null, instruction: this.deps.redact(instruction), paths, startedAt,progressStartedAt:new Date().toISOString(),progressDetail:'Preparing the scoped editing request', model: cut(model.model ? `${model.model.providerKind}/${model.model.modelId}` : "default", 256), ...(estimateText?{estimate:cut(estimateText,4096)}:{}),state: "requesting", busy: true, stale: false, uncertain: false, editCount: 0, verification: "not_run", testsRequired: true, error: null });
       let record: Record_;
       try { record = await c.request("workflow.edit.request", args); }
       catch (error) {
@@ -109,10 +123,27 @@ export class ChatEditController {
     await this.observe();
   }
 
+  async commentFile(anchor:EditAnchor,path:string):Promise<void>{
+    const view=this.view();if(!view||ANCHOR.some(key=>view[key]!==anchor[key]))throw Error('This file review card changed. Open the current diff again.');
+    if(this.busy||this.deps.externalBusy?.()||view.uncertain||view.stale||!view.patchRevisionId||!['review_pending','changes_requested'].includes(view.state))throw Error('Finish or reconcile this edit before adding a review comment.');
+    await this.exclusive(async()=>{const patch=await this.open(view.patchRevisionId!,false);if(!patch.revision.files.some(file=>file.path===path))throw Error('This file is outside the displayed revision.');await this.deps.patch.addFileComment(view.patchRevisionId!,path);});
+  }
+  adoptCorrection(record:Record_):void{
+    const t=record.task,p=record.plan;
+    if(t.sessionId!==this.deps.currentSessionId()||p.revision.sessionId!==t.sessionId||t.planRevisionId!==p.revision.id||t.planDigest!==p.planDigest||!t.patchRevisionId||t.state!=='review_pending')throw Error('Correction result no longer matches this session and revision.');
+    this.correction={requestId:t.approvalId,taskId:t.id,planRevisionId:p.revision.id};this.unsent=null;
+    this.set({requestId:t.approvalId,sessionId:t.sessionId,planRevisionId:p.revision.id,planDigest:p.planDigest,taskId:t.id,patchRevisionId:t.patchRevisionId,instruction:this.deps.redact(p.revision.instruction),paths:[...p.revision.scope],model:cut(`${t.model.providerKind}/${t.model.modelId}`,256),state:t.state,busy:this.busy,stale:false,uncertain:false,editCount:t.editCount,verification:'not_run',testsRequired:true,error:null,startedAt:t.startedAt,progressDetail:'Revised diff ready; review feedback and verify before exact Apply'});
+  }
   async action(input: EditActionRequest): Promise<void> {
     const view = this.view();
     if (!view || ANCHOR.some(key => view[key] !== input[key])) throw new Error("This edit card is out of date. Refresh it before acting.");
-    if(view.requestId===this.unsent){if(input.action==='refresh')return;throw Error('This edit request was never sent, so there is nothing to act on. Request the edit again.');}
+    if(this.deps.externalBusy?.()&&!['refresh','review'].includes(input.action))throw Error('Wait for the active correction or orchestration before another review action.');
+    if(view.requestId===this.unsent){if(input.action==='refresh'){this.deps.ui.info('This request failed before it was sent. Review the retained error and send a new request after fixing its cause.');return;}throw Error('This edit request was never sent, so there is nothing to act on. Request the edit again.');}
+    if(input.action==='fixComments')return this.exclusive(async()=>{
+      if(view.uncertain||view.stale||!view.patchRevisionId||!['review_pending','changes_requested'].includes(view.state)||!this.deps.revise)throw Error('Open the current review diff before fixing comments.');
+      const patch=await this.open(view.patchRevisionId,false);const corrected=await this.deps.revise(view.patchRevisionId,patch.patchDigest);if(corrected)this.adoptCorrection(corrected);
+    });
+    if(input.action==='resolveComments')return this.exclusive(async()=>{if(view.uncertain||view.stale||!view.patchRevisionId)throw Error('Open the current review before resolving comments.');await this.open(view.patchRevisionId,false);await this.deps.patch.run('resolveComment');});
     if (input.action === "refresh") return this.exclusive(() => this.refresh(view));
     if (view.uncertain && input.action !== "review") throw new Error("The edit request outcome is unknown. Refresh it before any change.");
     if (input.action === "cancel") return this.exclusive(() => this.cancel(view), true);
@@ -135,12 +166,13 @@ export class ChatEditController {
     if (this.operating || this.observing) throw new Error("Finish the current edit operation first.");
     let running = false;
     await this.exclusive(async () => {
-      const c = await this.deps.context(); c.assertCurrent();
+      const c = await (this.deps.readContext??this.deps.context)(); c.assertCurrent();
       const taskId = await this.pickTask(c); if (!taskId) return;
       const task = await c.request("workflow.task.get", { sessionId: c.session.id, taskId }); c.assertCurrent();
       if (task.sessionId !== c.session.id) throw new Error("That task belongs to another session.");
-      const record = await this.lookup(c, task.approvalId);
-      if (!record || record.task.id !== task.id) throw new Error("That task is not a direct edit request. Use the workflow task controls for it.");
+      const plan=await c.request('workflow.plan.get',{sessionId:c.session.id,planRevisionId:task.planRevisionId});c.assertCurrent();
+      if(plan.revision.sessionId!==c.session.id||task.planDigest!==plan.planDigest)throw Error('The saved workflow task and plan do not match this session.');
+      const record={plan,task};this.correction={requestId:task.approvalId,taskId:task.id,planRevisionId:plan.revision.id};
       this.set({ requestId: task.approvalId, sessionId: c.session.id, planRevisionId: null, planDigest: null, taskId: null, patchRevisionId: null, instruction: this.deps.redact(cut(record.plan.revision.instruction, 4096)), paths: [...record.plan.revision.scope], model: cut(`${record.plan.revision.model.providerKind}/${record.plan.revision.model.modelId}`, 256), state: "unknown", busy: false, stale: false, uncertain: false, editCount: 0, verification: "not_run", testsRequired: true, error: null });
       this.adopt(record); running = record.task.state === "running";
       if (!running) await this.showReady(c, record.task);
@@ -179,7 +211,10 @@ export class ChatEditController {
     this.patchView({ planRevisionId: record.plan.revision.id, planDigest: record.plan.planDigest, taskId: t.id, patchRevisionId: t.patchRevisionId, state, progressDetail:state==='generating'?'Model generating proposed file changes':state==='staging'?'Capturing the immutable review diff':state==='review_pending'?'Review the proposed changes before verification and Apply':`Task ${state}`, editCount: t.editCount, uncertain: false, stale: false, error: t.error ? t.error.message : null });
   }
   private async lookup(c: WorkflowContext, requestId: string): Promise<Record_ | null> {
-    const record = await c.request("workflow.edit.get", { sessionId: c.session.id, requestId }); c.assertCurrent();
+    let record:Record_|null;
+    const correction=this.correction;
+    if(correction?.requestId===requestId){const task=await c.request('workflow.task.get',{sessionId:c.session.id,taskId:correction.taskId});c.assertCurrent();const plan=await c.request('workflow.plan.get',{sessionId:c.session.id,planRevisionId:correction.planRevisionId});c.assertCurrent();if(task.planRevisionId!==plan.revision.id||task.planDigest!==plan.planDigest)throw Error('Correction plan and task changed.');record={task,plan};}
+    else record=await c.request("workflow.edit.get", { sessionId: c.session.id, requestId }); c.assertCurrent();
     if (record && (record.task.sessionId !== c.session.id || record.task.approvalId !== requestId)) throw new Error("Runtime returned a foreign edit record.");
     return record;
   }
@@ -251,7 +286,7 @@ export class ChatEditController {
     const after = this.selected(revisionId); if (after.state === "rolled_back") this.patchView({ state: "rolled_back" });
   }
   private async cancel(view: EditView): Promise<void> {
-    const c = await this.deps.context(); c.assertCurrent(); this.sameSession(c, view);
+    const c = await (this.deps.readContext??this.deps.context)(); c.assertCurrent(); this.sameSession(c, view);
     const record = await this.lookup(c, view.requestId);
     if (!record || record.task.id !== view.taskId) throw new Error("The edit request no longer matches this card. Refresh it.");
     if (record.task.state === "running") {
@@ -273,12 +308,16 @@ export class ChatEditController {
   }
   /** Read-only: edit.get plus patch.get; never a model replay or resend. */
   private async refresh(view: EditView): Promise<void> {
-    const c = await this.deps.context(); c.assertCurrent(); this.sameSession(c, view);
+    const c = await (this.deps.readContext??this.deps.context)(); c.assertCurrent(); this.sameSession(c, view);
     const record = await this.lookup(c, view.requestId);
-    if (!record) { this.patchView({ state: view.taskId ? view.state : "unknown", error: "No runtime record for this request yet. Nothing was resent; refresh again later." }); return; }
+    if (!record) {
+      // A definite pre-task refusal has no durable task to reconcile. Preserve its cause.
+      if (view.state === "refused" && !view.uncertain && !view.taskId) return;
+      this.patchView({ state: view.taskId ? view.state : "unknown", error: "No runtime record for this request yet. Nothing was resent; refresh again later." }); return;
+    }
     if (view.taskId && record.task.id !== view.taskId) throw new Error("The edit request no longer matches this card.");
     this.adopt(record);
-    if (record.task.patchRevisionId) { const patch = await c.request("patch.get", { sessionId: c.session.id, revisionId: record.task.patchRevisionId }); c.assertCurrent(); this.patchView({ verification: verification(patch), ...(patch.state === "applied" || patch.state === "rolled_back" || patch.state === "rejected" ? { state: patch.state === "rejected" ? "discarded" : patch.state } : {}) }); }
+    if (record.task.patchRevisionId) { const patch = await c.request("patch.get", { sessionId: c.session.id, revisionId: record.task.patchRevisionId }); c.assertCurrent(); this.patchView({ verification: verification(patch), ...(patch.state !== "review_pending" ? { state: patch.state === "rejected" ? "discarded" : patch.state,stale:patch.state==='superseded' } : {}) }); }
     if (record.task.state === "running") void this.observe();
   }
   private async pickTask(c: WorkflowContext): Promise<string | undefined> {
@@ -287,7 +326,7 @@ export class ChatEditController {
       const result: { items: WorkflowTask[]; nextCursor: string | null } = await c.request("workflow.task.list", { sessionId: c.session.id, afterId: cursor, limit: 16 }); c.assertCurrent();
       const items: Array<{ label: string; description?: string; detail?: string; value: { kind: "item"; id: string } | { kind: "next" } }> = result.items.filter(t => t.sessionId === c.session.id).map(t => ({ label: t.id, description: t.state, detail: `${t.editCount} edit(s), started ${t.startedAt}`, value: { kind: "item", id: t.id } }));
       if (result.nextCursor !== null) items.push({ label: "Next page", description: "Older tasks", value: { kind: "next" } });
-      const picked = await this.deps.ui.pick(items, { title: "Resume a direct edit", placeHolder: "Select a persisted task. Nothing is regenerated or resent." });
+      const picked = await this.deps.ui.pick(items, { title: "Resume an edit or review correction", placeHolder: "Select a persisted task. Nothing is regenerated or resent." });
       if (!picked) return undefined;
       if (picked.kind === "item") return picked.id;
       if (result.nextCursor === null || seen.has(result.nextCursor)) throw new Error("Task history cursor did not advance.");

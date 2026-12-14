@@ -59,6 +59,7 @@ function hasUnion(value:unknown):boolean{
 
 async function* streamChat(ctx: AdapterContext, request: ChatRequest, signal: AbortSignal): AsyncGenerator<ProviderEvent> {
   const structured=request.responseFormat && ctx.connection.baseUrl && isLoopbackHost(new URL(ctx.connection.baseUrl).hostname);
+  const codeV3=typeof request.responseFormat==='object'&&request.responseFormat!==null&&obj(obj(request.responseFormat['properties'])?.['version'])?.['const']===3;
   const res = await ctx.http.request(
     {
       method: "POST",
@@ -70,7 +71,7 @@ async function* streamChat(ctx: AdapterContext, request: ChatRequest, signal: Ab
         ...(request.tools?.length ? { tools: functionTools(request.tools) } : {}),
         stream: true,
         ...(structured ? {format:hasUnion(request.responseFormat)?'json':request.responseFormat,think:false} : {}),
-        options: { num_predict: request.maxOutputTokens, ...(structured ? {temperature:0}: {}) },
+        options: { num_predict: request.maxOutputTokens, ...(structured ? {temperature:codeV3?0.2:0}: {}) },
       }),
       credential: credential(ctx),
       timeoutMs: STREAM_TIMEOUT_MS,

@@ -1,8 +1,6 @@
+import {openEditor,wait} from './normal-editor.mjs';
 /** Normal VS Code launches: real profile SecretStorage, UI key entry, two projects and real HTTP auth. */
-import {connectCdp,evaluateCdp} from './cdp-client.mjs';
-import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
-import net from 'node:net';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath,URL} from 'node:url';
@@ -23,21 +21,8 @@ const server=createServer(async(request,response)=>{
  if(request.method==='GET'&&request.url==='/v1/models'){response.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({data:[{id:'profile-live-model',object:'model'}]}));return;}
  response.writeHead(404).end();
 });server.listen(0,'127.0.0.1');await once(server,'listening');const url='http://127.0.0.1:'+server.address().port+'/v1';
-async function wait(fn,label,timeout=20000){for(let i=0;i<Math.ceil(timeout/100);i++){if(await fn())return;await delay(100);}throw Error('Deadline: '+label);}
-async function open(workspace){
- const listener=net.createServer();listener.listen(0,'127.0.0.1');await once(listener,'listening');const port=listener.address().port;await new Promise(r=>listener.close(r));
- const log=fs.openSync(path.join(tmp,stage+'.log'),'w'),child=spawn('/usr/share/code/code',[workspace,'--user-data-dir',user,'--extensions-dir',path.join(tmp,'extensions'),'--extensionDevelopmentPath',root,'--disable-extensions','--disable-gpu','--skip-welcome','--skip-release-notes','--disable-workspace-trust','--password-store=basic','--new-window',`--remote-debugging-port=${port}`,'--remote-debugging-address=127.0.0.1'],{stdio:['ignore',log,log]});fs.closeSync(log);let cdp,sessionId;
- try{
-  let version;await wait(async()=>{try{version=await(await globalThis.fetch(`http://127.0.0.1:${port}/json/version`)).json();return !!version.webSocketDebuggerUrl;}catch{return false;}},'normal editor');cdp=await connectCdp(version.webSocketDebuggerUrl);
-  let target;await wait(async()=>{target=(await cdp.send('Target.getTargets')).targetInfos.find(t=>t.type==='page'&&t.url.includes('workbench'));return !!target;},'workbench target');({sessionId}=await cdp.send('Target.attachToTarget',{targetId:target.targetId,flatten:true}));await cdp.send('Runtime.enable',{},sessionId);
-  const evaluate=expression=>evaluateCdp(cdp,sessionId,undefined,expression),key=async(key,code=key,modifiers=0)=>{await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',key,code,modifiers,windowsVirtualKeyCode:({Enter:13,Escape:27,a:65,P:80,q:81})[key]??0},sessionId);await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',key,code,modifiers,windowsVirtualKeyCode:({Enter:13,Escape:27,a:65,P:80,q:81})[key]??0},sessionId);},type=async text=>{await key('a','KeyA',2);await cdp.send('Input.insertText',{text},sessionId);};
-  const pick=async(text,label)=>{await wait(()=>evaluate(`(()=>{let w=document.querySelector('.quick-input-widget');return !!w&&w.getBoundingClientRect().height>0&&(w.innerText+' '+w.querySelector('input')?.placeholder).includes(${JSON.stringify(label)})})()`),'input '+label);await type(text);await key('Enter');await delay(150);};
-  await wait(()=>evaluate("document.readyState==='complete'&&!!document.querySelector('.monaco-workbench')"),'workbench DOM');await delay(1500);
-  const command=async title=>{await key('P','KeyP',10);await delay(150);await type('>Agent Studio: '+title);await delay(150);await key('Enter');await delay(200);};
-  const modal=async label=>{await wait(()=>evaluate(`(()=>{const b=[...document.querySelectorAll('.monaco-dialog-box button,.dialog-buttons .monaco-button')].find(b=>b.textContent.replaceAll('&','').trim()===${JSON.stringify(label)});if(!b)return false;b.click();return true;})()`),'approval '+label);await delay(150);};
-  return {command,pick,modal,key,evaluate,async close(){await delay(1000);await key('q','KeyQ',2).catch(()=>{});await Promise.race([once(child,'exit'),delay(8000)]);if(child.exitCode===null){child.kill('SIGTERM');await Promise.race([once(child,'exit'),delay(5000)]);}if(child.exitCode===null)child.kill('SIGKILL');cdp.close();}};
- }catch(error){cdp?.close();child.kill('SIGTERM');throw error;}
-}
+const open=workspace=>openEditor({workspace,root,tmp,user,stage});
+
 const snapshots=[];
 function snapshot(){const logs=fs.readdirSync(path.join(user,'logs'),{recursive:true}).filter(name=>name.endsWith('Agent Studio.log')).map(name=>path.join(user,'logs',name)).sort((a,b)=>fs.statSync(b).mtimeMs-fs.statSync(a).mtimeMs);assert.ok(logs.length,'actual application log exists');const rows=fs.readFileSync(logs[0],'utf8').split('\n').filter(Boolean).map(line=>JSON.parse(line));const sync=rows.filter(row=>row.type==='models_synced').at(-1),session=rows.find(row=>row.type==='event'&&row.kind==='session.created');const value={stage,connections:sync?.connections,sessionId:session?.sessionId,automaticModelChanges:rows.filter(row=>row.type==='event'&&row.kind==='session.model_changed').length};snapshots.push(value);return value;}
 console.log(JSON.stringify({evidence:tmp,normalEditor:true,projects:2,launches:4,cloudCalls:0}));let ui;

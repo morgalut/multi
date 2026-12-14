@@ -1,0 +1,15 @@
+{
+  "status": "failed",
+  "files": [
+    {
+      "path": "pong.py",
+      "sha256": "2548606969a2693bd44ec6f24b2cd27637f680211f15ce9cce60077c176b5acb"
+    }
+  ],
+  "checks": [],
+  "failures": [
+    "name 'score1' is used prior to global declaration (pong.py, line 78)"
+  ],
+  "execution": "actual Python/Tk, reviewed generated fixture, controlled mainloop; no Apply",
+  "error": "name 'score1' is used prior to global declaration (pong.py, line 78)"
+}

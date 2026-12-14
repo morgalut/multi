@@ -1,7 +1,7 @@
 import type { ScopedReadPort } from "../context/read-cache.js";
 /** Single-model plan/code orchestration. Models propose bounded JSON; only trusted UI approves scratch batches. */
 import { createHash } from "node:crypto";
-import { canonicalJson, ProjectEditRuntimeMethods, ProjectEditScope, DirectEditRuntimeMethods, type DirectEditRecord, WorkflowRuntimeMethods, WorkflowPlanRevision, WorkflowPlanView, WorkflowPlanOutput, WorkflowCodeOutputV2, WorkflowEdit as WorkflowEditSchema, WorkflowTask, PatchRuntimeMethods, type WorkflowApprovalRequest, type WorkflowEditApprovalRequest, type WorkflowEdit, type WorkflowReplacementEdit, type Session, type Usage, type EventPayload, type PatchView, type ReviewComment } from "@agent-studio/contracts";
+import { canonicalJson, ProjectEditRuntimeMethods, ProjectEditScope, DirectEditRuntimeMethods, type DirectEditRecord, WorkflowRuntimeMethods, WorkflowPlanRevision, WorkflowPlanView, WorkflowPlanOutput, WorkflowCodeOutputV2, WorkflowCodeOutputV3, WorkflowEdit as WorkflowEditSchema, WorkflowTask, PatchRuntimeMethods, type WorkflowApprovalRequest, type WorkflowEditApprovalRequest, type WorkflowEdit, type WorkflowReplacementEdit, type Session, type Usage, type EventPayload, type PatchView, type ReviewComment } from "@agent-studio/contracts";
 import type { RuntimeService } from "../application/runtime-service.js";
 import type { ReviewService } from "../review/review-service.js";
 import type { UnitOfWork, Clock, IdGenerator } from "../ports/index.js";
@@ -353,6 +353,15 @@ export class CodeService {
         const result = await this.deps.service.workflowInfer({ sessionId: task.sessionId, phase: "code", planRevisionId: plan.id, taskId: task.id, modelDigest: plan.modelDigest, packet, maxOutputTokens: cap, maxContextBytes: plan.budget.maxContextBytes }, job.controller.signal);
         this.guard(job, plan.modelDigest);
         let rawOutput:unknown;try{rawOutput=JSON.parse(result.text);}catch{throw new DomainError("INVALID_MESSAGE","The model returned invalid JSON edit output. No original files changed.");}
+        if(rawOutput&&typeof rawOutput==='object'&&'version' in rawOutput){
+          const versioned=WorkflowCodeOutputV3.safeParse(rawOutput);
+          if(!versioned.success)throw new DomainError('INVALID_MESSAGE','The model version 3 edit output failed its contract. No original files changed.');
+          rawOutput={done:versioned.data.done,edits:versioned.data.edits.map(edit=>{
+            const base=virtual.get(edit.path);
+            if(!base)throw new DomainError('POLICY_DENIED','Model edit path is outside the pinned scope.');
+            return {...edit,beforeHash:base.hash};
+          })};
+        }
         const checkedOutput=WorkflowCodeOutputV2.safeParse(rawOutput);
         if(!checkedOutput.success)throw new DomainError("INVALID_MESSAGE",`The model edit output failed its contract at ${checkedOutput.error.issues.slice(0,3).map(issue=>issue.path.join('.')||'root').join(', ')}. No original files changed.`);
         const output=checkedOutput.data;

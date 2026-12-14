@@ -1,3 +1,5 @@
+import {computeCostMicroUsd} from '@agent-studio/contracts';
+export {computeCostMicroUsd} from '@agent-studio/contracts';
 import { createHash } from "node:crypto";
 import {
   CapabilityState,
@@ -8,7 +10,7 @@ import {
   type ModelCapabilities,
   type ModelConnection,
   type ModelInfo,
-  type Pricing,
+
   type Usage,
 } from "@agent-studio/contracts";
 import { DomainError, isDomainError } from "../domain/errors.js";
@@ -158,13 +160,6 @@ export function normalizeCapabilities(c: Partial<ModelCapabilities> | undefined)
 
 export function capabilityVersion(modelId: string, capabilities: ModelCapabilities): string {
   return createHash("sha256").update(canonicalJson({ modelId, capabilities }), "utf8").digest("hex");
-}
-
-/** Cost from user-entered prices only. Unknown (no pricing or missing counts) is null, never 0. Rounded up. */
-export function computeCostMicroUsd(pricing: Pricing | null, inputTokens: number | null, outputTokens: number | null): number | null {
-  if (!pricing || inputTokens === null || outputTokens === null) return null;
-  const micro = Math.ceil((inputTokens * pricing.inputPerMTok + outputTokens * pricing.outputPerMTok) / 1_000_000);
-  return Number.isSafeInteger(micro) && micro >= 0 && micro <= 1_000_000_000 ? micro : null;
 }
 
 /** Full-jitter exponential backoff honoring Retry-After (null => do not retry: provider asked for too long). */

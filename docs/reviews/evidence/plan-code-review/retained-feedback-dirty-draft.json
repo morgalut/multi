@@ -1,0 +1,13 @@
+{
+  "test": "file/line comments -> real model -> revised diff -> verification -> exact original approval",
+  "checks": [
+    "real keyless local model selected",
+    "initial human-authored review fixture is captured privately",
+    "file and exact line comments are retained",
+    "adding comments starts no model inference"
+  ],
+  "cloudCalls": 0,
+  "status": "failed",
+  "error": "Deadline: revised diff",
+  "finishedAt": "2026-12-14T17:59:52.846Z"
+}

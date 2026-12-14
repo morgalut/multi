@@ -7,18 +7,10 @@ import {performance} from 'node:perf_hooks';
 import {setTimeout as delay} from 'node:timers/promises';
 import {playGame} from './game-browser.mjs';
 import {createHash} from 'node:crypto';
-import {connectCdp,evaluateCdp} from './cdp-client.mjs';
+import {composer} from './chat-composer.mjs';
 const result={test:'actual chat composer creates a tic tac toe game',prompt:'Create a tic tac toe game',checks:[],cloudCalls:0,startedAt:new Date().toISOString()};
 const check=(name,value)=>{assert.ok(value,name);result.checks.push(name);};
 async function wait(predicate,label,timeout=180000){const end=performance.now()+timeout;for(let n=0;n<Math.ceil(timeout/100)+1;n++){if(await predicate())return;if(performance.now()>end)break;await delay(100);}throw Error('Deadline: '+label);}
-async function composer(port){
- let version;await wait(async()=>{try{version=await(await globalThis.fetch(`http://127.0.0.1:${port}/json/version`)).json();return !!version.webSocketDebuggerUrl;}catch{return false;}},'editor CDP',20000);
- const cdp=await connectCdp(version.webSocketDebuggerUrl),contexts=[];cdp.on(row=>{if(row.method==='Runtime.executionContextCreated')contexts.push({sessionId:row.sessionId,contextId:row.params.context.id});});
- const targets=(await cdp.send('Target.getTargets')).targetInfos;
- for(const target of targets.filter(t=>['page','iframe','webview'].includes(t.type))){try{const {sessionId}=await cdp.send('Target.attachToTarget',{targetId:target.targetId,flatten:true});await cdp.send('Runtime.enable',{},sessionId);}catch{/* unrelated target */}}
- let found;await wait(async()=>{for(const context of contexts){try{if(await evaluateCdp(cdp,context.sessionId,context.contextId,"!!(document.querySelector('.edit-mode-button')&&document.querySelector('textarea'))")){found=context;return true;}}catch{/* stale context */}}return false;},'actual Agent Studio composer',15000);
- return {cdp,...found,evaluate:expression=>evaluateCdp(cdp,found.sessionId,found.contextId,expression)};
-}
 export const run=async()=>{
  let ui;
  try{

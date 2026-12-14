@@ -1,0 +1,18 @@
+[
+  {
+    "format": "json",
+    "status": 200,
+    "finish": "stop",
+    "tokens": 36,
+    "text": "{\"instruction\": \"create pong game in python\", \"candidates\": [\"README.md\", \".gitignore\", \"package.json\", \"index.html\"], \"activePath\": null}",
+    "error": null
+  },
+  {
+    "format": "simple-schema",
+    "status": 200,
+    "finish": "stop",
+    "tokens": 9,
+    "text": "{\"paths\": [\"main.py\"]}",
+    "error": null
+  }
+]

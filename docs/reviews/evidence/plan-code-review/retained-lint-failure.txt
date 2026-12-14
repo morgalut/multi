@@ -1,0 +1,9 @@
+$ eslint .
+
+/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/test/unit/chat-edit.test.ts
+  39:33  error  '_id' is defined but never used    @typescript-eslint/no-unused-vars
+  39:44  error  '_path' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 2 problems (2 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

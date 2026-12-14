@@ -1,0 +1,11 @@
+{
+  "test": "file/line comments -> real model -> revised diff -> verification -> exact original approval",
+  "checks": [
+    "real keyless local model selected",
+    "initial human-authored review fixture is captured privately"
+  ],
+  "cloudCalls": 0,
+  "status": "failed",
+  "error": "another patch operation is in progress",
+  "finishedAt": "2026-12-14T17:59:34.121Z"
+}

@@ -229,3 +229,15 @@ it('preserves a running verification process when another edit asks for a fresh 
  await expect(request({requestId:'00000000-0000-4000-8000-0000000000e2'})).rejects.toMatchObject({code:'CONFLICT'});
  expect(review.handle.mock.calls.slice(before).some(([m])=>m==='patch.close')).toBe(false);expect(infer).toHaveBeenCalledTimes(1);
 });
+
+it('binds version 3 content proposals to trusted hashes without granting apply authority',async()=>{
+ vi.spyOn(service,'workflowInfer').mockResolvedValue({text:JSON.stringify({version:3,edits:[{path:'src/a.ts',text:changed}],done:true}),usage});
+ const started=await request();const task=await settle(started.task.id);expect(task.state).toBe('review_pending');expect(task.proposedEdits).toEqual([{path:'src/a.ts',beforeHash:textHash(source),text:changed}]);expect(calls('patch.apply','patch.approve')).toEqual([]);
+});
+it.each([
+ {version:3,edits:[{path:'outside.py',text:'x'}],done:true},
+ {version:3,edits:[{path:'src/a.ts',text:changed,beforeHash:'0'.repeat(64)}],done:true},
+ {version:4,edits:[{path:'src/a.ts',text:changed}],done:true},
+])('refuses unscoped, hash-spoofed and unknown-version proposals',async output=>{
+ vi.spyOn(service,'workflowInfer').mockResolvedValue({text:JSON.stringify(output),usage});const started=await request();expect((await settle(started.task.id)).state).toBe('failed');expect(calls('patch.edit','patch.apply')).toEqual([]);
+});

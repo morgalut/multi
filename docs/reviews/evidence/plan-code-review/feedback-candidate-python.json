@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "files": [
+    {
+      "path": "main.py",
+      "sha256": "4f3081b1b745848253201abfdba640f49307e65b5fd9470fae5ed11193e5be49"
+    }
+  ],
+  "checks": [
+    "actual Python compilation passes",
+    "script executes successfully",
+    "executing prints exactly Hello, world!",
+    "execution has no stderr",
+    "import does not print",
+    "greet API handles Ada",
+    "greet API handles world",
+    "greet API handles an empty name",
+    "greet preserves quoted input"
+  ],
+  "execution": "actual /usr/bin/python3, reviewed immutable candidate, no original source changes"
+}

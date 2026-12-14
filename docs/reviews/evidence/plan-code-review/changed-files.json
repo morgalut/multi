@@ -1,0 +1,461 @@
+{
+  "base": "db8497cd2d31fe96dd8faa2df8d4eb9ee93102e3",
+  "selfExcluded": true,
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "ba47643ec9faed74228685ad46134a6aedadd4ab648db516651cbf538c2149f5",
+      "bytes": 18095
+    },
+    {
+      "path": "apps/vscode-extension/package.json",
+      "sha256": "a25c9a2c9b5932f3f068e85f2c45ab165957f3b67b476d06cfa6dc8b2cab0935",
+      "bytes": 17831
+    },
+    {
+      "path": "apps/vscode-extension/src/comments/editor.ts",
+      "sha256": "3896f39ef1c9717f1b806119ccfc73663bfbc7bec8f6648b851bef856c4fc6ab",
+      "bytes": 23645
+    },
+    {
+      "path": "apps/vscode-extension/src/extension.ts",
+      "sha256": "d1e58a5a69a32dc16193087954d3bdf30bc7dc1d24f5d7196cc8a02e3ca8ec02",
+      "bytes": 31322
+    },
+    {
+      "path": "apps/vscode-extension/src/orchestration/editor.ts",
+      "sha256": "3280a45f7492cade06b5f2922f4b153fb24e47af9384ffcee8d630b7b933ede2",
+      "bytes": 24281
+    },
+    {
+      "path": "apps/vscode-extension/src/plan-document.ts",
+      "sha256": "2c349f8b1374ee3e506677d212dcf623756f2184495c97e36955972164bc6352",
+      "bytes": 1796
+    },
+    {
+      "path": "apps/vscode-extension/src/project-selection.ts",
+      "sha256": "4b6d27b200ce23aedea0b57bbfcd9e6f6911fe0e132250c7732cd479440c9e7f",
+      "bytes": 785
+    },
+    {
+      "path": "apps/vscode-extension/src/studio.ts",
+      "sha256": "93a27489f03f9d5e09eb50f1e0c70197175a873b2d1c7519aa32618cab81fd9d",
+      "bytes": 39301
+    },
+    {
+      "path": "apps/vscode-extension/src/task-estimate.ts",
+      "sha256": "c1a2f8722ce036c3be40349a834b338b82913d1aa2e9526abc1a5d39ddf72421",
+      "bytes": 2677
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/client/edit-view.ts",
+      "sha256": "9483e3aee021cbafe040cd63b2f1caadaf33ad61fe68a0be13c92d188686211b",
+      "bytes": 6439
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/client/main.ts",
+      "sha256": "e8db3256f1a4dcb0a073429b05be0c50b60e9116e8bc6f0cdd90d9307a8cd199",
+      "bytes": 20089
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/messages.ts",
+      "sha256": "de4cb2b87d9695da8f5290be3f39482c52d359511ab85399d8f119ef66f33591",
+      "bytes": 11602
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/provider.ts",
+      "sha256": "744182c927b5950e42634f9b2f97d4e145b3f978f93d42abc961b3f596b1117b",
+      "bytes": 18796
+    },
+    {
+      "path": "apps/vscode-extension/src/workflow/chat-edit.ts",
+      "sha256": "5a357cc9b00989f675ad2cc2cfb70b2f34f99e4a84c08c7f833eb3a877c164c1",
+      "bytes": 30048
+    },
+    {
+      "path": "apps/vscode-extension/src/workflow/editor.ts",
+      "sha256": "69f2a1428a5bbe9a217f6ab2f67dec9342488f8aba9c47780131923d11746bd0",
+      "bytes": 21585
+    },
+    {
+      "path": "apps/vscode-extension/test/e2e/suite/phase1.ts",
+      "sha256": "779140036279d3dbf4c69d3ef377170a06f4ad06d5d06054ad3aea1957051567",
+      "bytes": 12881
+    },
+    {
+      "path": "apps/vscode-extension/test/live/chat-buttons-live.mjs",
+      "sha256": "cc691e18cebcfb85edc471d2db824edb91bcb8c6e21181987ff1db4330b64a10",
+      "bytes": 12299
+    },
+    {
+      "path": "apps/vscode-extension/test/live/chat-composer.mjs",
+      "sha256": "fe5bf8bf0e0fdfdc44c1d3c58e6987a0cf71846548495ab93b9688db759e4b35",
+      "bytes": 1524
+    },
+    {
+      "path": "apps/vscode-extension/test/live/chat-ui-live.mjs",
+      "sha256": "98e8bcab18269f4500b12c3488feb95aca3f934c4e59632d3e2dc9e8b4067f4b",
+      "bytes": 23300
+    },
+    {
+      "path": "apps/vscode-extension/test/live/feedback-test.mjs",
+      "sha256": "21c8324ca376a21605b1b24c424ce986f4ed2d396899bdaced2045cac48f6936",
+      "bytes": 9635
+    },
+    {
+      "path": "apps/vscode-extension/test/live/normal-editor.mjs",
+      "sha256": "ca5b5d4b7b805f04c9c50eece958f5f419cc3d22fbedb0251c8a1b3eedf74ca3",
+      "bytes": 3677
+    },
+    {
+      "path": "apps/vscode-extension/test/live/pong-test.mjs",
+      "sha256": "4dd1a20e6aefa1419a0d0572dbf280fb0c0a93813fa3ef90f8e47cabbd6d3dbf",
+      "bytes": 7477
+    },
+    {
+      "path": "apps/vscode-extension/test/live/shared-keys-live.mjs",
+      "sha256": "9625d3692b1ca5e57442f66be55b8bf98fbb8d175784b4d5afc951746092d9fb",
+      "bytes": 6470
+    },
+    {
+      "path": "apps/vscode-extension/test/live/tic-tac-toe-live.mjs",
+      "sha256": "31ebd4f4d6982ec29417b977a79b07dc1194b40a842f9f1544826a03f940f913",
+      "bytes": 3376
+    },
+    {
+      "path": "apps/vscode-extension/test/live/tic-tac-toe-test.mjs",
+      "sha256": "d3bf8b2165ab5e9b5c0a2e125a811c0c3e285819faae2a09c2eb7581aff9fbda",
+      "bytes": 7740
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/chat-actions.test.ts",
+      "sha256": "263ed1654102d9089c993f717ba9bd6f3ef3bf1ed3722f0308c950a3182f0fdc",
+      "bytes": 2307
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/chat-edit.test.ts",
+      "sha256": "30939755b8ce1efdc8bee6b4905ee174d8c30d9d66f43c375e6e9540f53e1cd2",
+      "bytes": 35279
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/plan-document.test.ts",
+      "sha256": "3e99d13bd5716ba5c5167d95aafa1cb3431b22246235dc61010f4f09f012d1cd",
+      "bytes": 2044
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/project-controls.test.ts",
+      "sha256": "c13f696308a802dc9a39e758ccaf8ba3974ac667c5d0b9a0f3ed3493366dae25",
+      "bytes": 4322
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/project-selection.test.ts",
+      "sha256": "802aa8ca1c93088cfb980c4a1e03b0c5ebf5f0151cb5ef1e7b491c97fc35bb5e",
+      "bytes": 1188
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/task-estimate.test.ts",
+      "sha256": "b319552a6e656985366ebd636bdfcb534440619dbf7a584b87a8415942bb852e",
+      "bytes": 2022
+    },
+    {
+      "path": "docs/INSTALL.md",
+      "sha256": "6193de4ce41a2a3ff0a17765ffc3c7d4159f76c08e14cf12f87b96bef4655c1b",
+      "bytes": 8707
+    },
+    {
+      "path": "docs/STATUS.md",
+      "sha256": "6ad1fcaee24d93d0e2137a0818ea1d378027fdfb808bce15e04ffdcbd008c4cb",
+      "bytes": 107210
+    },
+    {
+      "path": "docs/adr/0030-saved-plans-and-bounded-model-proposals.md",
+      "sha256": "5ab3bf75451765419125cfabca20aa0962bfe4f457e296f40d39550299fac98f",
+      "bytes": 6154
+    },
+    {
+      "path": "docs/reviews/PLAN-CODE-REVIEW-COMPLETION.md",
+      "sha256": "f57413f60597880604b6deb14d4692bb0aa81f193f10b5cc98bcb49e15862f9e",
+      "bytes": 9283
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/browser.json",
+      "sha256": "4db12310b6e114acc5052dfcec61397e510d454604dd495560b5c24d3b34e00d",
+      "bytes": 2357
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/buttons-profile.json",
+      "sha256": "fa101bcdd2bf2adc043d77ed0198c68573fb5dc0834fa0d5bf512bc72316bf68",
+      "bytes": 1103
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/checks-summary.txt",
+      "sha256": "6ddeee2a5efc35b75a230f80ca1e39c0233ead31111a2fd74346ef74038ebf0a",
+      "bytes": 50580
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/checks.json",
+      "sha256": "ecd86890c20c5c541450c1e7341a055fb84b8e70efd1904be6cfa583330a2eab",
+      "bytes": 15139
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/desktop-summary.txt",
+      "sha256": "34f42301ec8320a90d271752414f1c7b997c7f0b483bc2db1c661447d7f8bd26",
+      "bytes": 24628
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/desktop.json",
+      "sha256": "aeba0e01fea8062492ad5f882fb6f46147bee8e9d335a17a9abf941c767c88b4",
+      "bytes": 7647
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/edit-processing.png",
+      "sha256": "47cf560a6002f73cbdaa2ef7e246d6a8bddd38b2ae2aab484ee9cbbcdd8c7d43",
+      "bytes": 55349
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/edit-ready.png",
+      "sha256": "f6007a53dd6bc8f3b84e14d236d56fa985ef34b2a97ab0a60c7c05418b86f42a",
+      "bytes": 52582
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/feedback-applied-python.json",
+      "sha256": "bcaa75f1df613cf7dfb26dab4e6fb2ec1f63e7a5414e1bf02f1c0ef03f753f37",
+      "bytes": 590
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/feedback-candidate-python.json",
+      "sha256": "2d106dc60d1bf85f7b8845f83447ce209bbb30fd060480bc2f7d86f903d3fcd2",
+      "bytes": 598
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/feedback-candidate.py",
+      "sha256": "4f3081b1b745848253201abfdba640f49307e65b5fd9470fae5ed11193e5be49",
+      "bytes": 100
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/feedback-live.json",
+      "sha256": "ce0c098390c47f5878cb60ee8fa698323798cb268e6887d92b11db1d6e364fda",
+      "bytes": 3940
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/feedback-python-proof.py",
+      "sha256": "661c7089ac065a9130fe23521e88d0d70a8f6107b1e244926249a78f618aa975",
+      "bytes": 1750
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/feedback-trace.json",
+      "sha256": "8243aeffd42783d0f39d3883cb6c565cc47ab4fd2d329e07d0de5a1912bd26cb",
+      "bytes": 10107
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/keys-profile.json",
+      "sha256": "e7b12dd1b4b3e9c475ec675b6d67bcb4e1a22555043f9b427a0d8de18d89b098",
+      "bytes": 1904
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/owner-install.log",
+      "sha256": "26182da10152a244e9407e9d06d3d6bb05542c2337825aa3199b44572e57e1d0",
+      "bytes": 1700
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/owner-repeat.log",
+      "sha256": "24cf8e674e85d55d01146a88275990addb4ea66ab9b498bd0e510efc8de6351f",
+      "bytes": 208
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/pong-positive.json",
+      "sha256": "0fb52e2c18b53e0425e365d111d1601626eaedeb240d5d7cc6cfdc90020ae776",
+      "bytes": 117759
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/pong-python-positive.json",
+      "sha256": "fdbf162ed025780c3294f47679e2c64c8af87dbea7cb654d636eb8660c6571ac",
+      "bytes": 718
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/release-summary.txt",
+      "sha256": "5ec898885b7bc165b96f72c7f0a362796cc08c8c1ec3004f529ca19d0009310b",
+      "bytes": 5013
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/release.json",
+      "sha256": "b4020ffe98f04371958156dd342e424caf1bf34cc32af37a8fba82d3c0d748f1",
+      "bytes": 5782
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-failures.json",
+      "sha256": "b4ec3927fd629b290a198c4eeaa04c88d2ba1041eec94355f224431154e5ac2a",
+      "bytes": 538
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-feedback-dirty-draft.json",
+      "sha256": "135057835cf836fc77d7df78f7eb154c21ee6aea261910835fe6b59f434ca2d5",
+      "bytes": 454
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-feedback-read-race.json",
+      "sha256": "5adf93f91bb51fe84ae8b38ae6658b62cde7e21f0ef3e5dbd9b29861e532134c",
+      "bytes": 372
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-feedback-verification-python.json",
+      "sha256": "2d106dc60d1bf85f7b8845f83447ce209bbb30fd060480bc2f7d86f903d3fcd2",
+      "bytes": 598
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-feedback-verification.json",
+      "sha256": "ca7bd8260a610fcf84d4981579371fd363e9db87495d860e19ef875595c3b17d",
+      "bytes": 3476
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-hash-copy.json",
+      "sha256": "621a0a05d55e16f4312838999517e8f837311c374f5d882d3bde5c393bbd811a",
+      "bytes": 145097
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-keybinding-python.json",
+      "sha256": "d7d05fbc4a31197e612884436caebc495a07022e052b1eb6f4d6e87825924830",
+      "bytes": 420
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-keybinding.json",
+      "sha256": "8d114936f86c514a4fa94cd6e430d9fc825f84d53f9e277713d7915b15daa9a7",
+      "bytes": 126313
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-lint-failure.txt",
+      "sha256": "6b76f35152bea658ff0a8bfc09eab78fe60db73ed41390d8599ba689108962e1",
+      "bytes": 381
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-python-syntax-python.json",
+      "sha256": "4c713e671a354dcfeeffefdbd1ee31b09e820de757fed895c6753502bd778576",
+      "bytes": 452
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-python-syntax.json",
+      "sha256": "7ae902ea57d1f88cee1eb42915d95c5bb8f5fb2012a17ff6582957f8f7cf5478",
+      "bytes": 113175
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-registry-failure.txt",
+      "sha256": "897453b99324775aed997f688533406aa32afc8abc2664a3b7739669f2a045be",
+      "bytes": 34019
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-review-timeout.json",
+      "sha256": "dfdd4264c97f1cbc8cc26a729ccb1db9df08875bc2e4aff3fc3eb078364b6bd4",
+      "bytes": 197516
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-source-drift.json",
+      "sha256": "77511a3716fa4ca890e4b3c51a6ccd3f961dea0fd9f23a4a2e61d73ceae55625",
+      "bytes": 15216
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/retained-token-repeat.json",
+      "sha256": "93571b8cc133c69a31f2e566bf8f7704f74ef537fc618060033ff3ea29ec2ce9",
+      "bytes": 126405
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/scope-before.json",
+      "sha256": "a1ec90b1172f20b488897a8b7c21ee7a8ce96601e37973e4c88787426ba9da6d",
+      "bytes": 9199
+    },
+    {
+      "path": "docs/reviews/evidence/plan-code-review/scope-sampling-comparison.json",
+      "sha256": "a18d0582f68c6f414ddf694aa0bc839e97a4317368e076187c0bb0dbc800c6c9",
+      "bytes": 438
+    },
+    {
+      "path": "packages/contracts/src/index.ts",
+      "sha256": "8988adb8db0c43cded8448081717da7954a706f4480fa2bcb0ecd07bd157d213",
+      "bytes": 898
+    },
+    {
+      "path": "packages/contracts/src/model-cost.ts",
+      "sha256": "f90a45de655d3a83b90cfb64169549878bc3b12461d0e86eea3a92911b73a658",
+      "bytes": 610
+    },
+    {
+      "path": "packages/contracts/src/plan-document.ts",
+      "sha256": "2c2ee82c88db020ec2878ba98aebd93539763f1d8381e75a19c70f116467b1d0",
+      "bytes": 2510
+    },
+    {
+      "path": "packages/contracts/src/workflow-output-v3.ts",
+      "sha256": "80c39709abc603a6ca80457ddfc6507e7d9ac4612350669ef86db4c8b148874a",
+      "bytes": 646
+    },
+    {
+      "path": "packages/contracts/test/plan-document.test.ts",
+      "sha256": "9654cad3cc3c545fd03b5bdf1cbb361853bff242f9926d6333fddaed3f496e56",
+      "bytes": 2043
+    },
+    {
+      "path": "packages/contracts/test/workflow-output-v3.test.ts",
+      "sha256": "a4ee380cc4a2302de494b4acab7d83b9cbc83d75c89c1bedbf0401a8a08c3c20",
+      "bytes": 692
+    },
+    {
+      "path": "packages/runtime/src/application/runtime-service.ts",
+      "sha256": "6431c56a18102ee37d903c20708d8dab0cb0baa4cb76c5425ac39184159314da",
+      "bytes": 58319
+    },
+    {
+      "path": "packages/runtime/src/models/adapters/ollama.ts",
+      "sha256": "26b6d20ad09aa65229b02f4701e10bd052b29b0443ce66f4bc6b0e5c4204539b",
+      "bytes": 6138
+    },
+    {
+      "path": "packages/runtime/src/models/gateway.ts",
+      "sha256": "ca5b9637de0e3f28935bf7e9d8b8736fc029560cf4e46efd7426d9240fe7fb61",
+      "bytes": 24021
+    },
+    {
+      "path": "packages/runtime/src/worker/main.ts",
+      "sha256": "ac1ef81dd98135833fbb50c4eb52276be645cfe69160fcb2d16365d89f8aefc2",
+      "bytes": 7575
+    },
+    {
+      "path": "packages/runtime/src/workflow/code-service.ts",
+      "sha256": "662e5ffdf12b07591364a568f377a2504e99c73bc85ca8ca0c3ec52b1e063c27",
+      "bytes": 46464
+    },
+    {
+      "path": "packages/runtime/src/workflow/orchestration/scheduler.ts",
+      "sha256": "04d506149682da9eac636dc082230c77408a0fe45052b771815d0d3b76f33024",
+      "bytes": 21432
+    },
+    {
+      "path": "packages/runtime/test/code-service.test.ts",
+      "sha256": "b15802834ae2e58579292b53c7682a46020913b9960734c12e6146893cad3cf3",
+      "bytes": 30423
+    },
+    {
+      "path": "packages/runtime/test/direct-edit-request.test.ts",
+      "sha256": "532df6f70dc924f6c653902da0899078f6855836a9e82528142b6f75fc954dad",
+      "bytes": 20238
+    },
+    {
+      "path": "packages/runtime/test/models-service.test.ts",
+      "sha256": "4e61af58a480c0d0541d7358566f2b1f57fc141cfdf36492fbb2ea452fd111af",
+      "bytes": 37450
+    },
+    {
+      "path": "packages/runtime/test/models/adapters-requests.test.ts",
+      "sha256": "e2f3c86c5c88f95acb58d57dea29a308d79c16d4b89b6a3e09c604ddee14a369",
+      "bytes": 15012
+    },
+    {
+      "path": "packages/runtime/test/project-context-chat.test.ts",
+      "sha256": "20c6d17e4816f34774e85ac7b34b450cf02abae475a533bee018a6f52e3c4037",
+      "bytes": 5528
+    },
+    {
+      "path": "packages/runtime/test/project-edit-prompt.test.ts",
+      "sha256": "b4e6feca869a50dca056ce29ea65b82180d0576c637e686fab3ba411ae501de2",
+      "bytes": 3375
+    }
+  ]
+}

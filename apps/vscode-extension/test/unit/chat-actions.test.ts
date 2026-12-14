@@ -30,3 +30,5 @@ describe("chat action routing", () => {
     expect(notification).toHaveBeenCalledWith("Agent Studio: Cancel the active run first");
   });
 });
+
+it("opens the saved plan from the chat button without source-edit commands",async()=>{const openSavedPlan=vi.fn(async()=>{});const studio={openSavedPlan,log:{log:vi.fn(),redact:(s:string)=>s}} as unknown as AgentStudio;await handleWebviewMessage(studio,{type:"openSavedPlan"});expect(openSavedPlan).toHaveBeenCalledOnce();});

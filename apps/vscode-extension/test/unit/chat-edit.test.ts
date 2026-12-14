@@ -19,15 +19,16 @@ function fixture(opts: { mode?: string; version?: number; picked?: string[] | un
   let editor = "digest-1", current = true;
   const patchState: { state: PatchState; tests: TestState[] } = { state: "review_pending", tests: ["pending"] };
   const task = (state: TaskState) => ({ id: TASK, sessionId: SID, planRevisionId: PLAN, planDigest: "a".repeat(64), approvalId: requestId, mode: "CODE", policyVersion: 1, model, modelDigest: "f".repeat(64), patchId: SID, patchRevisionId: state === "review_pending" ? REV : null, state, contextDigest: "1".repeat(64), startedAt: "2026-12-14T00:00:00.000Z", finishedAt: null, error: state === "failed" ? { code: "POLICY_DENIED", message: "model edit is outside scope" } : null, usage: null, editCount: state === "running" ? 0 : 1, proposedEdits: [], editsDigest: null });
-  const plan = { revision: { id: PLAN, instruction: "Rename greet", scope: ["src/a.ts"], model }, planDigest: "a".repeat(64), state: "proposed" };
+  const plan = { revision: { id: PLAN, sessionId:SID, instruction: "Rename greet", scope: ["src/a.ts"], model }, planDigest: "a".repeat(64), state: "proposed" };
   const record = () => { const s = states[Math.min(polls, states.length - 1)]!; polls++; return { plan, task: task(s) }; };
-  const patchView = (id = REV) => ({ revision: { id, requiredTests: patchState.tests.map((_, i) => `00000000-0000-4000-8000-00000000000${i}`) }, patchDigest: "9".repeat(64), state: patchState.state, tests: patchState.tests.map((state, i) => ({ actionId: `00000000-0000-4000-8000-00000000000${i}`, state, exitCode: state === "passed" ? 0 : null, requestDigest: null })) });
+  const patchView = (id = REV) => ({ revision: { id, files:[{path:"src/a.ts"}], requiredTests: patchState.tests.map((_, i) => `00000000-0000-4000-8000-00000000000${i}`) }, patchDigest: "9".repeat(64), state: patchState.state, tests: patchState.tests.map((state, i) => ({ actionId: `00000000-0000-4000-8000-00000000000${i}`, state, exitCode: state === "passed" ? 0 : null, requestDigest: null })) });
   const request = vi.fn(async (method: string, params: Record<string, unknown>) => {
     if (method === "workflow.model") return { model, modelDigest: "f".repeat(64) };
     if (method === "workflow.edit.request") { requestId = params["requestId"] as string; if (opts.requestError) throw opts.requestError; polls = 0; return { plan, task: task("running") }; }
     if (method === "workflow.edit.get") { if (opts.getNull || params["requestId"] !== requestId) return null; return record(); }
     if (method === "workflow.task.cancel") return task("cancelled");
     if (method === "workflow.task.get") return task("review_pending");
+    if (method === "workflow.plan.get") return plan;
     if (method === "workflow.task.list") return { items: [task("review_pending")], nextCursor: null };
     if (method === "patch.get") return patchView(params["revisionId"] as string);
     throw new Error(`unexpected ${method}`);
@@ -35,6 +36,7 @@ function fixture(opts: { mode?: string; version?: number; picked?: string[] | un
   const context = (): WorkflowContext => ({ version: opts.version ?? 14, session: session as never, workspaceRoot: "/w", model: model as never, modelDigest: "f".repeat(64), request: request as never, assertCurrent: () => { if (!current) throw new Error("workflow context changed"); }, editorDigest: () => editor });
   let selected: string | null = null, selectOverride: string | null = null;
   const patch = {
+    addFileComment:vi.fn<(id:string,path:string)=>Promise<void>>().mockResolvedValue(undefined),
     openRevision: vi.fn<(id: string, showDiff?: boolean|"first") => Promise<void>>(async id => { selected = selectOverride ?? id; }),
     state: vi.fn(() => ({ draft: null, selected: selected ? patchView(selected) as never : null })),
     run: vi.fn(async (name: string) => {
@@ -456,3 +458,24 @@ it('shows the request and locating progress while scope discovery is still pendi
  try{await vi.waitFor(()=>expect(choose).toHaveBeenCalled());expect(fx.controller.view()).toMatchObject({instruction:'Create a game',state:'locating',paths:[],busy:true});}
  finally{release();await pending;}
 });
+
+ it("retains a definite refusal when Refresh finds no runtime task", async () => {
+ const fx=fixture({requestError:new RpcRequestError("remote","UNSUPPORTED_ISOLATION","Save files and use a clean Git baseline.","workflow.edit.request")});
+ await expect(fx.controller.request("create pong game in python")).rejects.toThrow(/clean Git/);
+ fx.request.mockImplementation(async (method: string) => {if(method==="workflow.edit.get")return null;throw Error("Unexpected mutation");});
+ await fx.controller.action(fx.anchor("refresh"));
+ expect(fx.controller.view()).toMatchObject({state:"refused",uncertain:false,error:"Save files and use a clean Git baseline."});
+ });
+
+it('pins the two-model handoff to the displayed failed request and refuses stale/active cards',async()=>{
+ const fx=fixture({requestError:new RpcRequestError('remote','UNSUPPORTED_ISOLATION','baseline refused','workflow.edit.request')});await expect(fx.controller.request('create pong game in python')).rejects.toThrow(/baseline/);const anchor=fx.anchor('refresh');expect(fx.controller.collaborationSeed(anchor)).toEqual({instruction:'create pong game in python',scope:['src/a.ts']});expect(()=>fx.controller.collaborationSeed({...anchor,requestId:'11111111-1111-4111-8111-111111111111'})).toThrow(/card changed/);
+ const good=fixture();await good.controller.request('edit');expect(()=>good.controller.collaborationSeed(good.anchor('refresh'))).toThrow(/Finish or reconcile/);
+});
+
+it('Refresh remains read-only with dirty editors while Apply still requires the writer guard',async()=>{const fx=fixture();await fx.controller.request('edit');const context=fx.deps.context;Object.assign(fx.deps,{readContext:context,context:async()=>{throw Error('Save dirty editors');}});fx.request.mockClear();await fx.controller.action(fx.anchor('refresh'));expect(fx.calls('workflow.edit.get').length).toBeGreaterThan(0);expect(fx.calls(...MUTATIONS)).toEqual([]);await expect(fx.controller.action(fx.anchor('apply'))).rejects.toThrow(/dirty editors/);expect(fx.patch.run).not.toHaveBeenCalledWith('apply');});
+
+it('restores review corrections through persisted task/plan reads without a direct-request replay',async()=>{const fx=fixture();await fx.controller.request('edit');fx.request.mockClear();const fresh=new ChatEditController(fx.deps);await fresh.resume();expect(fx.calls('workflow.task.get')).toHaveLength(1);expect(fx.calls('workflow.plan.get')).toHaveLength(1);expect(fx.calls('workflow.edit.get','workflow.edit.request')).toEqual([]);await fresh.action({...fresh.view()!,action:'refresh'});expect(fx.calls('workflow.plan.get')).toHaveLength(2);});
+
+it('blocks source actions during an active correction while allowing read-only Refresh',async()=>{const fx=fixture();await fx.controller.request('edit');Object.assign(fx.deps,{externalBusy:()=>true});fx.request.mockClear();await expect(fx.controller.action(fx.anchor('apply'))).rejects.toThrow(/active correction/);expect(fx.calls(...MUTATIONS)).toEqual([]);await fx.controller.action(fx.anchor('refresh'));expect(fx.calls('workflow.edit.get').length).toBeGreaterThan(0);});
+
+it('routes a per-file comment to the exact displayed revision without inference and refuses foreign paths/stale cards',async()=>{const fx=fixture();await fx.controller.request('edit');const anchor=fx.anchor('refresh');fx.request.mockClear();await fx.controller.commentFile(anchor,'src/a.ts');expect(fx.patch.addFileComment).toHaveBeenCalledExactlyOnceWith(REV,'src/a.ts');expect(fx.calls(...MUTATIONS)).toEqual([]);await expect(fx.controller.commentFile(anchor,'outside.py')).rejects.toThrow(/outside/);await expect(fx.controller.commentFile({...anchor,patchRevisionId:REV2},'src/a.ts')).rejects.toThrow(/card changed/);expect(fx.patch.addFileComment).toHaveBeenCalledTimes(1);});

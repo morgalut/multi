@@ -66,14 +66,16 @@ changeModelButton.title = "Choose the model for future messages; active work kee
 for (const button of [newSessionButton, changeModelButton, settingsButton]) button.disabled = true;
 const historyButton = actionButton("History", {type:"showSessionHistory"});
 historyButton.title = "Browse saved conversations";
-chatBar.append(newSessionButton, historyButton, settingsButton);
+const openPlanButton=actionButton("Open plan",{type:"openSavedPlan"});
+openPlanButton.title="Open this session’s saved PLAN.md. Follow-up messages reuse it as context.";
+chatBar.append(newSessionButton, historyButton, openPlanButton, settingsButton);
 header.append(brand, chatBar);
 changeModelButton.classList.add("model-picker");
 
 const projectBar = el("div", "bar project-bar");
 projectBar.setAttribute("role","toolbar");projectBar.setAttribute("aria-label","Project tools");
 const chooseProjectButton=actionButton("▣ Choose project",{type:"selectProject"});
-chooseProjectButton.title="Choose a project folder in a new VS Code window; the current project stays open.";
+chooseProjectButton.title="Choose a local folder for this window. Finish or cancel active work first.";
 const projectName=el("div","project-name","No project selected");
 const projectActions=new Map<string,HTMLButtonElement>();
 for(const [label,action] of [["＋ Context","attachContext"],["⌘ Code task","codeTask"],["◇ Multi-model task","multiModelTask"],["Tasks","taskControls"],["›_ Run command","runCommand"],["Processes","processes"],["Choose files","editSelectedFiles"],["Edit history","editHistory"]] as const){
@@ -143,7 +145,8 @@ composeModes.append(chatModeButton,editModeButton);
 const composerHint = el("div", "composer-hint", "Ctrl/⌘ + Enter to send · Enter for a new line");
 composerBox.append(input, actions);
 policyBar.prepend(changeModelButton);
-composer.append(contextTag, policyBar, model, composeModes, composerBox, composerHint);
+const costPreview=el('details','task-cost-preview'),costTitle=el('summary',undefined,'Coding task cost & model limits'),costText=el('pre','notice');costText.style.whiteSpace='pre-wrap';costPreview.append(costTitle,costText);
+composer.append(contextTag, policyBar, model, composeModes, costPreview, composerBox, composerHint);
 conversation.append(welcome, historyNotice, transcript, editView.node, processPanel, activity.node);
 app.append(header, projectHeader, modeBar, projectBar, banner, conversation, jumpButton, composer);
 function resizeInput(): void { input.style.height = "auto"; input.style.height = `${Math.min(input.scrollHeight, 180)}px`; }
@@ -272,6 +275,7 @@ function render(state: ViewState): void {
   projectName.title=state.project?.root??"Choose a local project folder";
   chooseProjectButton.textContent=state.project?"▣ Change project":"▣ Choose project";
   for(const [action,button] of projectActions)button.disabled=state.runtime.status!=="ready"||!state.project||(state.activeRun!==null&&!["taskControls","processes"].includes(action));
+  costPreview.hidden=!state.taskEstimate||!['CODE','ORCHESTRATOR'].includes(state.session?.mode??'');costText.textContent=state.taskEstimate??'';
   contextTag.hidden=!state.contextAttachment;
   contextLabel.textContent=state.contextAttachment?`${state.contextAttachment.valid===false?"Stale context — preview again · ":""}${state.contextAttachment.paths.length} file(s) · ${state.contextAttachment.model} · next chat message`:"";
   contextTag.dataset["valid"]=String(state.contextAttachment?.valid!==false);
