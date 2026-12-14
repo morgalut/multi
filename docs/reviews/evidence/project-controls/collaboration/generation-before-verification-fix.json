@@ -1,0 +1,2057 @@
+{
+  "status": "failed",
+  "test": "real same-task multi-model analysis, model code editing and native code execution",
+  "checks": [
+    {
+      "name": "keyless local setup selected a real model",
+      "passed": true
+    },
+    {
+      "name": "distinct local analyst model is installed",
+      "passed": true
+    },
+    {
+      "name": "real API catalog includes bounded test model",
+      "passed": true
+    },
+    {
+      "name": "chat collaboration control captures the shared-task plan",
+      "passed": true
+    },
+    {
+      "name": "unapproved plan starts no model requests",
+      "passed": true
+    },
+    {
+      "name": "exact plan approval applied",
+      "passed": true
+    },
+    {
+      "name": "four real model tasks reach edit approval",
+      "passed": true
+    },
+    {
+      "name": "all four tasks have model-result evidence",
+      "passed": true
+    },
+    {
+      "name": "one writer receives both analysis summaries",
+      "passed": true
+    },
+    {
+      "name": "original file unchanged before exact edit approval",
+      "passed": true
+    },
+    {
+      "name": "actual model returned a safe executable Hello World proposal",
+      "passed": true
+    },
+    {
+      "name": "unapproved edit batch cannot integrate",
+      "passed": true
+    },
+    {
+      "name": "approved model edit becomes a native captured scratch revision",
+      "passed": true
+    },
+    {
+      "name": "real model-generated code executes successfully in native isolation",
+      "passed": false
+    }
+  ],
+  "startedAt": "2026-12-14T07:29:08.197Z",
+  "proposed": {
+    "plan": {
+      "id": "564ac5b7-3a85-4c02-b41c-f3ac927c3f25",
+      "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+      "workspaceId": "a210de0905edf467b0694cec18c394b89ae39a24c6c83e1f05b585d7389e7e6f",
+      "baseCommit": "87706d295aa42aa50a9ed1d4900ad847439ec4b6",
+      "baseManifestHash": "6e73a8ea7dbd5f60449eb367fb01d313991f5028d976e666a0c44c720b6fc625",
+      "mode": "ORCHESTRATOR",
+      "policyVersion": 1,
+      "executionPolicy": "MANUAL",
+      "instruction": "Change the declared shell script to print exactly Hello, world! and newline. Preserve #!/bin/sh and use one printf or echo statement. Output compact valid JSON only. /no_think",
+      "scope": [
+        "scripts/a.sh"
+      ],
+      "files": [
+        {
+          "path": "scripts/a.sh",
+          "hash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+          "text": "#!/bin/sh\nprintf 'before\\n'\n"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "analysis_a",
+          "role": "reader",
+          "dependsOn": [],
+          "readPaths": [
+            "scripts/a.sh"
+          ],
+          "writePaths": [],
+          "instruction": "Briefly analyze the SAME shared task and file. Return summary, edits:[] and verdict:null. Do not edit. /no_think",
+          "priority": 0,
+          "maxOutputTokens": 1024,
+          "maxContextBytes": 16384,
+          "models": [
+            {
+              "model": {
+                "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+                "modelId": "gpt-6-luna",
+                "providerKind": "openai_compatible",
+                "capabilityVersion": "569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca",
+                "billing": "metered",
+                "dataPolicy": "cloud_allowed",
+                "fallback": null
+              },
+              "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+              "pricing": null,
+              "resourceKey": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+              "contextTokens": null,
+              "maxOutputTokens": null
+            }
+          ]
+        },
+        {
+          "id": "analysis_b",
+          "role": "reader",
+          "dependsOn": [],
+          "readPaths": [
+            "scripts/a.sh"
+          ],
+          "writePaths": [],
+          "instruction": "Briefly analyze the SAME shared task and file. Return summary, edits:[] and verdict:null. Do not edit. /no_think",
+          "priority": 0,
+          "maxOutputTokens": 4096,
+          "maxContextBytes": 16384,
+          "models": [
+            {
+              "model": {
+                "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+                "modelId": "qwen3:8b",
+                "providerKind": "ollama",
+                "capabilityVersion": "d4fa136b2cf10df448e60398cc741fa1116e88f5fc366c149a1c27a36215a750",
+                "billing": "local",
+                "dataPolicy": "local_only",
+                "fallback": null
+              },
+              "modelDigest": "555534977dbbc27efe509401c23893a396a514e1a49da21972ae662daf0a6255",
+              "pricing": null,
+              "resourceKey": "local-gpu",
+              "contextTokens": null,
+              "maxOutputTokens": null
+            }
+          ]
+        },
+        {
+          "id": "implementation",
+          "role": "writer",
+          "dependsOn": [
+            "analysis_a",
+            "analysis_b"
+          ],
+          "readPaths": [
+            "scripts/a.sh"
+          ],
+          "writePaths": [
+            "scripts/a.sh"
+          ],
+          "instruction": "Change the declared shell script to print exactly Hello, world! and newline. Preserve #!/bin/sh and use one printf or echo statement. Output compact valid JSON only. /no_think",
+          "priority": 0,
+          "maxOutputTokens": 1024,
+          "maxContextBytes": 16384,
+          "models": [
+            {
+              "model": {
+                "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+                "modelId": "gpt-6-luna",
+                "providerKind": "openai_compatible",
+                "capabilityVersion": "569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca",
+                "billing": "metered",
+                "dataPolicy": "cloud_allowed",
+                "fallback": null
+              },
+              "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+              "pricing": null,
+              "resourceKey": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+              "contextTokens": null,
+              "maxOutputTokens": null
+            }
+          ]
+        },
+        {
+          "id": "judge",
+          "role": "judge",
+          "dependsOn": [
+            "implementation"
+          ],
+          "readPaths": [
+            "scripts/a.sh"
+          ],
+          "writePaths": [],
+          "instruction": "Judge whether the proposed script safely prints Hello, world! and newline. Return summary, edits:[] and verdict accept or reject. /no_think",
+          "priority": 0,
+          "maxOutputTokens": 4096,
+          "maxContextBytes": 16384,
+          "models": [
+            {
+              "model": {
+                "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+                "modelId": "qwen3:4b",
+                "providerKind": "ollama",
+                "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+                "billing": "local",
+                "dataPolicy": "local_only",
+                "fallback": null
+              },
+              "modelDigest": "169dad588c0971b0aef76d11d0943085d29cc16abb4e098f9dad3c3670cf8260",
+              "pricing": null,
+              "resourceKey": "local-gpu",
+              "contextTokens": null,
+              "maxOutputTokens": null
+            }
+          ]
+        }
+      ],
+      "policy": {
+        "maxConcurrency": 2,
+        "maxPerProvider": 1,
+        "maxPerResource": 1,
+        "maxCalls": 4,
+        "maxTokens": 200000,
+        "maxCostMicroUsd": 1000000,
+        "unknownCost": "reserve",
+        "unknownCostReserveMicroUsd": 250000,
+        "timeoutMs": 120000,
+        "maxAttempts": 1,
+        "dataPolicy": "cloud_allowed"
+      },
+      "createdAt": "2026-12-14T07:29:10.649Z"
+    },
+    "planDigest": "120352200d5087eb2b0dcf7dbc96819ebe5711add5ed37ed57307567068b1b9e",
+    "patchId": "01e1f97d-2643-4893-b738-7fbc99a61204",
+    "state": "proposed",
+    "tasks": [
+      {
+        "id": "analysis_a",
+        "state": "pending",
+        "attempts": 0,
+        "modelDigest": null,
+        "routingReason": "Explicit ordered cold-start targets; no empirical quality score.",
+        "summary": "",
+        "edits": [],
+        "verdict": null,
+        "usage": null,
+        "startedAt": null,
+        "finishedAt": null,
+        "error": null
+      },
+      {
+        "id": "analysis_b",
+        "state": "pending",
+        "attempts": 0,
+        "modelDigest": null,
+        "routingReason": "Explicit ordered cold-start targets; no empirical quality score.",
+        "summary": "",
+        "edits": [],
+        "verdict": null,
+        "usage": null,
+        "startedAt": null,
+        "finishedAt": null,
+        "error": null
+      },
+      {
+        "id": "implementation",
+        "state": "pending",
+        "attempts": 0,
+        "modelDigest": null,
+        "routingReason": "Explicit ordered cold-start targets; no empirical quality score.",
+        "summary": "",
+        "edits": [],
+        "verdict": null,
+        "usage": null,
+        "startedAt": null,
+        "finishedAt": null,
+        "error": null
+      },
+      {
+        "id": "judge",
+        "state": "pending",
+        "attempts": 0,
+        "modelDigest": null,
+        "routingReason": "Explicit ordered cold-start targets; no empirical quality score.",
+        "summary": "",
+        "edits": [],
+        "verdict": null,
+        "usage": null,
+        "startedAt": null,
+        "finishedAt": null,
+        "error": null
+      }
+    ],
+    "ledger": {
+      "reservedTokens": 0,
+      "chargedTokens": 0,
+      "reservedCostMicroUsd": 0,
+      "chargedCostMicroUsd": 0,
+      "calls": 0,
+      "unknownCalls": 0,
+      "providers": []
+    },
+    "edits": [],
+    "editsDigest": null,
+    "patchRevisionId": null,
+    "reviewerReviewId": null,
+    "error": null,
+    "startedAt": null,
+    "finishedAt": null
+  },
+  "generated": {
+    "plan": {
+      "id": "564ac5b7-3a85-4c02-b41c-f3ac927c3f25",
+      "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+      "workspaceId": "a210de0905edf467b0694cec18c394b89ae39a24c6c83e1f05b585d7389e7e6f",
+      "baseCommit": "87706d295aa42aa50a9ed1d4900ad847439ec4b6",
+      "baseManifestHash": "6e73a8ea7dbd5f60449eb367fb01d313991f5028d976e666a0c44c720b6fc625",
+      "mode": "ORCHESTRATOR",
+      "policyVersion": 1,
+      "executionPolicy": "MANUAL",
+      "instruction": "Change the declared shell script to print exactly Hello, world! and newline. Preserve #!/bin/sh and use one printf or echo statement. Output compact valid JSON only. /no_think",
+      "scope": [
+        "scripts/a.sh"
+      ],
+      "files": [
+        {
+          "path": "scripts/a.sh",
+          "hash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+          "text": "#!/bin/sh\nprintf 'before\\n'\n"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "analysis_a",
+          "role": "reader",
+          "dependsOn": [],
+          "readPaths": [
+            "scripts/a.sh"
+          ],
+          "writePaths": [],
+          "instruction": "Briefly analyze the SAME shared task and file. Return summary, edits:[] and verdict:null. Do not edit. /no_think",
+          "priority": 0,
+          "maxOutputTokens": 1024,
+          "maxContextBytes": 16384,
+          "models": [
+            {
+              "model": {
+                "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+                "modelId": "gpt-6-luna",
+                "providerKind": "openai_compatible",
+                "capabilityVersion": "569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca",
+                "billing": "metered",
+                "dataPolicy": "cloud_allowed",
+                "fallback": null
+              },
+              "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+              "pricing": null,
+              "resourceKey": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+              "contextTokens": null,
+              "maxOutputTokens": null
+            }
+          ]
+        },
+        {
+          "id": "analysis_b",
+          "role": "reader",
+          "dependsOn": [],
+          "readPaths": [
+            "scripts/a.sh"
+          ],
+          "writePaths": [],
+          "instruction": "Briefly analyze the SAME shared task and file. Return summary, edits:[] and verdict:null. Do not edit. /no_think",
+          "priority": 0,
+          "maxOutputTokens": 4096,
+          "maxContextBytes": 16384,
+          "models": [
+            {
+              "model": {
+                "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+                "modelId": "qwen3:8b",
+                "providerKind": "ollama",
+                "capabilityVersion": "d4fa136b2cf10df448e60398cc741fa1116e88f5fc366c149a1c27a36215a750",
+                "billing": "local",
+                "dataPolicy": "local_only",
+                "fallback": null
+              },
+              "modelDigest": "555534977dbbc27efe509401c23893a396a514e1a49da21972ae662daf0a6255",
+              "pricing": null,
+              "resourceKey": "local-gpu",
+              "contextTokens": null,
+              "maxOutputTokens": null
+            }
+          ]
+        },
+        {
+          "id": "implementation",
+          "role": "writer",
+          "dependsOn": [
+            "analysis_a",
+            "analysis_b"
+          ],
+          "readPaths": [
+            "scripts/a.sh"
+          ],
+          "writePaths": [
+            "scripts/a.sh"
+          ],
+          "instruction": "Change the declared shell script to print exactly Hello, world! and newline. Preserve #!/bin/sh and use one printf or echo statement. Output compact valid JSON only. /no_think",
+          "priority": 0,
+          "maxOutputTokens": 1024,
+          "maxContextBytes": 16384,
+          "models": [
+            {
+              "model": {
+                "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+                "modelId": "gpt-6-luna",
+                "providerKind": "openai_compatible",
+                "capabilityVersion": "569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca",
+                "billing": "metered",
+                "dataPolicy": "cloud_allowed",
+                "fallback": null
+              },
+              "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+              "pricing": null,
+              "resourceKey": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+              "contextTokens": null,
+              "maxOutputTokens": null
+            }
+          ]
+        },
+        {
+          "id": "judge",
+          "role": "judge",
+          "dependsOn": [
+            "implementation"
+          ],
+          "readPaths": [
+            "scripts/a.sh"
+          ],
+          "writePaths": [],
+          "instruction": "Judge whether the proposed script safely prints Hello, world! and newline. Return summary, edits:[] and verdict accept or reject. /no_think",
+          "priority": 0,
+          "maxOutputTokens": 4096,
+          "maxContextBytes": 16384,
+          "models": [
+            {
+              "model": {
+                "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+                "modelId": "qwen3:4b",
+                "providerKind": "ollama",
+                "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+                "billing": "local",
+                "dataPolicy": "local_only",
+                "fallback": null
+              },
+              "modelDigest": "169dad588c0971b0aef76d11d0943085d29cc16abb4e098f9dad3c3670cf8260",
+              "pricing": null,
+              "resourceKey": "local-gpu",
+              "contextTokens": null,
+              "maxOutputTokens": null
+            }
+          ]
+        }
+      ],
+      "policy": {
+        "maxConcurrency": 2,
+        "maxPerProvider": 1,
+        "maxPerResource": 1,
+        "maxCalls": 4,
+        "maxTokens": 200000,
+        "maxCostMicroUsd": 1000000,
+        "unknownCost": "reserve",
+        "unknownCostReserveMicroUsd": 250000,
+        "timeoutMs": 120000,
+        "maxAttempts": 1,
+        "dataPolicy": "cloud_allowed"
+      },
+      "createdAt": "2026-12-14T07:29:10.649Z"
+    },
+    "planDigest": "120352200d5087eb2b0dcf7dbc96819ebe5711add5ed37ed57307567068b1b9e",
+    "patchId": "01e1f97d-2643-4893-b738-7fbc99a61204",
+    "state": "waiting_approval",
+    "tasks": [
+      {
+        "id": "analysis_a",
+        "state": "succeeded",
+        "attempts": 1,
+        "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+        "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+        "summary": "scripts/a.sh preserves the required #!/bin/sh shebang but currently prints \"before\" followed by a newline. Suggested change: replace the existing printf with one printf statement that outputs exactly \"Hello, world!\\n\". Test that stdout matches those exact bytes and that there is no extra output.",
+        "edits": [],
+        "verdict": null,
+        "usage": {
+          "inputTokens": 336,
+          "outputTokens": 168,
+          "costMicroUsd": null,
+          "billing": "metered"
+        },
+        "startedAt": "2026-12-14T07:29:11.053Z",
+        "finishedAt": "2026-12-14T07:29:12.829Z",
+        "error": null
+      },
+      {
+        "id": "analysis_b",
+        "state": "succeeded",
+        "attempts": 1,
+        "modelDigest": "555534977dbbc27efe509401c23893a396a514e1a49da21972ae662daf0a6255",
+        "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+        "summary": "The script currently prints 'before\\n' using printf. To meet the requirement, the string argument in the printf command should be changed to 'Hello, world!\\n' to output exactly \"Hello, world!\" followed by a newline. The shebang line #!/bin/sh is already preserved as required.",
+        "edits": [],
+        "verdict": null,
+        "usage": {
+          "inputTokens": 352,
+          "outputTokens": 603,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "startedAt": "2026-12-14T07:29:11.054Z",
+        "finishedAt": "2026-12-14T07:29:15.634Z",
+        "error": null
+      },
+      {
+        "id": "implementation",
+        "state": "succeeded",
+        "attempts": 1,
+        "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+        "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+        "summary": "Updated the script to print exactly “Hello, world!” followed by a newline.",
+        "edits": [
+          {
+            "path": "scripts/a.sh",
+            "beforeHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "text": "#!/bin/sh\nprintf 'Hello, world!\\n'\n"
+          }
+        ],
+        "verdict": null,
+        "usage": {
+          "inputTokens": 465,
+          "outputTokens": 132,
+          "costMicroUsd": null,
+          "billing": "metered"
+        },
+        "startedAt": "2026-12-14T07:29:15.635Z",
+        "finishedAt": "2026-12-14T07:29:17.977Z",
+        "error": null
+      },
+      {
+        "id": "judge",
+        "state": "succeeded",
+        "attempts": 1,
+        "modelDigest": "169dad588c0971b0aef76d11d0943085d29cc16abb4e098f9dad3c3670cf8260",
+        "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+        "summary": "The candidate script correctly prints 'Hello, world!' followed by a newline using a single printf statement with the proper escape for newline, preserving the shebang line.",
+        "edits": [],
+        "verdict": "accept",
+        "usage": {
+          "inputTokens": 615,
+          "outputTokens": 2277,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "startedAt": "2026-12-14T07:29:17.978Z",
+        "finishedAt": "2026-12-14T07:29:29.715Z",
+        "error": null
+      }
+    ],
+    "ledger": {
+      "reservedTokens": 0,
+      "chargedTokens": 4948,
+      "reservedCostMicroUsd": 0,
+      "chargedCostMicroUsd": 1000000,
+      "calls": 4,
+      "unknownCalls": 4,
+      "providers": [
+        {
+          "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+          "calls": 2,
+          "reservedTokens": 0,
+          "chargedTokens": 1101
+        },
+        {
+          "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+          "calls": 2,
+          "reservedTokens": 0,
+          "chargedTokens": 3847
+        }
+      ]
+    },
+    "edits": [
+      {
+        "path": "scripts/a.sh",
+        "beforeHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+        "text": "#!/bin/sh\nprintf 'Hello, world!\\n'\n"
+      }
+    ],
+    "editsDigest": "5f4a4f0d2642712955a3df23d90890f6d23f72bf7783e1e4648841637d81aad4",
+    "patchRevisionId": null,
+    "reviewerReviewId": null,
+    "error": null,
+    "startedAt": "2026-12-14T07:29:11.049Z",
+    "finishedAt": "2026-12-14T07:29:29.716Z"
+  },
+  "integrated": {
+    "plan": {
+      "id": "564ac5b7-3a85-4c02-b41c-f3ac927c3f25",
+      "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+      "workspaceId": "a210de0905edf467b0694cec18c394b89ae39a24c6c83e1f05b585d7389e7e6f",
+      "baseCommit": "87706d295aa42aa50a9ed1d4900ad847439ec4b6",
+      "baseManifestHash": "6e73a8ea7dbd5f60449eb367fb01d313991f5028d976e666a0c44c720b6fc625",
+      "mode": "ORCHESTRATOR",
+      "policyVersion": 1,
+      "executionPolicy": "MANUAL",
+      "instruction": "Change the declared shell script to print exactly Hello, world! and newline. Preserve #!/bin/sh and use one printf or echo statement. Output compact valid JSON only. /no_think",
+      "scope": [
+        "scripts/a.sh"
+      ],
+      "files": [
+        {
+          "path": "scripts/a.sh",
+          "hash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+          "text": "#!/bin/sh\nprintf 'before\\n'\n"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "analysis_a",
+          "role": "reader",
+          "dependsOn": [],
+          "readPaths": [
+            "scripts/a.sh"
+          ],
+          "writePaths": [],
+          "instruction": "Briefly analyze the SAME shared task and file. Return summary, edits:[] and verdict:null. Do not edit. /no_think",
+          "priority": 0,
+          "maxOutputTokens": 1024,
+          "maxContextBytes": 16384,
+          "models": [
+            {
+              "model": {
+                "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+                "modelId": "gpt-6-luna",
+                "providerKind": "openai_compatible",
+                "capabilityVersion": "569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca",
+                "billing": "metered",
+                "dataPolicy": "cloud_allowed",
+                "fallback": null
+              },
+              "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+              "pricing": null,
+              "resourceKey": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+              "contextTokens": null,
+              "maxOutputTokens": null
+            }
+          ]
+        },
+        {
+          "id": "analysis_b",
+          "role": "reader",
+          "dependsOn": [],
+          "readPaths": [
+            "scripts/a.sh"
+          ],
+          "writePaths": [],
+          "instruction": "Briefly analyze the SAME shared task and file. Return summary, edits:[] and verdict:null. Do not edit. /no_think",
+          "priority": 0,
+          "maxOutputTokens": 4096,
+          "maxContextBytes": 16384,
+          "models": [
+            {
+              "model": {
+                "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+                "modelId": "qwen3:8b",
+                "providerKind": "ollama",
+                "capabilityVersion": "d4fa136b2cf10df448e60398cc741fa1116e88f5fc366c149a1c27a36215a750",
+                "billing": "local",
+                "dataPolicy": "local_only",
+                "fallback": null
+              },
+              "modelDigest": "555534977dbbc27efe509401c23893a396a514e1a49da21972ae662daf0a6255",
+              "pricing": null,
+              "resourceKey": "local-gpu",
+              "contextTokens": null,
+              "maxOutputTokens": null
+            }
+          ]
+        },
+        {
+          "id": "implementation",
+          "role": "writer",
+          "dependsOn": [
+            "analysis_a",
+            "analysis_b"
+          ],
+          "readPaths": [
+            "scripts/a.sh"
+          ],
+          "writePaths": [
+            "scripts/a.sh"
+          ],
+          "instruction": "Change the declared shell script to print exactly Hello, world! and newline. Preserve #!/bin/sh and use one printf or echo statement. Output compact valid JSON only. /no_think",
+          "priority": 0,
+          "maxOutputTokens": 1024,
+          "maxContextBytes": 16384,
+          "models": [
+            {
+              "model": {
+                "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+                "modelId": "gpt-6-luna",
+                "providerKind": "openai_compatible",
+                "capabilityVersion": "569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca",
+                "billing": "metered",
+                "dataPolicy": "cloud_allowed",
+                "fallback": null
+              },
+              "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+              "pricing": null,
+              "resourceKey": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+              "contextTokens": null,
+              "maxOutputTokens": null
+            }
+          ]
+        },
+        {
+          "id": "judge",
+          "role": "judge",
+          "dependsOn": [
+            "implementation"
+          ],
+          "readPaths": [
+            "scripts/a.sh"
+          ],
+          "writePaths": [],
+          "instruction": "Judge whether the proposed script safely prints Hello, world! and newline. Return summary, edits:[] and verdict accept or reject. /no_think",
+          "priority": 0,
+          "maxOutputTokens": 4096,
+          "maxContextBytes": 16384,
+          "models": [
+            {
+              "model": {
+                "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+                "modelId": "qwen3:4b",
+                "providerKind": "ollama",
+                "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+                "billing": "local",
+                "dataPolicy": "local_only",
+                "fallback": null
+              },
+              "modelDigest": "169dad588c0971b0aef76d11d0943085d29cc16abb4e098f9dad3c3670cf8260",
+              "pricing": null,
+              "resourceKey": "local-gpu",
+              "contextTokens": null,
+              "maxOutputTokens": null
+            }
+          ]
+        }
+      ],
+      "policy": {
+        "maxConcurrency": 2,
+        "maxPerProvider": 1,
+        "maxPerResource": 1,
+        "maxCalls": 4,
+        "maxTokens": 200000,
+        "maxCostMicroUsd": 1000000,
+        "unknownCost": "reserve",
+        "unknownCostReserveMicroUsd": 250000,
+        "timeoutMs": 120000,
+        "maxAttempts": 1,
+        "dataPolicy": "cloud_allowed"
+      },
+      "createdAt": "2026-12-14T07:29:10.649Z"
+    },
+    "planDigest": "120352200d5087eb2b0dcf7dbc96819ebe5711add5ed37ed57307567068b1b9e",
+    "patchId": "01e1f97d-2643-4893-b738-7fbc99a61204",
+    "state": "review_pending",
+    "tasks": [
+      {
+        "id": "analysis_a",
+        "state": "succeeded",
+        "attempts": 1,
+        "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+        "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+        "summary": "scripts/a.sh preserves the required #!/bin/sh shebang but currently prints \"before\" followed by a newline. Suggested change: replace the existing printf with one printf statement that outputs exactly \"Hello, world!\\n\". Test that stdout matches those exact bytes and that there is no extra output.",
+        "edits": [],
+        "verdict": null,
+        "usage": {
+          "inputTokens": 336,
+          "outputTokens": 168,
+          "costMicroUsd": null,
+          "billing": "metered"
+        },
+        "startedAt": "2026-12-14T07:29:11.053Z",
+        "finishedAt": "2026-12-14T07:29:12.829Z",
+        "error": null
+      },
+      {
+        "id": "analysis_b",
+        "state": "succeeded",
+        "attempts": 1,
+        "modelDigest": "555534977dbbc27efe509401c23893a396a514e1a49da21972ae662daf0a6255",
+        "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+        "summary": "The script currently prints 'before\\n' using printf. To meet the requirement, the string argument in the printf command should be changed to 'Hello, world!\\n' to output exactly \"Hello, world!\" followed by a newline. The shebang line #!/bin/sh is already preserved as required.",
+        "edits": [],
+        "verdict": null,
+        "usage": {
+          "inputTokens": 352,
+          "outputTokens": 603,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "startedAt": "2026-12-14T07:29:11.054Z",
+        "finishedAt": "2026-12-14T07:29:15.634Z",
+        "error": null
+      },
+      {
+        "id": "implementation",
+        "state": "succeeded",
+        "attempts": 1,
+        "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+        "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+        "summary": "Updated the script to print exactly “Hello, world!” followed by a newline.",
+        "edits": [
+          {
+            "path": "scripts/a.sh",
+            "beforeHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "text": "#!/bin/sh\nprintf 'Hello, world!\\n'\n"
+          }
+        ],
+        "verdict": null,
+        "usage": {
+          "inputTokens": 465,
+          "outputTokens": 132,
+          "costMicroUsd": null,
+          "billing": "metered"
+        },
+        "startedAt": "2026-12-14T07:29:15.635Z",
+        "finishedAt": "2026-12-14T07:29:17.977Z",
+        "error": null
+      },
+      {
+        "id": "judge",
+        "state": "succeeded",
+        "attempts": 1,
+        "modelDigest": "169dad588c0971b0aef76d11d0943085d29cc16abb4e098f9dad3c3670cf8260",
+        "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+        "summary": "The candidate script correctly prints 'Hello, world!' followed by a newline using a single printf statement with the proper escape for newline, preserving the shebang line.",
+        "edits": [],
+        "verdict": "accept",
+        "usage": {
+          "inputTokens": 615,
+          "outputTokens": 2277,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "startedAt": "2026-12-14T07:29:17.978Z",
+        "finishedAt": "2026-12-14T07:29:29.715Z",
+        "error": null
+      }
+    ],
+    "ledger": {
+      "reservedTokens": 0,
+      "chargedTokens": 4948,
+      "reservedCostMicroUsd": 0,
+      "chargedCostMicroUsd": 1000000,
+      "calls": 4,
+      "unknownCalls": 4,
+      "providers": [
+        {
+          "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+          "calls": 2,
+          "reservedTokens": 0,
+          "chargedTokens": 1101
+        },
+        {
+          "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+          "calls": 2,
+          "reservedTokens": 0,
+          "chargedTokens": 3847
+        }
+      ]
+    },
+    "edits": [
+      {
+        "path": "scripts/a.sh",
+        "beforeHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+        "text": "#!/bin/sh\nprintf 'Hello, world!\\n'\n"
+      }
+    ],
+    "editsDigest": "5f4a4f0d2642712955a3df23d90890f6d23f72bf7783e1e4648841637d81aad4",
+    "patchRevisionId": "88bf896f-3cc2-44f4-b8d5-3534749a31de",
+    "reviewerReviewId": null,
+    "error": null,
+    "startedAt": "2026-12-14T07:29:11.049Z",
+    "finishedAt": "2026-12-14T07:29:30.297Z"
+  },
+  "patch": {
+    "draft": null,
+    "selected": {
+      "revision": {
+        "id": "88bf896f-3cc2-44f4-b8d5-3534749a31de",
+        "patchId": "01e1f97d-2643-4893-b738-7fbc99a61204",
+        "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+        "revision": 1,
+        "workspaceId": "a210de0905edf467b0694cec18c394b89ae39a24c6c83e1f05b585d7389e7e6f",
+        "baseCommit": "87706d295aa42aa50a9ed1d4900ad847439ec4b6",
+        "baseManifestHash": "6e73a8ea7dbd5f60449eb367fb01d313991f5028d976e666a0c44c720b6fc625",
+        "files": [
+          {
+            "path": "scripts/a.sh",
+            "beforeHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "afterHash": "8d181494127b7654ef70cc6a9c6c82990ad52467622414df1ccedc053dfa8565",
+            "beforeExecutable": false,
+            "afterExecutable": false,
+            "beforeMode": 436,
+            "afterMode": 436
+          }
+        ],
+        "scope": [
+          "scripts/a.sh"
+        ],
+        "requiredTests": [
+          "a8731091-4e64-471d-9c38-1602f7a924f0"
+        ]
+      },
+      "patchDigest": "1689ccec49e1a66a9f3ff217d30becc2dd4658541786fdb6ee3194c7c41144f6",
+      "state": "review_pending",
+      "tests": [
+        {
+          "actionId": "a8731091-4e64-471d-9c38-1602f7a924f0",
+          "state": "pending",
+          "exitCode": null,
+          "requestDigest": null
+        }
+      ]
+    }
+  },
+  "error": "real model-generated code executes successfully in native isolation",
+  "current": {
+    "run": {
+      "plan": {
+        "id": "564ac5b7-3a85-4c02-b41c-f3ac927c3f25",
+        "sessionId": "20d20a1f-9b48-4c66-beb9-c2eb220e2b53",
+        "workspaceId": "a210de0905edf467b0694cec18c394b89ae39a24c6c83e1f05b585d7389e7e6f",
+        "baseCommit": "87706d295aa42aa50a9ed1d4900ad847439ec4b6",
+        "baseManifestHash": "6e73a8ea7dbd5f60449eb367fb01d313991f5028d976e666a0c44c720b6fc625",
+        "mode": "ORCHESTRATOR",
+        "policyVersion": 1,
+        "executionPolicy": "MANUAL",
+        "instruction": "Change the declared shell script to print exactly Hello, world! and newline. Preserve #!/bin/sh and use one printf or echo statement. Output compact valid JSON only. /no_think",
+        "scope": [
+          "scripts/a.sh"
+        ],
+        "files": [
+          {
+            "path": "scripts/a.sh",
+            "hash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+            "text": "#!/bin/sh\nprintf 'before\\n'\n"
+          }
+        ],
+        "tasks": [
+          {
+            "id": "analysis_a",
+            "role": "reader",
+            "dependsOn": [],
+            "readPaths": [
+              "scripts/a.sh"
+            ],
+            "writePaths": [],
+            "instruction": "Briefly analyze the SAME shared task and file. Return summary, edits:[] and verdict:null. Do not edit. /no_think",
+            "priority": 0,
+            "maxOutputTokens": 1024,
+            "maxContextBytes": 16384,
+            "models": [
+              {
+                "model": {
+                  "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+                  "modelId": "gpt-6-luna",
+                  "providerKind": "openai_compatible",
+                  "capabilityVersion": "569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca",
+                  "billing": "metered",
+                  "dataPolicy": "cloud_allowed",
+                  "fallback": null
+                },
+                "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+                "pricing": null,
+                "resourceKey": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+                "contextTokens": null,
+                "maxOutputTokens": null
+              }
+            ]
+          },
+          {
+            "id": "analysis_b",
+            "role": "reader",
+            "dependsOn": [],
+            "readPaths": [
+              "scripts/a.sh"
+            ],
+            "writePaths": [],
+            "instruction": "Briefly analyze the SAME shared task and file. Return summary, edits:[] and verdict:null. Do not edit. /no_think",
+            "priority": 0,
+            "maxOutputTokens": 4096,
+            "maxContextBytes": 16384,
+            "models": [
+              {
+                "model": {
+                  "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+                  "modelId": "qwen3:8b",
+                  "providerKind": "ollama",
+                  "capabilityVersion": "d4fa136b2cf10df448e60398cc741fa1116e88f5fc366c149a1c27a36215a750",
+                  "billing": "local",
+                  "dataPolicy": "local_only",
+                  "fallback": null
+                },
+                "modelDigest": "555534977dbbc27efe509401c23893a396a514e1a49da21972ae662daf0a6255",
+                "pricing": null,
+                "resourceKey": "local-gpu",
+                "contextTokens": null,
+                "maxOutputTokens": null
+              }
+            ]
+          },
+          {
+            "id": "implementation",
+            "role": "writer",
+            "dependsOn": [
+              "analysis_a",
+              "analysis_b"
+            ],
+            "readPaths": [
+              "scripts/a.sh"
+            ],
+            "writePaths": [
+              "scripts/a.sh"
+            ],
+            "instruction": "Change the declared shell script to print exactly Hello, world! and newline. Preserve #!/bin/sh and use one printf or echo statement. Output compact valid JSON only. /no_think",
+            "priority": 0,
+            "maxOutputTokens": 1024,
+            "maxContextBytes": 16384,
+            "models": [
+              {
+                "model": {
+                  "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+                  "modelId": "gpt-6-luna",
+                  "providerKind": "openai_compatible",
+                  "capabilityVersion": "569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca",
+                  "billing": "metered",
+                  "dataPolicy": "cloud_allowed",
+                  "fallback": null
+                },
+                "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+                "pricing": null,
+                "resourceKey": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+                "contextTokens": null,
+                "maxOutputTokens": null
+              }
+            ]
+          },
+          {
+            "id": "judge",
+            "role": "judge",
+            "dependsOn": [
+              "implementation"
+            ],
+            "readPaths": [
+              "scripts/a.sh"
+            ],
+            "writePaths": [],
+            "instruction": "Judge whether the proposed script safely prints Hello, world! and newline. Return summary, edits:[] and verdict accept or reject. /no_think",
+            "priority": 0,
+            "maxOutputTokens": 4096,
+            "maxContextBytes": 16384,
+            "models": [
+              {
+                "model": {
+                  "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+                  "modelId": "qwen3:4b",
+                  "providerKind": "ollama",
+                  "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+                  "billing": "local",
+                  "dataPolicy": "local_only",
+                  "fallback": null
+                },
+                "modelDigest": "169dad588c0971b0aef76d11d0943085d29cc16abb4e098f9dad3c3670cf8260",
+                "pricing": null,
+                "resourceKey": "local-gpu",
+                "contextTokens": null,
+                "maxOutputTokens": null
+              }
+            ]
+          }
+        ],
+        "policy": {
+          "maxConcurrency": 2,
+          "maxPerProvider": 1,
+          "maxPerResource": 1,
+          "maxCalls": 4,
+          "maxTokens": 200000,
+          "maxCostMicroUsd": 1000000,
+          "unknownCost": "reserve",
+          "unknownCostReserveMicroUsd": 250000,
+          "timeoutMs": 120000,
+          "maxAttempts": 1,
+          "dataPolicy": "cloud_allowed"
+        },
+        "createdAt": "2026-12-14T07:29:10.649Z"
+      },
+      "planDigest": "120352200d5087eb2b0dcf7dbc96819ebe5711add5ed37ed57307567068b1b9e",
+      "patchId": "01e1f97d-2643-4893-b738-7fbc99a61204",
+      "state": "review_pending",
+      "tasks": [
+        {
+          "id": "analysis_a",
+          "state": "succeeded",
+          "attempts": 1,
+          "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+          "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+          "summary": "scripts/a.sh preserves the required #!/bin/sh shebang but currently prints \"before\" followed by a newline. Suggested change: replace the existing printf with one printf statement that outputs exactly \"Hello, world!\\n\". Test that stdout matches those exact bytes and that there is no extra output.",
+          "edits": [],
+          "verdict": null,
+          "usage": {
+            "inputTokens": 336,
+            "outputTokens": 168,
+            "costMicroUsd": null,
+            "billing": "metered"
+          },
+          "startedAt": "2026-12-14T07:29:11.053Z",
+          "finishedAt": "2026-12-14T07:29:12.829Z",
+          "error": null
+        },
+        {
+          "id": "analysis_b",
+          "state": "succeeded",
+          "attempts": 1,
+          "modelDigest": "555534977dbbc27efe509401c23893a396a514e1a49da21972ae662daf0a6255",
+          "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+          "summary": "The script currently prints 'before\\n' using printf. To meet the requirement, the string argument in the printf command should be changed to 'Hello, world!\\n' to output exactly \"Hello, world!\" followed by a newline. The shebang line #!/bin/sh is already preserved as required.",
+          "edits": [],
+          "verdict": null,
+          "usage": {
+            "inputTokens": 352,
+            "outputTokens": 603,
+            "costMicroUsd": null,
+            "billing": "local"
+          },
+          "startedAt": "2026-12-14T07:29:11.054Z",
+          "finishedAt": "2026-12-14T07:29:15.634Z",
+          "error": null
+        },
+        {
+          "id": "implementation",
+          "state": "succeeded",
+          "attempts": 1,
+          "modelDigest": "14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88",
+          "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+          "summary": "Updated the script to print exactly “Hello, world!” followed by a newline.",
+          "edits": [
+            {
+              "path": "scripts/a.sh",
+              "beforeHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+              "text": "#!/bin/sh\nprintf 'Hello, world!\\n'\n"
+            }
+          ],
+          "verdict": null,
+          "usage": {
+            "inputTokens": 465,
+            "outputTokens": 132,
+            "costMicroUsd": null,
+            "billing": "metered"
+          },
+          "startedAt": "2026-12-14T07:29:15.635Z",
+          "finishedAt": "2026-12-14T07:29:17.977Z",
+          "error": null
+        },
+        {
+          "id": "judge",
+          "state": "succeeded",
+          "attempts": 1,
+          "modelDigest": "169dad588c0971b0aef76d11d0943085d29cc16abb4e098f9dad3c3670cf8260",
+          "routingReason": "Explicit target 1/1; attempt 1; no fallback or empirical quality score.",
+          "summary": "The candidate script correctly prints 'Hello, world!' followed by a newline using a single printf statement with the proper escape for newline, preserving the shebang line.",
+          "edits": [],
+          "verdict": "accept",
+          "usage": {
+            "inputTokens": 615,
+            "outputTokens": 2277,
+            "costMicroUsd": null,
+            "billing": "local"
+          },
+          "startedAt": "2026-12-14T07:29:17.978Z",
+          "finishedAt": "2026-12-14T07:29:29.715Z",
+          "error": null
+        }
+      ],
+      "ledger": {
+        "reservedTokens": 0,
+        "chargedTokens": 4948,
+        "reservedCostMicroUsd": 0,
+        "chargedCostMicroUsd": 1000000,
+        "calls": 4,
+        "unknownCalls": 4,
+        "providers": [
+          {
+            "connectionId": "e87c4ac4-5c0a-4ade-9557-7a422bafac5c",
+            "calls": 2,
+            "reservedTokens": 0,
+            "chargedTokens": 1101
+          },
+          {
+            "connectionId": "53f8a15c-4e7d-4077-b3c3-e7697aee0295",
+            "calls": 2,
+            "reservedTokens": 0,
+            "chargedTokens": 3847
+          }
+        ]
+      },
+      "edits": [
+        {
+          "path": "scripts/a.sh",
+          "beforeHash": "5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69",
+          "text": "#!/bin/sh\nprintf 'Hello, world!\\n'\n"
+        }
+      ],
+      "editsDigest": "5f4a4f0d2642712955a3df23d90890f6d23f72bf7783e1e4648841637d81aad4",
+      "patchRevisionId": "88bf896f-3cc2-44f4-b8d5-3534749a31de",
+      "reviewerReviewId": null,
+      "error": null,
+      "startedAt": "2026-12-14T07:29:11.049Z",
+      "finishedAt": "2026-12-14T07:29:30.297Z"
+    }
+  },
+  "messages": [
+    "info: Connection \"Collaboration local models\" added: 5 model(s) found. Billing local, data local_only, cost unknown.",
+    "info: Selected qwen3:4b. Ollama loads it when you send the next chat message; this action starts no inference.",
+    "info: Connection \"Budgeted collaboration API\" added: 94 model(s) found. Billing metered, data cloud_allowed, cost unknown.",
+    "info: Chat now uses gpt-6-luna for future messages.",
+    "info: Orchestration proposed. Inspect and approve its exact plan before starting.",
+    "info: Exact plan approved; start explicitly.",
+    "info: Orchestration waiting_approval. Inspect task routing, reservations and judge evidence before approving merged edits.",
+    "info: Merged scratch batch approved; integrate explicitly.",
+    "info: Merged patch captured. Switch explicitly to REVIEWER and run the orchestration reviewer gate before source approval."
+  ],
+  "prompts": [
+    {
+      "kind": "pick",
+      "title": "Agent Studio model settings",
+      "shown": [
+        "Connect local Ollama (no API key) —  — Connect to the local server, browse models and download public weights without a key.",
+        "Use local Ollama without API key —  — Remove a credential requirement from an existing local Ollama connection.",
+        "Add API key or local server —  — Cloud API credentials, Ollama, LM Studio or another OpenAI-compatible endpoint.",
+        "Choose model for a stage —  — Compare capabilities for planning, coding and review; applies to the next action.",
+        "Assign models to orchestration tasks —  — Choose a model for each task before reviewing a new immutable plan.",
+        "Browse local models —  — Pick an installed model or explicitly download and use a catalog model.",
+        "Accounts & sign-in —  — Review ChatGPT/Codex, Gemini and Claude account access and API setup.",
+        "Select chat model —  — Choose a configured real model for future messages.",
+        "Update API key —  — Store a replacement key in VS Code SecretStorage.",
+        "Import local GGUF path —  — Stream a selected local model file into your local Ollama store.",
+        "Download local model —  — Ask your local Ollama server to download a named model.",
+        "Refresh models —  — ",
+        "Remove connection —  — "
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Add model connection",
+      "shown": [
+        "A name for this connection (shown in the model picker)."
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Add model connection",
+      "shown": [
+        "Base URL. Default for Ollama: http://127.0.0.1:11434. Remote endpoints must use https; http is allowed only for loopback."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Allow this connection to contact only: 127.0.0.1?",
+      "shown": [
+        "Egress allowlist for \"Collaboration local models\": 127.0.0.1. The runtime refuses any other host, including redirects, and never sends the API key elsewhere. This is a loopback address (this machine)."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Local models",
+      "shown": [
+        "Use bge-m3:latest — Installed on this server — bge-m3:latest",
+        "Use embeddinggemma:latest — Installed on this server — embeddinggemma:latest",
+        "Use granite-embedding:278m — Installed on this server — granite-embedding:278m",
+        "Use qwen3:4b — Installed on this server — qwen3:4b",
+        "Use qwen3:8b — Installed on this server — qwen3:8b",
+        "Download qwen2.5-coder:1.5b — Code-focused · 1.5B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:1.5b. No measured quality ranking.",
+        "Download qwen2.5-coder:3b — Code-focused · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:3b. No measured quality ranking.",
+        "Download llama3.2:3b — General chat · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/llama3.2:3b. No measured quality ranking.",
+        "Download gemma3:1b — General chat · 1B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/gemma3:1b. No measured quality ranking.",
+        "Enter another Ollama model name — Custom model/tag — "
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Agent Studio model settings",
+      "shown": [
+        "Connect local Ollama (no API key) —  — Connect to the local server, browse models and download public weights without a key.",
+        "Use local Ollama without API key —  — Remove a credential requirement from an existing local Ollama connection.",
+        "Add API key or local server —  — Cloud API credentials, Ollama, LM Studio or another OpenAI-compatible endpoint.",
+        "Choose model for a stage —  — Compare capabilities for planning, coding and review; applies to the next action.",
+        "Assign models to orchestration tasks —  — Choose a model for each task before reviewing a new immutable plan.",
+        "Browse local models —  — Pick an installed model or explicitly download and use a catalog model.",
+        "Accounts & sign-in —  — Review ChatGPT/Codex, Gemini and Claude account access and API setup.",
+        "Select chat model —  — Choose a configured real model for future messages.",
+        "Update API key —  — Store a replacement key in VS Code SecretStorage.",
+        "Import local GGUF path —  — Stream a selected local model file into your local Ollama store.",
+        "Download local model —  — Ask your local Ollama server to download a named model.",
+        "Refresh models —  — ",
+        "Remove connection —  — "
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Add model connection",
+      "shown": [
+        "OpenAI-compatible — https://api.openai.com/v1 — Any server implementing /models and /chat/completions (OpenAI, vLLM, LM Studio, llama.cpp server…).",
+        "Ollama — http://127.0.0.1:11434 — Local Ollama server (default port 11434).",
+        "Anthropic — https://api.anthropic.com — Anthropic Messages API (API key).",
+        "Gemini — https://generativelanguage.googleapis.com — Google Gemini API (API key).",
+        "OpenRouter — https://openrouter.ai/api/v1 — OpenRouter (API key)."
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Add model connection",
+      "shown": [
+        "A name for this connection (shown in the model picker)."
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Add model connection",
+      "shown": [
+        "Base URL. Default for OpenAI-compatible: https://api.openai.com/v1. Remote endpoints must use https; http is allowed only for loopback."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Allow this connection to contact only: 127.0.0.1?",
+      "shown": [
+        "Egress allowlist for \"Budgeted collaboration API\": 127.0.0.1. The runtime refuses any other host, including redirects, and never sends the API key elsewhere. This is a loopback address (this machine)."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Add model connection",
+      "shown": [
+        "metered — default — Paid per token by an API account",
+        "local —  — Runs on this machine; no provider bill",
+        "free_quota —  — Free tier with quotas; availability not guaranteed",
+        "subscription —  — Covered by a subscription plan you are permitted to use",
+        "unknown —  — Billing not known (never treated as free)"
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Add model connection",
+      "shown": [
+        "local_only —  — Prompts stay on this machine; a fallback can never send them to the cloud.",
+        "cloud_allowed —  — Prompts may be sent to remote services (only via explicitly chosen connections)."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Add model connection",
+      "shown": [
+        "No pricing —  — Cost is shown as \"cost unknown\" (never $0).",
+        "Enter prices —  — USD per million input and output tokens, used to compute per-run cost."
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Add model connection",
+      "shown": [
+        "API key (stored in VS Code secret storage). Leave empty for a local endpoint that needs no key. [password]"
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Use model for chat",
+      "shown": [
+        "chat-latest — chat-latest — ",
+        "gpt-4.1 — gpt-4.1 — ",
+        "gpt-4.1-2025-04-14 — gpt-4.1-2025-04-14 — ",
+        "gpt-4.1-mini — gpt-4.1-mini — ",
+        "gpt-4.1-mini-2025-04-14 — gpt-4.1-mini-2025-04-14 — ",
+        "gpt-4o — gpt-4o — ",
+        "gpt-4o-2024-08-06 — gpt-4o-2024-08-06 — ",
+        "gpt-4o-2024-11-20 — gpt-4o-2024-11-20 — ",
+        "gpt-4o-mini — gpt-4o-mini — ",
+        "gpt-4o-mini-2024-07-18 — gpt-4o-mini-2024-07-18 — ",
+        "gpt-4o-mini-transcribe — gpt-4o-mini-transcribe — ",
+        "gpt-4o-mini-transcribe-2025-03-20 — gpt-4o-mini-transcribe-2025-03-20 — ",
+        "gpt-4o-mini-transcribe-2025-12-15 — gpt-4o-mini-transcribe-2025-12-15 — ",
+        "gpt-4o-mini-tts — gpt-4o-mini-tts — ",
+        "gpt-4o-mini-tts-2025-03-20 — gpt-4o-mini-tts-2025-03-20 — ",
+        "gpt-4o-mini-tts-2025-12-15 — gpt-4o-mini-tts-2025-12-15 — ",
+        "gpt-4o-transcribe — gpt-4o-transcribe — ",
+        "gpt-4o-transcribe-diarize — gpt-4o-transcribe-diarize — ",
+        "gpt-5-search-api — gpt-5-search-api — ",
+        "gpt-5-search-api-2025-10-14 — gpt-5-search-api-2025-10-14 — ",
+        "gpt-5.1 — gpt-5.1 — ",
+        "gpt-5.1-2025-11-13 — gpt-5.1-2025-11-13 — ",
+        "gpt-5.2 — gpt-5.2 — ",
+        "gpt-5.2-2025-12-11 — gpt-5.2-2025-12-11 — ",
+        "gpt-5.2-pro — gpt-5.2-pro — ",
+        "gpt-5.2-pro-2025-12-11 — gpt-5.2-pro-2025-12-11 — ",
+        "gpt-5.3-codex — gpt-5.3-codex — ",
+        "gpt-5.4 — gpt-5.4 — ",
+        "gpt-5.4-2026-03-05 — gpt-5.4-2026-03-05 — ",
+        "gpt-5.4-mini — gpt-5.4-mini — ",
+        "gpt-5.4-mini-2026-03-17 — gpt-5.4-mini-2026-03-17 — ",
+        "gpt-5.4-nano — gpt-5.4-nano — ",
+        "gpt-5.4-nano-2026-03-17 — gpt-5.4-nano-2026-03-17 — ",
+        "gpt-5.4-pro — gpt-5.4-pro — ",
+        "gpt-5.4-pro-2026-03-05 — gpt-5.4-pro-2026-03-05 — ",
+        "gpt-5.5 — gpt-5.5 — ",
+        "gpt-5.5-2026-04-23 — gpt-5.5-2026-04-23 — ",
+        "gpt-5.5-pro — gpt-5.5-pro — ",
+        "gpt-5.5-pro-2026-04-23 — gpt-5.5-pro-2026-04-23 — ",
+        "gpt-5.6-luna — gpt-5.6-luna — ",
+        "gpt-5.6-sol — gpt-5.6-sol — ",
+        "gpt-5.6-terra — gpt-5.6-terra — ",
+        "gpt-6-astra — gpt-6-astra — ",
+        "gpt-6-astra-healthcare — gpt-6-astra-healthcare — ",
+        "gpt-6-luna — gpt-6-luna — ",
+        "gpt-6-luna-healthcare — gpt-6-luna-healthcare — ",
+        "gpt-6-sol — gpt-6-sol — ",
+        "gpt-6.1-sol — gpt-6.1-sol — ",
+        "gpt-6.1-sol-healthcare — gpt-6.1-sol-healthcare — ",
+        "gpt-6.1-terra — gpt-6.1-terra — ",
+        "gpt-6.1-terra-healthcare — gpt-6.1-terra-healthcare — ",
+        "gpt-6.2-astra — gpt-6.2-astra — ",
+        "gpt-6.2-astra-healthcare — gpt-6.2-astra-healthcare — ",
+        "gpt-6.2-sol — gpt-6.2-sol — ",
+        "gpt-6.2-sol-healthcare — gpt-6.2-sol-healthcare — ",
+        "gpt-6.3-astra — gpt-6.3-astra — ",
+        "gpt-6.3-astra-healthcare — gpt-6.3-astra-healthcare — ",
+        "gpt-audio — gpt-audio — ",
+        "gpt-audio-1.5 — gpt-audio-1.5 — ",
+        "gpt-audio-2025-08-28 — gpt-audio-2025-08-28 — ",
+        "gpt-audio-mini — gpt-audio-mini — ",
+        "gpt-audio-mini-2025-12-15 — gpt-audio-mini-2025-12-15 — ",
+        "gpt-image-2 — gpt-image-2 — ",
+        "gpt-image-2-2026-04-21 — gpt-image-2-2026-04-21 — ",
+        "gpt-image-2.5-flare — gpt-image-2.5-flare — ",
+        "gpt-image-2.5-flare-2026-09-08 — gpt-image-2.5-flare-2026-09-08 — ",
+        "gpt-image-2.5-sunburst — gpt-image-2.5-sunburst — ",
+        "gpt-image-2.5-sunburst-2026-09-08 — gpt-image-2.5-sunburst-2026-09-08 — ",
+        "gpt-image-2.6-flare — gpt-image-2.6-flare — ",
+        "gpt-image-2.6-sunburst — gpt-image-2.6-sunburst — ",
+        "gpt-live-1 — gpt-live-1 — ",
+        "gpt-live-1.1 — gpt-live-1.1 — ",
+        "gpt-live-transcribe — gpt-live-transcribe — ",
+        "gpt-realtime — gpt-realtime — ",
+        "gpt-realtime-1.5 — gpt-realtime-1.5 — ",
+        "gpt-realtime-2 — gpt-realtime-2 — ",
+        "gpt-realtime-2.1 — gpt-realtime-2.1 — ",
+        "gpt-realtime-2.1-mini — gpt-realtime-2.1-mini — ",
+        "gpt-realtime-2025-08-28 — gpt-realtime-2025-08-28 — ",
+        "gpt-realtime-mini — gpt-realtime-mini — ",
+        "gpt-realtime-mini-2025-12-15 — gpt-realtime-mini-2025-12-15 — ",
+        "gpt-realtime-translate — gpt-realtime-translate — ",
+        "gpt-realtime-whisper — gpt-realtime-whisper — ",
+        "gpt-transcribe — gpt-transcribe — ",
+        "omni-moderation-2024-09-26 — omni-moderation-2024-09-26 — ",
+        "omni-moderation-latest — omni-moderation-latest — ",
+        "text-embedding-3-large — text-embedding-3-large — ",
+        "text-embedding-3-small — text-embedding-3-small — ",
+        "text-embedding-ada-002 — text-embedding-ada-002 — ",
+        "tts-1 — tts-1 — ",
+        "tts-1-1106 — tts-1-1106 — ",
+        "tts-1-hd — tts-1-hd — ",
+        "tts-1-hd-1106 — tts-1-hd-1106 — ",
+        "whisper-1 — whisper-1 — "
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Configure bounded orchestration",
+      "shown": [
+        "Review JSON task scopes, dependencies, explicit configured model references and budgets. All workers produce isolated text proposals; no tools or source writes."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Model for task analysis_a (reader)",
+      "shown": [
+        "bge-m3:latest — local · local_only · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "chat-latest — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "embeddinggemma:latest — local · local_only · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1-2025-04-14 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1-mini — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1-mini-2025-04-14 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-2024-08-06 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-2024-11-20 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-2024-07-18 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-transcribe — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-transcribe-2025-03-20 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-transcribe-2025-12-15 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-tts — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-tts-2025-03-20 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-tts-2025-12-15 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-transcribe — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-transcribe-diarize — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5-search-api — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5-search-api-2025-10-14 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.1-2025-11-13 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2-2025-12-11 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2-pro — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2-pro-2025-12-11 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.3-codex — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-2026-03-05 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-mini — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-mini-2026-03-17 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-nano — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-nano-2026-03-17 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-pro — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-pro-2026-03-05 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5-2026-04-23 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5-pro — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5-pro-2026-04-23 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.6-luna — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.6-sol — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.6-terra — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-astra — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-astra-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-luna — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-luna-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-sol — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-sol — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-sol-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-terra — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-terra-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-astra — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-astra-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-sol — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-sol-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.3-astra — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.3-astra-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-1.5 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-2025-08-28 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-mini — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-mini-2025-12-15 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2-2026-04-21 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-flare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-flare-2026-09-08 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-sunburst — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-sunburst-2026-09-08 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.6-flare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.6-sunburst — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-live-1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-live-1.1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-live-transcribe — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-1.5 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2.1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2.1-mini — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2025-08-28 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-mini — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-mini-2025-12-15 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-translate — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-whisper — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-transcribe — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "granite-embedding:278m — local · local_only · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "omni-moderation-2024-09-26 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "omni-moderation-latest — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "qwen3:4b — local · local_only · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "qwen3:8b — local · local_only · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "text-embedding-3-large — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "text-embedding-3-small — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "text-embedding-ada-002 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1-1106 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1-hd — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1-hd-1106 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "whisper-1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Model for task analysis_b (reader)",
+      "shown": [
+        "bge-m3:latest — local · local_only · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "chat-latest — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "embeddinggemma:latest — local · local_only · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1-2025-04-14 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1-mini — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1-mini-2025-04-14 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-2024-08-06 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-2024-11-20 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-2024-07-18 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-transcribe — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-transcribe-2025-03-20 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-transcribe-2025-12-15 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-tts — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-tts-2025-03-20 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-tts-2025-12-15 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-transcribe — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-transcribe-diarize — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5-search-api — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5-search-api-2025-10-14 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.1-2025-11-13 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2-2025-12-11 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2-pro — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2-pro-2025-12-11 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.3-codex — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-2026-03-05 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-mini — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-mini-2026-03-17 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-nano — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-nano-2026-03-17 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-pro — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-pro-2026-03-05 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5-2026-04-23 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5-pro — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5-pro-2026-04-23 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.6-luna — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.6-sol — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.6-terra — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-astra — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-astra-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-luna — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-luna-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-sol — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-sol — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-sol-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-terra — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-terra-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-astra — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-astra-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-sol — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-sol-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.3-astra — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.3-astra-healthcare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-1.5 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-2025-08-28 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-mini — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-mini-2025-12-15 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2-2026-04-21 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-flare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-flare-2026-09-08 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-sunburst — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-sunburst-2026-09-08 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.6-flare — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.6-sunburst — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-live-1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-live-1.1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-live-transcribe — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-1.5 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2.1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2.1-mini — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2025-08-28 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-mini — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-mini-2025-12-15 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-translate — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-whisper — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-transcribe — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "granite-embedding:278m — local · local_only · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "omni-moderation-2024-09-26 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "omni-moderation-latest — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "qwen3:4b — local · local_only · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "qwen3:8b — local · local_only · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "text-embedding-3-large — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "text-embedding-3-small — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "text-embedding-ada-002 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1-1106 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1-hd — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1-hd-1106 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "whisper-1 — metered · cloud_allowed · cost unknown — planning: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Model for task implementation (writer)",
+      "shown": [
+        "bge-m3:latest — local · local_only · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "chat-latest — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "embeddinggemma:latest — local · local_only · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1-2025-04-14 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1-mini — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1-mini-2025-04-14 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-2024-08-06 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-2024-11-20 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-2024-07-18 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-transcribe — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-transcribe-2025-03-20 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-transcribe-2025-12-15 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-tts — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-tts-2025-03-20 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-tts-2025-12-15 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-transcribe — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-transcribe-diarize — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5-search-api — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5-search-api-2025-10-14 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.1 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.1-2025-11-13 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2-2025-12-11 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2-pro — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2-pro-2025-12-11 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.3-codex — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-2026-03-05 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-mini — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-mini-2026-03-17 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-nano — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-nano-2026-03-17 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-pro — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-pro-2026-03-05 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5-2026-04-23 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5-pro — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5-pro-2026-04-23 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.6-luna — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.6-sol — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.6-terra — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-astra — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-astra-healthcare — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-luna — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-luna-healthcare — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-sol — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-sol — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-sol-healthcare — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-terra — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-terra-healthcare — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-astra — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-astra-healthcare — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-sol — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-sol-healthcare — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.3-astra — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.3-astra-healthcare — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-1.5 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-2025-08-28 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-mini — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-mini-2025-12-15 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2-2026-04-21 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-flare — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-flare-2026-09-08 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-sunburst — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-sunburst-2026-09-08 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.6-flare — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.6-sunburst — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-live-1 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-live-1.1 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-live-transcribe — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-1.5 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2.1 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2.1-mini — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2025-08-28 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-mini — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-mini-2025-12-15 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-translate — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-whisper — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-transcribe — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "granite-embedding:278m — local · local_only · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "omni-moderation-2024-09-26 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "omni-moderation-latest — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "qwen3:4b — local · local_only · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "qwen3:8b — local · local_only · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "text-embedding-3-large — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "text-embedding-3-small — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "text-embedding-ada-002 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1-1106 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1-hd — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1-hd-1106 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "whisper-1 — metered · cloud_allowed · cost unknown — coding: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Model for task judge (judge)",
+      "shown": [
+        "bge-m3:latest — local · local_only · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "chat-latest — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "embeddinggemma:latest — local · local_only · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1-2025-04-14 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1-mini — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4.1-mini-2025-04-14 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-2024-08-06 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-2024-11-20 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-2024-07-18 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-transcribe — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-transcribe-2025-03-20 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-transcribe-2025-12-15 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-tts — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-tts-2025-03-20 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-mini-tts-2025-12-15 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-transcribe — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-4o-transcribe-diarize — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5-search-api — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5-search-api-2025-10-14 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.1 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.1-2025-11-13 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2-2025-12-11 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2-pro — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.2-pro-2025-12-11 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.3-codex — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-2026-03-05 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-mini — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-mini-2026-03-17 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-nano — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-nano-2026-03-17 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-pro — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.4-pro-2026-03-05 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5-2026-04-23 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5-pro — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.5-pro-2026-04-23 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.6-luna — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.6-sol — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-5.6-terra — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-astra — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-astra-healthcare — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-luna — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-luna-healthcare — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6-sol — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-sol — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-sol-healthcare — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-terra — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.1-terra-healthcare — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-astra — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-astra-healthcare — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-sol — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.2-sol-healthcare — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.3-astra — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-6.3-astra-healthcare — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-1.5 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-2025-08-28 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-mini — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-audio-mini-2025-12-15 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2-2026-04-21 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-flare — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-flare-2026-09-08 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-sunburst — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.5-sunburst-2026-09-08 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.6-flare — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-image-2.6-sunburst — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-live-1 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-live-1.1 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-live-transcribe — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-1.5 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2.1 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2.1-mini — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-2025-08-28 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-mini — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-mini-2025-12-15 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-translate — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-realtime-whisper — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "gpt-transcribe — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "granite-embedding:278m — local · local_only · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "omni-moderation-2024-09-26 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "omni-moderation-latest — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "qwen3:4b — local · local_only · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "qwen3:8b — local · local_only · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "text-embedding-3-large — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "text-embedding-3-small — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "text-embedding-ada-002 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1-1106 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1-hd — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "tts-1-hd-1106 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking.",
+        "whisper-1 — metered · cloud_allowed · cost unknown — review: streaming unknown; structured output unknown; context unknown; max output unknown. Capability hints only; no measured quality ranking."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Capture this scoped orchestration plan?",
+      "shown": [
+        "Configuration:\n{\n  \"instruction\": \"Change the declared shell script to print exactly Hello, world! and newline. Preserve #!/bin/sh and use one printf or echo statement. Output compact valid JSON only. /no_think\",\n  \"scope\": [\n    \"scripts/a.sh\"\n  ],\n  \"tasks\": [\n    {\n      \"id\": \"analysis_a\",\n      \"role\": \"reader\",\n      \"dependsOn\": [],\n      \"readPaths\": [\n        \"scripts/a.sh\"\n      ],\n      \"writePaths\": [],\n      \"instruction\": \"Briefly analyze the SAME shared task and file. Return summary, edits:[] and verdict:null. Do not edit. /no_think\",\n      \"priority\": 0,\n      \"maxOutputTokens\": 1024,\n      \"maxContextBytes\": 16384,\n      \"models\": [\n        {\n          \"connectionId\": \"e87c4ac4-5c0a-4ade-9557-7a422bafac5c\",\n          \"modelId\": \"gpt-6-luna\"\n        }\n      ]\n    },\n    {\n      \"id\": \"analysis_b\",\n      \"role\": \"reader\",\n      \"dependsOn\": [],\n      \"readPaths\": [\n        \"scripts/a.sh\"\n      ],\n      \"writePaths\": [],\n      \"instruction\": \"Briefly analyze the SAME shared task and file. Return summary, edits:[] and verdict:null. Do not edit. /no_think\",\n      \"priority\": 0,\n      \"maxOutputTokens\": 4096,\n      \"maxContextBytes\": 16384,\n      \"models\": [\n        {\n          \"connectionId\": \"53f8a15c-4e7d-4077-b3c3-e7697aee0295\",\n          \"modelId\": \"qwen3:8b\"\n        }\n      ]\n    },\n    {\n      \"id\": \"implementation\",\n      \"role\": \"writer\",\n      \"dependsOn\": [\n        \"analysis_a\",\n        \"analysis_b\"\n      ],\n      \"readPaths\": [\n        \"scripts/a.sh\"\n      ],\n      \"writePaths\": [\n        \"scripts/a.sh\"\n      ],\n      \"instruction\": \"Change the declared shell script to print exactly Hello, world! and newline. Preserve #!/bin/sh and use one printf or echo statement. Output compact valid JSON only. /no_think\",\n      \"priority\": 0,\n      \"maxOutputTokens\": 1024,\n      \"maxContextBytes\": 16384,\n      \"models\": [\n        {\n          \"connectionId\": \"e87c4ac4-5c0a-4ade-9557-7a422bafac5c\",\n          \"modelId\": \"gpt-6-luna\"\n        }\n      ]\n    },\n    {\n      \"id\": \"judge\",\n      \"role\": \"judge\",\n      \"dependsOn\": [\n        \"implementation\"\n      ],\n      \"readPaths\": [\n        \"scripts/a.sh\"\n      ],\n      \"writePaths\": [],\n      \"instruction\": \"Judge whether the proposed script safely prints Hello, world! and newline. Return summary, edits:[] and verdict accept or reject. /no_think\",\n      \"priority\": 0,\n      \"maxOutputTokens\": 4096,\n      \"maxContextBytes\": 16384,\n      \"models\": [\n        {\n          \"connectionId\": \"53f8a15c-4e7d-4077-b3c3-e7697aee0295\",\n          \"modelId\": \"qwen3:4b\"\n        }\n      ]\n    }\n  ],\n  \"policy\": {\n    \"maxConcurrency\": 2,\n    \"maxPerProvider\": 1,\n    \"maxPerResource\": 1,\n    \"maxCalls\": 4,\n    \"maxTokens\": 200000,\n    \"maxCostMicroUsd\": 1000000,\n    \"unknownCost\": \"reserve\",\n    \"unknownCostReserveMicroUsd\": 250000,\n    \"timeoutMs\": 120000,\n    \"maxAttempts\": 1,\n    \"dataPolicy\": \"cloud_allowed\"\n  }\n}\n\nResolved model/egress identities:\n1: e87c4ac4-5c0a-4ade-9557-7a422bafac5c/gpt-6-luna; openai_compatible; billing metered; egress cloud_allowed; digest 14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88; resource e87c4ac4-5c0a-4ade-9557-7a422bafac5c\n2: 53f8a15c-4e7d-4077-b3c3-e7697aee0295/qwen3:8b; ollama; billing local; egress local_only; digest 555534977dbbc27efe509401c23893a396a514e1a49da21972ae662daf0a6255; resource local-gpu\n3: e87c4ac4-5c0a-4ade-9557-7a422bafac5c/gpt-6-luna; openai_compatible; billing metered; egress cloud_allowed; digest 14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88; resource e87c4ac4-5c0a-4ade-9557-7a422bafac5c\n4: 53f8a15c-4e7d-4077-b3c3-e7697aee0295/qwen3:4b; ollama; billing local; egress local_only; digest 169dad588c0971b0aef76d11d0943085d29cc16abb4e098f9dad3c3670cf8260; resource local-gpu\n\nCapture immutable scoped source and propose this plan. Exact plan execution, merged edits and original application each require separate approval."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Task controls",
+      "shown": [
+        "Code: approve plan —  — ",
+        "Code: run approved plan —  — ",
+        "Code: approve proposed scratch edits —  — ",
+        "Code: open diff —  — ",
+        "Code: cancel task —  — ",
+        "Multi-model: approve plan —  — ",
+        "Multi-model: start —  — ",
+        "Multi-model: inspect —  — ",
+        "Multi-model: pause —  — ",
+        "Multi-model: resume —  — ",
+        "Multi-model: cancel —  — ",
+        "Multi-model: approve edits —  — ",
+        "Multi-model: integrate scratch —  — ",
+        "Multi-model: reviewer gate —  — ",
+        "Multi-model: open diff —  — ",
+        "Patch: run verification —  — ",
+        "Patch: approve and apply exact revision —  — ",
+        "Patch: roll back approved revision —  — "
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Approve exact orchestration plan?",
+      "shown": [
+        "Exact immutable plan:\n{\n  \"id\": \"564ac5b7-3a85-4c02-b41c-f3ac927c3f25\",\n  \"sessionId\": \"20d20a1f-9b48-4c66-beb9-c2eb220e2b53\",\n  \"workspaceId\": \"a210de0905edf467b0694cec18c394b89ae39a24c6c83e1f05b585d7389e7e6f\",\n  \"baseCommit\": \"87706d295aa42aa50a9ed1d4900ad847439ec4b6\",\n  \"baseManifestHash\": \"6e73a8ea7dbd5f60449eb367fb01d313991f5028d976e666a0c44c720b6fc625\",\n  \"mode\": \"ORCHESTRATOR\",\n  \"policyVersion\": 1,\n  \"executionPolicy\": \"MANUAL\",\n  \"instruction\": \"Change the declared shell script to print exactly Hello, world! and newline. Preserve #!/bin/sh and use one printf or echo statement. Output compact valid JSON only. /no_think\",\n  \"scope\": [\n    \"scripts/a.sh\"\n  ],\n  \"files\": [\n    {\n      \"path\": \"scripts/a.sh\",\n      \"hash\": \"5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69\",\n      \"text\": \"#!/bin/sh\\nprintf 'before\\\\n'\\n\"\n    }\n  ],\n  \"tasks\": [\n    {\n      \"id\": \"analysis_a\",\n      \"role\": \"reader\",\n      \"dependsOn\": [],\n      \"readPaths\": [\n        \"scripts/a.sh\"\n      ],\n      \"writePaths\": [],\n      \"instruction\": \"Briefly analyze the SAME shared task and file. Return summary, edits:[] and verdict:null. Do not edit. /no_think\",\n      \"priority\": 0,\n      \"maxOutputTokens\": 1024,\n      \"maxContextBytes\": 16384,\n      \"models\": [\n        {\n          \"model\": {\n            \"connectionId\": \"e87c4ac4-5c0a-4ade-9557-7a422bafac5c\",\n            \"modelId\": \"gpt-6-luna\",\n            \"providerKind\": \"openai_compatible\",\n            \"capabilityVersion\": \"569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca\",\n            \"billing\": \"metered\",\n            \"dataPolicy\": \"cloud_allowed\",\n            \"fallback\": null\n          },\n          \"modelDigest\": \"14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88\",\n          \"pricing\": null,\n          \"resourceKey\": \"e87c4ac4-5c0a-4ade-9557-7a422bafac5c\",\n          \"contextTokens\": null,\n          \"maxOutputTokens\": null\n        }\n      ]\n    },\n    {\n      \"id\": \"analysis_b\",\n      \"role\": \"reader\",\n      \"dependsOn\": [],\n      \"readPaths\": [\n        \"scripts/a.sh\"\n      ],\n      \"writePaths\": [],\n      \"instruction\": \"Briefly analyze the SAME shared task and file. Return summary, edits:[] and verdict:null. Do not edit. /no_think\",\n      \"priority\": 0,\n      \"maxOutputTokens\": 4096,\n      \"maxContextBytes\": 16384,\n      \"models\": [\n        {\n          \"model\": {\n            \"connectionId\": \"53f8a15c-4e7d-4077-b3c3-e7697aee0295\",\n            \"modelId\": \"qwen3:8b\",\n            \"providerKind\": \"ollama\",\n            \"capabilityVersion\": \"d4fa136b2cf10df448e60398cc741fa1116e88f5fc366c149a1c27a36215a750\",\n            \"billing\": \"local\",\n            \"dataPolicy\": \"local_only\",\n            \"fallback\": null\n          },\n          \"modelDigest\": \"555534977dbbc27efe509401c23893a396a514e1a49da21972ae662daf0a6255\",\n          \"pricing\": null,\n          \"resourceKey\": \"local-gpu\",\n          \"contextTokens\": null,\n          \"maxOutputTokens\": null\n        }\n      ]\n    },\n    {\n      \"id\": \"implementation\",\n      \"role\": \"writer\",\n      \"dependsOn\": [\n        \"analysis_a\",\n        \"analysis_b\"\n      ],\n      \"readPaths\": [\n        \"scripts/a.sh\"\n      ],\n      \"writePaths\": [\n        \"scripts/a.sh\"\n      ],\n      \"instruction\": \"Change the declared shell script to print exactly Hello, world! and newline. Preserve #!/bin/sh and use one printf or echo statement. Output compact valid JSON only. /no_think\",\n      \"priority\": 0,\n      \"maxOutputTokens\": 1024,\n      \"maxContextBytes\": 16384,\n      \"models\": [\n        {\n          \"model\": {\n            \"connectionId\": \"e87c4ac4-5c0a-4ade-9557-7a422bafac5c\",\n            \"modelId\": \"gpt-6-luna\",\n            \"providerKind\": \"openai_compatible\",\n            \"capabilityVersion\": \"569c697e26bcc2bc463ebc1b5ffa39bf3f58edf2493d9d15397e58e0df189fca\",\n            \"billing\": \"metered\",\n            \"dataPolicy\": \"cloud_allowed\",\n            \"fallback\": null\n          },\n          \"modelDigest\": \"14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88\",\n          \"pricing\": null,\n          \"resourceKey\": \"e87c4ac4-5c0a-4ade-9557-7a422bafac5c\",\n          \"contextTokens\": null,\n          \"maxOutputTokens\": null\n        }\n      ]\n    },\n    {\n      \"id\": \"judge\",\n      \"role\": \"judge\",\n      \"dependsOn\": [\n        \"implementation\"\n      ],\n      \"readPaths\": [\n        \"scripts/a.sh\"\n      ],\n      \"writePaths\": [],\n      \"instruction\": \"Judge whether the proposed script safely prints Hello, world! and newline. Return summary, edits:[] and verdict accept or reject. /no_think\",\n      \"priority\": 0,\n      \"maxOutputTokens\": 4096,\n      \"maxContextBytes\": 16384,\n      \"models\": [\n        {\n          \"model\": {\n            \"connectionId\": \"53f8a15c-4e7d-4077-b3c3-e7697aee0295\",\n            \"modelId\": \"qwen3:4b\",\n            \"providerKind\": \"ollama\",\n            \"capabilityVersion\": \"64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd\",\n            \"billing\": \"local\",\n            \"dataPolicy\": \"local_only\",\n            \"fallback\": null\n          },\n          \"modelDigest\": \"169dad588c0971b0aef76d11d0943085d29cc16abb4e098f9dad3c3670cf8260\",\n          \"pricing\": null,\n          \"resourceKey\": \"local-gpu\",\n          \"contextTokens\": null,\n          \"maxOutputTokens\": null\n        }\n      ]\n    }\n  ],\n  \"policy\": {\n    \"maxConcurrency\": 2,\n    \"maxPerProvider\": 1,\n    \"maxPerResource\": 1,\n    \"maxCalls\": 4,\n    \"maxTokens\": 200000,\n    \"maxCostMicroUsd\": 1000000,\n    \"unknownCost\": \"reserve\",\n    \"unknownCostReserveMicroUsd\": 250000,\n    \"timeoutMs\": 120000,\n    \"maxAttempts\": 1,\n    \"dataPolicy\": \"cloud_allowed\"\n  },\n  \"createdAt\": \"2026-12-14T07:29:10.649Z\"\n}\n\nRequest digest: a07a401f069fccb1f89e9c41015e34f9854fa9b9b168d1eac43895bf435c1e67\nExpires: 2026-12-14T07:30:10.785Z\n\nApproval is manual even in Auto. Original source application remains a separate exact native approval."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Task controls",
+      "shown": [
+        "Code: approve plan —  — ",
+        "Code: run approved plan —  — ",
+        "Code: approve proposed scratch edits —  — ",
+        "Code: open diff —  — ",
+        "Code: cancel task —  — ",
+        "Multi-model: approve plan —  — ",
+        "Multi-model: start —  — ",
+        "Multi-model: inspect —  — ",
+        "Multi-model: pause —  — ",
+        "Multi-model: resume —  — ",
+        "Multi-model: cancel —  — ",
+        "Multi-model: approve edits —  — ",
+        "Multi-model: integrate scratch —  — ",
+        "Multi-model: reviewer gate —  — ",
+        "Multi-model: open diff —  — ",
+        "Patch: run verification —  — ",
+        "Patch: approve and apply exact revision —  — ",
+        "Patch: roll back approved revision —  — "
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Integrate approved scratch edits?",
+      "shown": [
+        "Run 564ac5b7-3a85-4c02-b41c-f3ac927c3f25\nPlan 120352200d5087eb2b0dcf7dbc96819ebe5711add5ed37ed57307567068b1b9e\nMerged edits 5f4a4f0d2642712955a3df23d90890f6d23f72bf7783e1e4648841637d81aad4\n\nMaterialize only the approved batch into the existing private native scratch and capture an immutable patch. No original source application. A standalone reviewer gate and revision-bound verification remain required."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Task controls",
+      "shown": [
+        "Code: approve plan —  — ",
+        "Code: run approved plan —  — ",
+        "Code: approve proposed scratch edits —  — ",
+        "Code: open diff —  — ",
+        "Code: cancel task —  — ",
+        "Multi-model: approve plan —  — ",
+        "Multi-model: start —  — ",
+        "Multi-model: inspect —  — ",
+        "Multi-model: pause —  — ",
+        "Multi-model: resume —  — ",
+        "Multi-model: cancel —  — ",
+        "Multi-model: approve edits —  — ",
+        "Multi-model: integrate scratch —  — ",
+        "Multi-model: reviewer gate —  — ",
+        "Multi-model: open diff —  — ",
+        "Patch: run verification —  — ",
+        "Patch: approve and apply exact revision —  — ",
+        "Patch: roll back approved revision —  — "
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Approve exact merged scratch batch?",
+      "shown": [
+        "Exact merged scratch edits:\n{\n  \"planDigest\": \"120352200d5087eb2b0dcf7dbc96819ebe5711add5ed37ed57307567068b1b9e\",\n  \"editsDigest\": \"5f4a4f0d2642712955a3df23d90890f6d23f72bf7783e1e4648841637d81aad4\",\n  \"edits\": [\n    {\n      \"path\": \"scripts/a.sh\",\n      \"beforeHash\": \"5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69\",\n      \"text\": \"#!/bin/sh\\nprintf 'Hello, world!\\\\n'\\n\"\n    }\n  ],\n  \"tasks\": [\n    {\n      \"id\": \"analysis_a\",\n      \"state\": \"succeeded\",\n      \"attempts\": 1,\n      \"modelDigest\": \"14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88\",\n      \"routingReason\": \"Explicit target 1/1; attempt 1; no fallback or empirical quality score.\",\n      \"summary\": \"scripts/a.sh preserves the required #!/bin/sh shebang but currently prints \\\"before\\\" followed by a newline. Suggested change: replace the existing printf with one printf statement that outputs exactly \\\"Hello, world!\\\\n\\\". Test that stdout matches those exact bytes and that there is no extra output.\",\n      \"edits\": [],\n      \"verdict\": null,\n      \"usage\": {\n        \"inputTokens\": 336,\n        \"outputTokens\": 168,\n        \"costMicroUsd\": null,\n        \"billing\": \"metered\"\n      },\n      \"startedAt\": \"2026-12-14T07:29:11.053Z\",\n      \"finishedAt\": \"2026-12-14T07:29:12.829Z\",\n      \"error\": null\n    },\n    {\n      \"id\": \"analysis_b\",\n      \"state\": \"succeeded\",\n      \"attempts\": 1,\n      \"modelDigest\": \"555534977dbbc27efe509401c23893a396a514e1a49da21972ae662daf0a6255\",\n      \"routingReason\": \"Explicit target 1/1; attempt 1; no fallback or empirical quality score.\",\n      \"summary\": \"The script currently prints 'before\\\\n' using printf. To meet the requirement, the string argument in the printf command should be changed to 'Hello, world!\\\\n' to output exactly \\\"Hello, world!\\\" followed by a newline. The shebang line #!/bin/sh is already preserved as required.\",\n      \"edits\": [],\n      \"verdict\": null,\n      \"usage\": {\n        \"inputTokens\": 352,\n        \"outputTokens\": 603,\n        \"costMicroUsd\": null,\n        \"billing\": \"local\"\n      },\n      \"startedAt\": \"2026-12-14T07:29:11.054Z\",\n      \"finishedAt\": \"2026-12-14T07:29:15.634Z\",\n      \"error\": null\n    },\n    {\n      \"id\": \"implementation\",\n      \"state\": \"succeeded\",\n      \"attempts\": 1,\n      \"modelDigest\": \"14a639a37f390473117c15ddb5f840f9405adab739265b3c5d24d1c8b6338e88\",\n      \"routingReason\": \"Explicit target 1/1; attempt 1; no fallback or empirical quality score.\",\n      \"summary\": \"Updated the script to print exactly “Hello, world!” followed by a newline.\",\n      \"edits\": [\n        {\n          \"path\": \"scripts/a.sh\",\n          \"beforeHash\": \"5d4af8935343a2ee269c10b58b64dbf82de7102afac40bbe831e50f258a9fd69\",\n          \"text\": \"#!/bin/sh\\nprintf 'Hello, world!\\\\n'\\n\"\n        }\n      ],\n      \"verdict\": null,\n      \"usage\": {\n        \"inputTokens\": 465,\n        \"outputTokens\": 132,\n        \"costMicroUsd\": null,\n        \"billing\": \"metered\"\n      },\n      \"startedAt\": \"2026-12-14T07:29:15.635Z\",\n      \"finishedAt\": \"2026-12-14T07:29:17.977Z\",\n      \"error\": null\n    },\n    {\n      \"id\": \"judge\",\n      \"state\": \"succeeded\",\n      \"attempts\": 1,\n      \"modelDigest\": \"169dad588c0971b0aef76d11d0943085d29cc16abb4e098f9dad3c3670cf8260\",\n      \"routingReason\": \"Explicit target 1/1; attempt 1; no fallback or empirical quality score.\",\n      \"summary\": \"The candidate script correctly prints 'Hello, world!' followed by a newline using a single printf statement with the proper escape for newline, preserving the shebang line.\",\n      \"edits\": [],\n      \"verdict\": \"accept\",\n      \"usage\": {\n        \"inputTokens\": 615,\n        \"outputTokens\": 2277,\n        \"costMicroUsd\": null,\n        \"billing\": \"local\"\n      },\n      \"startedAt\": \"2026-12-14T07:29:17.978Z\",\n      \"finishedAt\": \"2026-12-14T07:29:29.715Z\",\n      \"error\": null\n    }\n  ],\n  \"ledger\": {\n    \"reservedTokens\": 0,\n    \"chargedTokens\": 4948,\n    \"reservedCostMicroUsd\": 0,\n    \"chargedCostMicroUsd\": 1000000,\n    \"calls\": 4,\n    \"unknownCalls\": 4,\n    \"providers\": [\n      {\n        \"connectionId\": \"e87c4ac4-5c0a-4ade-9557-7a422bafac5c\",\n        \"calls\": 2,\n        \"reservedTokens\": 0,\n        \"chargedTokens\": 1101\n      },\n      {\n        \"connectionId\": \"53f8a15c-4e7d-4077-b3c3-e7697aee0295\",\n        \"calls\": 2,\n        \"reservedTokens\": 0,\n        \"chargedTokens\": 3847\n      }\n    ]\n  }\n}\n\nRequest digest: b8958eb54aff7cf0abd065b503a3bc9fe02c8b5df22172fca2b66914a73a0f16\nExpires: 2026-12-14T07:30:29.866Z\n\nApproval is manual even in Auto. Original source application remains a separate exact native approval."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Task controls",
+      "shown": [
+        "Code: approve plan —  — ",
+        "Code: run approved plan —  — ",
+        "Code: approve proposed scratch edits —  — ",
+        "Code: open diff —  — ",
+        "Code: cancel task —  — ",
+        "Multi-model: approve plan —  — ",
+        "Multi-model: start —  — ",
+        "Multi-model: inspect —  — ",
+        "Multi-model: pause —  — ",
+        "Multi-model: resume —  — ",
+        "Multi-model: cancel —  — ",
+        "Multi-model: approve edits —  — ",
+        "Multi-model: integrate scratch —  — ",
+        "Multi-model: reviewer gate —  — ",
+        "Multi-model: open diff —  — ",
+        "Patch: run verification —  — ",
+        "Patch: approve and apply exact revision —  — ",
+        "Patch: roll back approved revision —  — "
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Integrate approved scratch edits?",
+      "shown": [
+        "Run 564ac5b7-3a85-4c02-b41c-f3ac927c3f25\nPlan 120352200d5087eb2b0dcf7dbc96819ebe5711add5ed37ed57307567068b1b9e\nMerged edits 5f4a4f0d2642712955a3df23d90890f6d23f72bf7783e1e4648841637d81aad4\n\nMaterialize only the approved batch into the existing private native scratch and capture an immutable patch. No original source application. A standalone reviewer gate and revision-bound verification remain required."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Patch diff",
+      "shown": [
+        "scripts/a.sh — modified — "
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Patch verification command",
+      "shown": [
+        "Enter a JSON argv array. Only the approved scratch command can provide test evidence."
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-14T07:29:30.410Z"
+}

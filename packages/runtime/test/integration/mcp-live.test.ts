@@ -45,7 +45,7 @@ describe.skipIf(process.env["AGENTSTUDIO_LIVE_MCP"] !== "1")("real local model a
     const uow = SqliteUnitOfWork.open(join(tmp, "runtime.sqlite"), { clock: systemClock, ids: randomIds });
     const tools: RuntimeToolGateway = { definitions: session => host.definitions(session), call: (...args) => host.call(...args) };
     const gateway = new ModelGateway({ registry: new AdapterRegistry([createFakeAdapter(), ollamaAdapter]), vault: new CredentialVault() });
-    const service = new RuntimeService({ uow, clock: systemClock, ids: randomIds, gateway, tools });
+    const service = new RuntimeService({allowTestModels:true, uow, clock: systemClock, ids: randomIds, gateway, tools });
     const safety = new SafetyService(service, config);
     const host = new McpHost({ uow, clock: systemClock, ids: randomIds, safety,
       getSession: id => service.getSession(id), emit: (id, event) => service.recordEvent(id, event) });

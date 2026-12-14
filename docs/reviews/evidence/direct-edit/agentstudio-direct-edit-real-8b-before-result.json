@@ -1,0 +1,178 @@
+{
+  "test": "actual Ollama direct edit -> native verification -> exact apply -> restart -> rollback",
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "cloudCalls": 0,
+  "checks": [
+    "protocol14 ready",
+    "real local model selected without API key"
+  ],
+  "startedAt": "2026-12-14T11:11:27.857Z",
+  "prompts": [
+    {
+      "kind": "pick",
+      "title": "Agent Studio model settings",
+      "shown": [
+        "Connect local Ollama (no API key) —  — Connect to the local server, browse models and download public weights without a key.",
+        "Use local Ollama without API key —  — Remove a credential requirement from an existing local Ollama connection.",
+        "Add API key or local server —  — Cloud API credentials, Ollama, LM Studio or another OpenAI-compatible endpoint.",
+        "Choose model for a stage —  — Compare capabilities for planning, coding and review; applies to the next action.",
+        "Assign models to orchestration tasks —  — Choose a model for each task before reviewing a new immutable plan.",
+        "Browse local models —  — Pick an installed model or explicitly download and use a catalog model.",
+        "Accounts & sign-in —  — Review ChatGPT/Codex, Gemini and Claude account access and API setup.",
+        "Select chat model —  — Choose a configured real model for future messages.",
+        "Update API key —  — Store a replacement key in VS Code SecretStorage.",
+        "Import local GGUF path —  — Stream a selected local model file into your local Ollama store.",
+        "Download local model —  — Ask your local Ollama server to download a named model.",
+        "Refresh models —  — ",
+        "Remove connection —  — "
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Add model connection",
+      "shown": [
+        "A name for this connection (shown in the model picker)."
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Add model connection",
+      "shown": [
+        "Base URL. Default for Ollama: http://127.0.0.1:11434. Remote endpoints must use https; http is allowed only for loopback."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Allow this connection to contact only: 127.0.0.1?",
+      "shown": [
+        "Egress allowlist for \"Fresh direct edit verification\": 127.0.0.1. The runtime refuses any other host, including redirects, and never sends the API key elsewhere. This is a loopback address (this machine)."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Local models",
+      "shown": [
+        "Use bge-m3:latest — Installed on this server — bge-m3:latest",
+        "Use embeddinggemma:latest — Installed on this server — embeddinggemma:latest",
+        "Use granite-embedding:278m — Installed on this server — granite-embedding:278m",
+        "Use qwen3:4b — Installed on this server — qwen3:4b",
+        "Use qwen3:8b — Installed on this server — qwen3:8b",
+        "Download qwen2.5-coder:1.5b — Code-focused · 1.5B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:1.5b. No measured quality ranking.",
+        "Download qwen2.5-coder:3b — Code-focused · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:3b. No measured quality ranking.",
+        "Download llama3.2:3b — General chat · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/llama3.2:3b. No measured quality ranking.",
+        "Download gemma3:1b — General chat · 1B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/gemma3:1b. No measured quality ranking.",
+        "Enter another Ollama model name — Custom model/tag — "
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Agent Studio model settings",
+      "shown": [
+        "Connect local Ollama (no API key) —  — Connect to the local server, browse models and download public weights without a key.",
+        "Use local Ollama without API key —  — Remove a credential requirement from an existing local Ollama connection.",
+        "Add API key or local server —  — Cloud API credentials, Ollama, LM Studio or another OpenAI-compatible endpoint.",
+        "Choose model for a stage —  — Compare capabilities for planning, coding and review; applies to the next action.",
+        "Assign models to orchestration tasks —  — Choose a model for each task before reviewing a new immutable plan.",
+        "Browse local models —  — Pick an installed model or explicitly download and use a catalog model.",
+        "Accounts & sign-in —  — Review ChatGPT/Codex, Gemini and Claude account access and API setup.",
+        "Select chat model —  — Choose a configured real model for future messages.",
+        "Update API key —  — Store a replacement key in VS Code SecretStorage.",
+        "Import local GGUF path —  — Stream a selected local model file into your local Ollama store.",
+        "Download local model —  — Ask your local Ollama server to download a named model.",
+        "Refresh models —  — ",
+        "Remove connection —  — "
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Local Ollama model store",
+      "shown": [
+        "Fresh direct edit verification — http://127.0.0.1:11434 — "
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Local models",
+      "shown": [
+        "Use bge-m3:latest — Installed on this server — bge-m3:latest",
+        "Use embeddinggemma:latest — Installed on this server — embeddinggemma:latest",
+        "Use granite-embedding:278m — Installed on this server — granite-embedding:278m",
+        "Use qwen3:4b — Installed on this server — qwen3:4b",
+        "Use qwen3:8b — Installed on this server — qwen3:8b",
+        "Download qwen2.5-coder:1.5b — Code-focused · 1.5B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:1.5b. No measured quality ranking.",
+        "Download qwen2.5-coder:3b — Code-focused · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:3b. No measured quality ranking.",
+        "Download llama3.2:3b — General chat · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/llama3.2:3b. No measured quality ranking.",
+        "Download gemma3:1b — General chat · 1B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/gemma3:1b. No measured quality ranking.",
+        "Enter another Ollama model name — Custom model/tag — "
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Choose files to edit",
+      "shown": [
+        "Select 1–8 project-relative files as a JSON array."
+      ]
+    }
+  ],
+  "messages": [
+    "info: Connection \"Fresh direct edit verification\" added: 5 model(s) found. Billing local, data local_only, cost unknown.",
+    "info: Selected qwen3:8b. Ollama loads it when you send the next chat message; this action starts no inference."
+  ],
+  "card": {
+    "requestId": "e845e4a5-5fbe-4df7-b130-46f8c86d77f8",
+    "sessionId": "4a5978e5-ab74-4ab2-88e4-b69f2f279368",
+    "planRevisionId": "ed37abd2-543d-442f-9b39-67a6c129c7dd",
+    "planDigest": "0273f5d8c321498fe973fdaa7f69fc1d5f9a68a87618f1e2ed9bd5edebc23bce",
+    "taskId": "d59cacdd-1ada-483a-a2f8-85adfa62c02f",
+    "patchRevisionId": null,
+    "instruction": "Create hello.sh containing exactly two lines: #!/bin/sh followed by printf 'Hello World\\n'. Do not change any other file. /no_think",
+    "paths": [
+      "hello.sh"
+    ],
+    "model": "ollama/qwen3:8b",
+    "state": "failed",
+    "busy": false,
+    "stale": false,
+    "uncertain": false,
+    "editCount": 0,
+    "verification": "not_run",
+    "testsRequired": true,
+    "error": "workflow JSON edit round limit reached"
+  },
+  "events": [
+    {
+      "id": "a2621dd3-acc4-4fb4-bb9e-f3abc87011c7",
+      "sessionId": "4a5978e5-ab74-4ab2-88e4-b69f2f279368",
+      "seq": 8,
+      "traceId": "8994be79-6239-4159-bc95-3b0ba37500fb",
+      "timestamp": "2026-12-14T11:11:34.618Z",
+      "payload": {
+        "kind": "workflow.model_result",
+        "runId": "8994be79-6239-4159-bc95-3b0ba37500fb",
+        "planRevisionId": "ed37abd2-543d-442f-9b39-67a6c129c7dd",
+        "taskId": "d59cacdd-1ada-483a-a2f8-85adfa62c02f",
+        "phase": "code",
+        "model": {
+          "connectionId": "74ae7bbe-b318-4eb8-98be-23bee0caa377",
+          "modelId": "qwen3:8b",
+          "providerKind": "ollama",
+          "capabilityVersion": "d4fa136b2cf10df448e60398cc741fa1116e88f5fc366c149a1c27a36215a750",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "usage": {
+          "inputTokens": 1138,
+          "outputTokens": 619,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "finishReason": "stop"
+      }
+    }
+  ],
+  "status": "failed",
+  "error": "real model produced immutable review diff",
+  "finishedAt": "2026-12-14T11:11:34.766Z"
+}

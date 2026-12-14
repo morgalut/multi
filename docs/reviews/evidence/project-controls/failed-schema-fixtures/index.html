@@ -1,0 +1,288 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Agent Studio CI checks — failed</title><style>body{font:16px system-ui;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#182230;background:#f5f7fa}section{background:white;padding:1rem;margin:1rem 0;border:1px solid #ccd3dc}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem;background:#eef1f5}.failed,.aborted{color:#a01824;font-weight:bold}.passed{color:#176b38}.not_run,.running{color:#705400}a{color:#174b9c}h2{font-size:1.1rem}</style></head><body><h1>checks: <span class="failed">failed</span></h1><p>This persistent local report does not close or hide failures. It executes no scripts and launches no browser.</p><p>Started 2026-12-14T08:16:11.555Z · finished 2026-12-14T08:16:32.486Z</p><pre class="failed">verification step failed: contracts-unit</pre><h2>Recorded source identity</h2><pre>{&quot;host&quot;:{&quot;platform&quot;:&quot;linux&quot;,&quot;arch&quot;:&quot;x64&quot;},&quot;node&quot;:&quot;22.22.1&quot;,&quot;sourceBefore&quot;:{&quot;algorithm&quot;:&quot;sha256-public-input-path-and-content-v1&quot;,&quot;fileCount&quot;:810,&quot;bytes&quot;:8943731,&quot;sha256&quot;:&quot;02f2112c01922c7733e3250deed1e7363be3060bc91ae785295fdcb272eb755a&quot;}}</pre><p>Scope names are not pass counts. Actual counts/skips remain in the retained output.</p><nav><ul><li>Toolchain, build and static checks: <a href="#pnpm-version">pnpm-version (passed)</a> · <a href="#rustc-version">rustc-version (passed)</a> · <a href="#cargo-version">cargo-version (passed)</a> · <a href="#workspace-build">workspace-build (passed)</a> · <a href="#typecheck">typecheck (passed)</a> · <a href="#lint">lint (passed)</a> · <a href="#install-regressions">install-regressions (not_run)</a> · <a href="#rust-format">rust-format (not_run)</a> · <a href="#rust-clippy">rust-clippy (not_run)</a></li><li>Contract validation: <a href="#contracts-unit">contracts-unit (failed)</a></li><li>Runtime unit suites including orchestrator: <a href="#runtime-unit">runtime-unit (not_run)</a></li><li>Extension UI, consent and replay unit suites: <a href="#extension-unit">extension-unit (not_run)</a></li><li>Release artifact validation: <a href="#release-regressions">release-regressions (not_run)</a></li><li>Developer process lifecycle: <a href="#ci-regressions">ci-regressions (not_run)</a></li><li>Persistent result reporting: <a href="#report-regressions">report-regressions (not_run)</a></li><li>Inference budget contracts: <a href="#budget-regressions">budget-regressions (not_run)</a></li><li>Authored real-code evaluator: <a href="#real-code-regressions">real-code-regressions (not_run)</a></li><li>Native default unit and conformance suites: <a href="#rust-unit">rust-unit (not_run)</a></li></ul></nav><section id="pnpm-version"><h2>Toolchain, build and static checks — pnpm-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 103</p><pre>[&quot;pnpm&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="pnpm-version.log">Private raw log</a>; final 8 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>12.26.0
+</pre></details></section>
+<section id="rustc-version"><h2>Toolchain, build and static checks — rustc-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 25</p><pre>[&quot;rustc&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="rustc-version.log">Private raw log</a>; final 37 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>rustc 1.100.1 (20ddd0171 2026-11-25)
+</pre></details></section>
+<section id="cargo-version"><h2>Toolchain, build and static checks — cargo-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 24</p><pre>[&quot;cargo&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="cargo-version.log">Private raw log</a>; final 37 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>cargo 1.100.1 (3acc79c0c 2026-11-05)
+</pre></details></section>
+<section id="workspace-build"><h2>Toolchain, build and static checks — workspace-build <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 4294</p><pre>[&quot;pnpm&quot;,&quot;-r&quot;,&quot;--workspace-concurrency=1&quot;,&quot;run&quot;,&quot;build&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="workspace-build.log">Private raw log</a>; final 110 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.build.json
+$ node scripts/build.mjs
+</pre></details></section>
+<section id="typecheck"><h2>Toolchain, build and static checks — typecheck <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 11258</p><pre>[&quot;pnpm&quot;,&quot;-r&quot;,&quot;--workspace-concurrency=1&quot;,&quot;run&quot;,&quot;typecheck&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="typecheck.log">Private raw log</a>; final 212 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json --noEmit &amp;&amp; tsc -p test/tsconfig.json
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.json &amp;&amp; tsc -p src/webview/client/tsconfig.json &amp;&amp; tsc -p test/tsconfig.json
+</pre></details></section>
+<section id="lint"><h2>Toolchain, build and static checks — lint <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 3395</p><pre>[&quot;pnpm&quot;,&quot;lint&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="lint.log">Private raw log</a>; final 11 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>$ eslint .
+</pre></details></section>
+<section id="contracts-unit"><h2>Contract validation — contracts-unit <span class="failed">failed</span></h2><p>Actual exit: 1 · signal: none · duration ms: 1821</p><pre>[&quot;pnpm&quot;,&quot;--filter&quot;,&quot;@agent-studio/contracts&quot;,&quot;run&quot;,&quot;test&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="contracts-unit.log">Private raw log</a>; final 16384 bytes; earlier output and first partial line omitted. Rendered text is redacted; the raw evidence is unchanged.</p><details open><summary>Retained output tail</summary><pre>     ✓ rejects workspaceId too long 0ms
+     ✓ rejects unknown mode 0ms
+     ✓ rejects unknown policy 0ms
+     ✓ rejects negative policyVersion 0ms
+     ✓ rejects fractional policyVersion 1ms
+     ✓ rejects unknown status 0ms
+     ✓ rejects timestamp with offset 0ms
+     ✓ rejects timestamp without zone 0ms
+     ✓ rejects date only 0ms
+     ✓ rejects missing createdAt 0ms
+   ✓ Event (11)
+     ✓ accepts a valid event, with and without parentEventId 2ms
+     ✓ rejects unknown top-level field 0ms
+     ✓ rejects unknown payload field 0ms
+     ✓ rejects seq 0 0ms
+     ✓ rejects negative seq 0ms
+     ✓ rejects fractional seq 0ms
+     ✓ rejects string seq 0ms
+     ✓ rejects non-UTC timestamp 0ms
+     ✓ rejects non-ISO timestamp 0ms
+     ✓ rejects bad parentEventId 0ms
+     ✓ rejects unknown payload kind 0ms
+   ❯ EventPayload (51)
+     ✓ accepts harness.compatibility_checked 1ms
+     ✓ accepts context.indexed 1ms
+     ✓ accepts context.prepared 1ms
+     ✓ accepts context.cache_cleared 0ms
+     ✓ accepts context.refused 0ms
+     ✓ accepts context.queried 0ms
+     ✓ accepts context.packed 1ms
+     ✓ accepts context.dispatch_prepared 1ms
+     ✓ accepts orchestrator.changed 0ms
+     ✓ accepts orchestrator.model_result 1ms
+     ✓ accepts reviewer.changed 0ms
+     ✓ accepts reviewer.disposition 0ms
+     ✓ accepts reviewer.model_result 0ms
+     ✓ accepts reviewer.correction_linked 0ms
+     ✓ accepts session.created 0ms
+     ✓ accepts session.mode_changed 0ms
+     ✓ accepts session.policy_changed 0ms
+     ✓ accepts chat.user_message 0ms
+     ✓ accepts model.stream_started 0ms
+     ✓ accepts model.text_delta 0ms
+     ✓ accepts model.stream_finished 0ms
+     ✓ accepts model.stream_cancelled 0ms
+     ✓ accepts model.stream_failed 0ms
+     ✓ accepts log 0ms
+     ✓ accepts patch.review_changed 0ms
+     ✓ accepts workflow.changed 0ms
+     ✓ accepts workflow.model_result 1ms
+     ✓ accepts workflow.decision 0ms
+     ✓ accepts mcp.server_status 1ms
+     ✓ accepts mcp.tools_changed 0ms
+     ✓ accepts mcp.tool_call_pending 1ms
+     ✓ accepts mcp.tool_call_decided 0ms
+     ✓ accepts mcp.tool_call_result 0ms
+     ✓ accepts mcp.server_request_denied 0ms
+     ✓ accepts mcp.oauth_required 0ms
+     ✓ accepts session.model_changed 0ms
+     ✓ accepts model.run_bound 0ms
+     ✓ accepts model.tool_request 0ms
+     ✓ accepts model.usage 0ms
+     ✓ accepts model.finish_reason 0ms
+     ✓ accepts model.retry 0ms
+     × covers every payload kind 8ms
+     ✓ rejects an unknown field on every kind 1ms
+     ✓ rejects missing kind 0ms
+     ✓ rejects nested invalid session 0ms
+     ✓ rejects bad mode 0ms
+     ✓ rejects negative text_delta index 0ms
+     ✓ rejects text over 16 KiB 0ms
+     ✓ rejects unknown error code 0ms
+     ✓ rejects unknown log level 0ms
+     ✓ rejects providerId too long 0ms
+   ✓ MODE_CAPABILITIES (6)
+     ✓ defines exactly the four modes 0ms
+     ✓ never allows writing original source 0ms
+     ✓ PLAN and REVIEWER cannot write scratch; CODE and ORCHESTRATOR can 0ms
+     ✓ only ORCHESTRATOR delegates 0ms
+     ✓ is deeply frozen and cannot be mutated at runtime 0ms
+     ✓ execution policy is a separate enum 0ms
+   ✓ RuntimeMethods params (22)
+     ✓ has a valid sample for every method 0ms
+     ✓ accepts session.create 0ms
+     ✓ accepts session.get 0ms
+     ✓ accepts session.list 0ms
+     ✓ accepts session.setMode 0ms
+     ✓ accepts session.setPolicy 0ms
+     ✓ accepts chat.send 0ms
+     ✓ accepts chat.cancel 0ms
+     ✓ accepts events.replay 0ms
+     ✓ rejects session.create #0 0ms
+     ✓ rejects session.create #1 0ms
+     ✓ rejects session.get #2 0ms
+     ✓ rejects session.list #3 0ms
+     ✓ rejects session.setMode #4 0ms
+     ✓ rejects session.setPolicy #5 0ms
+     ✓ rejects chat.send #6 0ms
+     ✓ rejects chat.send #7 0ms
+     ✓ rejects chat.cancel #8 0ms
+     ✓ rejects events.replay #9 0ms
+     ✓ rejects events.replay #10 0ms
+     ✓ rejects events.replay #11 0ms
+     ✓ results validate representative values 1ms
+   ✓ NativeMethods (1)
+     ✓ Stage 01 broker exposes only capabilities and is never a strict executor 1ms
+   ✓ ErrorCode (3)
+     ✓ contains all nine DESIGN §3.1 codes 1ms
+     ✓ has no duplicates 0ms
+     ✓ RpcError is strict and bounded 0ms
+ ❯ test/generated-schemas.test.ts (24 tests | 2 failed) 62ms
+   ❯ generated JSON Schemas (protocols/schemas) (24)
+     × builds exactly the expected files 7ms
+     × committed directory contains exactly the generated files 1ms
+     ✓ context-v9-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ event.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ harness-native-v1-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ harness-v10-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ mcp-native-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ mcp-v4-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ message.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ model-assets-v11-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ model-catalog-v12-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ model-v3-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ native-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ orchestrator-v8-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 2ms
+     ✓ patch-native-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ patch-v5-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ reviewer-v7-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ runtime-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 2ms
+     ✓ safety-v2-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ session.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ workflow-v6-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ generation is deterministic 39ms
+     ✓ sortKeys sorts recursively and keeps array order 0ms
+     ✓ strict objects are closed in the JSON Schemas 1ms
+ ✓ test/framing.test.ts (30 tests) 21ms
+ ✓ test/messages.test.ts (41 tests) 17ms
+ ✓ test/workflow.test.ts (3 tests) 11ms
+ ✓ test/safety.test.ts (20 tests) 11ms
+ ✓ test/reviewer.test.ts (3 tests) 8ms
+ ✓ test/orchestrator.test.ts (3 tests) 8ms
+ ✓ test/patch.test.ts (2 tests) 8ms
+ ✓ test/mcp.test.ts (2 tests) 7ms
+ ✓ test/project-context.test.ts (5 tests) 7ms
+ ✓ test/model-assets.test.ts (10 tests) 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/generated-schemas.test.ts &gt; generated JSON Schemas (protocols/schemas) &gt; builds exactly the expected files
+AssertionError: expected [ …(20) ] to deeply equal [ …(19) ]
+
+- Expected
++ Received
+
+@@ -11,10 +11,11 @@
+    &quot;model-v3-methods.schema.json&quot;,
+    &quot;native-methods.schema.json&quot;,
+    &quot;orchestrator-v8-methods.schema.json&quot;,
+    &quot;patch-native-methods.schema.json&quot;,
+    &quot;patch-v5-methods.schema.json&quot;,
++   &quot;project-context-v13-methods.schema.json&quot;,
+    &quot;reviewer-v7-methods.schema.json&quot;,
+    &quot;runtime-methods.schema.json&quot;,
+    &quot;safety-v2-methods.schema.json&quot;,
+    &quot;session.schema.json&quot;,
+    &quot;workflow-v6-methods.schema.json&quot;,
+
+ ❯ test/generated-schemas.test.ts:34:39
+     32|
+     33|   it(&quot;builds exactly the expected files&quot;, () =&gt; {
+     34|     expect(Object.keys(built).sort()).toEqual(EXPECTED_FILES);
+       |                                       ^
+     35|   });
+     36|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/generated-schemas.test.ts &gt; generated JSON Schemas (protocols/schemas) &gt; committed directory contains exactly the generated files
+AssertionError: expected [ …(20) ] to deeply equal [ …(19) ]
+
+- Expected
++ Received
+
+@@ -11,10 +11,11 @@
+    &quot;model-v3-methods.schema.json&quot;,
+    &quot;native-methods.schema.json&quot;,
+    &quot;orchestrator-v8-methods.schema.json&quot;,
+    &quot;patch-native-methods.schema.json&quot;,
+    &quot;patch-v5-methods.schema.json&quot;,
++   &quot;project-context-v13-methods.schema.json&quot;,
+    &quot;reviewer-v7-methods.schema.json&quot;,
+    &quot;runtime-methods.schema.json&quot;,
+    &quot;safety-v2-methods.schema.json&quot;,
+    &quot;session.schema.json&quot;,
+    &quot;workflow-v6-methods.schema.json&quot;,
+
+ ❯ test/generated-schemas.test.ts:38:45
+     36|
+     37|   it(&quot;committed directory contains exactly the generated files&quot;, () =&gt;…
+     38|     expect(readdirSync(SCHEMAS_DIR).sort()).toEqual(EXPECTED_FILES);
+       |                                             ^
+     39|   });
+     40|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/schemas.test.ts &gt; EventPayload &gt; covers every payload kind
+AssertionError: expected 41 to be 43 // Object.is equality
+
+- Expected
++ Received
+
+- 43
++ 41
+
+ ❯ test/schemas.test.ts:127:52
+    125|
+    126|   it(&quot;covers every payload kind&quot;, () =&gt; {
+    127|     expect(new Set(valid.map((p) =&gt; p.kind)).size).toBe(EventPayload.o…
+       |                                                    ^
+    128|   });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 10 passed (12)
+      Tests  3 failed | 248 passed (251)
+   Start at  10:16:31
+   Duration  1.38s (import 67%, tests 18%, transform 12%, worker 3%)
+
+    Isolate  12 workers spawned · ~120ms startup each (spawn + environment, per file)
+             at least ~599ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × &quot;pnpm recursive run&quot; failed in /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/contracts
+
+</pre></details></section>
+<section id="runtime-unit"><h2>Runtime unit suites including orchestrator — runtime-unit <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;pnpm&quot;,&quot;--filter&quot;,&quot;@agent-studio/runtime&quot;,&quot;run&quot;,&quot;test&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="extension-unit"><h2>Extension UI, consent and replay unit suites — extension-unit <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;pnpm&quot;,&quot;--filter&quot;,&quot;agent-studio-vscode&quot;,&quot;run&quot;,&quot;test&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="release-regressions"><h2>Release artifact validation — release-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;apps/vscode-extension/scripts/release-artifacts.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="install-regressions"><h2>Toolchain, build and static checks — install-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;apps/vscode-extension/scripts/install.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="ci-regressions"><h2>Developer process lifecycle — ci-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;scripts/ci.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="report-regressions"><h2>Persistent result reporting — report-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;scripts/ci-report.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="budget-regressions"><h2>Inference budget contracts — budget-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;packages/runtime/test/live/api-test-budget.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="real-code-regressions"><h2>Authored real-code evaluator — real-code-regressions <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;/usr/bin/node&quot;,&quot;packages/runtime/test/live/evaluation-real-code.test.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="rust-format"><h2>Toolchain, build and static checks — rust-format <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;cargo&quot;,&quot;fmt&quot;,&quot;--all&quot;,&quot;--&quot;,&quot;--check&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="rust-clippy"><h2>Toolchain, build and static checks — rust-clippy <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;cargo&quot;,&quot;clippy&quot;,&quot;--workspace&quot;,&quot;--all-targets&quot;,&quot;--locked&quot;,&quot;--offline&quot;,&quot;--&quot;,&quot;-D&quot;,&quot;warnings&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section>
+<section id="rust-unit"><h2>Native default unit and conformance suites — rust-unit <span class="not_run">not_run</span></h2><p>Actual exit: not recorded · signal: none · duration ms: not recorded</p><pre>[&quot;cargo&quot;,&quot;test&quot;,&quot;--workspace&quot;,&quot;--locked&quot;,&quot;--offline&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p>No completed command evidence; this step is not counted as passing.</p></section><h2>Unverified gates</h2><ul><li>hosted CI is not established by this local run</li><li>human security/release acceptance</li><li>live provider/model quality</li><li>other operating systems and Remote/WSL</li></ul></body></html>

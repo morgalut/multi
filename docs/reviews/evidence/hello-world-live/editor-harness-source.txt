@@ -1,0 +1,48 @@
+const vscode=require('vscode');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');const path=require('node:path');
+const report={test:'real local Hello World in Agent Studio editor',provider:'ollama',model:'qwen3:4b',cloudCalls:0,checks:[],startedAt:new Date().toISOString()};
+const out='/tmp/agentstudio-hello-live-result.json';let api;
+const check=(name,condition)=>{report.checks.push({name,passed:!!condition});assert.ok(condition,name);};
+async function wait(test,label,ms=120000){const until=Date.now()+ms;while(!test()){if(Date.now()>until)throw Error('Timeout: '+label);await new Promise(r=>setTimeout(r,100));}}
+exports.run=async()=>{
+ try{
+  const ext=vscode.extensions.getExtension('agent-studio-dev.agent-studio-vscode');assert.ok(ext);api=await ext.activate();assert.ok(api);await api.whenStarted();
+  check('runtime ready',api.runtimeStatus().status==='ready');
+  api.scriptModelUi(['Add API key or local server','Ollama','Hello World local test','http://127.0.0.1:11434','Allow','local','local_only','No pricing','','Use qwen3:4b']);
+  await vscode.commands.executeCommand('agentStudio.modelSettings');
+  check('all settings answers consumed',api.modelUiRemaining()===0);
+  check('real local model selected',api.binding()?.modelId==='qwen3:4b'&&api.binding()?.providerKind==='ollama');
+  await vscode.commands.executeCommand('agentStudio.setMode.code');
+  const prior=JSON.parse(fs.readFileSync('/tmp/agentstudio-hello-live-first-result.json','utf8'));
+  report.prompt=prior.prompt;report.runId=prior.runId;report.chatEvents=prior.chatEvents;report.response=prior.response;report.chatEvidence='/tmp/agentstudio-hello-live-first-result.json';
+  const code=prior.response.match(/^```(?:javascript|js)\s*\n([\s\S]*?)^```/m)?.[1]?.trim();
+  check('actual prior real-model chat returned expected JavaScript',code===`console.log("Hello, world!");`);
+  const workspace=process.env.AS_HELLO_WORKSPACE;
+  check('chat did not write original source',!fs.existsSync(path.join(workspace,'hello-world.js')));report.chatCreatesFiles=false;
+  fs.writeFileSync('/tmp/agentstudio-hello-world.js',code+'\n',{mode:0o600});
+  api.scriptModelUi(['Create hello-world.js containing only console.log("Hello, world!");. Return compact JSON and no reasoning. /no_think','["hello-world.js"]','Running node hello-world.js prints exactly Hello, world!']);
+  await vscode.commands.executeCommand('agentStudio.workflow.createPlan');
+  const plan=api.workflowState().plan;report.plan=plan;
+  check('real model created a scoped plan',plan?.state==='proposed');
+  await vscode.commands.executeCommand('agentStudio.workflow.runPlan');
+  check('unapproved plan did not start a task',api.workflowState().task===null);
+  api.scriptModelUi(['Approve Plan']);await vscode.commands.executeCommand('agentStudio.workflow.approvePlan');
+  check('plan explicitly approved',api.workflowState().plan?.state==='approved');
+  await vscode.commands.executeCommand('agentStudio.workflow.runPlan');
+  let task=api.workflowState().task;report.taskBeforeApproval=task;
+  check('real model proposed edits awaiting approval',task?.state==='waiting_approval');
+  check('proposed new file is in scope',task?.proposedEdits.length===1&&task.proposedEdits[0].path==='hello-world.js');
+  check('proposed JavaScript matches Hello World',task.proposedEdits[0].text.trim()===`console.log("Hello, world!");`||task.proposedEdits[0].text.trim()===`console.log('Hello, world!');`);
+  fs.writeFileSync('/tmp/agentstudio-hello-world-proposed.js',task.proposedEdits[0].text,{mode:0o600});
+  check('original source absent before edit approval',!fs.existsSync(path.join(workspace,'hello-world.js')));
+  api.scriptModelUi(['Approve Scratch Edits Once']);await vscode.commands.executeCommand('agentStudio.workflow.approveEdits');
+  task=api.workflowState().task;report.taskAfterApproval=task;
+  check('approved scratch revision captured for review',task?.state==='review_pending'&&!!task.patchRevisionId);
+  api.scriptModelUi(['hello-world.js']);await vscode.commands.executeCommand('agentStudio.workflow.reviewPatch');report.patch=api.patchState();
+  check('diff preview shows Hello World',vscode.window.activeTextEditor?.document.uri.scheme!=='file'&&vscode.window.activeTextEditor?.document.getText().includes('Hello, world!'));
+  check('original source still absent without apply approval',!fs.existsSync(path.join(workspace,'hello-world.js')));
+  report.status='passed';
+ }catch(error){report.status='failed';report.error=String(error?.message??error);throw error;}
+ finally{report.finishedAt=new Date().toISOString();if(api){report.messages=api.modelUiMessages();report.activity=api.viewState().activity;report.events=api.events();if(api.viewState().activeRun)await api.postWebviewMessage({type:'cancel'}).catch(()=>{});}fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n',{mode:0o600});console.log('[hello-test] '+JSON.stringify({status:report.status,checks:report.checks,error:report.error,evidence:out}));}
+};

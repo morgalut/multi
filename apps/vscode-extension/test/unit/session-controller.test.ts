@@ -44,6 +44,17 @@ function eventStore(events: Event[], pageSize = 2) {
 }
 
 describe("pure helpers", () => {
+  it("retains redacted failures through token floods and clears only the view cache on a fresh session",async()=>{
+    const rpc=new FakeRpc(method=>method==="session.list"?[mkSession()]:method==="session.create"?mkSession({id:uuid(2)}):[]);
+    const c=new SessionController(rpc,"ws",{redact:text=>text.replaceAll("private-fixture-value","[REDACTED]")});
+    await c.start();const runId=uuid(50);
+    rpc.push(mkEvent(1,{kind:"model.stream_failed",runId,code:"PROVIDER_UNAVAILABLE",message:"private-fixture-value"}));
+    for(let seq=2;seq<=1300;seq++)rpc.push(mkEvent(seq,{kind:"model.text_delta",runId,index:seq,text:"x"}));
+    const base={runtime:{status:"ready" as const},modelLabel:"real fixture",model:null};
+    const rows=c.viewState(base).activity;expect(rows).toHaveLength(1);expect(rows[0]?.status).toBe("error");expect(JSON.stringify(rows)).not.toContain("private-fixture-value");
+    await c.replay();expect(c.viewState(base).activity).toEqual(rows);
+    await c.newSession();expect(c.viewState(base).activity).toEqual([]);c.dispose();
+  });
   it("pickLatestSession takes the first non-closed session in runtime order (resumable first, newest first)", () => {
     const a = mkSession({ id: uuid(1), createdAt: "2026-12-08T10:00:00.000Z" });
     const b = mkSession({ id: uuid(2), createdAt: "2026-12-08T11:00:00.000Z" });
@@ -393,4 +404,40 @@ it("projects context activity into live and replayed transcripts instead of drop
     const next = mkEvent(3, { kind: "context.cache_cleared", invalidatedReads: 2 }); events.push(next); rpc.push(next);
     expect(c.viewState({ runtime: { status: "ready" }, modelLabel: "fake", model: null }).transcript.at(-1)).toMatchObject({ kind: "notice", text: expect.stringContaining("2 entries") });
   } finally { c.dispose(); }
+});
+
+it.each(["ollama","fake"] as const)("new session preserves only a real selected model: %s",async(providerKind)=>{
+ const binding={connectionId:uuid(3),modelId:"fixture",providerKind,capabilityVersion:"a".repeat(64),billing:"local",dataPolicy:"local_only",fallback:null};
+ const replacement=mkSession({id:uuid(2)}),rpc=new FakeRpc(method=>method==="session.list"?[mkSession()]:method==="session.create"?replacement:[]);
+ const selected:string[]=[];const models={request:async(method:string,p:{sessionId:string})=>{if(method==="session.setModel"){selected.push(p.sessionId);return binding;}return p.sessionId===SID?binding:null;}} as RuntimeRequester;
+ const c=new SessionController(rpc,"ws",{models});await c.start();await c.newSession();expect(selected).toEqual(providerKind==="fake"?[]:[replacement.id]);expect(c.binding).toEqual(providerKind==="fake"?null:binding);c.dispose();
+});
+
+describe("saved conversation selection", () => {
+  it("reopens an existing session through the same runtime event replay", async () => {
+    const first=mkSession(), older=mkSession({id:uuid(82),mode:"REVIEWER"});
+    const rpc=new FakeRpc(method=>method==="session.list"?[first,older]:method==="session.get"?older:[]);
+    const controller=new SessionController(rpc,"ws");await controller.start();
+    expect(await controller.savedSessions()).toEqual([first,older]);
+    await controller.openSavedSession(older.id);
+    expect(controller.session).toEqual(older);
+    expect(rpc.calls.filter(call=>call.method==="session.create")).toHaveLength(0);
+    controller.dispose();
+  });
+  it.each([mkSession({workspaceId:"foreign"}),mkSession({status:"closed"})])("refuses unavailable sessions without replacing the current one",async target=>{
+    const first=mkSession();const rpc=new FakeRpc(method=>method==="session.list"?[first]:method==="session.get"?target:[]);
+    const controller=new SessionController(rpc,"ws");await controller.start();
+    await expect(controller.openSavedSession(target.id)).rejects.toMatchObject({code:"POLICY_DENIED"});
+    expect(controller.session).toEqual(first);controller.dispose();
+  });
+  it("rejects a selection returned after the conversation changed",async()=>{
+    const first=mkSession(), replacement=mkSession({id:uuid(83)});
+    let resolve!: (value:Session)=>void;
+    const delayed=new Promise<Session>(done=>{resolve=done;});
+    const rpc=new FakeRpc(method=>method==="session.list"?[first]:method==="session.get"?delayed:method==="session.create"?replacement:[]);
+    const controller=new SessionController(rpc,"ws");await controller.start();
+    const selected=controller.openSavedSession(uuid(84));const refused=expect(selected).rejects.toMatchObject({code:"UNKNOWN_OUTCOME"});
+    await controller.newSession();resolve(mkSession({id:uuid(84)}));await refused;
+    expect(controller.session).toEqual(replacement);controller.dispose();
+  });
 });

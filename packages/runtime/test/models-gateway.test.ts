@@ -356,3 +356,9 @@ it('discards a model catalogue that settles during cancellation grace instead of
 it('does not accept stream or catalogue success past an elapsed deadline before timer delivery',async()=>{
  vi.useFakeTimers();try{const stream:ProviderAdapter={kind:'fake',listModels:async()=>[],stream:()=>({[Symbol.asyncIterator]:()=>({next:async()=>{vi.setSystemTime(Date.now()+11);return{done:false,value:{type:'finish',reason:'stop'}};},return:async()=>({done:true,value:undefined})})})};expect((await run(gateway([stream],{limits:{streamTimeoutMs:10}}),{primary:fake('primary')})).outcome).toMatchObject({kind:'failed',code:'UNKNOWN_OUTCOME'});const listing:ProviderAdapter={...stream,listModels:async()=>{vi.setSystemTime(Date.now()+11);return[];}};await expect(gateway([listing],{limits:{probeTimeoutMs:10}}).probe(BUILTIN_FAKE_CONNECTION,'2026-12-10T00:00:00.000Z')).rejects.toMatchObject({code:'UNKNOWN_OUTCOME'});}finally{vi.useRealTimers();}
 });
+it('forwards the trusted structured-output hint without making it approval authority',async()=>{
+ const provider=createFakeAdapter(),stream=vi.spyOn(provider,'stream'),g=gateway([provider]);
+ const responseFormat={type:'object',properties:{edits:{type:'array'}},required:['edits']};
+ await run(g,{primary:fake(BUILTIN_FAKE_MODEL_ID),responseFormat});
+ expect(stream.mock.calls[0]?.[1]).toMatchObject({responseFormat});
+});

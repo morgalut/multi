@@ -1,0 +1,825 @@
+{
+  "test": "real local Hello World in Agent Studio editor",
+  "provider": "ollama",
+  "model": "qwen3:4b",
+  "cloudCalls": 0,
+  "checks": [
+    {
+      "name": "runtime ready",
+      "passed": true
+    },
+    {
+      "name": "all settings answers consumed",
+      "passed": true
+    },
+    {
+      "name": "real local model selected",
+      "passed": true
+    },
+    {
+      "name": "actual prior real-model chat returned expected JavaScript",
+      "passed": true
+    },
+    {
+      "name": "chat did not write original source",
+      "passed": true
+    },
+    {
+      "name": "real model created a scoped plan",
+      "passed": true
+    },
+    {
+      "name": "unapproved plan did not start a task",
+      "passed": true
+    },
+    {
+      "name": "plan explicitly approved",
+      "passed": true
+    },
+    {
+      "name": "real model proposed edits awaiting approval",
+      "passed": true
+    },
+    {
+      "name": "proposed new file is in scope",
+      "passed": true
+    },
+    {
+      "name": "proposed JavaScript matches Hello World",
+      "passed": true
+    },
+    {
+      "name": "original source absent before edit approval",
+      "passed": true
+    },
+    {
+      "name": "approved scratch revision captured for review",
+      "passed": true
+    },
+    {
+      "name": "diff preview shows Hello World",
+      "passed": true
+    },
+    {
+      "name": "original source still absent without apply approval",
+      "passed": true
+    }
+  ],
+  "startedAt": "2026-12-13T22:40:01.505Z",
+  "prompt": "Create a file named hello-world.js containing console.log(\"Hello, world!\");. Show me the proposed diff for approval, then explain how to run it using node hello-world.js. Return its code in a javascript fenced block. /no_think",
+  "runId": "ea2d2637-e55c-4575-b8c7-c345d9e61f19",
+  "chatEvents": [
+    "chat.user_message",
+    "model.stream_started",
+    "model.run_bound",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.text_delta",
+    "model.finish_reason",
+    "model.usage",
+    "model.stream_finished"
+  ],
+  "response": "Proposed diff for approval:\n\n```diff\ndiff --git a/hello-world.js b/hello-world.js\nnew file mode 100644\nindex 0000000..0000000\n--- /dev/null\n+++ b/hello-world.js\n@@ -0,0 +1 @@\nconsole.log(\"Hello, world!\");\n```\n\nTo run the script, open a terminal, navigate to the directory where the file is located, and execute:\n```bash\nnode hello-world.js\n```\nThis will output `Hello, world!` to the console.\n\n```javascript\nconsole.log(\"Hello, world!\");\n```",
+  "chatEvidence": "/tmp/agentstudio-hello-live-first-result.json",
+  "chatCreatesFiles": false,
+  "plan": {
+    "revision": {
+      "id": "7532fa36-5608-44d9-8517-4a5ed93aa110",
+      "planId": "81d744eb-9b49-4fc9-a79e-b504ad9c025f",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "workspaceId": "ced4f7e4f963670028a5699456b219df9c5194c8f0fb0e7da47a9461592e4e33",
+      "revision": 1,
+      "baseCommit": "cbfb428823c0cd36d7ac5b108351174359e4d684",
+      "baseManifestHash": "606daae04ec409da8dd9187a2b4da82727bcd675bb979f0743bc0ab5daba1755",
+      "instruction": "Create hello-world.js containing only console.log(\"Hello, world!\");. Return compact JSON and no reasoning. /no_think",
+      "summary": "hello-world.js created with console.log(\"Hello, world!\")",
+      "steps": [
+        "Write hello-world.js containing console.log(\"Hello, world!\")"
+      ],
+      "scope": [
+        "hello-world.js"
+      ],
+      "acceptance": [
+        "Running node hello-world.js prints exactly Hello, world!"
+      ],
+      "model": {
+        "connectionId": "04234b97-754d-425e-bf22-b743ad3938c1",
+        "modelId": "qwen3:4b",
+        "providerKind": "ollama",
+        "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+        "billing": "local",
+        "dataPolicy": "local_only",
+        "fallback": null
+      },
+      "modelDigest": "f7deb6201193a93fec3c9927201a79c77a812c3252449e0f6f048b9e13b00b8d",
+      "budget": {
+        "maxOutputTokens": 4096,
+        "maxContextBytes": 32768,
+        "timeoutMs": 30000,
+        "maxEdits": 8,
+        "maxRounds": 1
+      },
+      "contextFiles": [
+        {
+          "path": "hello-world.js",
+          "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "text": ""
+        }
+      ],
+      "feedback": [],
+      "parentPlanId": null,
+      "parentRevisionId": null,
+      "createdAt": "2026-12-13T22:40:14.285Z"
+    },
+    "planDigest": "74b32dfc9e7026022342b3cad7084098568119c30c233d3da3ada2d037346ac5",
+    "state": "proposed"
+  },
+  "taskBeforeApproval": {
+    "id": "2124846a-dba3-4bb0-985b-17ec58386416",
+    "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+    "planRevisionId": "7532fa36-5608-44d9-8517-4a5ed93aa110",
+    "planDigest": "74b32dfc9e7026022342b3cad7084098568119c30c233d3da3ada2d037346ac5",
+    "approvalId": "5ec01077-0bba-4050-a8cd-7235e0e1b1ee",
+    "mode": "CODE",
+    "policyVersion": 1,
+    "model": {
+      "connectionId": "04234b97-754d-425e-bf22-b743ad3938c1",
+      "modelId": "qwen3:4b",
+      "providerKind": "ollama",
+      "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+      "billing": "local",
+      "dataPolicy": "local_only",
+      "fallback": null
+    },
+    "modelDigest": "f7deb6201193a93fec3c9927201a79c77a812c3252449e0f6f048b9e13b00b8d",
+    "patchId": "55aa26d4-70d9-41de-8f79-11eb6b1b76b7",
+    "patchRevisionId": null,
+    "state": "waiting_approval",
+    "contextDigest": "37181752cd4b318c0d2c27bcbcefd7356ddb3a03b7ceda4b4d5aee2756d75660",
+    "startedAt": "2026-12-13T22:40:14.470Z",
+    "finishedAt": null,
+    "error": null,
+    "usage": {
+      "inputTokens": 910,
+      "outputTokens": 1871,
+      "costMicroUsd": null,
+      "billing": "local"
+    },
+    "editCount": 1,
+    "proposedEdits": [
+      {
+        "path": "hello-world.js",
+        "beforeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "text": "console.log(\"Hello, world!\");"
+      }
+    ],
+    "editsDigest": "4a09b9477a08df5f7540e7847ea25ab89005db3bfedabbe46272b2d1a771c364"
+  },
+  "taskAfterApproval": {
+    "id": "2124846a-dba3-4bb0-985b-17ec58386416",
+    "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+    "planRevisionId": "7532fa36-5608-44d9-8517-4a5ed93aa110",
+    "planDigest": "74b32dfc9e7026022342b3cad7084098568119c30c233d3da3ada2d037346ac5",
+    "approvalId": "5ec01077-0bba-4050-a8cd-7235e0e1b1ee",
+    "mode": "CODE",
+    "policyVersion": 1,
+    "model": {
+      "connectionId": "04234b97-754d-425e-bf22-b743ad3938c1",
+      "modelId": "qwen3:4b",
+      "providerKind": "ollama",
+      "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+      "billing": "local",
+      "dataPolicy": "local_only",
+      "fallback": null
+    },
+    "modelDigest": "f7deb6201193a93fec3c9927201a79c77a812c3252449e0f6f048b9e13b00b8d",
+    "patchId": "55aa26d4-70d9-41de-8f79-11eb6b1b76b7",
+    "patchRevisionId": "24cc1c19-62f8-4498-9c96-bffd7227cde4",
+    "state": "review_pending",
+    "contextDigest": "37181752cd4b318c0d2c27bcbcefd7356ddb3a03b7ceda4b4d5aee2756d75660",
+    "startedAt": "2026-12-13T22:40:14.470Z",
+    "finishedAt": "2026-12-13T22:40:24.104Z",
+    "error": null,
+    "usage": {
+      "inputTokens": 910,
+      "outputTokens": 1871,
+      "costMicroUsd": null,
+      "billing": "local"
+    },
+    "editCount": 1,
+    "proposedEdits": [
+      {
+        "path": "hello-world.js",
+        "beforeHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "text": "console.log(\"Hello, world!\");"
+      }
+    ],
+    "editsDigest": "4a09b9477a08df5f7540e7847ea25ab89005db3bfedabbe46272b2d1a771c364"
+  },
+  "patch": {
+    "draft": null,
+    "selected": {
+      "revision": {
+        "id": "24cc1c19-62f8-4498-9c96-bffd7227cde4",
+        "patchId": "55aa26d4-70d9-41de-8f79-11eb6b1b76b7",
+        "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+        "revision": 1,
+        "workspaceId": "ced4f7e4f963670028a5699456b219df9c5194c8f0fb0e7da47a9461592e4e33",
+        "baseCommit": "cbfb428823c0cd36d7ac5b108351174359e4d684",
+        "baseManifestHash": "606daae04ec409da8dd9187a2b4da82727bcd675bb979f0743bc0ab5daba1755",
+        "files": [
+          {
+            "path": "hello-world.js",
+            "beforeHash": null,
+            "afterHash": "3b8b000e04c38f910ff3a79f56d38423be8d90a65ea0a1d1cd02250758f8f0b8",
+            "beforeExecutable": null,
+            "afterExecutable": false,
+            "beforeMode": null,
+            "afterMode": 420
+          }
+        ],
+        "scope": [
+          "hello-world.js"
+        ],
+        "requiredTests": [
+          "68a91725-a97d-4341-9485-ff88bb6bc738"
+        ]
+      },
+      "patchDigest": "c8e0c011ad4ffccf83569e570fb21a2df973b82bf5fb285a493b7f410d8e4c51",
+      "state": "review_pending",
+      "tests": [
+        {
+          "actionId": "68a91725-a97d-4341-9485-ff88bb6bc738",
+          "state": "pending",
+          "exitCode": null,
+          "requestDigest": null
+        }
+      ]
+    }
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-13T22:40:24.192Z",
+  "messages": [
+    "info: Connection \"Hello World local test\" added: 5 model(s) found. Billing local, data local_only, cost unknown.",
+    "info: Selected qwen3:4b. Ollama loads it when you send the next chat message; this action starts no inference.",
+    "info: Plan revision 1 proposed. Review it, switch to CODE, and approve the exact plan before running.",
+    "info: Exact plan approved. Run the task to generate proposed scratch edits.",
+    "info: Task waiting_approval. Generated scratch edits require a separate exact approval.",
+    "info: Task review_pending. Open its patch for verification, comments and final approval."
+  ],
+  "activity": [
+    {
+      "id": "a0edc974-80a7-461b-9b9b-28cbecae9ec0",
+      "timestamp": "2026-12-13T22:40:02.001Z",
+      "seq": 2,
+      "eventId": "a0edc974-80a7-461b-9b9b-28cbecae9ec0",
+      "runId": null,
+      "category": "settings",
+      "status": "info",
+      "title": "Next model: qwen3:4b",
+      "detail": "ollama; local; local_only. Existing runs keep their pinned model."
+    },
+    {
+      "id": "40c0c13a-296d-4391-b7b4-2c54a46420f1",
+      "timestamp": "2026-12-13T22:40:02.004Z",
+      "seq": 3,
+      "eventId": "40c0c13a-296d-4391-b7b4-2c54a46420f1",
+      "runId": null,
+      "category": "settings",
+      "status": "info",
+      "title": "Mode: PLAN → CODE",
+      "detail": "Policy v1; future actions only."
+    },
+    {
+      "id": "a187ed8d-b887-4334-808f-52dd977bdcac",
+      "timestamp": "2026-12-13T22:40:02.142Z",
+      "seq": 4,
+      "eventId": "a187ed8d-b887-4334-808f-52dd977bdcac",
+      "runId": null,
+      "category": "context",
+      "status": "info",
+      "title": "Context ready for request",
+      "detail": "Context prepared for model request: workflow.plan → qwen3:4b (local_only); 869/32768 UTF-8 bytes; output reserve 4096 tokens; model capacity unknown.\nRetained whole: acceptance, feedback, files, instruction, scope. Files: 1. No context was silently truncated.\nhello-world.js:1–1 [e3b0c44298fc]\nContext fingerprint 09b8300859de; request 4b288dde-f551-475b-a5b5-7d1ce0e77061. See the model outcome for execution status."
+    },
+    {
+      "id": "46bb0a44-7312-4ee0-afb2-6dce38bf3ddb",
+      "timestamp": "2026-12-13T22:40:14.284Z",
+      "seq": 5,
+      "eventId": "46bb0a44-7312-4ee0-afb2-6dce38bf3ddb",
+      "runId": "4b288dde-f551-475b-a5b5-7d1ce0e77061",
+      "category": "workflow",
+      "status": "info",
+      "title": "Model result: qwen3:4b",
+      "detail": "ollama; 218 in / 2,100 out tokens · cost unknown · local; finish stop."
+    },
+    {
+      "id": "workflow:7532fa36-5608-44d9-8517-4a5ed93aa110:plan",
+      "timestamp": "2026-12-13T22:40:14.425Z",
+      "seq": 7,
+      "eventId": "644ee763-c6b6-49e6-936f-d1978aa4b26c",
+      "runId": null,
+      "category": "approval",
+      "status": "success",
+      "title": "plan decision: approve",
+      "detail": "Policy v1; request a210c2a29785. This records a decision, not execution success."
+    },
+    {
+      "id": "bf20fe22-3ea3-442e-b5a8-4446687b7e6d",
+      "timestamp": "2026-12-13T22:40:14.471Z",
+      "seq": 9,
+      "eventId": "bf20fe22-3ea3-442e-b5a8-4446687b7e6d",
+      "runId": null,
+      "category": "context",
+      "status": "info",
+      "title": "Context ready for request",
+      "detail": "Context prepared for model request: workflow.code → qwen3:4b (local_only); 2363/32768 UTF-8 bytes; output reserve 4096 tokens; model capacity unknown.\nRetained whole: feedback, files, plan, round. Files: 1. No context was silently truncated.\nhello-world.js:1–1 [e3b0c44298fc]\nContext fingerprint 0e56b88f00fa; request b6021ccc-0986-4af3-8948-cb98107403b0. See the model outcome for execution status."
+    },
+    {
+      "id": "78f168ed-f358-4857-a001-0ca88b56d221",
+      "timestamp": "2026-12-13T22:40:23.766Z",
+      "seq": 10,
+      "eventId": "78f168ed-f358-4857-a001-0ca88b56d221",
+      "runId": "b6021ccc-0986-4af3-8948-cb98107403b0",
+      "category": "workflow",
+      "status": "info",
+      "title": "Model result: qwen3:4b",
+      "detail": "ollama; 910 in / 1,871 out tokens · cost unknown · local; finish stop."
+    },
+    {
+      "id": "6a182d9f-163a-4b07-9933-10a6c0b4530c",
+      "timestamp": "2026-12-13T22:40:24.103Z",
+      "seq": 13,
+      "eventId": "6a182d9f-163a-4b07-9933-10a6c0b4530c",
+      "runId": null,
+      "category": "workflow",
+      "status": "info",
+      "title": "Patch review: captured",
+      "detail": "Revision 24cc1c19-62f8-4498-9c96-bffd7227cde4; digest c8e0c011ad4f. Exact revision approval remains in the review gateway."
+    },
+    {
+      "id": "workflow:7532fa36-5608-44d9-8517-4a5ed93aa110:2124846a-dba3-4bb0-985b-17ec58386416",
+      "timestamp": "2026-12-13T22:40:24.104Z",
+      "seq": 14,
+      "eventId": "94d05706-1fb9-459b-880d-bc9bbeff0574",
+      "runId": null,
+      "category": "workflow",
+      "status": "info",
+      "title": "Workflow: review_pending",
+      "detail": "Plan 7532fa36-5608-44d9-8517-4a5ed93aa110; task 2124846a-dba3-4bb0-985b-17ec58386416. Review the plan/task dashboard for scope, budgets and exact approval."
+    },
+    {
+      "id": "diagnostic:1",
+      "timestamp": "2026-12-13T22:40:14.336Z",
+      "seq": null,
+      "eventId": null,
+      "runId": null,
+      "category": "system",
+      "status": "warning",
+      "title": "operation failed: approve the exact plan before starting",
+      "detail": "operation failed: approve the exact plan before starting\nRetained in this app session; Show Logs contains the full diagnostic."
+    }
+  ],
+  "events": [
+    {
+      "id": "f7f1dbd3-17e8-40ec-9840-b788a3f73ad1",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 1,
+      "traceId": "472c86ba-d527-4d7c-9388-fef21f07504a",
+      "timestamp": "2026-12-13T22:40:01.965Z",
+      "payload": {
+        "kind": "session.created",
+        "session": {
+          "id": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+          "workspaceId": "ced4f7e4f963670028a5699456b219df9c5194c8f0fb0e7da47a9461592e4e33",
+          "mode": "PLAN",
+          "policy": "MANUAL",
+          "policyVersion": 0,
+          "status": "active",
+          "createdAt": "2026-12-13T22:40:01.965Z"
+        }
+      }
+    },
+    {
+      "id": "a0edc974-80a7-461b-9b9b-28cbecae9ec0",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 2,
+      "traceId": "92929855-a636-4fa1-8163-0cb6b80cb3a1",
+      "timestamp": "2026-12-13T22:40:02.001Z",
+      "payload": {
+        "kind": "session.model_changed",
+        "from": null,
+        "to": {
+          "connectionId": "04234b97-754d-425e-bf22-b743ad3938c1",
+          "modelId": "qwen3:4b",
+          "providerKind": "ollama",
+          "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        }
+      }
+    },
+    {
+      "id": "40c0c13a-296d-4391-b7b4-2c54a46420f1",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 3,
+      "traceId": "37a24bf8-ec2f-4857-aeec-2bd3a7369fb6",
+      "timestamp": "2026-12-13T22:40:02.004Z",
+      "payload": {
+        "kind": "session.mode_changed",
+        "from": "PLAN",
+        "to": "CODE",
+        "policyVersion": 1
+      }
+    },
+    {
+      "id": "a187ed8d-b887-4334-808f-52dd977bdcac",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 4,
+      "traceId": "4b288dde-f551-475b-a5b5-7d1ce0e77061",
+      "timestamp": "2026-12-13T22:40:02.142Z",
+      "payload": {
+        "kind": "context.dispatch_prepared",
+        "inferenceId": "4b288dde-f551-475b-a5b5-7d1ce0e77061",
+        "purpose": "workflow.plan",
+        "referenceId": "7532fa36-5608-44d9-8517-4a5ed93aa110",
+        "model": {
+          "connectionId": "04234b97-754d-425e-bf22-b743ad3938c1",
+          "modelId": "qwen3:4b",
+          "providerKind": "ollama",
+          "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "modelDigest": "f7deb6201193a93fec3c9927201a79c77a812c3252449e0f6f048b9e13b00b8d",
+        "packetDigest": "f96f59f38d28bd2f67f4d36a93a4a922f1452bd3cf98e90e4d34ffd3af202171",
+        "messagesDigest": "09b8300859de43d348887357e4a8733fda9788ae5450de5ad9e676625b275d0c",
+        "inputBytes": 869,
+        "maxInputBytes": 32768,
+        "outputTokens": 4096,
+        "modelContextTokens": null,
+        "status": "ready",
+        "components": [
+          "acceptance",
+          "feedback",
+          "files",
+          "instruction",
+          "scope"
+        ],
+        "files": [
+          {
+            "path": "hello-world.js",
+            "fileHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "startLine": 0,
+            "endLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "46bb0a44-7312-4ee0-afb2-6dce38bf3ddb",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 5,
+      "traceId": "4b288dde-f551-475b-a5b5-7d1ce0e77061",
+      "timestamp": "2026-12-13T22:40:14.284Z",
+      "payload": {
+        "kind": "workflow.model_result",
+        "runId": "4b288dde-f551-475b-a5b5-7d1ce0e77061",
+        "planRevisionId": "7532fa36-5608-44d9-8517-4a5ed93aa110",
+        "taskId": null,
+        "phase": "plan",
+        "model": {
+          "connectionId": "04234b97-754d-425e-bf22-b743ad3938c1",
+          "modelId": "qwen3:4b",
+          "providerKind": "ollama",
+          "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "usage": {
+          "inputTokens": 218,
+          "outputTokens": 2100,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "finishReason": "stop"
+      }
+    },
+    {
+      "id": "02d44661-ed08-42b3-af3d-836afb742a1b",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 6,
+      "traceId": "2bc9ff43-ca2e-4ec5-a990-4452315689fe",
+      "timestamp": "2026-12-13T22:40:14.286Z",
+      "payload": {
+        "kind": "workflow.changed",
+        "planRevisionId": "7532fa36-5608-44d9-8517-4a5ed93aa110",
+        "taskId": null,
+        "state": "proposed",
+        "digest": "74b32dfc9e7026022342b3cad7084098568119c30c233d3da3ada2d037346ac5"
+      }
+    },
+    {
+      "id": "644ee763-c6b6-49e6-936f-d1978aa4b26c",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 7,
+      "traceId": "01997e75-f921-4203-a99d-17617cdb4286",
+      "timestamp": "2026-12-13T22:40:14.425Z",
+      "payload": {
+        "kind": "workflow.decision",
+        "planRevisionId": "7532fa36-5608-44d9-8517-4a5ed93aa110",
+        "taskId": null,
+        "phase": "plan",
+        "requestDigest": "a210c2a29785dd86b73ad0c8591ea76f3d4b748f900b4d452c684080ff1dadb4",
+        "editsDigest": null,
+        "decision": "approve",
+        "policyVersion": 1
+      }
+    },
+    {
+      "id": "04a4eb62-d306-4895-ade7-d3efd224ff26",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 8,
+      "traceId": "840407c8-71c7-46e7-a86b-76bf6f1b9d0c",
+      "timestamp": "2026-12-13T22:40:14.471Z",
+      "payload": {
+        "kind": "workflow.changed",
+        "planRevisionId": "7532fa36-5608-44d9-8517-4a5ed93aa110",
+        "taskId": "2124846a-dba3-4bb0-985b-17ec58386416",
+        "state": "running",
+        "digest": "74b32dfc9e7026022342b3cad7084098568119c30c233d3da3ada2d037346ac5"
+      }
+    },
+    {
+      "id": "bf20fe22-3ea3-442e-b5a8-4446687b7e6d",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 9,
+      "traceId": "b6021ccc-0986-4af3-8948-cb98107403b0",
+      "timestamp": "2026-12-13T22:40:14.471Z",
+      "payload": {
+        "kind": "context.dispatch_prepared",
+        "inferenceId": "b6021ccc-0986-4af3-8948-cb98107403b0",
+        "purpose": "workflow.code",
+        "referenceId": "2124846a-dba3-4bb0-985b-17ec58386416",
+        "model": {
+          "connectionId": "04234b97-754d-425e-bf22-b743ad3938c1",
+          "modelId": "qwen3:4b",
+          "providerKind": "ollama",
+          "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "modelDigest": "f7deb6201193a93fec3c9927201a79c77a812c3252449e0f6f048b9e13b00b8d",
+        "packetDigest": "9650c0c91c76a7d55ad216f3c182535eb5ee8d0d331b91ebcc812434cfa99372",
+        "messagesDigest": "0e56b88f00fa2005f818e5c1a87c1a032b87e46d30e6ae8d428253628a41b3b5",
+        "inputBytes": 2363,
+        "maxInputBytes": 32768,
+        "outputTokens": 4096,
+        "modelContextTokens": null,
+        "status": "ready",
+        "components": [
+          "feedback",
+          "files",
+          "plan",
+          "round"
+        ],
+        "files": [
+          {
+            "path": "hello-world.js",
+            "fileHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "startLine": 0,
+            "endLine": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "78f168ed-f358-4857-a001-0ca88b56d221",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 10,
+      "traceId": "b6021ccc-0986-4af3-8948-cb98107403b0",
+      "timestamp": "2026-12-13T22:40:23.766Z",
+      "payload": {
+        "kind": "workflow.model_result",
+        "runId": "b6021ccc-0986-4af3-8948-cb98107403b0",
+        "planRevisionId": "7532fa36-5608-44d9-8517-4a5ed93aa110",
+        "taskId": "2124846a-dba3-4bb0-985b-17ec58386416",
+        "phase": "code",
+        "model": {
+          "connectionId": "04234b97-754d-425e-bf22-b743ad3938c1",
+          "modelId": "qwen3:4b",
+          "providerKind": "ollama",
+          "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "usage": {
+          "inputTokens": 910,
+          "outputTokens": 1871,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "finishReason": "stop"
+      }
+    },
+    {
+      "id": "f579864d-a8c2-467d-b897-f79bd7b15be2",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 11,
+      "traceId": "947a411f-733b-4a30-a605-cfbb36e38bdf",
+      "timestamp": "2026-12-13T22:40:23.767Z",
+      "payload": {
+        "kind": "workflow.changed",
+        "planRevisionId": "7532fa36-5608-44d9-8517-4a5ed93aa110",
+        "taskId": "2124846a-dba3-4bb0-985b-17ec58386416",
+        "state": "waiting_approval",
+        "digest": "74b32dfc9e7026022342b3cad7084098568119c30c233d3da3ada2d037346ac5"
+      }
+    },
+    {
+      "id": "1de862ef-f4ca-4d01-8e5d-40d0a4748754",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 12,
+      "traceId": "5d05ff10-43d7-4cb8-af01-a999692162af",
+      "timestamp": "2026-12-13T22:40:23.929Z",
+      "payload": {
+        "kind": "workflow.decision",
+        "planRevisionId": "7532fa36-5608-44d9-8517-4a5ed93aa110",
+        "taskId": "2124846a-dba3-4bb0-985b-17ec58386416",
+        "phase": "edits",
+        "requestDigest": "75392f4622adb8836a911475b9c966650be8659efdda2ca7454082b1bf09e23c",
+        "editsDigest": "4a09b9477a08df5f7540e7847ea25ab89005db3bfedabbe46272b2d1a771c364",
+        "decision": "approve",
+        "policyVersion": 1
+      }
+    },
+    {
+      "id": "6a182d9f-163a-4b07-9933-10a6c0b4530c",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 13,
+      "traceId": "efa1f1d8-26cd-4ee3-bfc1-1e19b34f8ed0",
+      "timestamp": "2026-12-13T22:40:24.103Z",
+      "payload": {
+        "kind": "patch.review_changed",
+        "revisionId": "24cc1c19-62f8-4498-9c96-bffd7227cde4",
+        "patchDigest": "c8e0c011ad4ffccf83569e570fb21a2df973b82bf5fb285a493b7f410d8e4c51",
+        "change": "captured",
+        "commentId": null
+      }
+    },
+    {
+      "id": "94d05706-1fb9-459b-880d-bc9bbeff0574",
+      "sessionId": "3fbd51f8-13c4-4082-bede-04fed39220e4",
+      "seq": 14,
+      "traceId": "256fe8cb-6b56-4bcc-b209-6082be39b4bc",
+      "timestamp": "2026-12-13T22:40:24.104Z",
+      "payload": {
+        "kind": "workflow.changed",
+        "planRevisionId": "7532fa36-5608-44d9-8517-4a5ed93aa110",
+        "taskId": "2124846a-dba3-4bb0-985b-17ec58386416",
+        "state": "review_pending",
+        "digest": "74b32dfc9e7026022342b3cad7084098568119c30c233d3da3ada2d037346ac5"
+      }
+    }
+  ]
+}

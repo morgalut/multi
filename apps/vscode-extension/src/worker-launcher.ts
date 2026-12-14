@@ -22,6 +22,7 @@ export const WORKER_EXIT_MESSAGES: Readonly<Record<number, string>> = Object.fre
   64: "The runtime was started incorrectly (missing protocol pipe or invalid database path).",
   69: "The session database is unavailable (PERSISTENCE_UNAVAILABLE). Check disk space and permissions of the extension storage folder.",
   70: "The runtime hit an internal error.",
+  76: "The runtime stopped to bound queued message memory. Saved events remain available. Restart the runtime and inspect the session before retrying an operation.",
   75: "This workspace's Agent Studio session is already open in another VS Code window. Close Agent Studio there (or that window), then run \"Agent Studio: Restart Runtime\".",
 });
 
@@ -46,6 +47,8 @@ export class WorkerStartError extends Error {
 }
 
 export interface LaunchOptions {
+  /** Set exclusively by ExtensionMode.Test or an explicit integration fixture. */
+  readonly allowTestModels?: boolean;
   /** Executable that runs the worker; in the extension host this is process.execPath (VS Code's Electron). */
   readonly execPath: string;
   /** Absolute path of the bundled dist/worker.js. */
@@ -96,6 +99,7 @@ function lineSplitter(onLine: (line: string) => void): (chunk: Buffer) => void {
 export async function launchWorker(opts: LaunchOptions): Promise<WorkerConnection> {
   if (!isAbsolute(opts.workerPath) || !isAbsolute(opts.dbPath)) throw new WorkerStartError("worker and database paths must be absolute", null);
   const argv = [opts.workerPath, "--db", opts.dbPath];
+  if(opts.allowTestModels)argv.push("--test-models");
   if (opts.safety) argv.push("--safety-config", JSON.stringify(opts.safety));
   const child: ChildProcess = spawn(opts.execPath, argv, {
     env: workerEnv(),

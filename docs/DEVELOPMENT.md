@@ -1,5 +1,7 @@
 # Development guide
 
+Current model setup: production chat requires a configured real API/local model via **⚙ Model settings**. The historical stage descriptions below include fixture behavior. In-process unit fixtures opt into `allowTestModels`; built-worker integration fixtures explicitly pass `--test-models`, and the installed extension only supplies that bootstrap in `ExtensionMode.Test`. It is not a user setting or production fallback. Stage-specific capability comparison and per-task orchestration selection are described in [ADR0022](adr/0022-model-settings-assets.md).
+
 Supported development platform (verified): Linux x64, VS Code 1.147.0 (Electron Node 24.22.1), system Node ≥ 22.13 (tested 22.22.1), Rust 1.100.1 (pinned in `rust-toolchain.toml`).
 
 ## Toolchain

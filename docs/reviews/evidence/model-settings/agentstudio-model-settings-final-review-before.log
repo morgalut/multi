@@ -1,0 +1,49 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+ ❯ test/models-transport.test.ts (35 tests | 1 failed | 34 skipped) 10ms
+   × human model mutations refuse even same-origin string-body redirect replay 9ms
+ ❯ test/production-models.test.ts (2 tests | 1 failed | 1 skipped) 22ms
+   × shutdown cancels chat immediately even while model-asset cleanup is pending 21ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/models-transport.test.ts > human model mutations refuse even same-origin string-body redirect replay
+AssertionError: expected 4 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 4
+
+ ❯ test/models-transport.test.ts:16:293
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/production-models.test.ts > shutdown cancels chat immediately even while model-asset cleanup is pending
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ test/production-models.test.ts:12:134
+     10|  const internals=service as unknown as {runs:Map<string,{controller:Ab…
+     11|  const controller=internals.runs.get(run.runId)!.controller;let releas…
+     12|  const closing=service.dispose(),aborted=controller.signal.aborted;rel…
+       |                                                                                                                                      ^
+     13| });
+     14| it('production has no implicit fake chat, fake selections or fake infe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 35 skipped (37)
+   Start at  22:14:51
+   Duration  615ms (import 62%, transform 32%, tests 5%, worker 1%)
+

@@ -23,7 +23,7 @@ const procs: Proc[] = [];
 let tmp: TempDir;
 
 function spawnWorker(): Proc {
-  const child = spawn(process.execPath, [WORKER, "--db", tmp.db], { stdio: ["ignore", "pipe", "pipe", "pipe"], env: { PATH: process.env["PATH"] ?? "" } });
+  const child = spawn(process.execPath, [WORKER, "--test-models", "--db", tmp.db], { stdio: ["ignore", "pipe", "pipe", "pipe"], env: { PATH: process.env["PATH"] ?? "" } });
   let err = "";
   child.stderr?.on("data", (d: Buffer) => (err += d.toString("utf8")));
   child.stdout?.on("data", (d: Buffer) => (err += d.toString("utf8")));

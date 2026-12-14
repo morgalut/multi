@@ -4,13 +4,25 @@
  * command, and the webview can only request the same operations the commands expose.
  */
 import { z } from "zod";
-import { BillingClass, DataPolicy, ExecutionPolicy, FinishReason, Mode, ProviderKind, SessionStatus, Usage } from "@agent-studio/contracts";
+import { SafetyRunState, BillingClass, DataPolicy, ExecutionPolicy, FinishReason, Mode, ProviderKind, SessionStatus, Usage } from "@agent-studio/contracts";
 
+export const ProjectAction = z.enum(["attachContext","codeTask","multiModelTask","taskControls","runCommand","processes","cancelProcess","editFiles","editSelectedFiles","editHistory"]);
+export const EditAction = z.enum(['review','verify','apply','rollback','cancel','refresh']);
+export const EditAnchor = z.strictObject({requestId:z.string().uuid(),sessionId:z.string().uuid(),planRevisionId:z.string().uuid().nullable(),planDigest:z.string().regex(/^[a-f0-9]{64}$/).nullable(),taskId:z.string().uuid().nullable(),patchRevisionId:z.string().uuid().nullable()});
+export const EditActionRequest = EditAnchor.extend({action:EditAction}).refine(value=>value.action==='refresh'||value.planRevisionId!==null&&value.planDigest!==null&&value.taskId!==null);
+export type EditActionRequest = z.infer<typeof EditActionRequest>;
+export const EditView = EditAnchor.extend({instruction:z.string().max(4096),paths:z.array(z.string().max(240)).max(8),startedAt:z.string().datetime().optional(),progressStartedAt:z.string().datetime().optional(),progressDetail:z.string().max(512).optional(),model:z.string().max(256),state:z.string().max(64),busy:z.boolean(),stale:z.boolean(),uncertain:z.boolean(),editCount:z.number().int().min(0).max(16),verification:z.enum(['not_run','pending','passed','failed']),testsRequired:z.boolean(),error:z.string().max(1024).nullable()});
+export type EditView = z.infer<typeof EditView>;
 export const MAX_CHAT_TEXT = 16 * 1024;
 export const HISTORY_REPLAY_RECOVERY_MESSAGE="Saved history replay reached its safety budget. Resume Session History to continue from the retained cursor; session actions remain blocked.";
 
 export const WebviewToExtension = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("ready") }),
+  z.strictObject({type:z.literal('edit'),text:z.string().trim().min(1).max(4096)}),
+  EditActionRequest.safeExtend({type:z.literal('editAction')}),
+  z.strictObject({type:z.literal("selectProject")}),
+  z.strictObject({type:z.literal("clearContext")}),
+  z.strictObject({type:z.literal("projectAction"),action:ProjectAction}),
   z.strictObject({ type: z.literal("send"), text: z.string().trim().min(1).max(MAX_CHAT_TEXT) }),
   z.strictObject({ type: z.literal("cancel") }),
   z.strictObject({ type: z.literal("setMode"), mode: Mode }),
@@ -18,6 +30,10 @@ export const WebviewToExtension = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("restartRuntime") }),
   z.strictObject({ type: z.literal("resumeHistory") }),
   z.strictObject({ type: z.literal("showLogs") }),
+  z.strictObject({ type: z.literal("openModelSettings") }),
+  z.strictObject({ type: z.literal("newSession") }),
+  z.strictObject({ type: z.literal("showSessionHistory") }),
+  z.strictObject({ type: z.literal("selectModel") }),
 ]);
 export type WebviewToExtension = z.infer<typeof WebviewToExtension>;
 
@@ -59,10 +75,25 @@ export type TranscriptEntry = z.infer<typeof TranscriptEntry>;
 export const RuntimeStatus = z.enum(["starting", "ready", "restricted", "failed", "stopped"]);
 export type RuntimeStatus = z.infer<typeof RuntimeStatus>;
 
+export const ActivityItem = z.strictObject({
+  id: z.string().max(400), timestamp: z.string().max(40),
+  seq: z.number().int().positive().nullable(), eventId: z.string().max(64).nullable(),
+  runId: z.string().max(64).nullable(),
+  category: z.enum(["request", "context", "tool", "approval", "workflow", "settings", "system"]),
+  status: z.enum(["info", "running", "waiting", "success", "warning", "error", "cancelled"]),
+  title: z.string().max(160), detail: z.string().max(2048),
+});
+export type ActivityItem = z.infer<typeof ActivityItem>;
+
 export const ViewState = z.strictObject({
+  edit: EditView.nullable().optional(),
+  editBusy:z.boolean().optional(),
+  project: z.strictObject({name:z.string().max(128),root:z.string().max(4096)}).nullable().optional(),
+  process: z.strictObject({uncertain:z.boolean().optional(),sessionId:z.string().max(64),argv:z.array(z.string().max(4096)).max(128),run:SafetyRunState}).nullable().optional(),
+  contextAttachment: z.strictObject({valid:z.boolean().optional(),digest:z.string().regex(/^[a-f0-9]{64}$/),paths:z.array(z.string().max(240)).max(8),model:z.string().max(256)}).nullable().optional(),
   runtime: z.strictObject({ status: RuntimeStatus, message: z.string().max(4096).optional() }),
   modelLabel: z.string().max(128),
-  /** Stage 03: the session's bound model (null: offline fake model / runtime without protocol v3). */
+  /** The session's selected model. Null requires real-provider setup in production. */
   model: z
     .strictObject({ label: z.string().max(128), providerKind: ProviderKind, billing: BillingClass, dataPolicy: DataPolicy, fallback: z.string().max(256).nullable() })
     .nullable(),
@@ -70,12 +101,25 @@ export const ViewState = z.strictObject({
     .strictObject({ id: z.string().max(64), mode: Mode, policy: ExecutionPolicy, policyVersion: z.number().int().nonnegative(), status: SessionStatus })
     .nullable(),
   transcript: z.array(TranscriptEntry).max(10_000),
+  activity: z.array(ActivityItem).max(140).default([]),
   /** True when older durable events are omitted from the bounded in-memory transcript. */
   historyWindowed: z.boolean().default(false),
   /** The active run, pinned to the mode/policy version it started with. */
   activeRun: z.strictObject({ runId: z.string().max(64), mode: Mode, policyVersion: z.number().int().nonnegative() }).nullable(),
 });
 export type ViewState = z.infer<typeof ViewState>;
+
+/** Active work is described by its committed binding, never the model selected for the next request. */
+export function activityStatus(state: Pick<ViewState,"activity"|"transcript"|"activeRun"|"runtime">): string {
+  const waiting=state.activity.filter(row=>row.status==="waiting").length;
+  if(waiting)return `${waiting} operation(s) awaiting approval. Review the native approval prompt or task dashboard.`;
+  if(state.activeRun){
+    const active=state.transcript.find(entry=>entry.kind==="assistant"&&entry.key===`a-${state.activeRun?.runId}`);
+    const model=active?.kind==="assistant"?active.model:undefined;
+    return model?`Generating a response with ${model}…`:"Generating a response · waiting for recorded model binding…";
+  }
+  return state.runtime.status!=="ready"?`Runtime ${state.runtime.status}. Inspect the status banner.`:"Ready. Outcomes and failures remain available below.";
+}
 
 export const ExtensionToWebview = z.discriminatedUnion("type", [z.strictObject({ type: z.literal("state"), state: ViewState })]);
 export type ExtensionToWebview = z.infer<typeof ExtensionToWebview>;

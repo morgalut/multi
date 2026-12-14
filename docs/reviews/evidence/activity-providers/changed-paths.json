@@ -1,0 +1,407 @@
+{
+  "base": "7e2409d5aee4ee7c67f1883b7b5f57621d468f18",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "3921a872ca9d8740a61fd9e732451105c2946d42c73923e9d10ea141cc266e97"
+    },
+    {
+      "path": "apps/vscode-extension/src/activity.ts",
+      "sha256": "0b4ca09fd3afd5901a7a898c626dff298aa51f587582edab33470e689a854af6"
+    },
+    {
+      "path": "apps/vscode-extension/src/context/format.ts",
+      "sha256": "76ab57768b61325363486ea33fd9c49d5493481218541d58a8f272e107821249"
+    },
+    {
+      "path": "apps/vscode-extension/src/local-models.ts",
+      "sha256": "689828c91157e86b47f8faa9ae3fc3ea8195384387b3b9d4397f6fabd3601722"
+    },
+    {
+      "path": "apps/vscode-extension/src/model-commands.ts",
+      "sha256": "d3e3eff847cc4b07d0b91dd350bc4c990f2c0e09e5ea116d0019d3b204087384"
+    },
+    {
+      "path": "apps/vscode-extension/src/model-settings.ts",
+      "sha256": "907abedf09c0927ef079c1c12ecff36dbb26a8cc6d92b25298fc82cb056ffae9"
+    },
+    {
+      "path": "apps/vscode-extension/src/session-controller.ts",
+      "sha256": "8860288fba48cd587c20bc1689542540c9f2f041cb288ea8fa127a8a41ba7b4e"
+    },
+    {
+      "path": "apps/vscode-extension/src/structured-log.ts",
+      "sha256": "84c4381ea2735473a17405d07f41e1829226b7f995a3af1d5c2a2b81035a4296"
+    },
+    {
+      "path": "apps/vscode-extension/src/studio.ts",
+      "sha256": "b58771ee2ce525c08c6b2b22267c63338413351dc99a71a2740ada08414651ac"
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/client/activity-view.ts",
+      "sha256": "eb6dd8b3d44c9edaca544849fddcdb6f51b859220a4c1a8199b19ba7b8913171"
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/client/main.ts",
+      "sha256": "c0832c5dba96d2b9fab7311e55c9e4e4ae4ebe68b5e275932803bb7959941ac7"
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/messages.ts",
+      "sha256": "01ad4cf02b73ec6c445a017f3b708e46582a4298387b1752fcc593c321b5608f"
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/provider.ts",
+      "sha256": "e23a304ffabad23de91521884ac1e403819656433c2240aa857fa5c4a5ef02a4"
+    },
+    {
+      "path": "apps/vscode-extension/test/e2e/suite/phase4.ts",
+      "sha256": "663d0981ef8cfe8b258a581bd374696db45ce0e5dc2f703f3829e5a697481f29"
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/activity.test.ts",
+      "sha256": "9309e0f1b075d94df65cd7442507201c10b6d3e594754df03b3035ed6437884f"
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/local-models.test.ts",
+      "sha256": "3bf3680842de312064b4b5b3e0206e854bfb76523a0ff39aca993beb512a7c86"
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/model-settings.test.ts",
+      "sha256": "f5325b94cf2e275ff165c14d838af30062f77eae72ea98432ec8b512d8ec82a7"
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/model-view.test.ts",
+      "sha256": "6468effbfeb4d3cdfca3cd8050bf3473132c3e896f53176074d809a66c849733"
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/session-controller.test.ts",
+      "sha256": "a2e7eeb6e02b861aef811c26ea117e9191a395d41f8ba34e08e4f964062e208d"
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/webview-messages.test.ts",
+      "sha256": "8a5c9cc3d060a1c4d8de697c6f938f72d6e7b4324d93dc794fd75d019eb89ad7"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "sha256": "d77ed21f40db425b431f5aae5ce3d12cfdb1ca517ceb53a72c1e0e7a0ad08b8d"
+    },
+    {
+      "path": "docs/adr/0023-activity-provider-access.md",
+      "sha256": "a2ebdaa6f65bc7f4a345b35bd5a6b56de38954379734c8d2947e2397660c3972"
+    },
+    {
+      "path": "docs/adr/README.md",
+      "sha256": "fc7f3136718930f419d75884b2719ceea8cf8c8bf047eb47e672f93ba785f98b"
+    },
+    {
+      "path": "docs/reviews/ACTIVITY-PROVIDERS-COMPLETION.md",
+      "sha256": "ef184a4a4083fdd169fcedfec66f9ffba50d47c471f6fc02a62659001440dda6"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-activity-before.log",
+      "sha256": "6b49848598579cc185d8d98ad4a85921cef57e988d670f5ca04262c7a0b26224"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-activity-targeted2.log",
+      "sha256": "d5e35fd461a73d7aa840a226da6dcaa3411d7f9c985d75b0d42a0e41fc2ea7d4"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-activity-typecheck-host.log",
+      "sha256": "3ff172de4f793034273720adc1511bd29f0f6933737cf4632eb2ba8bc570c6b5"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-activity-typecheck.log",
+      "sha256": "baba85dcabb25933c0e93faae32fbccfe5f2aa936135450964256175eb220029"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-activity-typecheck2.log",
+      "sha256": "649393c4f4e78be81a8c4a86f33a8cb49b48a86f7089aa981b5651aa90cbd76e"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-endpoint-ui-after.log",
+      "sha256": "8ead4b61008e9cb9ab27c7e518fe4660e09dcfe48347ed752f4562064498c50d"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-endpoint-ui-before.log",
+      "sha256": "1e908b891484cf936e3c2aa69f1f3590ab3a423e81efca21cee0399bd7d0ccf9"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-interrupted-activity-after.log",
+      "sha256": "e0dca311ae4b75ec6549c59d4f552febebd3be23fce896be4c504cde443dab21"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-interrupted-activity-before.log",
+      "sha256": "4980e371701214d3986cc0ad6a1e99490779a6462d8e162b536752df301fc5a9"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-local-picker-before.log",
+      "sha256": "ffde74c9cf8b209e7d09599af2772d04de8a8bd85ad1ac3edb4d7a4f14c1b46f"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-prepared-endpoint-after.log",
+      "sha256": "ca5cb5df06138ba5b09d18879391f483efa0e8518afed41e367096de3392df2b"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-prepared-endpoint-before.log",
+      "sha256": "c70e02671ed931741ed3e5171032a69f5122042e107f91365611c59b6cdb5495"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-provider-workflow.log",
+      "sha256": "cc9ccadc5bed28defec5a3d49e642979582f26ac284ecd0af068484557264855"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-remote-ollama-after.log",
+      "sha256": "a59f125f2e749f9cf3fdafcb4fa93a4a2c8d3a9989b3f17cb9b2a30822b22adc"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/agentstudio-remote-ollama-before.log",
+      "sha256": "aa7277afc79c6fe49c7bd43e062cc190ef20fbbc8817457175c2f4689158ac70"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/budget-regressions.log",
+      "sha256": "6bbf51b6a896e1713dde24b8f18cc6b52399a124dc27adadedaad41858442b2e"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/ci-regressions.log",
+      "sha256": "c8b4a9b68d9ffde643caafca5172288f12a237f1d0193ff2afbf52f9b881bb4f"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/contracts-unit.log",
+      "sha256": "a3f38185ac9b7031ad4e436d447c010032e00a118fcdfa3dc460180f608ee348"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/evidence.json",
+      "sha256": "e4cc9f638ce6b414378327f621163a48d3a7ef5cf4ad234104165d8cda7c50cb"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/extension-unit.log",
+      "sha256": "442beb0ef9f15e16aa549b8e786aa25920e4933df5258999a7bd608b246cf310"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/index.html",
+      "sha256": "0008ac1ced09de8d43ea4f603adb5d153e45aaa2228cb2046471c14e13c38e65"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/lint.log",
+      "sha256": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/real-code-regressions.log",
+      "sha256": "7833261e04aba6d4b16226ee61acdc247605e7fcf5e300626fb6257d5964df4d"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/release-regressions.log",
+      "sha256": "d98b6c71fed02d3140658e0bcbc2cde8498ce27e18a8241120e287d8ac00d059"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/report-regressions.log",
+      "sha256": "53efa1b96bc210c14f0363f6ad2d3acca74fd4b61ac76b8ef06c53d00a127e18"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/runtime-unit.log",
+      "sha256": "198637fa6ace74cb93514d1283df3ffdc761342ccfc0bfeeee48146d476679d8"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/rust-clippy.log",
+      "sha256": "736e2582f563605dd272e5fb977840b0c0767377d27b6940c440caf75eec7157"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/rust-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/rust-unit.log",
+      "sha256": "403d6bc8f88aab3408fb01dd7deb9fc370390ad508d9bb8cd18ec65b0981b0fe"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/summary.txt",
+      "sha256": "a9c627aaf8566bb27b99dc4d940a45b9d5d17375fc30876639c95709d8871621"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/typecheck.log",
+      "sha256": "e7c14c6dcd6f175302a82d1335b905b6755a1d4e558e154fe799e13e5774cd04"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/checks/workspace-build.log",
+      "sha256": "4707ebf16147b05b9788758bf00bd608d22dc7a31fb6621f03b4ad606b1843e2"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/desktop/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/desktop/desktop-build.log",
+      "sha256": "4beacbeb82a42205f489006fdce24e72cb2ec0fafb20ecdb486bb4d4698fbadc"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/desktop/desktop-e2e.log",
+      "sha256": "6d6d5f7b37b9ae3bd0fb79d51d1cf8805e7edf9a369adf06fab123d5f070a600"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/desktop/evidence.json",
+      "sha256": "f32696dd929c8195ce647d9909bf440f15539d86d88198fe425c35b4741c8a9b"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/desktop/extension-integration.log",
+      "sha256": "9ed8f5f72964445fcb0e65c77aa972c48e3c1609492f86b249869a4516a07268"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/desktop/index.html",
+      "sha256": "8aa27d463bd8f601ccaa808d149fc24a13f05cd7e3550ab51e8f809a0bce9367"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/desktop/install-uninstall.log",
+      "sha256": "2e08d86f3d6afab11bd1c5cc4845d4620663eef976872096f3f092e322e8ff40"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/desktop/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/desktop/runtime-integration.log",
+      "sha256": "e11bc75ff47331b8ee7afe9575302c6d758b703803f1da2126adefcf2adcc31f"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/desktop/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/desktop/summary.txt",
+      "sha256": "9d9e6ba8584aba1296e71b05547b01f09955e466d83f94ffe36308efe8823f86"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-lint/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-lint/evidence.json",
+      "sha256": "ffc08fa94190e4bc361bcadf447ad626b89687e5abde9ce1c7ed2dc5e336df6a"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-lint/index.html",
+      "sha256": "9dc2fe04ed6c960ce32374a87b64cf529040993019e4e5e3c76a196c4eff9b6f"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-lint/lint.log",
+      "sha256": "c4989aacc28a4f706f751224463fd2e13643c7e03f5513f561274ce1ea3d2d31"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-lint/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-lint/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-lint/summary.txt",
+      "sha256": "2709e49ff14b651bc6f3305b8cf57d51ddb26c495813795a952e7cfc52ac7a11"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-lint/typecheck.log",
+      "sha256": "e7c14c6dcd6f175302a82d1335b905b6755a1d4e558e154fe799e13e5774cd04"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-lint/workspace-build.log",
+      "sha256": "4707ebf16147b05b9788758bf00bd608d22dc7a31fb6621f03b4ad606b1843e2"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-types/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-types/evidence.json",
+      "sha256": "9f35dec45e29c2e15c1d6c9425f12ba36e1d1f4181ca1ba31afa71c40bf83b8b"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-types/index.html",
+      "sha256": "84356ca2890306481a522111a605910d9dcdd1e72dcef232139f11b5f80ee28d"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-types/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-types/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-types/summary.txt",
+      "sha256": "47bb50c8dcacadcdc4e7f892bb4bb5a8e02735d95a52aed9bb7630aa2a35bc06"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-types/typecheck.log",
+      "sha256": "97ab3ebc66104f2ad2c1b4ea076a3a54566272cc99834864e81e618c8fdfc3c3"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/failure-types/workspace-build.log",
+      "sha256": "4707ebf16147b05b9788758bf00bd608d22dc7a31fb6621f03b4ad606b1843e2"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/publication-scan.json",
+      "sha256": "c28bf3bb805b1fa5e7e1db3b3fed928b1d0832367da51f6f3e6777c5d9bd61fb"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/release/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/release/evidence.json",
+      "sha256": "2cf421eae0511580b776482734d3ccf4c701f8f144d7db873162e11b219f3705"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/release/index.html",
+      "sha256": "506e524fe6ae0a79345f38f09351752afdd46f951942e541ed9f83f04120024e"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/release/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/release/release-first.log",
+      "sha256": "92d9c609c3d5ee09ead9f5c6eb4a9fe5844cf9d1ff53cc775df24df0280ee2f6"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/release/release-repeat.log",
+      "sha256": "92d9c609c3d5ee09ead9f5c6eb4a9fe5844cf9d1ff53cc775df24df0280ee2f6"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/release/release-verify.log",
+      "sha256": "2fe0bf82c07f62e3b33cc40e484c3cba101338aea76853fdd5de7a6ef7da01da"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/release/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/activity-providers/release/summary.txt",
+      "sha256": "2fa131fbbbbbbe0d6ee82624fe69ab5aa24434a7fee3ab60c12a6f84fe0ccf6d"
+    },
+    {
+      "path": "packages/runtime/src/models/assets.ts",
+      "sha256": "eb675706c42854098acfc475156098f58eb2b137d64c5d7cc92e7e11badc6f85"
+    },
+    {
+      "path": "packages/runtime/test/model-assets.test.ts",
+      "sha256": "0f55b2a33eb51e07faf6dc3919a17936b50b850ee185d2e7d050edd9e925b8a8"
+    },
+    {
+      "path": "packages/runtime/test/provider-chat-workflow.test.ts",
+      "sha256": "e876460cf279a4161feb1b7ba30d78b869644b8dc9dff1dbe49ff5ffa0ba81c5"
+    }
+  ],
+  "selfExcluded": "docs/reviews/evidence/activity-providers/changed-paths.json",
+  "accountExecution": "blocked; no account login enabled"
+}

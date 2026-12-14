@@ -1,0 +1,257 @@
+{
+  "test": "actual chat composer creates a tic tac toe game",
+  "prompt": "Create a tic tac toe game",
+  "checks": [
+    "protocol15 runtime ready",
+    "real keyless Ollama selected",
+    "project editing is selected without an extra toggle",
+    "Run command in actual chat executes a real isolated process",
+    "typed command settles after previous result: run ls",
+    "typed command settles after previous result: run /bin/missing-test-executable",
+    "typed command settles after previous result: run ls",
+    "live chat shows the processing request while the model is active",
+    "actual typed prompt creates an immutable review diff",
+    "actual composer submitted exact requested prompt",
+    "native review has proposed game files",
+    "immutable preview index.html",
+    "preview matches immutable content hash index.html",
+    "original unchanged before Apply index.html",
+    "game has a browser entry point",
+    "source has no unrelated IO/eval index.html",
+    "actual candidate game is playable",
+    "native command verifies the exact proposed HTML",
+    "exact Apply writes game files to the actual project",
+    "applied file matches approved immutable hash index.html",
+    "actual applied game is playable"
+  ],
+  "cloudCalls": 0,
+  "startedAt": "2026-12-14T15:12:09.658Z",
+  "command": {
+    "state": "finished",
+    "stdout": "Agent Studio command works",
+    "stderr": "",
+    "exitCode": 0,
+    "cancelled": false,
+    "timedOut": false,
+    "outputExceeded": false,
+    "error": null
+  },
+  "commandSequence": [
+    {
+      "prompt": "run ls",
+      "argv": [
+        "/bin/busybox",
+        "ls"
+      ],
+      "state": "finished",
+      "stdout": "README.md\n",
+      "stderr": "",
+      "exitCode": 0,
+      "cancelled": false,
+      "timedOut": false,
+      "outputExceeded": false,
+      "error": null
+    },
+    {
+      "prompt": "run /bin/missing-test-executable",
+      "argv": [
+        "/bin/missing-test-executable"
+      ],
+      "state": "finished",
+      "stdout": "",
+      "stderr": "agentstudio-exec-shim: isolation or execution check failed: No such file or directory (os error 2)\n",
+      "exitCode": 69,
+      "cancelled": false,
+      "timedOut": false,
+      "outputExceeded": false,
+      "error": null
+    },
+    {
+      "prompt": "run ls",
+      "argv": [
+        "/bin/busybox",
+        "ls"
+      ],
+      "state": "finished",
+      "stdout": "README.md\n",
+      "stderr": "",
+      "exitCode": 0,
+      "cancelled": false,
+      "timedOut": false,
+      "outputExceeded": false,
+      "error": null
+    }
+  ],
+  "edit": {
+    "requestId": "2144827e-b1fc-4d9b-b3a1-56b413c2b5f8",
+    "sessionId": "a12afbd5-4b18-43ef-b052-0b5899fa0bab",
+    "planRevisionId": "ac6498ea-87f5-4869-8552-482a2801f641",
+    "planDigest": "b5157ce722c828e7098168efe482d7dc93fe144f1457806a2533d41236d9714e",
+    "taskId": "45249cbf-069b-4b5d-867f-f57d477a2202",
+    "patchRevisionId": "468f5903-3d37-47a8-8a6f-9e6e9631d541",
+    "instruction": "Create a tic tac toe game",
+    "paths": [
+      "index.html"
+    ],
+    "startedAt": "2026-12-14T15:12:12.422Z",
+    "progressStartedAt": "2026-12-14T15:12:20.318Z",
+    "progressDetail": "Review the proposed changes before verification and Apply",
+    "model": "ollama/qwen3:8b",
+    "state": "review_pending",
+    "busy": false,
+    "stale": false,
+    "uncertain": false,
+    "editCount": 1,
+    "verification": "pending",
+    "testsRequired": true,
+    "error": null
+  },
+  "modelResults": [
+    {
+      "id": "8f5463f8-b396-4d2e-8d1b-76a139ed65dd",
+      "sessionId": "a12afbd5-4b18-43ef-b052-0b5899fa0bab",
+      "seq": 6,
+      "traceId": "344dc381-0a0c-4704-be19-eb67dca766f8",
+      "timestamp": "2026-12-14T15:12:12.627Z",
+      "payload": {
+        "kind": "workflow.model_result",
+        "runId": "344dc381-0a0c-4704-be19-eb67dca766f8",
+        "planRevisionId": null,
+        "taskId": null,
+        "phase": "plan",
+        "model": {
+          "connectionId": "1ac7bfe7-1b60-418e-b74c-d153b210b089",
+          "modelId": "qwen3:8b",
+          "providerKind": "ollama",
+          "capabilityVersion": "d4fa136b2cf10df448e60398cc741fa1116e88f5fc366c149a1c27a36215a750",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "usage": {
+          "inputTokens": 341,
+          "outputTokens": 7,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "finishReason": "stop"
+      }
+    },
+    {
+      "id": "7bc61c27-93c9-4fa0-84d8-e881077f8008",
+      "sessionId": "a12afbd5-4b18-43ef-b052-0b5899fa0bab",
+      "seq": 12,
+      "traceId": "227bc7b2-1fb3-438c-b06e-888e31519562",
+      "timestamp": "2026-12-14T15:12:19.997Z",
+      "payload": {
+        "kind": "workflow.model_result",
+        "runId": "227bc7b2-1fb3-438c-b06e-888e31519562",
+        "planRevisionId": "ac6498ea-87f5-4869-8552-482a2801f641",
+        "taskId": "45249cbf-069b-4b5d-867f-f57d477a2202",
+        "phase": "code",
+        "model": {
+          "connectionId": "1ac7bfe7-1b60-418e-b74c-d153b210b089",
+          "modelId": "qwen3:8b",
+          "providerKind": "ollama",
+          "capabilityVersion": "d4fa136b2cf10df448e60398cc741fa1116e88f5fc366c149a1c27a36215a750",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "usage": {
+          "inputTokens": 1198,
+          "outputTokens": 965,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "finishReason": "stop"
+      }
+    }
+  ],
+  "logs": [
+    "{\"ts\":\"2026-12-14T15:12:09.776Z\",\"type\":\"activated\",\"extensionMode\":\"Test\",\"vscode\":\"1.147.0\",\"trusted\":true}",
+    "{\"ts\":\"2026-12-14T15:12:10.047Z\",\"type\":\"worker\",\"line\":{\"ts\":\"2026-12-14T15:12:10.046Z\",\"level\":\"info\",\"component\":\"runtime-worker\",\"message\":\"database ready: sqlite 3.53.4, schema v9, journal wal\"}}",
+    "{\"ts\":\"2026-12-14T15:12:10.047Z\",\"type\":\"worker\",\"line\":{\"ts\":\"2026-12-14T15:12:10.047Z\",\"level\":\"info\",\"component\":\"runtime-worker\",\"message\":\"model gateway: explicit test fixtures enabled; native command capabilities are checked per operation\"}}",
+    "{\"ts\":\"2026-12-14T15:12:10.049Z\",\"type\":\"runtime_ready\",\"pid\":1597346,\"protocolVersion\":15,\"peer\":{\"name\":\"agent-studio-runtime\",\"build\":\"0.1.8\"}}",
+    "{\"ts\":\"2026-12-14T15:12:10.050Z\",\"type\":\"worker\",\"line\":{\"ts\":\"2026-12-14T15:12:10.048Z\",\"level\":\"info\",\"component\":\"runtime-worker\",\"message\":\"handshake complete: v15 with agent-studio-vscode\"}}",
+    "{\"ts\":\"2026-12-14T15:12:10.057Z\",\"type\":\"models_synced\",\"connections\":1,\"models\":4,\"credentials\":[{\"connectionId\":\"fa4e0000-0000-4000-8000-000000000001\",\"status\":\"no_credential\"}]}",
+    "{\"ts\":\"2026-12-14T15:12:10.061Z\",\"type\":\"log\",\"level\":\"info\",\"message\":\"created session a12afbd5-4b18-43ef-b052-0b5899fa0bab\"}",
+    "{\"ts\":\"2026-12-14T15:12:10.063Z\",\"type\":\"event\",\"source\":\"replay\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":1,\"kind\":\"session.created\",\"eventId\":\"1464405c-e193-43ee-807c-577b2c98c4ac\",\"traceId\":\"101ce4c3-ed18-4bf7-b3fb-ddd5e7e856dc\"}",
+    "{\"ts\":\"2026-12-14T15:12:10.067Z\",\"type\":\"log\",\"level\":\"info\",\"message\":\"model connection added: 1ac7bfe7-1b60-418e-b74c-d153b210b089 (ollama, local, local_only, hosts 127.0.0.1)\"}",
+    "{\"ts\":\"2026-12-14T15:12:10.115Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":2,\"kind\":\"session.model_changed\",\"eventId\":\"488f8b2d-90bc-4b3c-bd9c-d67cbd7eacc3\",\"traceId\":\"5902b46d-b818-4fd4-b5cb-b4bdac4e4b4d\",\"to\":{\"connectionId\":\"1ac7bfe7-1b60-418e-b74c-d153b210b089\",\"modelId\":\"qwen3:8b\",\"providerKind\":\"ollama\",\"billing\":\"local\",\"dataPolicy\":\"local_only\"}}",
+    "{\"ts\":\"2026-12-14T15:12:10.305Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":3,\"kind\":\"session.mode_changed\",\"eventId\":\"2ca2118c-3ff9-430a-999b-6d463eb9731c\",\"traceId\":\"ae9d8618-c1d5-4643-ac4a-68fae60ac62f\",\"from\":\"PLAN\",\"to\":\"CODE\",\"policyVersion\":1}",
+    "{\"ts\":\"2026-12-14T15:12:10.495Z\",\"type\":\"isolated_command_decision\",\"actionId\":\"a615b321-6068-42bf-ae0c-53ba3db46fa8\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"taskId\":\"220011da-eaef-4427-bdd5-bc7bf9c6f2f0\",\"agentId\":\"command-palette\",\"modelId\":\"human\",\"workspaceId\":\"ddf4be9e41e9ede792f1c7ece500a2355853e13ce323192563cf51e827503b17\",\"policyVersion\":1,\"requestDigest\":\"357ccc860296f37b99e254000010fec303678895c93bdcd99a28a42144e7f8f2\",\"decision\":\"approve\"}",
+    "{\"ts\":\"2026-12-14T15:12:10.842Z\",\"type\":\"isolated_command_result\",\"actionId\":\"a615b321-6068-42bf-ae0c-53ba3db46fa8\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"taskId\":\"220011da-eaef-4427-bdd5-bc7bf9c6f2f0\",\"agentId\":\"command-palette\",\"modelId\":\"human\",\"workspaceId\":\"ddf4be9e41e9ede792f1c7ece500a2355853e13ce323192563cf51e827503b17\",\"policyVersion\":1,\"requestDigest\":\"357ccc860296f37b99e254000010fec303678895c93bdcd99a28a42144e7f8f2\",\"state\":\"finished\",\"exitCode\":0,\"cancelled\":false,\"timedOut\":false,\"outputExceeded\":false,\"stdoutBytes\":26,\"stderrBytes\":0}",
+    "{\"ts\":\"2026-12-14T15:12:10.997Z\",\"type\":\"isolated_command_decision\",\"actionId\":\"b001bb0b-e073-4022-9532-71d991277282\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"taskId\":\"4c013fe2-467a-48eb-8f45-b307bf1cf3d4\",\"agentId\":\"command-palette\",\"modelId\":\"human\",\"workspaceId\":\"ddf4be9e41e9ede792f1c7ece500a2355853e13ce323192563cf51e827503b17\",\"policyVersion\":1,\"requestDigest\":\"3ee603cad03b9a59c9bfb0c5861c849267e4d3b81d4293f2205fc7b97fb496d8\",\"decision\":\"approve\"}",
+    "{\"ts\":\"2026-12-14T15:12:11.340Z\",\"type\":\"isolated_command_result\",\"actionId\":\"b001bb0b-e073-4022-9532-71d991277282\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"taskId\":\"4c013fe2-467a-48eb-8f45-b307bf1cf3d4\",\"agentId\":\"command-palette\",\"modelId\":\"human\",\"workspaceId\":\"ddf4be9e41e9ede792f1c7ece500a2355853e13ce323192563cf51e827503b17\",\"policyVersion\":1,\"requestDigest\":\"3ee603cad03b9a59c9bfb0c5861c849267e4d3b81d4293f2205fc7b97fb496d8\",\"state\":\"finished\",\"exitCode\":0,\"cancelled\":false,\"timedOut\":false,\"outputExceeded\":false,\"stdoutBytes\":10,\"stderrBytes\":0}",
+    "{\"ts\":\"2026-12-14T15:12:11.496Z\",\"type\":\"isolated_command_decision\",\"actionId\":\"4679bdb1-876f-4f3d-95cd-4d517ea7d893\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"taskId\":\"c70029c5-fb6c-4402-807b-db3397d7584c\",\"agentId\":\"command-palette\",\"modelId\":\"human\",\"workspaceId\":\"ddf4be9e41e9ede792f1c7ece500a2355853e13ce323192563cf51e827503b17\",\"policyVersion\":1,\"requestDigest\":\"0484810f5c6216f843bec53f900007b52a57924fe3d7592ae10b493229413954\",\"decision\":\"approve\"}",
+    "{\"ts\":\"2026-12-14T15:12:11.839Z\",\"type\":\"isolated_command_result\",\"actionId\":\"4679bdb1-876f-4f3d-95cd-4d517ea7d893\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"taskId\":\"c70029c5-fb6c-4402-807b-db3397d7584c\",\"agentId\":\"command-palette\",\"modelId\":\"human\",\"workspaceId\":\"ddf4be9e41e9ede792f1c7ece500a2355853e13ce323192563cf51e827503b17\",\"policyVersion\":1,\"requestDigest\":\"0484810f5c6216f843bec53f900007b52a57924fe3d7592ae10b493229413954\",\"state\":\"finished\",\"exitCode\":69,\"cancelled\":false,\"timedOut\":false,\"outputExceeded\":false,\"stdoutBytes\":0,\"stderrBytes\":99}",
+    "{\"ts\":\"2026-12-14T15:12:12.003Z\",\"type\":\"isolated_command_decision\",\"actionId\":\"4bef03fe-ee2c-43fc-bd37-818e444a83ea\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"taskId\":\"f0c26cce-a935-4c55-8ffb-3bad1e2e1c36\",\"agentId\":\"command-palette\",\"modelId\":\"human\",\"workspaceId\":\"ddf4be9e41e9ede792f1c7ece500a2355853e13ce323192563cf51e827503b17\",\"policyVersion\":1,\"requestDigest\":\"c6da8f8acb9ddee769c5455b73d45455bade70694e7e2feeb13517dd7f7a6662\",\"decision\":\"approve\"}",
+    "{\"ts\":\"2026-12-14T15:12:12.346Z\",\"type\":\"isolated_command_result\",\"actionId\":\"4bef03fe-ee2c-43fc-bd37-818e444a83ea\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"taskId\":\"f0c26cce-a935-4c55-8ffb-3bad1e2e1c36\",\"agentId\":\"command-palette\",\"modelId\":\"human\",\"workspaceId\":\"ddf4be9e41e9ede792f1c7ece500a2355853e13ce323192563cf51e827503b17\",\"policyVersion\":1,\"requestDigest\":\"c6da8f8acb9ddee769c5455b73d45455bade70694e7e2feeb13517dd7f7a6662\",\"state\":\"finished\",\"exitCode\":0,\"cancelled\":false,\"timedOut\":false,\"outputExceeded\":false,\"stdoutBytes\":10,\"stderrBytes\":0}",
+    "{\"ts\":\"2026-12-14T15:12:12.438Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":4,\"kind\":\"log\",\"eventId\":\"5ffb0f81-77fd-4704-9aef-01cd44fd8fcf\",\"traceId\":\"d3fe6fee-764e-4d60-b3b8-4d3853d2bf4d\",\"level\":\"info\",\"message\":\"Finding files for the user's project edit request: 1 bounded path names, no source bodies; original files unchanged.\"}",
+    "{\"ts\":\"2026-12-14T15:12:12.439Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":5,\"kind\":\"context.dispatch_prepared\",\"eventId\":\"ac7bed1b-3edb-400e-adf1-24424ada2e1d\",\"traceId\":\"344dc381-0a0c-4704-be19-eb67dca766f8\"}",
+    "{\"ts\":\"2026-12-14T15:12:12.632Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":6,\"kind\":\"workflow.model_result\",\"eventId\":\"8f5463f8-b396-4d2e-8d1b-76a139ed65dd\",\"traceId\":\"344dc381-0a0c-4704-be19-eb67dca766f8\",\"runId\":\"344dc381-0a0c-4704-be19-eb67dca766f8\"}",
+    "{\"ts\":\"2026-12-14T15:12:12.633Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":7,\"kind\":\"log\",\"eventId\":\"d18ac4ca-1cd5-4966-8f83-efa926201ee8\",\"traceId\":\"8a5616ed-a76b-4630-99ae-928f66ed1db8\",\"level\":\"info\",\"message\":\"Project edit scope proposed: 1 file(s), digest 667cf4466fcd1c9e86ce5d9c4ee33e38c40c7b65363ff92687680d68b21a48c9. Native capture validates each path; no source apply authorized.\"}",
+    "{\"ts\":\"2026-12-14T15:12:12.767Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":8,\"kind\":\"workflow.changed\",\"eventId\":\"da7c6522-a844-4870-9992-45616a0ce599\",\"traceId\":\"21476e6d-0cef-40a1-bd51-108294074cfc\"}",
+    "{\"ts\":\"2026-12-14T15:12:12.769Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":9,\"kind\":\"workflow.changed\",\"eventId\":\"bbcd55af-645d-45aa-8683-207c6c11f9b5\",\"traceId\":\"be907b5f-eac2-4fa0-8e58-4a107210f81c\"}",
+    "{\"ts\":\"2026-12-14T15:12:12.769Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":10,\"kind\":\"log\",\"eventId\":\"aa5d5676-9c10-4078-9ae9-935c0afecdad\",\"traceId\":\"8a27bf53-ea73-431c-97d6-2cc73869a531\",\"level\":\"info\",\"message\":\"Direct edit request 2144827e-b1fc-4d9b-b3a1-56b413c2b5f8: user-authored plan b5157ce722c828e7098168efe482d7dc93fe144f1457806a2533d41236d9714e, scope 9fcd730ec63f67db6f3280344d1a2035343d932c5427a4780beae13b9c268904, model 67f9fe0754bb307b0883ba2ada49db012ec28bd1f8e3a3ae29f3393d24776a85, request 06719b71b15d2db322d7fb6a1960e3175d9895301a9f3131103f2982c1fa1b88, verification required. Grant: bounded private generation and scratch staging only; original files unchanged; applying needs exact diff approval and the required test.\"}",
+    "{\"ts\":\"2026-12-14T15:12:12.771Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":11,\"kind\":\"context.dispatch_prepared\",\"eventId\":\"9defefcf-8721-4d22-bdc0-eaa4b428d99b\",\"traceId\":\"227bc7b2-1fb3-438c-b06e-888e31519562\"}",
+    "{\"ts\":\"2026-12-14T15:12:19.997Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":12,\"kind\":\"workflow.model_result\",\"eventId\":\"7bc61c27-93c9-4fa0-84d8-e881077f8008\",\"traceId\":\"227bc7b2-1fb3-438c-b06e-888e31519562\",\"runId\":\"227bc7b2-1fb3-438c-b06e-888e31519562\"}",
+    "{\"ts\":\"2026-12-14T15:12:20.006Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":13,\"kind\":\"log\",\"eventId\":\"3c33e488-2a8b-48bd-b016-e6620b7abffd\",\"traceId\":\"0e78f73e-02f4-4adf-a0d5-7f20cbec62fe\",\"level\":\"info\",\"message\":\"Syntax parsing: 1 checked, 0 skipped. This does not prove runtime behavior.\"}",
+    "{\"ts\":\"2026-12-14T15:12:20.007Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":14,\"kind\":\"workflow.changed\",\"eventId\":\"45b08c08-8383-4f35-8e80-ae007dda0064\",\"traceId\":\"0295475b-fbbf-48ee-a6e0-6432ea16ff86\"}",
+    "{\"ts\":\"2026-12-14T15:12:20.007Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":15,\"kind\":\"log\",\"eventId\":\"44d1bb23-d79a-4eac-8f94-7d323ed168fa\",\"traceId\":\"b44cad31-3cbd-45c1-82e1-d4c6e11e1533\",\"level\":\"info\",\"message\":\"Direct edit request 2144827e-b1fc-4d9b-b3a1-56b413c2b5f8: staging edits f1528f1da0d8a1a531811b36b57273f1a3cadf12d4a3752f3b597654612d8ced (1 files) to private scratch with no separate batch approval, as granted by the user's request; originals unchanged.\"}",
+    "{\"ts\":\"2026-12-14T15:12:20.177Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":16,\"kind\":\"patch.review_changed\",\"eventId\":\"46fbb2bb-6892-447e-969e-4b783200837e\",\"traceId\":\"e471fd83-23ee-479b-878d-385d4d5025ae\"}",
+    "{\"ts\":\"2026-12-14T15:12:20.177Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":17,\"kind\":\"workflow.changed\",\"eventId\":\"f3ec2925-b88a-49c0-ac0a-2735ae2032f8\",\"traceId\":\"e15f8eef-b829-4394-9e15-e4cf3765e5c6\"}",
+    "{\"ts\":\"2026-12-14T15:12:23.341Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":18,\"kind\":\"log\",\"eventId\":\"751eb2f6-7994-44da-a474-d8104d07092c\",\"traceId\":\"63035568-750e-425d-917b-6e8b1ba02608\",\"level\":\"info\",\"message\":\"Verification candidate prepared for immutable revision 468f5903-3d37-47a8-8a6f-9e6e9631d541 in private scratch. Command execution still requires exact approval; original source is unchanged.\"}",
+    "{\"ts\":\"2026-12-14T15:12:23.714Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":19,\"kind\":\"patch.review_changed\",\"eventId\":\"173322ed-1a55-4dd6-b506-353707908d73\",\"traceId\":\"4bea8d0d-4e03-4c82-9390-37f83c0c2cca\"}",
+    "{\"ts\":\"2026-12-14T15:12:23.863Z\",\"type\":\"event\",\"source\":\"live\",\"sessionId\":\"a12afbd5-4b18-43ef-b052-0b5899fa0bab\",\"seq\":20,\"kind\":\"patch.review_changed\",\"eventId\":\"7264e2f9-d524-404b-a8bc-cafb8f0d54fb\",\"traceId\":\"48e795ef-406e-429b-831d-ad5922e34e13\"}"
+  ],
+  "files": [
+    {
+      "path": "index.html",
+      "text": "<!DOCTYPE html>\n<html>\n<head>\n    <title>Tic Tac Toe</title>\n    <style>\n        body {\n            font-family: Arial, sans-serif;\n            text-align: center;\n            margin-top: 100px;\n        }\n        #game {\n            display: grid;\n            grid-template-columns: repeat(3, 100px);\n            grid-template-rows: repeat(3, 100px);\n            gap: 5px;\n            margin: 0 auto;\n        }\n        .cell {\n            width: 100px;\n            height: 100px;\n            font-size: 24px;\n            font-weight: bold;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            cursor: pointer;\n            background-color: #f0f0f0;\n            border: 2px solid #ccc;\n        }\n        .cell:hover {\n            background-color: #e0e0e0;\n        }\n        #status {\n            margin-top: 20px;\n            font-size: 20px;\n        }\n    </style>\n</head>\n<body>\n    <h1>Tic Tac Toe</h1>\n    <div id=\"game\">\n        <div class=\"cell\" data-index=\"0\"></div>\n        <div class=\"cell\" data-index=\"1\"></div>\n        <div class=\"cell\" data-index=\"2\"></div>\n        <div class=\"cell\" data-index=\"3\"></div>\n        <div class=\"cell\" data-index=\"4\"></div>\n        <div class=\"cell\" data-index=\"5\"></div>\n        <div class=\"cell\" data-index=\"6\"></div>\n        <div class=\"cell\" data-index=\"7\"></div>\n        <div class=\"cell\" data-index=\"8\"></div>\n    </div>\n    <div id=\"status\">Player X's turn</div>\n\n    <script>\n        const cells = document.querySelectorAll('.cell');\n        const status = document.getElementById('status');\n        let currentPlayer = 'X';\n        let gameActive = true;\n        let gameState = Array(9).fill(null);\n\n        function handleCellClick(e) {\n            const index = e.target.getAttribute('data-index');\n            const cell = cells[index];\n\n            if (gameState[index] !== null || !gameActive) return;\n\n            gameState[index] = currentPlayer;\n            cell.textContent = currentPlayer;\n\n            if (checkWin()) {\n                status.textContent = `Player ${currentPlayer} wins!`;\n                gameActive = false;\n                return;\n            }\n\n            if (gameState.every(cell => cell !== null)) {\n                status.textContent = 'It is a draw!';\n                gameActive = false;\n                return;\n            }\n\n            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';\n            status.textContent = `Player ${currentPlayer}'s turn`;\n        }\n\n        function checkWin() {\n            const winPatterns = [\n                [0, 1, 2], [3, 4, 5], [6, 7, 8],\n                [0, 3, 6], [1, 4, 7], [2, 5, 8],\n                [0, 4, 8], [2, 4, 6]\n            ];\n\n            return winPatterns.some(pattern => {\n                const [a, b, c] = pattern;\n                return gameState[a] && gameState[a] === gameState[b] && gameState[a] === gameState[c];\n            });\n        }\n\n        cells.forEach(cell => {\n            cell.addEventListener('click', handleCellClick);\n        });\n    </script>\n</body>\n</html>"
+    }
+  ],
+  "candidateGameplay": {
+    "status": "passed",
+    "checks": [
+      "nine playable board cells",
+      "new game starts an empty board",
+      "turn alternation and occupied-cell rejection",
+      "X win detection",
+      "moves blocked after victory",
+      "O win detection",
+      "draw detection",
+      "new game works after finished games using browser_reload",
+      "no browser runtime exceptions"
+    ],
+    "selector": ".cell",
+    "xStatus": "Player X wins!",
+    "oStatus": "Player O wins!",
+    "drawStatus": "It is a draw!",
+    "restartMethod": "browser_reload",
+    "networkBlocked": true
+  },
+  "appliedGameplay": {
+    "status": "passed",
+    "checks": [
+      "nine playable board cells",
+      "new game starts an empty board",
+      "turn alternation and occupied-cell rejection",
+      "X win detection",
+      "moves blocked after victory",
+      "O win detection",
+      "draw detection",
+      "new game works after finished games using browser_reload",
+      "no browser runtime exceptions"
+    ],
+    "selector": ".cell",
+    "xStatus": "Player X wins!",
+    "oStatus": "Player O wins!",
+    "drawStatus": "It is a draw!",
+    "restartMethod": "browser_reload",
+    "networkBlocked": true
+  },
+  "status": "passed",
+  "finishedAt": "2026-12-14T15:12:26.572Z"
+}

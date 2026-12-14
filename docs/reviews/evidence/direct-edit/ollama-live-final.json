@@ -1,0 +1,245 @@
+{
+  "test": "actual Ollama direct edit -> native verification -> exact apply -> restart -> rollback",
+  "provider": "ollama",
+  "model": "qwen3:8b",
+  "cloudCalls": 0,
+  "checks": [
+    "protocol14 ready",
+    "real local model selected without API key",
+    "real model produced immutable review diff",
+    "new file not created before Apply",
+    "immutable preview contains only reviewed Hello World command",
+    "one actual Ollama coding inference, no planning call",
+    "missing consent leaves originals absent",
+    "real generated code passes native isolated execution",
+    "actual command exits zero",
+    "exact approval creates real original file",
+    "applied file exactly matches the reviewed safe program",
+    "generated program prints Hello World",
+    "restart recovers applied state without regeneration",
+    "exact rollback removes new file"
+  ],
+  "startedAt": "2026-12-14T11:21:49.120Z",
+  "prompts": [
+    {
+      "kind": "pick",
+      "title": "Agent Studio model settings",
+      "shown": [
+        "Connect local Ollama (no API key) —  — Connect to the local server, browse models and download public weights without a key.",
+        "Use local Ollama without API key —  — Remove a credential requirement from an existing local Ollama connection.",
+        "Add API key or local server —  — Cloud API credentials, Ollama, LM Studio or another OpenAI-compatible endpoint.",
+        "Choose model for a stage —  — Compare capabilities for planning, coding and review; applies to the next action.",
+        "Assign models to orchestration tasks —  — Choose a model for each task before reviewing a new immutable plan.",
+        "Browse local models —  — Pick an installed model or explicitly download and use a catalog model.",
+        "Accounts & sign-in —  — Review ChatGPT/Codex, Gemini and Claude account access and API setup.",
+        "Select chat model —  — Choose a configured real model for future messages.",
+        "Update API key —  — Store a replacement key in VS Code SecretStorage.",
+        "Import local GGUF path —  — Stream a selected local model file into your local Ollama store.",
+        "Download local model —  — Ask your local Ollama server to download a named model.",
+        "Refresh models —  — ",
+        "Remove connection —  — "
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Add model connection",
+      "shown": [
+        "A name for this connection (shown in the model picker)."
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Add model connection",
+      "shown": [
+        "Base URL. Default for Ollama: http://127.0.0.1:11434. Remote endpoints must use https; http is allowed only for loopback."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Allow this connection to contact only: 127.0.0.1?",
+      "shown": [
+        "Egress allowlist for \"Fresh direct edit verification\": 127.0.0.1. The runtime refuses any other host, including redirects, and never sends the API key elsewhere. This is a loopback address (this machine)."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Local models",
+      "shown": [
+        "Use bge-m3:latest — Installed on this server — bge-m3:latest",
+        "Use embeddinggemma:latest — Installed on this server — embeddinggemma:latest",
+        "Use granite-embedding:278m — Installed on this server — granite-embedding:278m",
+        "Use qwen3:4b — Installed on this server — qwen3:4b",
+        "Use qwen3:8b — Installed on this server — qwen3:8b",
+        "Download qwen2.5-coder:1.5b — Code-focused · 1.5B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:1.5b. No measured quality ranking.",
+        "Download qwen2.5-coder:3b — Code-focused · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:3b. No measured quality ranking.",
+        "Download llama3.2:3b — General chat · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/llama3.2:3b. No measured quality ranking.",
+        "Download gemma3:1b — General chat · 1B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/gemma3:1b. No measured quality ranking.",
+        "Enter another Ollama model name — Custom model/tag — "
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Agent Studio model settings",
+      "shown": [
+        "Connect local Ollama (no API key) —  — Connect to the local server, browse models and download public weights without a key.",
+        "Use local Ollama without API key —  — Remove a credential requirement from an existing local Ollama connection.",
+        "Add API key or local server —  — Cloud API credentials, Ollama, LM Studio or another OpenAI-compatible endpoint.",
+        "Choose model for a stage —  — Compare capabilities for planning, coding and review; applies to the next action.",
+        "Assign models to orchestration tasks —  — Choose a model for each task before reviewing a new immutable plan.",
+        "Browse local models —  — Pick an installed model or explicitly download and use a catalog model.",
+        "Accounts & sign-in —  — Review ChatGPT/Codex, Gemini and Claude account access and API setup.",
+        "Select chat model —  — Choose a configured real model for future messages.",
+        "Update API key —  — Store a replacement key in VS Code SecretStorage.",
+        "Import local GGUF path —  — Stream a selected local model file into your local Ollama store.",
+        "Download local model —  — Ask your local Ollama server to download a named model.",
+        "Refresh models —  — ",
+        "Remove connection —  — "
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Local Ollama model store",
+      "shown": [
+        "Fresh direct edit verification — http://127.0.0.1:11434 — "
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Local models",
+      "shown": [
+        "Use bge-m3:latest — Installed on this server — bge-m3:latest",
+        "Use embeddinggemma:latest — Installed on this server — embeddinggemma:latest",
+        "Use granite-embedding:278m — Installed on this server — granite-embedding:278m",
+        "Use qwen3:4b — Installed on this server — qwen3:4b",
+        "Use qwen3:8b — Installed on this server — qwen3:8b",
+        "Download qwen2.5-coder:1.5b — Code-focused · 1.5B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:1.5b. No measured quality ranking.",
+        "Download qwen2.5-coder:3b — Code-focused · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/qwen2.5-coder:3b. No measured quality ranking.",
+        "Download llama3.2:3b — General chat · 3B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/llama3.2:3b. No measured quality ranking.",
+        "Download gemma3:1b — General chat · 1B parameters — Catalog suggestion, not installed. Review license, download size and hardware needs: https://ollama.com/library/gemma3:1b. No measured quality ranking.",
+        "Enter another Ollama model name — Custom model/tag — "
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Choose files to edit",
+      "shown": [
+        "Select 1–8 project-relative files as a JSON array."
+      ]
+    },
+    {
+      "kind": "pick",
+      "title": "Patch diff",
+      "shown": [
+        "hello.sh — added — "
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Patch verification command",
+      "shown": [
+        "Enter a JSON argv array. Only the approved scratch command can provide test evidence."
+      ]
+    },
+    {
+      "kind": "input",
+      "title": "Patch verification command",
+      "shown": [
+        "Enter a JSON argv array. Only the approved scratch command can provide test evidence."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Approve one patch verification command?",
+      "shown": [
+        "Exact argv: [\"/bin/sh\",\"/work/hello.sh\"]\nDirectory: scratch root\nNetwork: denied; timeout 30 s; output 8192 bytes\nRevision: 7f555cb6-53ef-44ce-a07a-af2420eca866\nPatch: 7c44b5a9b30bcde7f7788dd3c09bd21b57a4ff25be3e77777285b843c08d4d63\nBase: f1cdb95bb9e9a6da4ae7d0ea310d59f98a0d4a94\nCommand digest: 2839e826d870a2db41551aeecd0cf7cc5b8e7e062dc4e73feb87d9063dfd3971\nSandbox: Scoped runtime: static BusyBox applets and workspace files only; host /usr contents are hidden. Per-process limits, aggregate cgroup limits (memory, tasks, CPU) and a verified seccomp syscall filter are active."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Review patch apply",
+      "shown": [
+        "Action: apply. Revision 1: 7f555cb6-53ef-44ce-a07a-af2420eca866\n\nWorkspace: \"/tmp/agentstudio-direct-edit-real-BBJ1O1/workspace\"\nBase: f1cdb95bb9e9a6da4ae7d0ea310d59f98a0d4a94\nBase manifest: 606daae04ec409da8dd9187a2b4da82727bcd675bb979f0743bc0ab5daba1755\n\nPatch digest: 7c44b5a9b30bcde7f7788dd3c09bd21b57a4ff25be3e77777285b843c08d4d63\nRequest digest: f8a7a89ec5d52520dfbe31b85a8cb70ecdbe9709d125cc9512fc44af99a1348e\nReview digest: dfa7ffd480ee70c36ccfeab754e7fca917149bade0233d352f00e90bedd98918\n\nChanged paths (before → after; null means absent):\n\"hello.sh\"\nnull → d12c38f14a5ea2849b0abbe1c16f9dc6d68dd6cda504180fd55d393da8fda980\n\nTests: c2e50fad-2dfc-4765-a488-2fa66e0c1ef0: passed (exit 0)\n\nComments: 0; unresolved blocking: 0.\n\nSession: b4415508-6bd0-4d62-b813-cc2fe31c3179; mode CODE; MANUAL; policy version 1.\n\nRecovery transaction: none\nObserved filesystem: 4fb62348858c2f6fbd6db27fa4c11edd8559119869d1034e2bd3390fd92b1a04\nExpires: 2026-12-14T11:23:55.323Z\n\nThe broker checks exact approved bytes and current disk state. Backups are retained. Interrupted changes require explicit recovery."
+      ]
+    },
+    {
+      "kind": "confirm",
+      "title": "Review patch rollback",
+      "shown": [
+        "Action: rollback. Revision 1: 7f555cb6-53ef-44ce-a07a-af2420eca866\n\nWorkspace: \"/tmp/agentstudio-direct-edit-real-BBJ1O1/workspace\"\nBase: f1cdb95bb9e9a6da4ae7d0ea310d59f98a0d4a94\nBase manifest: 606daae04ec409da8dd9187a2b4da82727bcd675bb979f0743bc0ab5daba1755\n\nPatch digest: 7c44b5a9b30bcde7f7788dd3c09bd21b57a4ff25be3e77777285b843c08d4d63\nRequest digest: ec255961c89b34762829b70665a1c9984e7aa2f2ea05388462d1269fc7e42c06\nReview digest: 64cbfd3a2b66ed9f8c1506d3d63f30392db2640c02a07f66530dc1414a2d4a8a\n\nChanged paths (before → after; null means absent):\n\"hello.sh\"\nnull → d12c38f14a5ea2849b0abbe1c16f9dc6d68dd6cda504180fd55d393da8fda980\n\nTests: c2e50fad-2dfc-4765-a488-2fa66e0c1ef0: passed (exit 0)\n\nComments: 0; unresolved blocking: 0.\n\nSession: b4415508-6bd0-4d62-b813-cc2fe31c3179; mode CODE; MANUAL; policy version 1.\n\nRecovery transaction: 9804392b-a8ce-4546-979e-99a849fc6d26\nObserved filesystem: 921bf16e2c3b4216193c4b8e632f08013f4f9cee1094c5198ef7d67aa3eb2c3f\nExpires: 2026-12-14T11:23:55.674Z\n\nThe broker checks exact approved bytes and current disk state. Backups are retained. Interrupted changes require explicit recovery."
+      ]
+    }
+  ],
+  "messages": [
+    "info: Connection \"Fresh direct edit verification\" added: 5 model(s) found. Billing local, data local_only, cost unknown.",
+    "info: Selected qwen3:8b. Ollama loads it when you send the next chat message; this action starts no inference.",
+    "warn: The required verification has not passed. The original files were not changed.",
+    "info: Revision verification: passed.",
+    "info: Patch state: applied.",
+    "info: Patch state: rolled_back."
+  ],
+  "card": {
+    "requestId": "21518281-9bb4-4416-8843-7abdbf4debe7",
+    "sessionId": "b4415508-6bd0-4d62-b813-cc2fe31c3179",
+    "planRevisionId": "7e553846-2612-4a82-aaa2-1b19258a2f73",
+    "planDigest": "d5633936a907c2b843a464b122755efd3b6733ba46c6ef87ddba4215a0ca2eee",
+    "taskId": "19cf57e5-3c88-492b-94c9-f40cdab92ec9",
+    "patchRevisionId": "7f555cb6-53ef-44ce-a07a-af2420eca866",
+    "instruction": "Create hello.sh containing only the single shell command echo Hello World. No shebang, comments or other commands. Return complete JSON edits with done=true. /no_think",
+    "paths": [
+      "hello.sh"
+    ],
+    "model": "ollama/qwen3:8b",
+    "state": "review_pending",
+    "busy": false,
+    "stale": false,
+    "uncertain": false,
+    "editCount": 1,
+    "verification": "pending",
+    "testsRequired": true,
+    "error": null
+  },
+  "events": [
+    {
+      "id": "5daaffbf-1855-4bd0-a8e8-e275adab4766",
+      "sessionId": "b4415508-6bd0-4d62-b813-cc2fe31c3179",
+      "seq": 8,
+      "traceId": "674d0439-7035-4ce9-a18b-45635ba11746",
+      "timestamp": "2026-12-14T11:21:54.498Z",
+      "payload": {
+        "kind": "workflow.model_result",
+        "runId": "674d0439-7035-4ce9-a18b-45635ba11746",
+        "planRevisionId": "7e553846-2612-4a82-aaa2-1b19258a2f73",
+        "taskId": "19cf57e5-3c88-492b-94c9-f40cdab92ec9",
+        "phase": "code",
+        "model": {
+          "connectionId": "a1ba866e-28bf-42c6-9c6e-c4334edf81bf",
+          "modelId": "qwen3:8b",
+          "providerKind": "ollama",
+          "capabilityVersion": "d4fa136b2cf10df448e60398cc741fa1116e88f5fc366c149a1c27a36215a750",
+          "billing": "local",
+          "dataPolicy": "local_only",
+          "fallback": null
+        },
+        "usage": {
+          "inputTokens": 1215,
+          "outputTokens": 443,
+          "costMicroUsd": null,
+          "billing": "local"
+        },
+        "finishReason": "stop"
+      }
+    }
+  ],
+  "preview": "echo Hello World",
+  "tests": [
+    {
+      "actionId": "c2e50fad-2dfc-4765-a488-2fa66e0c1ef0",
+      "state": "passed",
+      "exitCode": 0,
+      "requestDigest": "2839e826d870a2db41551aeecd0cf7cc5b8e7e062dc4e73feb87d9063dfd3971"
+    }
+  ],
+  "generated": "echo Hello World",
+  "status": "passed",
+  "finishedAt": "2026-12-14T11:21:55.680Z"
+}

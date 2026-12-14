@@ -1,0 +1,21 @@
+{
+  "test": "fresh real-model chat through final Agent Studio webview message route",
+  "provider": "ollama",
+  "model": "qwen3:4b",
+  "cloudCalls": 0,
+  "checks": [
+    "runtime ready",
+    "settings consumed and real local model selected",
+    "final rendered webview loaded",
+    "typed webview send accepted",
+    "durable binding proves actual Ollama inference",
+    "real response finished",
+    "real response contains requested program",
+    "generated program matches the reviewed safe one-line form"
+  ],
+  "startedAt": "2026-12-13T23:57:29.643Z",
+  "response": "console.log(\"Hello, world!\");",
+  "runId": "6abe0cc8-72ed-4a19-9b7c-04f8f0cdc676",
+  "status": "passed",
+  "finishedAt": "2026-12-13T23:57:33.176Z"
+}

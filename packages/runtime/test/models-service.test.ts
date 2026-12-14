@@ -46,7 +46,7 @@ function make(extra: ProviderAdapter[] = [], sleeps: number[] = []): Made {
     },
     onInternalError: (m) => log("error", m),
   });
-  const service = new RuntimeService({ uow, clock: fixedClock(), ids, gateway, log });
+  const service = new RuntimeService({allowTestModels:true, uow, clock: fixedClock(), ids, gateway, log });
   cleanups.push(() => uow.close());
   cleanups.push(() => service.dispose());
   return { service, uow, vault, logs };
@@ -503,4 +503,8 @@ it("records unresponsive cancellation as one unknown outcome and discards all la
     expect(uow.read(tx => tx.models.getUsage(runId))).toEqual(usage);
     expect(blocked.calls).toHaveLength(1);
   } finally { release(); await service.settled(runId); }
+});
+
+it("redacts unknown authorization-style Gemini key shapes from diagnostics",()=>{
+ const value="AQ."+"fixture_value_".repeat(4),vault=new CredentialVault();expect(vault.redact("Provider diagnostic: "+value)).not.toContain(value);
 });

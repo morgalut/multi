@@ -1,0 +1,771 @@
+{
+  "baseCommit": "754fd3dd938ae0bfc4c0551545577d84c69a271d",
+  "note": "Manifest excludes itself. Final documentation/evidence added after the recorded frozen-source gates.",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "fa2a77e68ccc66015b98388e8dbae6e80181dc8170a0b61f827131a6e6a172c9",
+      "bytes": 14655
+    },
+    {
+      "path": "apps/vscode-extension/licenses/THIRD_PARTY_LICENSES.txt",
+      "sha256": "77b3662cc4e72db99cb89289564aa0ca65d7da73e927cdc22cfad368abff63c5",
+      "bytes": 372119
+    },
+    {
+      "path": "apps/vscode-extension/licenses/THIRD_PARTY_MANIFEST.json",
+      "sha256": "5b59644d715302ff1c5a1d0389cb7512b2ae1ad609210ce82edb9d797bf7068c",
+      "bytes": 11477
+    },
+    {
+      "path": "apps/vscode-extension/package.json",
+      "sha256": "a75d87c59da1d9d55ad123fa4c3803308040838f5e1e8378efd2cdcce5fe9506",
+      "bytes": 15817
+    },
+    {
+      "path": "apps/vscode-extension/src/chat-command.ts",
+      "sha256": "dd1481371fac554cee4cf9ebfc05f92e497d7ba57b5c67d59f3c42873fba40c9",
+      "bytes": 10634
+    },
+    {
+      "path": "apps/vscode-extension/src/comments/editor.ts",
+      "sha256": "b307954b67f24dc0721c97f6564a199a20aed6e0326e3b79281bebafc4062014",
+      "bytes": 21309
+    },
+    {
+      "path": "apps/vscode-extension/src/extension.ts",
+      "sha256": "208909df036ca40a29ad277c1a1cd7b16c2d0d574582b8cf5c6ed59e3b073367",
+      "bytes": 28738
+    },
+    {
+      "path": "apps/vscode-extension/src/handshake.ts",
+      "sha256": "42e9ec688a5b4da8e1be5ae48422077ebff6930a9a28b3badb02d3084310b360",
+      "bytes": 5450
+    },
+    {
+      "path": "apps/vscode-extension/src/project-files.ts",
+      "sha256": "dc1ffa6a277b24e293e66486112b2007daab899d15883603e665a21bc9eefffa",
+      "bytes": 7404
+    },
+    {
+      "path": "apps/vscode-extension/src/rpc-client.ts",
+      "sha256": "d947d8ec07ff7d62278a3fdb57ab893f336dae0086af716e07af235a58e9e066",
+      "bytes": 17539
+    },
+    {
+      "path": "apps/vscode-extension/src/studio.ts",
+      "sha256": "13d0b4731313f985b3ab50a3be1b8633290d81b35ef49ffa1930f94b692a73f5",
+      "bytes": 33224
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/client/edit-view.ts",
+      "sha256": "694d3b50208a70cb58ba84a03652b6a775e9f1c2bc8969506538e3a2b857794d",
+      "bytes": 4884
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/client/main.ts",
+      "sha256": "f490998a8b45c9df14ec32d3e9b292910c3be26644ff3a7f4220578fd109afa9",
+      "bytes": 19523
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/messages.ts",
+      "sha256": "d7f22dc2e147b705fc3fbceb714da85f22da1e7a5fd7b81234a510fd8cd7850f",
+      "bytes": 11226
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/provider.ts",
+      "sha256": "e5d52a44a5a938486a97ae0c1410cc133f18782eb09016f0cd6a34f1ba88fbee",
+      "bytes": 18382
+    },
+    {
+      "path": "apps/vscode-extension/src/workflow/chat-edit.ts",
+      "sha256": "d9d5ddc84e5789f63ebf11daf6465ac1af7c988ab1b21f2f10cfcc7e78890b12",
+      "bytes": 24900
+    },
+    {
+      "path": "apps/vscode-extension/src/workflow/project-scope.ts",
+      "sha256": "f7e249c89d30c8ce7ba765fc0810afbebd1ddb76145f4dbb08bbc9e036615657",
+      "bytes": 5692
+    },
+    {
+      "path": "apps/vscode-extension/test/e2e/suite/phase1.ts",
+      "sha256": "251de86c77d4a9dee34e76f1a3159fd5bf7ca9084085691d2c192d10ffebf5da",
+      "bytes": 12734
+    },
+    {
+      "path": "apps/vscode-extension/test/e2e/suite/phase10.ts",
+      "sha256": "7a2d1c2374f4efb60f28d3acf427aa42eb9560f9826aa9c2a21500048091875d",
+      "bytes": 5079
+    },
+    {
+      "path": "apps/vscode-extension/test/e2e/suite/phase11.ts",
+      "sha256": "390b410c053438a83c6194de6ae6ea8ae811d34799bad2d05faff278dc24b11f",
+      "bytes": 2692
+    },
+    {
+      "path": "apps/vscode-extension/test/e2e/suite/phase12.ts",
+      "sha256": "00dd402a2a9c30d38e5dbe7dffd867b328a6bc1def5a6542522ffd0471caced2",
+      "bytes": 7049
+    },
+    {
+      "path": "apps/vscode-extension/test/e2e/suite/phase13.ts",
+      "sha256": "5588af3de42154b38a9c75991bd3de0ab85d0703110a2690af07238db912dffa",
+      "bytes": 5555
+    },
+    {
+      "path": "apps/vscode-extension/test/e2e/suite/phase4.ts",
+      "sha256": "caec0b05bf996f758886e79769956c35b50fb0b5197f94958b7cf568591acf89",
+      "bytes": 20605
+    },
+    {
+      "path": "apps/vscode-extension/test/e2e/suite/phase5.ts",
+      "sha256": "61a574d049b8e93ac3613ed03f21567843bd935af5b8e27e2b421d664259b067",
+      "bytes": 7435
+    },
+    {
+      "path": "apps/vscode-extension/test/e2e/suite/phase6.ts",
+      "sha256": "5ad1df3b847a6d73a6fc7751b88454f353e181545a442fa50af9dbd1190eca88",
+      "bytes": 7113
+    },
+    {
+      "path": "apps/vscode-extension/test/e2e/suite/phase7.ts",
+      "sha256": "06bb53c2400bd1c043a7062962290ced1eb8d90468a291b4bf25e24125c4801a",
+      "bytes": 7229
+    },
+    {
+      "path": "apps/vscode-extension/test/e2e/suite/phase8.ts",
+      "sha256": "39652021058136821d884500f19f7b332a29cb5ccaed6797243fa208712a651c",
+      "bytes": 9208
+    },
+    {
+      "path": "apps/vscode-extension/test/e2e/suite/phase9.ts",
+      "sha256": "8bd64f3406302bb94d763e3de38453aa95c134e7f98e64c6057a8e55e2a96d5d",
+      "bytes": 6811
+    },
+    {
+      "path": "apps/vscode-extension/test/integration/project-real.test.ts",
+      "sha256": "cfb4d640748b210776fc953e0b646c0dd8eb7535ceccb89ffd6a57620c278e7f",
+      "bytes": 7105
+    },
+    {
+      "path": "apps/vscode-extension/test/integration/worker-bundle.test.ts",
+      "sha256": "f74062b77a354e53aaffb7ce99c2263f137d43fee40947940c3439754fadbf46",
+      "bytes": 5994
+    },
+    {
+      "path": "apps/vscode-extension/test/live/cdp-client.mjs",
+      "sha256": "b3b205382341dbea6672886f450d98c291d4476871476912f245b762c755e5a6",
+      "bytes": 1817
+    },
+    {
+      "path": "apps/vscode-extension/test/live/chat-ui-live.mjs",
+      "sha256": "8d50e7359dcc7514036fbf71cfd3966c49a02f70d6b6e0fbb4e01f1eb4743ff2",
+      "bytes": 22186
+    },
+    {
+      "path": "apps/vscode-extension/test/live/direct-edit-real-test.mjs",
+      "sha256": "2d9fbc3b118ed2fb0d702e4eb2a146d697e4eafecb1126fbbe1ca0beb91fcfbd",
+      "bytes": 6764
+    },
+    {
+      "path": "apps/vscode-extension/test/live/game-browser.mjs",
+      "sha256": "34826469e6674e4711f307892e23117f584aacd3fafd7e57ebf90e1b8e32c0fa",
+      "bytes": 5803
+    },
+    {
+      "path": "apps/vscode-extension/test/live/ollama-trace.mjs",
+      "sha256": "53e2315d12340d81b1fed2789303de7832aa947c98ea6e28be3a0fb877bb3128",
+      "bytes": 2626
+    },
+    {
+      "path": "apps/vscode-extension/test/live/tic-tac-toe-live.mjs",
+      "sha256": "f0eeb5d1ef8bede2f12f8dd78d1694d16de32f6425aada08a58b396ae4442745",
+      "bytes": 2895
+    },
+    {
+      "path": "apps/vscode-extension/test/live/tic-tac-toe-test.mjs",
+      "sha256": "4188e992ede3428067713ff7f367f4daa8d7f134b8b9fb64006b3ec67550a490",
+      "bytes": 8962
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/chat-command.test.ts",
+      "sha256": "8118def2317bfcc9120f87e29f6d743df91b6ada956f03942b603100bdcaf267",
+      "bytes": 10562
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/chat-edit.test.ts",
+      "sha256": "7ef7e67493f67d270369b4a35571e4206d6c9a491cda0a02f30a2b8cd91eed6c",
+      "bytes": 31320
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/handshake.test.ts",
+      "sha256": "9719d94b63a39699334f35542aa972b419cba39032bf443f5686145ad5f7d734",
+      "bytes": 8589
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/mcp-rpc.test.ts",
+      "sha256": "92f2f0c13eb7c341806129cbc20e63095e2375d1991d69c4909be23fa57d2fd8",
+      "bytes": 1484
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/orchestration-rpc.test.ts",
+      "sha256": "620ba6703747816c80ea3dd04bf4bc4ad09bb8c581fba047d9e3b166cecff823",
+      "bytes": 1353
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/patch-rpc.test.ts",
+      "sha256": "0f4a1ae825d689dd96c7d3a3384e5ecc5a3112bdcd09fd0ca9aa631f20e87cca",
+      "bytes": 1159
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/project-controls.test.ts",
+      "sha256": "87ac42976235918e2795dea0ca97cdfed6d902f16c97f66cf39425849a89cb8d",
+      "bytes": 4383
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/project-scope.test.ts",
+      "sha256": "033de9bc7b6c854bd1170d42eafb3b64917b299b8647057dc4d166387e343d8c",
+      "bytes": 8041
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/reviewer-rpc.test.ts",
+      "sha256": "d03d2ff56d5452c1de96b520fd41e65abad5920e38101dfc55d27d044dfc0a9f",
+      "bytes": 1461
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/safety-command.test.ts",
+      "sha256": "939771a87e6ea33dade78b9b89639ba98ee3349d1983531c263171c29956c65c",
+      "bytes": 10479
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/workflow-rpc.test.ts",
+      "sha256": "ef637aa83b028fc339ab3900c8d245a9b07857ce87d8655071635dea302e31f8",
+      "bytes": 893
+    },
+    {
+      "path": "docs/INSTALL.md",
+      "sha256": "7ce356769fa4b66fb75fab4a1abde8999d288a38a9baf2a2aabfcba88f601f80",
+      "bytes": 8163
+    },
+    {
+      "path": "docs/STATUS.md",
+      "sha256": "8b6083a977446e8baaca8613cc290cf487969f4630c05d20763d1a10e087daad",
+      "bytes": 102780
+    },
+    {
+      "path": "docs/adr/0027-automatic-project-edit-scope.md",
+      "sha256": "a49f20895bd92a733541a73901ede60597045991843887239ea62291b5014fb8",
+      "bytes": 6235
+    },
+    {
+      "path": "docs/adr/0028-helper-handoff-gates.md",
+      "sha256": "8baf9a1bc5c7cc4fcca166c4c034b0cbf1556f3833ec2a0c4f2b1d7fb6fcd0c1",
+      "bytes": 2961
+    },
+    {
+      "path": "docs/reviews/PROJECT-EDIT-COMPLETION.md",
+      "sha256": "466090cf1e9e68a981ff3252ddbf220d95f2670d94f9cfa6670d59f0b1f476df",
+      "bytes": 13832
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/agentstudio-cross-layer-tests.log",
+      "sha256": "b660a33c0dc08ad70383d339c2370909a25dc47043f6e78b3d6e313f17843da6",
+      "bytes": 231
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/agentstudio-progress-after.log",
+      "sha256": "7d5dda04944eb2e066ab309897246cfae73696db4775091a8db9b3b1feb960ac",
+      "bytes": 247
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/agentstudio-progress-before.log",
+      "sha256": "7657efdf33863a06c53ddbb445da3357b4c142bab0494d14da0c754d35ba8b93",
+      "bytes": 1474
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/agentstudio-structured-thinking-after.log",
+      "sha256": "5eddb075cf106b85665ffef51afbdb7a3b232844ef7050f3b9206c5cf8d56635",
+      "bytes": 242
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/agentstudio-structured-thinking-before.log",
+      "sha256": "3877591a57f32082bdc8dd448a6da9e4cc6e957761d2decf865cf3875601ec32",
+      "bytes": 1473
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/agentstudio-union-json-after.log",
+      "sha256": "bf57f6f05f029ff0cd8a61792a8f70e709fd5ea11dcaf5a8597f38790d423e5f",
+      "bytes": 242
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/agentstudio-union-json-before.log",
+      "sha256": "216ab45b10e7f8e5f6f725f33376b46d45cbcb2e0da622c896165398fc63379c",
+      "bytes": 4149
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/browser-result.json",
+      "sha256": "a62039cd73a4be9eee375279e9e9662c379c4071f6c31413b5d510873207b01a",
+      "bytes": 2075
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/budget-regressions.log",
+      "sha256": "e65555190cefface548dfdea5f7f2116f63ea5dc49f86a52f145d9b078d34423",
+      "bytes": 1367
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889",
+      "bytes": 37
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/ci-regressions.log",
+      "sha256": "6bab21165499b2887c662d280cc8b97edb953c3e1fe0350b6261100c9eb41821",
+      "bytes": 2535
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/contracts-unit.log",
+      "sha256": "941fc289fc9f83cfad65cad8d499bb645979e34f51c36759a9f1bd03a7d21797",
+      "bytes": 2066
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/evidence.json",
+      "sha256": "c6b00a46eeaa0978659ba3ce465d3f96b74ac434578ceebc18715cd6606498c2",
+      "bytes": 15140
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/extension-unit.log",
+      "sha256": "a8e881d88722cb2fb22120cd53c94a9376f9aee0eaff757bd8cc8b9d38c81b15",
+      "bytes": 7747
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/index.html",
+      "sha256": "29afd68f7e41c92ca3f5ec7612ec38a8c749ca133255742e6a8a926961404182",
+      "bytes": 59141
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/install-regressions.log",
+      "sha256": "0ad642ac7779edbd57a437f4abc07d3fef0f2195b7dd91b56fe7a837d8c3ffa4",
+      "bytes": 2328
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/lint.log",
+      "sha256": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1",
+      "bytes": 11
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c",
+      "bytes": 8
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/real-code-regressions.log",
+      "sha256": "e0ad5df480589b6e42c4dda654eee58f9c01397633a6e3a43be286ed888ac761",
+      "bytes": 1788
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/release-regressions.log",
+      "sha256": "68a2d93327dd21aa67c659faa7738313a0e53b1e126a4f84fbdbef564c573baf",
+      "bytes": 1562
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/report-regressions.log",
+      "sha256": "c8c702063edee90b0966de28a68d994f40cbe6cb7d88882b783593e95f2c42f8",
+      "bytes": 1269
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/runtime-unit.log",
+      "sha256": "8d9a9a75bba1dbbea5af1f7a92391e15f0723e5b2b90bf24d7ee5989cbb99628",
+      "bytes": 18693
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/rust-clippy.log",
+      "sha256": "736e2582f563605dd272e5fb977840b0c0767377d27b6940c440caf75eec7157",
+      "bytes": 72
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/rust-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/rust-unit.log",
+      "sha256": "0ef68a1301b8402a80f99e999dfd6da57e423ef4411bb3a7f67f770a2a90522a",
+      "bytes": 15375
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf",
+      "bytes": 37
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/summary.txt",
+      "sha256": "cfba747b8491972820c76a13b295a019fa544fbbaf06093b25333ca89cd71510",
+      "bytes": 50276
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/typecheck.log",
+      "sha256": "e7c14c6dcd6f175302a82d1335b905b6755a1d4e558e154fe799e13e5774cd04",
+      "bytes": 212
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/checks/workspace-build.log",
+      "sha256": "4707ebf16147b05b9788758bf00bd608d22dc7a31fb6621f03b4ad606b1843e2",
+      "bytes": 110
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/create-edit-live/editor.log",
+      "sha256": "52e913a3fef1431d813b38ea84693e14da2785dfb7970f235512edd062d8a400",
+      "bytes": 31456
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/create-edit-live/reproduction.json",
+      "sha256": "36d5786d48ea60b5c59f1ecf0517a11018e20a3a18820871130509f5f7801184",
+      "bytes": 403
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/create-edit-live/result.json",
+      "sha256": "98d5a728dcada3fb8d791a768ecd0d684c09ecd5c08a7f9df7042510a847d4ba",
+      "bytes": 20691
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/desktop/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889",
+      "bytes": 37
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/desktop/desktop-build.log",
+      "sha256": "4beacbeb82a42205f489006fdce24e72cb2ec0fafb20ecdb486bb4d4698fbadc",
+      "bytes": 124
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/desktop/desktop-e2e.log",
+      "sha256": "3790dd0cbe1671ac6edcdaf978fc82f0e8d61d8d0718116a1ae03b71a5f4d767",
+      "bytes": 282386
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/desktop/evidence.json",
+      "sha256": "6d970159ff894c4cf222ce59d7840be8d1d9240baefe321bb344d136d27302e6",
+      "bytes": 7647
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/desktop/extension-integration.log",
+      "sha256": "cb3a13bbaa598c88ed700fb0b3305df390d38c274985cab3797b35772bfea7da",
+      "bytes": 1554
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/desktop/index.html",
+      "sha256": "c9c3517b5ba5ce978c479f6454464659f22d18001d31281886d8423e8fe16132",
+      "bytes": 29783
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/desktop/install-uninstall.log",
+      "sha256": "f7294383cf2af8fd1d734fa428fdb55a2e5308c419eefdb050c7461d409db457",
+      "bytes": 1411
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/desktop/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c",
+      "bytes": 8
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/desktop/runtime-integration.log",
+      "sha256": "2e29f9b1840853fdc43e62d1fd9f3ff59b50868be6b5613ba1f6163bc7c80553",
+      "bytes": 3700
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/desktop/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf",
+      "bytes": 37
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/desktop/summary.txt",
+      "sha256": "731ea09106e7c70928640ba0e87b156db185ae24bb45b63aa5d4857492c9a381",
+      "bytes": 24714
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/game-first/applied-game.png",
+      "sha256": "ad8d4c39aba7c01ae632bfb3a650f14ff1ffdd6f2cd20a79a074cc7b182f1b78",
+      "bytes": 10640
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/game-first/ollama-trace.json",
+      "sha256": "1017a0b330886a83949dc3f7acedd5cd74b110fa41ca1064b9ac305d7ded3982",
+      "bytes": 12321
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/game-first/result.json",
+      "sha256": "9fd210eb4578cbefa9fedeba9d77e65b59fc0297d50fbfa99f62e5712348ce59",
+      "bytes": 23904
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/game-second/applied-game.png",
+      "sha256": "b7f21b13dc92f1effc6a5375b825f07a43f903279034ae332aeb1325c143f784",
+      "bytes": 10577
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/game-second/ollama-trace.json",
+      "sha256": "5ef7e4456b9dee5b853dffc45a4a76affd8a24b27265da272240da1f02e03fcd",
+      "bytes": 12294
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/game-second/result.json",
+      "sha256": "404eb58fd77049820a92ee266bb6a1346d3ee38ff63ccca8b7fd6d8bf0e8a70e",
+      "bytes": 23879
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/game-third/applied-game.png",
+      "sha256": "ad8d4c39aba7c01ae632bfb3a650f14ff1ffdd6f2cd20a79a074cc7b182f1b78",
+      "bytes": 10640
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/game-third/ollama-trace.json",
+      "sha256": "1e3eba4bd4afeca499012121745c6b29958698d4a47e86b5c700a2249b7394ad",
+      "bytes": 12321
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/game-third/result.json",
+      "sha256": "00e79f7f122566c1a851404baf049c746ee25368890133572e5b0cf19c66b09b",
+      "bytes": 23904
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/helper-handoff-review.json",
+      "sha256": "5cbc1d3bfa689850bfeeb6b6d1d7ebfd1329d7a92709f092bcd2e5385931c05a",
+      "bytes": 1561
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/live-repeatability.json",
+      "sha256": "fdc3ce0bcd92d1ab2c230435697e74d57c0b3ae83bbb8bf3823a25d848f6ce27",
+      "bytes": 1606
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/owned-schema-error.json",
+      "sha256": "acd5106ae7b2302e4e68af44547db22467968f7a0e95e550a363b5a9a8b999d1",
+      "bytes": 27
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/owner-install.log",
+      "sha256": "4fdfc19fcd978ffe644fa5aa08ce2402d0de30d649b19cc6055dc911cc6f1efc",
+      "bytes": 1696
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/owner-repeat.log",
+      "sha256": "0f75d6f7fa509353f6f57c1ce9ef469883ccd42c916a5b270c7cb6fe726eb287",
+      "bytes": 206
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/processing.png",
+      "sha256": "0642cde923cf3b41d2ac51356bf27aea3e77aadeb9c31e1584faa184c0d92be6",
+      "bytes": 57221
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/release/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889",
+      "bytes": 37
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/release/evidence.json",
+      "sha256": "de7aa45775fd94172a2d60865d5705db9ba4371019569c7eeac0ae9306885b2e",
+      "bytes": 5782
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/release/index.html",
+      "sha256": "ac5f2b8e32ec472596c9debeb61376a69a1fe921bc809b9e8083d6169b082cf1",
+      "bytes": 8323
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/release/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c",
+      "bytes": 8
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/release/release-first.log",
+      "sha256": "280375cd8bff85048a344c32943be15792b0ed9b196fda12eb7a7f74c4004525",
+      "bytes": 1225
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/release/release-repeat.log",
+      "sha256": "280375cd8bff85048a344c32943be15792b0ed9b196fda12eb7a7f74c4004525",
+      "bytes": 1225
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/release/release-verify.log",
+      "sha256": "baa9f34ffd42b3d4208f7c2162eb3ce51ad97721a741da410267ecdbce7ae436",
+      "bytes": 114
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/release/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf",
+      "bytes": 37
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/release/summary.txt",
+      "sha256": "fa7df67d954be5bb6e442e364f38b654fa947b432fdf838ad23e6145b764f70b",
+      "bytes": 5015
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/retained-create-edit-failures.json",
+      "sha256": "f99aa9aa9641ea0da0fa9ffa185623d4701e2929312e58c3b70a91eb5aaeba90",
+      "bytes": 1202
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/retained-live-failures.json",
+      "sha256": "7322178fdee0c714f3e68a26a668638f4ca560bbac1bb054461dbd255a55658d",
+      "bytes": 4065
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/sandbox-failure/evidence.json",
+      "sha256": "7bf5d4bb4e36d0b7fb4da1b56c15460760df034359464840c2da057ebbc01ce7",
+      "bytes": 9888
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/sandbox-failure/runtime-unit.log",
+      "sha256": "45c8c7288a87528f83d017af4419b0d22f402169da1b5951d5e2512601944724",
+      "bytes": 50983
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/sandbox-failure/summary.txt",
+      "sha256": "4f5d5a41d62589c710d8c19633efdbc0fde103f15cde40c002f37e9bf9824b0d",
+      "bytes": 20134
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/scope-context-probe.json",
+      "sha256": "939c8e5d7c994ff5d8ba3a01587565778803302f8fee580039eb94cc08203dca",
+      "bytes": 211
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/scope-marker-probe.json",
+      "sha256": "cefbad4a34c1a17a87815adc7bd5cef67acb553ab197fd69ee93a142afa70cb0",
+      "bytes": 707
+    },
+    {
+      "path": "docs/reviews/evidence/project-edit/secret-scan.json",
+      "sha256": "9e50847b32e2f998b3fa80aac69bdd359bf6f3b437b4ccac8a43787f45d897da",
+      "bytes": 260
+    },
+    {
+      "path": "packages/contracts/scripts/generate-schemas.mjs",
+      "sha256": "917ba4afa632eb8c6d76f848ba820f8f8a53bc0a518d1633749ef38d9d678408",
+      "bytes": 5282
+    },
+    {
+      "path": "packages/contracts/src/index.ts",
+      "sha256": "b9ab120ca45cc2d52fc0df964f565e9716d7a66062ea3502d62fe2e6e341bad0",
+      "bytes": 785
+    },
+    {
+      "path": "packages/contracts/src/project-edit.ts",
+      "sha256": "326bfbd847450659c902d39c63bf7cd121cc24e4be88ae7f450903181ff5ea7a",
+      "bytes": 1001
+    },
+    {
+      "path": "packages/contracts/src/workflow.ts",
+      "sha256": "4c37ba9cb8f264678e7df2ab3acbab400c27e46955f8b64845d86022386ada7e",
+      "bytes": 8463
+    },
+    {
+      "path": "packages/contracts/test/generated-schemas.test.ts",
+      "sha256": "fb1858842e0f0eede6436038a74f46c49def31e4202fec70304c058136bbfc7e",
+      "bytes": 2666
+    },
+    {
+      "path": "packages/contracts/test/project-edit.test.ts",
+      "sha256": "9a80db68c3e77120cf271f75d7a5a8c1db1bafdcc53bd7ea4e305196726a39a9",
+      "bytes": 1076
+    },
+    {
+      "path": "packages/contracts/test/workflow.test.ts",
+      "sha256": "7d05c96ae207f1ec7962148f680631a3f2fedecf2c065056ae2255c164bbac18",
+      "bytes": 4785
+    },
+    {
+      "path": "packages/runtime/src/application/runtime-service.ts",
+      "sha256": "c7d76838afeddd8cfeb24c5a68ce652d47575bdf07c763121ae92134d62fd6cc",
+      "bytes": 55722
+    },
+    {
+      "path": "packages/runtime/src/models/adapters/fake.ts",
+      "sha256": "afb1c6e00f0f4dd141b270ccd0c23957c71a984e82a60faf73191852a3035c5b",
+      "bytes": 16942
+    },
+    {
+      "path": "packages/runtime/src/models/adapters/ollama.ts",
+      "sha256": "0f1877cbd991c5e813a0cd96480198607e330ffb01780da04bbd332090b7649b",
+      "bytes": 5963
+    },
+    {
+      "path": "packages/runtime/src/models/gateway.ts",
+      "sha256": "0edaae179d2e84dc4130cded78604d7744e1e51b2f53cfd4fcb3359d3ed57e96",
+      "bytes": 24451
+    },
+    {
+      "path": "packages/runtime/src/models/prompt.ts",
+      "sha256": "feb6c8d864e998e35bf9c1ddaa7a19c139c3093bdc227abc9bfb8b23a5725bda",
+      "bytes": 3697
+    },
+    {
+      "path": "packages/runtime/src/models/types.ts",
+      "sha256": "896d10cacc2015ad962a73e1b537336acffa55af8db06df52a31c6587d78fd79",
+      "bytes": 5741
+    },
+    {
+      "path": "packages/runtime/src/worker/main.ts",
+      "sha256": "4c247d550a76f2d2e1413239985f48bd6f8bf6e0434c3bfee0d279a21d3960f4",
+      "bytes": 7574
+    },
+    {
+      "path": "packages/runtime/src/worker/protocol-server.ts",
+      "sha256": "21c80280c3340d85e84f6f1054d29ada0549efe7274a2048cf318846f61f4e3c",
+      "bytes": 20045
+    },
+    {
+      "path": "packages/runtime/src/workflow/code-service.ts",
+      "sha256": "475649658cbc140a01820029abdfb7b4e38f7aa2f84817b581e313d31bbdec4c",
+      "bytes": 45825
+    },
+    {
+      "path": "packages/runtime/src/workflow/syntax-check.ts",
+      "sha256": "97a86c5844b3357d7cdd216be99a7b9b9de31b1b16ae7db3e9f32e3a2f0c08ad",
+      "bytes": 7542
+    },
+    {
+      "path": "packages/runtime/test/code-service.test.ts",
+      "sha256": "1028f2c13d2b6118177915ebfb5a1b5e1357e9cb7188c2d9a1b540ac2ffff3a5",
+      "bytes": 30423
+    },
+    {
+      "path": "packages/runtime/test/direct-edit-request.test.ts",
+      "sha256": "7dd8a87b3335955884a96548663c092f565d8b719959a59736e961e4a9191e5f",
+      "bytes": 19173
+    },
+    {
+      "path": "packages/runtime/test/models-gateway.test.ts",
+      "sha256": "7d127b07862286159dbe8b724a1162d430d93a38792f9ece616ea86f2d958c34",
+      "bytes": 30124
+    },
+    {
+      "path": "packages/runtime/test/models/adapters-requests.test.ts",
+      "sha256": "65b046ddc34358d5f3540f6722014c54c8af3fd7162151157de3be1ec21fddb2",
+      "bytes": 14433
+    },
+    {
+      "path": "packages/runtime/test/project-edit-prompt.test.ts",
+      "sha256": "bf0d1de2de8624eb4caa1c95ef722d609bae88f6abc52e46f1f5c85979b7604b",
+      "bytes": 3361
+    },
+    {
+      "path": "packages/runtime/test/project-edit.test.ts",
+      "sha256": "36f7e47afc86581225daaf973ff166c55f098854f392c15694c71840d0d071c5",
+      "bytes": 4687
+    },
+    {
+      "path": "packages/runtime/test/syntax-check.test.ts",
+      "sha256": "a41e6ba7cc50434ff8469f0de60c9e6667e259249bd3b19600dc97d3ff1e92f8",
+      "bytes": 5332
+    },
+    {
+      "path": "protocols/schemas/project-edit-v15-methods.schema.json",
+      "sha256": "6467947d959961d13bc4f9894d95da02ec8d00c6ea50b27189224aff0ad83630",
+      "bytes": 2879
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+const vscode=require('vscode'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+exports.run=async()=>{
+ const prior=JSON.parse(fs.readFileSync('/tmp/agentstudio-collaboration-before-verification-fix.json','utf8')),retained=prior.integrated,report={status:'running',resumedFrom:'/tmp/agentstudio-collaboration-before-verification-fix.json',newInferenceCalls:0,checks:prior.checks.slice(0,-1)};let api;
+ const check=(name,value)=>{report.checks.push({name,passed:!!value});assert.ok(value,name);};
+ try{
+ const workspace=vscode.workspace.workspaceFolders[0].uri.fsPath;check('continuation scoped to the owned disposable workspace',workspace.startsWith('/tmp/agentstudio-process-live-')&&workspace.endsWith('/workspace'));
+ api=await vscode.extensions.getExtension('agent-studio-dev.agent-studio-vscode').activate();await api.whenStarted();
+ const cmd=async(name,answers=[])=>{api.scriptModelUi(answers);await vscode.commands.executeCommand('agentStudio.'+name);};
+ api.scriptModelUi(['qwen3:4b','No fallback']);await api.postWebviewMessage({type:'selectModel'});check('local binding used for native verification without cloud credential reuse',api.binding()?.providerKind==='ollama');
+ api.scriptModelUi([retained.plan.id]);await api.orchestrationRefresh();
+ check('same completed model run and budget ledger restored without dispatch',api.orchestrationState().run?.plan.id===retained.plan.id&&JSON.stringify(api.orchestrationState().run.ledger)===JSON.stringify(retained.ledger));
+ await cmd('orchestrator.reviewPatch',['scripts/a.sh']);
+ await cmd('patch.runTest',[JSON.stringify(['/bin/sh','/work/scripts/a.sh']),'Approve Once']);
+ report.verifiedPatch=api.patchState();check('actual model-generated code executes in native isolation',report.verifiedPatch.selected?.tests.some(test=>test.state==='passed'&&test.exitCode===0));
+ const base=retained.plan.files,edits=prior.generated.edits,modes=base.map(file=>fs.statSync(path.join(workspace,file.path)).mode&0o777),matches=files=>files.every(file=>fs.readFileSync(path.join(workspace,file.path),'utf8')===file.text);
+ check('native verification kept original files unchanged',matches(base));
+ await cmd('patch.apply',['Approve and Apply']);check('original apply remains blocked before standalone reviewer gate',matches(base));
+ const count=api.events().filter(event=>event.payload.kind==='orchestrator.model_result').length;
+ await cmd('setMode.reviewer');await cmd('orchestrator.reviewerGate',['Run Read-only Review']);
+ check('exact candidate receives standalone native review evidence',!!api.orchestrationState().run?.reviewerReviewId&&matches(base));
+ await cmd('setMode.orchestrator');await cmd('orchestrator.reviewPatch',['scripts/a.sh']);
+ await cmd('patch.apply');check('missing source apply consent changes nothing',matches(base));
+ await cmd('patch.apply',['Approve and Apply']);report.applied=api.patchState();check('exact approved model revision applies to the disposable source',matches(edits));check('apply preserves source permission bits',base.every((file,i)=>(fs.statSync(path.join(workspace,file.path)).mode&0o777)===modes[i]));
+ await cmd('restartRuntime');api.scriptModelUi([retained.plan.id]);await api.orchestrationRefresh();await cmd('orchestrator.reviewPatch',['scripts/a.sh']);
+ check('worker restart retains applied bytes without another inference',matches(edits)&&api.events().filter(event=>event.payload.kind==='orchestrator.model_result').length===count);
+ await cmd('patch.rollback');check('missing rollback consent retains applied bytes',matches(edits));
+ await cmd('patch.rollback',['Approve and Roll Back']);report.rolledBack=api.patchState();check('exact approved rollback restores original bytes and permission bits',matches(base)&&base.every((file,i)=>(fs.statSync(path.join(workspace,file.path)).mode&0o777)===modes[i]));
+ report.modelGeneration={tasks:prior.generated.tasks,edits:prior.generated.edits,ledger:prior.generated.ledger};report.status='passed';
+ }catch(error){report.status='failed';report.error=error.message;if(api){report.messages=api.modelUiMessages();report.prompts=api.modelUiPrompts();}throw error;}
+ finally{if(api)report.events=api.events().filter(event=>['orchestrator.model_result','context.dispatch_prepared'].includes(event.payload.kind));fs.writeFileSync('/tmp/agentstudio-collaboration-final-result.json',JSON.stringify(report,null,2)+'\n',{mode:0o600});console.log('[collaboration-final] '+JSON.stringify({status:report.status,checks:report.checks.length,error:report.error}));}
+};

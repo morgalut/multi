@@ -1,0 +1,9 @@
+{
+  "finalCommand": "node apps/vscode-extension/test/live/direct-edit-live.mjs",
+  "observedCommand": "node /tmp/agentstudio-punctuation-live.mjs",
+  "privateTestSourceIdenticalToFinalRepositoryTest": true,
+  "testOnlyDifferencesFromEarlierHarness": [
+    "Removed obsolete text /no_think markers; product already controls thinking through API",
+    "Expected period matches requested exact line"
+  ]
+}

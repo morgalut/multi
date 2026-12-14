@@ -1,4 +1,5 @@
 import { contextNotice } from "./context/format.js";
+import { updateActivity } from "./activity.js";
 /**
  * Session controller (pure: no vscode import). Owns the extension's view of ONE session:
  * resume-or-create on start, full event replay (paged by last seq), live event.appended notifications
@@ -7,7 +8,7 @@ import { contextNotice } from "./context/format.js";
  */
 import type { Event, ExecutionPolicy, Mode, ModelBinding, ModelParams, ModelRef, ModelResult, ModelRuntimeMethod, RuntimeMethod, RuntimeParams, RuntimeResult, Session } from "@agent-studio/contracts";
 import { RpcRequestError, type RuntimeNotification } from "./rpc-client.js";
-import type { TranscriptEntry, ViewState } from "./webview/messages.js";
+import type { ActivityItem, TranscriptEntry, ViewState } from "./webview/messages.js";
 import {setTimeout as yieldReplay} from "node:timers/promises";
 import {performance} from "node:perf_hooks";
 
@@ -36,6 +37,8 @@ export const DEFAULT_POLICY: ExecutionPolicy = "MANUAL";
 export type EventSource = "replay" | "live";
 
 export interface SessionControllerOptions {
+  /** Registered-secret redaction for metadata before any display truncation. */
+  readonly redact?: (text: string) => string;
   /** May lower fixed production limits for constrained callers/tests; never raises them. */
   readonly replayBudget?:{readonly maxPages?:number;readonly maxBytes?:number;readonly timeoutMs?:number;readonly batchPages?:number};
   readonly log?: (level: "debug" | "info" | "warn" | "error", message: string) => void;
@@ -196,6 +199,8 @@ export class SessionController {
   private appliedBytes = 0;
   /** Private display projection only: coalescing never modifies durable/raw evidence. */
   private readonly displayEvents: Event[] = [];
+  /** Bounded, redacted metadata cache derived only from committed events; no writer or raw tool content. */
+  private activityItems: ActivityItem[] = [];
   private displayChars = 0;
   private displayWindowed = false;
   private readonly activeRuns = new Map<string, ActiveRun>();
@@ -302,9 +307,35 @@ export class SessionController {
     if (this.activeRun) throw new RpcRequestError("remote", "INVALID_TRANSITION", "cancel the active run before starting a new session", "session.create");
     const mode = this.current?.mode ?? DEFAULT_MODE;
     const policy = this.current?.policy ?? DEFAULT_POLICY;
+    const previous = this.binding;
     const session = await this.rpc.request("session.create", { workspaceId: this.workspaceId, mode, policy });
     await this.switchTo(session);
+    if(this.current?.id!==session.id)throw new RpcRequestError("closed","UNKNOWN_OUTCOME","New session was superseded; inspect the current session before choosing a model.","session.create");
+    if(previous&&previous.providerKind!=="fake"){
+      try{await this.setModel({connectionId:previous.connectionId,modelId:previous.modelId},previous.fallback);}
+      catch(error){this.log("warn","New session created, but its previous model is no longer available. Use Change model; no substitute was selected.");throw error;}
+    }
     return session;
+  }
+
+  /** Read the existing runtime-owned session index; no new history store. */
+  async savedSessions(): Promise<Session[]> {
+    const current = this.require(), epoch = this.replayEpoch;
+    if (this.activeRun) throw new RpcRequestError("remote", "INVALID_TRANSITION", "Cancel the active run before opening history.", "session.list");
+    const sessions = await this.rpc.request("session.list", { workspaceId: this.workspaceId });
+    this.assertSameSession(current, epoch, "session.list");
+    return sessions.filter(session => session.workspaceId === this.workspaceId && session.status !== "closed");
+  }
+
+  async openSavedSession(sessionId: string): Promise<void> {
+    const current = this.require(), epoch = this.replayEpoch;
+    if (this.activeRun) throw new RpcRequestError("remote", "INVALID_TRANSITION", "Cancel the active run before opening history.", "session.get");
+    const session = await this.rpc.request("session.get", { sessionId });
+    this.assertSameSession(current, epoch, "session.get");
+    if (this.activeRun || session.workspaceId !== this.workspaceId || session.status === "closed") {
+      throw new RpcRequestError("remote", "POLICY_DENIED", "The saved session is unavailable in this workspace or a run became active.", "session.get");
+    }
+    await this.switchTo(session);
   }
 
   async setMode(mode: Mode): Promise<Session> {
@@ -349,6 +380,7 @@ export class SessionController {
       model: base.model,
       session: s ? { id: s.id, mode: s.mode, policy: s.policy, policyVersion: s.policyVersion, status: s.status } : null,
       transcript: [...buildTranscript(this.displayEvents),...(this.replayIncomplete&&!this.disposed?[{kind:"notice" as const,key:"history-replay-pending",text:"Saved history replay is incomplete. Session actions are blocked until replay resumes and catches up."}]:[])],
+      activity: this.activityItems.map(row=>({...row})),
       historyWindowed: this.firstRetainedSeq > 1 || this.displayWindowed,
       activeRun: this.activeRun,
     };
@@ -358,7 +390,7 @@ export class SessionController {
     this.disposed = true;
     this.unsubscribe();
     this.changeListeners.clear();
-    this.applied.length = 0; this.appliedSizes.length = 0; this.displayEvents.length = 0;
+    this.applied.length = 0; this.appliedSizes.length = 0; this.displayEvents.length = 0; this.activityItems.length = 0;
     this.activeRuns.clear(); this.appliedBytes = 0; this.displayChars = 0;
   }
 
@@ -407,7 +439,7 @@ export class SessionController {
     this.current = session;
     this.applied.length = 0;
     this.appliedSizes.length = 0; this.appliedBytes = 0;
-    this.displayEvents.length = 0; this.displayChars = 0; this.displayWindowed = false;
+    this.displayEvents.length = 0; this.activityItems.length = 0; this.displayChars = 0; this.displayWindowed = false;
     this.activeRuns.clear();
     this.firstRetainedSeq = 1;
     this.lastSeq = 0;
@@ -476,6 +508,7 @@ export class SessionController {
     if (event.payload.kind === "model.stream_started") this.activeRuns.set(event.payload.runId, { runId: event.payload.runId, mode: event.payload.mode, policyVersion: event.payload.policyVersion });
     else if (event.payload.kind === "model.stream_finished" || event.payload.kind === "model.stream_cancelled" || event.payload.kind === "model.stream_failed") this.activeRuns.delete(event.payload.runId);
     this.projectForDisplay(event);
+    this.activityItems = updateActivity(this.activityItems, event, this.opts.redact);
     if (event.payload.kind === "session.model_changed") { this.bindingReadGeneration++; this.bound = event.payload.to; }
     this.opts.onEvent?.(event, source);
     this.emitChange();

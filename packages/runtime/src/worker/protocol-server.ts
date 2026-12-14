@@ -3,6 +3,11 @@ import { DomainError } from "../domain/errors.js";
 import {
   FrameDecoder,
   FrameError,
+  PROJECT_CONTEXT_PROTOCOL_VERSION,
+  DIRECT_EDIT_PROTOCOL_VERSION,
+  DirectEditRuntimeMethods,
+  ProjectEditRuntimeMethods,
+  PROJECT_EDIT_PROTOCOL_VERSION,
   HANDSHAKE_TIMEOUT_MS,
   MODEL_PROTOCOL_VERSION,
   MCP_PROTOCOL_VERSION,
@@ -12,6 +17,10 @@ import {
   ORCHESTRATOR_PROTOCOL_VERSION,
   CONTEXT_PROTOCOL_VERSION,
   HARNESS_PROTOCOL_VERSION,
+  MODEL_CATALOG_PROTOCOL_VERSION,
+  ModelCatalogRuntimeMethods,
+  MODEL_ASSET_PROTOCOL_VERSION,
+  ModelAssetRuntimeMethods,
   ModelRuntimeMethods,
   PROTOCOL_NAME,
   RuntimeNotifications,
@@ -22,6 +31,7 @@ import {
   parseHandshakeMessage,
   parseSessionMessage,
   type Event,
+  type EventKind,
   type HelloAck,
   type HelloReject,
   type Notification,
@@ -51,6 +61,8 @@ export const ExitCode = Object.freeze({
   INTERNAL: 70,
   /** The workspace database is exclusively owned by another live runtime (CONFLICT at open; EX_TEMPFAIL). */
   DB_IN_USE: 75,
+  /** Queued protocol output reached its byte bound; saved events remain durable. */
+  RESOURCE_LIMIT: 76,
 });
 
 export interface WorkerOptions {
@@ -82,7 +94,35 @@ export interface WorkerHandle {
  * Versions this worker speaks, highest preferred: v3 = v2 + model gateway methods (ADR 0012),
  * v2 = v1 + safety methods, v1 = sessions/chat/events. Lower versions never reach higher-version methods.
  */
-export const WORKER_PROTOCOL_VERSIONS: readonly number[] = Object.freeze([HARNESS_PROTOCOL_VERSION, CONTEXT_PROTOCOL_VERSION, ORCHESTRATOR_PROTOCOL_VERSION, REVIEWER_PROTOCOL_VERSION, WORKFLOW_PROTOCOL_VERSION, PATCH_PROTOCOL_VERSION, MCP_PROTOCOL_VERSION, MODEL_PROTOCOL_VERSION, SAFETY_PROTOCOL_VERSION, ...SUPPORTED_PROTOCOL_VERSIONS]);
+export const WORKER_PROTOCOL_VERSIONS: readonly number[] = Object.freeze([PROJECT_EDIT_PROTOCOL_VERSION, DIRECT_EDIT_PROTOCOL_VERSION, PROJECT_CONTEXT_PROTOCOL_VERSION, MODEL_CATALOG_PROTOCOL_VERSION, MODEL_ASSET_PROTOCOL_VERSION, HARNESS_PROTOCOL_VERSION, CONTEXT_PROTOCOL_VERSION, ORCHESTRATOR_PROTOCOL_VERSION, REVIEWER_PROTOCOL_VERSION, WORKFLOW_PROTOCOL_VERSION, PATCH_PROTOCOL_VERSION, MCP_PROTOCOL_VERSION, MODEL_PROTOCOL_VERSION, SAFETY_PROTOCOL_VERSION, ...SUPPORTED_PROTOCOL_VERSIONS]);
+
+const V1 = 1;
+/**
+ * Minimum negotiated version that may receive each event payload in full; older peers receive a log
+ * summary under the same ID/sequence. Exhaustive by type: a new kind fails typecheck until versioned here.
+ */
+export const WIRE_EVENT_MIN_VERSION: Readonly<Record<EventKind, number>> = Object.freeze({
+  "session.created": V1, "session.mode_changed": V1, "session.policy_changed": V1, "chat.user_message": V1,
+  "model.stream_started": V1, "model.text_delta": V1, "model.stream_finished": V1, "model.stream_cancelled": V1, "model.stream_failed": V1,
+  "log": V1,
+  "session.model_changed": MODEL_PROTOCOL_VERSION, "model.run_bound": MODEL_PROTOCOL_VERSION, "model.tool_request": MODEL_PROTOCOL_VERSION,
+  "model.usage": MODEL_PROTOCOL_VERSION, "model.finish_reason": MODEL_PROTOCOL_VERSION, "model.retry": MODEL_PROTOCOL_VERSION,
+  "mcp.server_status": MCP_PROTOCOL_VERSION, "mcp.tools_changed": MCP_PROTOCOL_VERSION, "mcp.tool_call_pending": MCP_PROTOCOL_VERSION,
+  "mcp.tool_call_decided": MCP_PROTOCOL_VERSION, "mcp.tool_call_result": MCP_PROTOCOL_VERSION, "mcp.server_request_denied": MCP_PROTOCOL_VERSION,
+  "mcp.oauth_required": MCP_PROTOCOL_VERSION,
+  "patch.review_changed": PATCH_PROTOCOL_VERSION,
+  "workflow.changed": WORKFLOW_PROTOCOL_VERSION, "workflow.model_result": WORKFLOW_PROTOCOL_VERSION, "workflow.decision": WORKFLOW_PROTOCOL_VERSION,
+  "reviewer.changed": REVIEWER_PROTOCOL_VERSION, "reviewer.disposition": REVIEWER_PROTOCOL_VERSION, "reviewer.model_result": REVIEWER_PROTOCOL_VERSION,
+  "reviewer.correction_linked": REVIEWER_PROTOCOL_VERSION,
+  "orchestrator.changed": ORCHESTRATOR_PROTOCOL_VERSION, "orchestrator.model_result": ORCHESTRATOR_PROTOCOL_VERSION,
+  "context.dispatch_prepared": CONTEXT_PROTOCOL_VERSION, "context.prepared": CONTEXT_PROTOCOL_VERSION, "context.cache_cleared": CONTEXT_PROTOCOL_VERSION,
+  "context.packed": CONTEXT_PROTOCOL_VERSION, "context.refused": CONTEXT_PROTOCOL_VERSION, "context.indexed": CONTEXT_PROTOCOL_VERSION,
+  "context.queried": CONTEXT_PROTOCOL_VERSION,
+  "harness.compatibility_checked": HARNESS_PROTOCOL_VERSION,
+  "context.chat_prepared": PROJECT_CONTEXT_PROTOCOL_VERSION, "context.chat_refused": PROJECT_CONTEXT_PROTOCOL_VERSION,
+});
+/** Fail closed: an unlisted kind is only sent in full at the newest version this worker speaks. */
+const NEWEST_WORKER_VERSION = Math.max(...WORKER_PROTOCOL_VERSIONS);
 
 type State = "awaiting_hello" | "ready" | "closed";
 const MAX_SPARSE_REQUEST_IDS = 4096;
@@ -120,6 +160,11 @@ export function createWorker(opts: WorkerOptions): WorkerHandle {
       if (e instanceof FrameError) return false;
       throw e;
     }
+    if (opts.output.writableLength + frame.byteLength > 1024 * 1024) {
+      log("warn", "protocol output reached its one-MiB memory bound; closing the slow connection. Saved events remain available for replay.");
+      close(ExitCode.RESOURCE_LIMIT);
+      return false;
+    }
     opts.output.write(frame);
     return true;
   }
@@ -134,16 +179,18 @@ export function createWorker(opts: WorkerOptions): WorkerHandle {
 
   /** Versioned wire projection only; durable evidence is never rewritten or dropped. */
   function wireEvent(event: Event): Event {
-    const required = event.payload.kind.startsWith("harness.") ? HARNESS_PROTOCOL_VERSION : event.payload.kind.startsWith("context.") ? CONTEXT_PROTOCOL_VERSION : 0;
+    const kind = event.payload.kind;
+    const required = Object.hasOwn(WIRE_EVENT_MIN_VERSION, kind) ? WIRE_EVENT_MIN_VERSION[kind] : NEWEST_WORKER_VERSION;
     if (negotiatedVersion >= required) return event;
-    return { ...event, payload: { kind: "log", level: "info", message: `${event.payload.kind.startsWith("harness.") ? "Harness" : "Context"} activity ${event.payload.kind}; full metadata requires protocol v${required}. The original event is retained under the same ID and sequence.` } };
+    const family = kind.split(".")[0]!;
+    return { ...event, payload: { kind: "log", level: "info", message: `${family.charAt(0).toUpperCase()}${family.slice(1)} activity ${kind}; full metadata requires protocol v${required}. The original event is retained under the same ID and sequence.` } };
   }
 
   function notifyEvent(event: Event): void {
     if (state !== "ready") return;
     const params = RuntimeNotifications["event.appended"].parse({ event: wireEvent(event) });
     const n: Notification = { type: "notification", method: "event.appended", params };
-    if (!write(n)) log("error", `event ${event.id} notification exceeds frame cap`);
+    if (!write(n) && (state as State) !== "closed") log("error", `event ${event.id} notification exceeds frame cap`);
   }
 
   function close(code: number): void {
@@ -225,8 +272,18 @@ export function createWorker(opts: WorkerOptions): WorkerHandle {
       sparseRequestIds.add(id);
     }
     // Request params are never logged. models.credentials.provide carries a secret: not even an error stack is logged for it.
-    const sensitive = msg.method === "models.credentials.provide" || msg.method.startsWith("mcp.") || msg.method.startsWith("patch.") || msg.method.startsWith("workflow.") || msg.method.startsWith("reviewer.") || msg.method.startsWith("orchestrator.") || msg.method.startsWith("context.") || msg.method.startsWith("harness.");
-    const operation = msg.method.startsWith("harness.")
+    const sensitive = msg.method.startsWith("modelAssets.") || msg.method === "models.credentials.provide" || msg.method.startsWith("mcp.") || msg.method.startsWith("patch.") || msg.method.startsWith("workflow.") || msg.method.startsWith("reviewer.") || msg.method.startsWith("orchestrator.") || msg.method.startsWith("context.") || msg.method.startsWith("harness.");
+    const operation = Object.hasOwn(ProjectEditRuntimeMethods,msg.method)&&negotiatedVersion<PROJECT_EDIT_PROTOCOL_VERSION
+      ? Promise.reject(new DomainError("VERSION_MISMATCH","Automatic project editing requires protocol v15."))
+      : Object.hasOwn(DirectEditRuntimeMethods, msg.method) && negotiatedVersion < DIRECT_EDIT_PROTOCOL_VERSION
+      ? Promise.reject(new DomainError("VERSION_MISMATCH","Direct-edit methods require protocol v14."))
+      : msg.method === "context.chat" && negotiatedVersion < PROJECT_CONTEXT_PROTOCOL_VERSION
+      ? Promise.reject(new DomainError("VERSION_MISMATCH","Project context chat requires protocol v13."))
+      : Object.hasOwn(ModelCatalogRuntimeMethods,msg.method) && negotiatedVersion < MODEL_CATALOG_PROTOCOL_VERSION
+      ? Promise.reject(new DomainError("VERSION_MISMATCH","Paged catalogs require runtime protocol v12."))
+      : Object.hasOwn(ModelAssetRuntimeMethods,msg.method) && negotiatedVersion < MODEL_ASSET_PROTOCOL_VERSION
+      ? Promise.reject(new DomainError("VERSION_MISMATCH","Model assets require runtime protocol v11."))
+      : msg.method.startsWith("harness.")
       ? negotiatedVersion < HARNESS_PROTOCOL_VERSION
         ? Promise.reject(new DomainError("VERSION_MISMATCH", "harness compatibility requires negotiated protocol v10"))
         : opts.harness ? opts.harness.handle(msg.method, msg.params) : Promise.reject(new DomainError("CAPABILITY_UNSUPPORTED", "harness assessment is unavailable"))

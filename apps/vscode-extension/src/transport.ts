@@ -92,7 +92,13 @@ export class FrameTransport implements MessageTransport {
     for (const m of messages) {
       if (this.closeReason) return;
       if (this.handler) this.handler(m);
-      else this.buffered.push(m);
+      else {
+        if (this.buffered.length >= 64) {
+          this.close({ kind: "protocol", message: "Inbound message buffer reached its memory bound before a handler was ready." });
+          return;
+        }
+        this.buffered.push(m);
+      }
     }
   };
 

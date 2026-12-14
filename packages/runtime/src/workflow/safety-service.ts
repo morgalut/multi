@@ -57,6 +57,9 @@ export class SafetyService {
         throw e;
       } finally { this.preparing = false; }
     } else {
+      // A patch lease replaces the broker under the same session pin; ordinary controls must not observe, cancel
+      // or authorize its verification. acquirePatch refuses while an ordinary command runs, so none is stranded.
+      if (this.patchLeases > 0) throw new DomainError("CONFLICT", "patch review owns the native process; use the patch verification controls or close patch review");
       if (key === "safety.start" && this.mcpLeases > 0) throw new DomainError("CONFLICT", "disconnect MCP servers before starting a scratch-mutating command");
       if (this.preparing && key !== "safety.poll" && key !== "safety.cancel") {
         throw new DomainError("CONFLICT", "a new snapshot is replacing the previous approval scope");

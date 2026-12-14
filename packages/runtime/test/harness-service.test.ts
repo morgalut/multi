@@ -5,7 +5,7 @@ import { RuntimeService } from "../src/application/runtime-service.js";
 import { SqliteUnitOfWork } from "../src/persistence/sqlite.js";
 import { seqIds, fixedClock, tempDir } from "./helpers.js";
 it("exposes disabled build profiles, durably logs assessment and rejects launch/config authority", async () => {
-  const tmp = tempDir(), ids = seqIds(130), clock = fixedClock(), uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }), runtime = new RuntimeService({ uow, ids, clock }), service = new HarnessService(runtime);
+  const tmp = tempDir(), ids = seqIds(130), clock = fixedClock(), uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }), runtime = new RuntimeService({allowTestModels:true, uow, ids, clock }), service = new HarnessService(runtime);
   try {
     const session = await runtime.handle("session.create", { workspaceId: "harness-fixture", mode: "REVIEWER", policy: "AUTO" }) as Session;
     const list = await service.handle("harness.list", { sessionId: session.id }) as { items: { productionEnabled: boolean }[] }; expect(list.items).toHaveLength(3); expect(list.items.every(i => !i.productionEnabled)).toBe(true);

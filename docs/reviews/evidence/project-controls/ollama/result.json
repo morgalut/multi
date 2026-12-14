@@ -1,0 +1,60 @@
+{
+  "fakeAdapter": false,
+  "apiKeysProvided": 0,
+  "model": "qwen3:4b",
+  "checks": [
+    "actual keyless local catalog discovery",
+    "actual Ollama pull completed without any API key",
+    "native snapshot contains exact selected file and no ignored env file",
+    "real model extracts random marker absent from the user prompt",
+    "changed original source refused before another inference",
+    "original project bytes preserved by all model operations"
+  ],
+  "download": {
+    "model": "qwen3:4b",
+    "phase": "succeeded",
+    "message": "Model is available in the local Ollama store.",
+    "credentialRef": null,
+    "cachedWeightsMayBeReused": true
+  },
+  "dispatch": {
+    "kind": "context.chat_prepared",
+    "inferenceId": "f533bbdc-1f01-44b3-9424-4e1f0e12d9ca",
+    "purpose": "chat",
+    "referenceId": "7b9174d7-7809-422a-8002-6b6d0b349b2f",
+    "model": {
+      "connectionId": "2f91a9a1-80aa-4ea6-900b-3e50af939523",
+      "modelId": "qwen3:4b",
+      "providerKind": "ollama",
+      "capabilityVersion": "64a02b361db4bb555cfba16f96d757a37a2f66ca3782f6bbc6f41933e16358cd",
+      "billing": "local",
+      "dataPolicy": "local_only",
+      "fallback": null
+    },
+    "modelDigest": "961ef5a8a2bd76df5c170964b3760ee9e5e3a5a5c8ed6ea3dc51e0fd373dbff0",
+    "packetDigest": "87c7fff7b5b8552eba480d1209f910f637d87a9104f27afe01935d60fb9e8d5f",
+    "messagesDigest": "094bbffbfafaa240e08bbb07abeffab0cdc4dc17de0b86a76e31aefff9d45dbc",
+    "inputBytes": 1067,
+    "maxInputBytes": 49152,
+    "outputTokens": 4096,
+    "modelContextTokens": 32768,
+    "status": "ready",
+    "components": [
+      "files",
+      "packDigest",
+      "snapshotDigest",
+      "snapshotId"
+    ],
+    "files": [
+      {
+        "path": "src/example.ts",
+        "fileHash": "67eb5971db3b61c3a0666e75e6332bc95699ce2dff4b6510fe0033a81afdf129",
+        "contentHash": "67eb5971db3b61c3a0666e75e6332bc95699ce2dff4b6510fe0033a81afdf129",
+        "startLine": 0,
+        "endLine": 1
+      }
+    ]
+  },
+  "response": "'project-marker-ac664653'",
+  "status": "passed"
+}

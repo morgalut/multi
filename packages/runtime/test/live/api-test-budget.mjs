@@ -34,6 +34,16 @@ export function reserveRequest(path, provider, body, endpoint) {
     return reservation;
   });
 }
+/** Fixed text-only Gemini live profile: 2048 body bytes + bounded framing, <=4096 output tokens.
+ * At the existing conservative $10/M input and $50/M output rates, <=$0.24576 fits one $0.25 hold.
+ * No settlement is attempted for this profile; every hold remains charged until owner reconciliation.
+ */
+export function reserveGeminiRequest(path,body,endpoint) {
+  if(endpoint!=="https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:streamGenerateContent?alt=sse"||typeof body!=="string"||Buffer.byteLength(body)>2048)throw Error("Gemini request outside fixed live profile");
+  const p=JSON.parse(body),textParts=value=>Array.isArray(value)&&value.length>0&&value.length<=8&&value.every(v=>v&&Object.keys(v).length===1&&typeof v.text==="string");
+  if(!p||Object.keys(p).some(k=>!["contents","systemInstruction","generationConfig"].includes(k))||!Array.isArray(p.contents)||p.contents.length<1||p.contents.length>4||p.contents.some(m=>!m||Object.keys(m).some(k=>!["role","parts"].includes(k))||!["user","model"].includes(m.role)||!textParts(m.parts))||p.systemInstruction!==undefined&&(!p.systemInstruction||Object.keys(p.systemInstruction).some(k=>k!=="parts")||!textParts(p.systemInstruction.parts))||!p.generationConfig||Object.keys(p.generationConfig).some(k=>k!=="maxOutputTokens")||!Number.isSafeInteger(p.generationConfig.maxOutputTokens)||p.generationConfig.maxOutputTokens<1||p.generationConfig.maxOutputTokens>4096)throw Error("Gemini request outside fixed live profile");
+  return withLedger(path,ledger=>{if(chargedBudget(ledger)+RESERVATION_MICRO_USD>MAXIMUM_MICRO_USD)throw Error("combined live test budget exhausted");const reservation={id:randomUUID(),provider:"gemini",model:"gemini-2.5-flash-lite",profile:"gemini-text-live-v1",reservedMicroUsd:RESERVATION_MICRO_USD,at:new Date().toISOString()};ledger.reservations.push(reservation);return reservation;});
+}
 function conservativeUsageCost(inputTokens, outputTokens) {
   if (!Number.isSafeInteger(inputTokens) || inputTokens < 0 || inputTokens > 12288 || !Number.isSafeInteger(outputTokens) || outputTokens < 0 || outputTokens > 1024) throw Error("unknown or out-of-profile usage cannot settle a reservation");
   return inputTokens * 10 + outputTokens * 50;

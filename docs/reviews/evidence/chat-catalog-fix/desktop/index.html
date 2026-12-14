@@ -1,0 +1,307 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Agent Studio CI desktop — passed</title><style>body{font:16px system-ui;max-width:1100px;margin:2rem auto;padding:0 1rem;color:#182230;background:#f5f7fa}section{background:white;padding:1rem;margin:1rem 0;border:1px solid #ccd3dc}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:.8rem;background:#eef1f5}.failed,.aborted{color:#a01824;font-weight:bold}.passed{color:#176b38}.not_run,.running{color:#705400}a{color:#174b9c}h2{font-size:1.1rem}</style></head><body><h1>desktop: <span class="passed">passed</span></h1><p>This persistent local report does not close or hide failures. It executes no scripts and launches no browser.</p><p>Started 2026-12-13T22:25:14.734Z · finished 2026-12-13T22:26:52.139Z</p><h2>Recorded source identity</h2><pre>{&quot;host&quot;:{&quot;platform&quot;:&quot;linux&quot;,&quot;arch&quot;:&quot;x64&quot;},&quot;node&quot;:&quot;22.22.1&quot;,&quot;sourceBefore&quot;:{&quot;algorithm&quot;:&quot;sha256-public-input-path-and-content-v1&quot;,&quot;fileCount&quot;:731,&quot;bytes&quot;:7704032,&quot;sha256&quot;:&quot;874b85cbf1702503d9e544109c6b973f7c59ad9a1b1192d3b93f7776d17b87c6&quot;},&quot;sourceAfter&quot;:{&quot;algorithm&quot;:&quot;sha256-public-input-path-and-content-v1&quot;,&quot;fileCount&quot;:731,&quot;bytes&quot;:7704032,&quot;sha256&quot;:&quot;874b85cbf1702503d9e544109c6b973f7c59ad9a1b1192d3b93f7776d17b87c6&quot;}}</pre><p>Scope names are not pass counts. Actual counts/skips remain in the retained output.</p><nav><ul><li>Toolchain, build and static checks: <a href="#pnpm-version">pnpm-version (passed)</a> · <a href="#rustc-version">rustc-version (passed)</a> · <a href="#cargo-version">cargo-version (passed)</a> · <a href="#desktop-build">desktop-build (passed)</a></li><li>Runtime ↔ native/protocol layer integration: <a href="#runtime-integration">runtime-integration (passed)</a></li><li>Extension ↔ bundled-worker layer integration: <a href="#extension-integration">extension-integration (passed)</a></li><li>Real editor workflows including orchestration: <a href="#desktop-e2e">desktop-e2e (passed)</a></li><li>Package install and uninstall: <a href="#install-uninstall">install-uninstall (passed)</a></li></ul></nav><section id="pnpm-version"><h2>Toolchain, build and static checks — pnpm-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 99</p><pre>[&quot;pnpm&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="pnpm-version.log">Private raw log</a>; final 8 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>12.26.0
+</pre></details></section>
+<section id="rustc-version"><h2>Toolchain, build and static checks — rustc-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 27</p><pre>[&quot;rustc&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="rustc-version.log">Private raw log</a>; final 37 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>rustc 1.100.1 (20ddd0171 2026-11-25)
+</pre></details></section>
+<section id="cargo-version"><h2>Toolchain, build and static checks — cargo-version <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 23</p><pre>[&quot;cargo&quot;,&quot;--version&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes</pre><p><a href="cargo-version.log">Private raw log</a>; final 37 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>cargo 1.100.1 (3acc79c0c 2026-11-05)
+</pre></details></section>
+<section id="desktop-build"><h2>Toolchain, build and static checks — desktop-build <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 646</p><pre>[&quot;/usr/bin/node&quot;,&quot;scripts/build.mjs&quot;,&quot;--e2e&quot;,&quot;--native&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension</pre><p><a href="desktop-build.log">Private raw log</a>; final 124 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>    Finished `release` profile [optimized] target(s) in 0.01s
+    Finished `release` profile [optimized] target(s) in 0.01s
+</pre></details></section>
+<section id="runtime-integration"><h2>Runtime ↔ native/protocol layer integration — runtime-integration <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 51537</p><pre>[&quot;/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/node_modules/.bin/vitest&quot;,&quot;run&quot;,&quot;--config&quot;,&quot;vitest.integration.config.ts&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime</pre><p><a href="runtime-integration.log">Private raw log</a>; final 3700 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+ ✓ test/integration/worker-process.test.ts (9 tests) 44607ms
+   ✓ worker process over fd 3 (9)
+     ✓ handshake, session.create, chat.send deltas; kill -9 and restart on the same DB keeps session and events 1032ms
+     ✓ a run interrupted by SIGKILL is closed as failed on restart (never resumed) 938ms
+     ✓ R-01: a second worker on the same DB exits 75 without touching it; after the owner is killed a new worker takes over 1345ms
+     ✓ R-02: the reviewer&#39;s 9,600-NUL message streams through the framed worker and replays after restart 37368ms
+     ✓ negotiates v10 disabled harness inspection without permitting launch or account access 461ms
+     ✓ negotiates v9 context and refuses source capture without native isolation 446ms
+     ✓ rejects an incompatible version with hello_reject and exit 3 441ms
+     ✓ closes on an oversize frame header (exit 6) 435ms
+     ✓ exits 64 without fd 3 or with a non-absolute --db; 69 when persistence is unavailable 2138ms
+(node:1304736) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/integration/patch-native.test.ts (1 test) 1926ms
+   ✓ native review-before-apply (1)
+     ✓ retains comments across revision, applies only after approval and rolls back after broker restart 1924ms
+ ✓ test/integration/worker-models.test.ts (2 tests) 1467ms
+   ✓ worker process: model gateway over protocol v3 (2)
+     ✓ lists the built-in fake, binds it, streams offline with Stage 03 events, and keeps the binding across restart 1030ms
+     ✓ a v1 client cannot call model methods 435ms
+(node:1305239) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/integration/mcp-stdio-native.test.ts (1 test) 980ms
+   ✓ native sandboxed MCP STDIO (1)
+     ✓ does not launch before approval, calls through broker authorization and denies receipt replay 979ms
+ ↓ test/integration/harness-native.test.ts (2 tests | 2 skipped)
+ ↓ test/integration/mcp-live.test.ts (1 test | 1 skipped)
+(node:1305445) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+ Test Files  4 passed | 2 skipped (6)
+      Tests  13 passed | 3 skipped (16)
+   Start at  00:25:15
+   Duration  51.24s (tests 97%, import 3%)
+
+</pre></details></section>
+<section id="extension-integration"><h2>Extension ↔ bundled-worker layer integration — extension-integration <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 2525</p><pre>[&quot;/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/node_modules/.bin/vitest&quot;,&quot;run&quot;,&quot;--config&quot;,&quot;vitest.integration.config.mts&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension</pre><p><a href="extension-integration.log">Private raw log</a>; final 1131 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+(node:1305495) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/integration/worker-bundle.test.ts (5 tests) 1626ms
+   ✓ bundled worker under VS Code&#39;s Electron (ELECTRON_RUN_AS_NODE=1) (5)
+     ✓ handshakes (v3 with the Stage 03 runtime), creates a session, streams the fake model to finished and restores after restart 537ms
+     ✓ R-01: a second worker for the same workspace DB is refused (exit 75) while the first lives; a restart after the first stops succeeds 631ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  00:26:07
+   Duration  2.24s (tests 77%, import 15%, transform 7%)
+
+</pre></details></section>
+<section id="desktop-e2e"><h2>Real editor workflows including orchestration — desktop-e2e <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 40308</p><pre>[&quot;/usr/bin/node&quot;,&quot;out/e2e/run.js&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension</pre><p><a href="desktop-e2e.log">Private raw log</a>; final 16384 bytes; earlier output and first partial line omitted. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>  4 passing (1s)
+Extension host test runner exit code: 0
+Asking native host service to exit with code 0.
+[main 2026-12-13T22:26:47.503Z] Extension host with pid 1315338 exited with code: 0, signal: unknown.
+Exit code:   0
+[e2e] ---- launch 11 ----
+[main 2026-12-13T22:26:47.751Z] [node-compile-cache] main: packaged cache enabled (status: enabled, configured: /usr/share/code/resources/app/node-compile-cache/main, active: /usr/share/code/resources/app/node-compile-cache/main/v24.22.1-x64-d4bb394e)
+[main 2026-12-13T22:26:47.758Z] StorageMainService: creating application shared storage
+[main 2026-12-13T22:26:47.838Z] [shared storage] Creating shared storage database at &#39;:memory:&#39; (wasCreated: true)
+[main 2026-12-13T22:26:47.838Z] [shared storage] Initializing fallback application storage (path: in-memory)
+[main 2026-12-13T22:26:47.844Z] [shared storage] Fallback application storage initialized with 3 items
+[main 2026-12-13T22:26:47.845Z] update#setState disabled
+[main 2026-12-13T22:26:47.845Z] update#ctor - updates are disabled by the environment
+workbench#open()
+Via &#39;product.json#extensionEnabledApiProposals&#39; extension &#39;ms-vscode.remote-repositories&#39; wants API proposal &#39;timeline&#39; but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check &#39;vscode.d.ts&#39;) or was abandoned.
+Via &#39;product.json#extensionEnabledApiProposals&#39; extension &#39;github.vscode-pull-request-github&#39; wants API proposal &#39;agentsWindowActivation&#39; but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check &#39;vscode.d.ts&#39;) or was abandoned.
+Via &#39;product.json#extensionEnabledApiProposals&#39; extension &#39;github.remotehub&#39; wants API proposal &#39;timeline&#39; but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check &#39;vscode.d.ts&#39;) or was abandoned.
+[RemoteAgentHost] Reconciling: desired=[], current=[]
+[AgentHost:renderer] Acquiring MessagePort to agent host...
+[main 2026-12-13T22:26:48.487Z] AgentHostProcessManager: agent host started
+[ChatModelSelection] event=no-model-at-toolbar-build surface=&quot;workbench&quot; sessionKey=undefined conversationKey=undefined modelTarget=undefined storageKey=&quot;chat.currentLanguageModel.panel&quot; widgetViewKind=&quot;view&quot;
+[AgentHost:renderer] MessagePort acquired, creating client...
+[AgentPluginRepositoryService] Both old and new agent-plugins directories exist; skipping directory migration
+Started local extension host with pid 1316225.
+IExtensionHostStarter.start() took 9 ms.
+Loading development extension at /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+Extension &#39;github.copilot-chat&#39; appears in product.json but enables LESS API proposals than the extension wants.
+package.json (LOSES): agentSessionsWorkspace
+speech
+structuralDiff
+agentsWindowConfiguration
+chatDebug
+chatHooks
+envIsConnectionMetered
+extensionsAny
+newSymbolNamesProvider
+interactive
+codeActionAI
+activeComment
+commentReveal
+contribCommentThreadAdditionalMenu
+contribCommentsViewThreadMenus
+contribChatEditorInlineGutterMenu
+documentFiltersExclusive
+embeddings
+findTextInFiles
+findTextInFiles2
+languageModelToolSupportsModel
+findFiles2
+textSearchProvider
+terminalDataWriteEvent
+terminalExecuteCommandEvent
+terminalSelection
+terminalQuickFixProvider
+mappedEditsProvider
+aiRelatedInformation
+aiSettingsSearch
+chatParticipantAdditions
+defaultChatParticipant
+contribSourceControlInputBoxMenu
+authLearnMore
+authIssuers
+testObserver
+aiTextSearchProvider
+chatParticipantPrivate
+chatProvider
+contribDebugCreateConfiguration
+chatReferenceDiagnostic
+textSearchProvider2
+chatReferenceBinaryData
+languageModelSystem
+languageModelCapabilities
+languageModelPricing
+languageModelRateLimit
+inlineCompletionsAdditions
+chatStatusItem
+chatInputNotification
+taskProblemMatcherStatus
+contribLanguageModelToolSets
+textDocumentChangeReason
+resolvers
+taskExecutionTerminal
+dataChannels
+languageModelThinkingPart
+chatSessionsProvider
+devDeviceId
+contribEditorContentMenu
+chatPromptFiles
+mcpServerDefinitions
+tabInputMultiDiff
+workspaceTrust
+environmentPower
+terminalTitle
+toolInvocationApproveCombination
+chatSessionCustomizationProvider
+product.json (WINS): agentSessionsWorkspace
+agentsWindowConfiguration
+interactive
+terminalDataWriteEvent
+terminalExecuteCommandEvent
+terminalSelection
+terminalQuickFixProvider
+chatParticipantAdditions
+defaultChatParticipant
+embeddings
+chatProvider
+mappedEditsProvider
+aiRelatedInformation
+aiSettingsSearch
+codeActionAI
+findTextInFiles
+findTextInFiles2
+textSearchProvider
+textSearchProvider2
+activeComment
+commentReveal
+contribSourceControlInputBoxMenu
+contribCommentEditorActionsMenu
+contribCommentThreadAdditionalMenu
+contribCommentsViewThreadMenus
+contribChatEditorInlineGutterMenu
+extensionAffinity
+newSymbolNamesProvider
+findFiles2
+chatReferenceDiagnostic
+extensionsAny
+authLearnMore
+authIssuers
+testObserver
+aiTextSearchProvider
+documentFiltersExclusive
+chatParticipantPrivate
+contribDebugCreateConfiguration
+inlineCompletionsAdditions
+chatReferenceBinaryData
+languageModelSystem
+languageModelCapabilities
+languageModelThinkingPart
+languageModelToolSupportsModel
+chatStatusItem
+taskProblemMatcherStatus
+contribLanguageModelToolSets
+textDocumentChangeReason
+resolvers
+taskExecutionTerminal
+dataChannels
+chatSessionsProvider
+chatSessionCustomizationProvider
+devDeviceId
+contribEditorContentMenu
+tokenInformation
+toolInvocationApproveCombination
+chatPromptFiles
+mcpServerDefinitions
+tabInputMultiDiff
+workspaceTrust
+chatHooks
+chatDebug
+envIsConnectionMetered
+environmentPower
+terminalTitle
+languageModelPricing
+languageModelRateLimit
+chatInputNotification
+speech
+DELTA: structuralDiff
+Proceeding with EXTRA proposals (structuralDiff) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.
+filterEnabledExtensions: extension &#39;GitHub.copilot-chat&#39; is disabled
+[RemoteAgentHostProtocol] Sending initialize: address=local clientId=ae29c3e2-ff2a-4931-a610-c7a23f44ed35 requestId=1
+[RemoteAgentHostProtocol] Initialized: address=local clientId=ae29c3e2-ff2a-4931-a610-c7a23f44ed35 durationMs=392
+[AgentHost:renderer] Protocol connection established; clientId=ae29c3e2-ff2a-4931-a610-c7a23f44ed35
+NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.scannedExtensions: TypeScriptTeam.jsts-chat-features,vscode.bat,vscode.clojure,vscode.coffeescript,vscode.configuration-editing,GitHub.copilot-chat,vscode.cpp,vscode.csharp,vscode.css,vscode.css-language-features,vscode.dart,vscode.debug-auto-launch,vscode.debug-server-ready,vscode.diff,vscode.docker,vscode.dotenv,vscode.emmet,vscode.extension-editing,vscode.fsharp,vscode.git,vscode.git-base,vscode.github,vscode.github-authentication,vscode.go,vscode.groovy,vscode.grunt,vscode.gulp,vscode.handlebars,vscode.hlsl,vscode.html,vscode.html-language-features,vscode.ini,vscode.ipynb,vscode.jake,vscode.java,vscode.javascript,vscode.json,vscode.json-language-features,vscode.julia,vscode.latex,vscode.less,vscode.log,vscode.lua,vscode.make,vscode.markdown,vscode.markdown-language-features,vscode.markdown-math,vscode.merge-conflict,vscode.mermaid-markdown-features,vscode.microsoft-authentication,ms-vscode.js-debug,ms-vscode.js-debug-companion,ms-vscode.vscode-js-profile-table,vscode.builtin-notebook-renderers,vscode.npm,vscode.objective-c,vscode.perl,vscode.php,vscode.php-language-features,vscode.powershell,vscode.prompt,vscode.pug,vscode.python,vscode.r,vscode.razor,vscode.references-view,vscode.restructuredtext,vscode.ruby,vscode.rust,vscode.scss,vscode.search-result,vscode.shaderlab,vscode.shellscript,vscode.simple-browser,vscode.sql,vscode.swift,vscode.terminal-suggest,vscode.theme-abyss,vscode.theme-defaults,vscode.theme-kimbie-dark,vscode.vscode-modern-icons,vscode.theme-monokai,vscode.theme-monokai-dimmed,vscode.theme-quietlight,vscode.theme-red,vscode.vscode-theme-seti,vscode.theme-solarized-dark,vscode.theme-solarized-light,vscode.theme-tomorrow-night-blue,vscode.tunnel-forwarding,vscode.typescript,vscode.typescript-language-features,vscode.vb,vscode.xml,vscode.yaml,agent-studio-dev.agent-studio-vscode
+filterEnabledExtensions: extension &#39;GitHub.copilot-chat&#39; is disabled
+NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.localExtensions: agent-studio-dev.agent-studio-vscode,TypeScriptTeam.jsts-chat-features,vscode.bat,vscode.clojure,vscode.coffeescript,vscode.configuration-editing,vscode.cpp,vscode.csharp,vscode.css,vscode.css-language-features,vscode.dart,vscode.debug-auto-launch,vscode.debug-server-ready,vscode.diff,vscode.docker,vscode.dotenv,vscode.emmet,vscode.extension-editing,vscode.fsharp,vscode.git,vscode.git-base,vscode.github,vscode.github-authentication,vscode.go,vscode.groovy,vscode.grunt,vscode.gulp,vscode.handlebars,vscode.hlsl,vscode.html,vscode.html-language-features,vscode.ini,vscode.ipynb,vscode.jake,vscode.java,vscode.javascript,vscode.json,vscode.json-language-features,vscode.julia,vscode.latex,vscode.less,vscode.log,vscode.lua,vscode.make,vscode.markdown,vscode.markdown-language-features,vscode.markdown-math,vscode.merge-conflict,vscode.mermaid-markdown-features,vscode.microsoft-authentication,ms-vscode.js-debug,ms-vscode.js-debug-companion,ms-vscode.vscode-js-profile-table,vscode.builtin-notebook-renderers,vscode.npm,vscode.objective-c,vscode.perl,vscode.php,vscode.php-language-features,vscode.powershell,vscode.prompt,vscode.pug,vscode.python,vscode.r,vscode.razor,vscode.references-view,vscode.restructuredtext,vscode.ruby,vscode.rust,vscode.scss,vscode.search-result,vscode.shaderlab,vscode.shellscript,vscode.simple-browser,vscode.sql,vscode.swift,vscode.terminal-suggest,vscode.theme-abyss,vscode.theme-defaults,vscode.theme-kimbie-dark,vscode.vscode-modern-icons,vscode.theme-monokai,vscode.theme-monokai-dimmed,vscode.theme-quietlight,vscode.theme-red,vscode.vscode-theme-seti,vscode.theme-solarized-dark,vscode.theme-solarized-light,vscode.theme-tomorrow-night-blue,vscode.tunnel-forwarding,vscode.typescript,vscode.typescript-language-features,vscode.vb,vscode.xml,vscode.yaml
+NativeExtensionHostFactory._createLocalProcessExtensionHostDataProvider.myExtensions: agent-studio-dev.agent-studio-vscode,TypeScriptTeam.jsts-chat-features,vscode.bat,vscode.clojure,vscode.coffeescript,vscode.configuration-editing,vscode.cpp,vscode.csharp,vscode.css,vscode.css-language-features,vscode.dart,vscode.debug-auto-launch,vscode.debug-server-ready,vscode.diff,vscode.docker,vscode.dotenv,vscode.emmet,vscode.extension-editing,vscode.fsharp,vscode.git,vscode.git-base,vscode.github,vscode.github-authentication,vscode.go,vscode.groovy,vscode.grunt,vscode.gulp,vscode.handlebars,vscode.hlsl,vscode.html,vscode.html-language-features,vscode.ini,vscode.ipynb,vscode.jake,vscode.java,vscode.javascript,vscode.json,vscode.json-language-features,vscode.julia,vscode.latex,vscode.less,vscode.log,vscode.lua,vscode.make,vscode.markdown,vscode.markdown-language-features,vscode.markdown-math,vscode.merge-conflict,vscode.mermaid-markdown-features,vscode.microsoft-authentication,ms-vscode.js-debug,ms-vscode.js-debug-companion,ms-vscode.vscode-js-profile-table,vscode.builtin-notebook-renderers,vscode.npm,vscode.objective-c,vscode.perl,vscode.php,vscode.php-language-features,vscode.powershell,vscode.prompt,vscode.pug,vscode.python,vscode.r,vscode.razor,vscode.references-view,vscode.restructuredtext,vscode.ruby,vscode.rust,vscode.scss,vscode.search-result,vscode.shaderlab,vscode.shellscript,vscode.simple-browser,vscode.sql,vscode.swift,vscode.terminal-suggest,vscode.theme-abyss,vscode.theme-defaults,vscode.theme-kimbie-dark,vscode.vscode-modern-icons,vscode.theme-monokai,vscode.theme-monokai-dimmed,vscode.theme-quietlight,vscode.theme-red,vscode.vscode-theme-seti,vscode.theme-solarized-dark,vscode.theme-solarized-light,vscode.theme-tomorrow-night-blue,vscode.tunnel-forwarding,vscode.typescript,vscode.typescript-language-features,vscode.vb,vscode.xml,vscode.yaml
+[AccountPolicyGate] apply: state=inactive, reason=undefined, isRestricted=false
+
+[ChatModelSelection] event=no-model-at-toolbar-build surface=&quot;workbench&quot; sessionKey=undefined conversationKey=undefined modelTarget=undefined storageKey=&quot;chat.currentLanguageModel.panel&quot; widgetViewKind=&quot;view&quot;
+[ChatModelSelection] event=no-model-at-toolbar-build surface=&quot;workbench&quot; sessionKey=undefined conversationKey=undefined modelTarget=undefined storageKey=&quot;chat.currentLanguageModel.panel&quot; widgetViewKind=&quot;view&quot;
+[ChatModelSelection] event=no-model-at-toolbar-build surface=&quot;workbench&quot; sessionKey=&quot;agent-host-copilotcli&quot; conversationKey=&quot;agent-host-copilotcli:/untitled-74de53d8-dabb-4687-a343-e1b13de3b796&quot; modelTarget=&quot;agent-host-copilotcli&quot; storageKey=&quot;chat.currentLanguageModel.panel.agent-host-copilotcli&quot; widgetViewKind=&quot;view&quot;
+  Agent Studio E2E — launch 11 (external harness compatibility)
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[ChatModelSelection] event=no-model-at-toolbar-build surface=&quot;workbench&quot; sessionKey=&quot;agent-host-copilotcli&quot; conversationKey=&quot;agent-host-copilotcli:/untitled-74de53d8-dabb-4687-a343-e1b13de3b796&quot; modelTarget=&quot;agent-host-copilotcli&quot; storageKey=&quot;chat.currentLanguageModel.panel.agent-host-copilotcli&quot; widgetViewKind=&quot;view&quot;
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[AgentHost] No signed-in session resolved for resource: https://api.github.com/repos
+[RemoteAgentHost] Reconciling: desired=[], current=[]
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: &#39;Error&#39; }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: &#39;Error&#39; }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: &#39;Error&#39; }
+Settings Sync: Account status changed from uninitialized to unavailable
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: &#39;Error&#39; }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: &#39;Error&#39; }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: &#39;Error&#39; }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: &#39;Error&#39; }
+    ✔ explains Codex containment gaps in the UI and durable activity log without changing model/session
+    ✔ keeps ACP and Claude subscription launch disabled and does not offer account inputs
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: &#39;Error&#39; }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: &#39;Error&#39; }
+    ✔ replays the assessment after runtime restart with original event identity (227ms)
+  3 passing (613ms)
+Extension host test runner exit code: 0
+Asking native host service to exit with code 0.
+[main 2026-12-13T22:26:49.823Z] Extension host with pid 1316225 exited with code: 0, signal: unknown.
+Exit code:   0
+[e2e] all launches passed
+</pre></details></section>
+<section id="install-uninstall"><h2>Package install and uninstall — install-uninstall <span class="passed">passed</span></h2><p>Actual exit: 0 · signal: none · duration ms: 2206</p><pre>[&quot;/usr/bin/node&quot;,&quot;scripts/install-smoke.mjs&quot;]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension</pre><p><a href="install-uninstall.log">Private raw log</a>; final 1411 bytes. Rendered text is redacted; the raw evidence is unchanged.</p><details><summary>Retained output tail</summary><pre>[install-smoke] vsix=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/agent-studio-vscode-linux-x64.vsix sha256=e4743d7021ad4c2d74eb500ec8171f83e5241aef825d33d43bb9ed17ecdd6ff9
+[install-smoke] cli=/usr/share/code/bin/code (system install) version=1.147.0
+[install-smoke] profile=/tmp/agent-studio-install-cyzLtP
+[install-smoke] install: Installing extensions... | Extension &#39;agent-studio-vscode-linux-x64.vsix&#39; was successfully installed.
+[install-smoke] version gate: same version skipped; older candidate skipped; exactly one installation
+[install-smoke] --list-extensions --show-versions: [&quot;agent-studio-dev.agent-studio-vscode@0.1.2&quot;]
+[install-smoke] installed at /tmp/agent-studio-install-cyzLtP/extensions/agent-studio-dev.agent-studio-vscode-0.1.2
+[install-smoke] installed product bytes match; package fields match with validated installer metadata
+[install-smoke] agentstudio-core: sha256=ee21e68145817e46cedf072f55eda4133cb918e2c151f49eca3a196b9f57e7d4 manifest=ee21e68145817e46cedf072f55eda4133cb918e2c151f49eca3a196b9f57e7d4 mode=700
+[install-smoke] agentstudio-exec-shim: sha256=b3f03a43678dfac697d1a5c17a4987a723afdbb6613ce9253a0c67752655780a manifest=b3f03a43678dfac697d1a5c17a4987a723afdbb6613ce9253a0c67752655780a mode=700
+[install-smoke] uninstall: extension list is empty
+[install-smoke] removed /tmp/agent-studio-install-cyzLtP: true
+[install-smoke] PASS
+</pre></details></section><h2>Unverified gates</h2><ul><li>hosted CI is not established by this local run</li><li>human security/release acceptance</li><li>live provider/model quality</li><li>other operating systems and Remote/WSL</li></ul></body></html>

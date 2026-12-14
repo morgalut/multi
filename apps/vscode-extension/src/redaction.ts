@@ -24,6 +24,7 @@ const PATTERNS: readonly RegExp[] = [
   // Common provider key shapes
   /\b(sk-(?:ant-|or-|proj-)?)[A-Za-z0-9_-]{8,}/g,
   /\b(AIza)[A-Za-z0-9_-]{20,}/g,
+  /\b(AQ\.)[A-Za-z0-9_-]{20,}/g,
 ];
 
 export class Redactor {

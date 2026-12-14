@@ -1,0 +1,250 @@
+$ vitest run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/contracts[39m
+
+ [31m❯[39m test/schemas.test.ts [2m([22m[2m108 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 47[2mms[22m[39m
+   [32m✓[39m Session [2m(14)[22m
+     [32m✓[39m accepts a valid session[32m 4[2mms[22m[39m
+     [32m✓[39m rejects unknown field[32m 0[2mms[22m[39m
+     [32m✓[39m rejects non-uuid id[32m 0[2mms[22m[39m
+     [32m✓[39m rejects empty workspaceId[32m 0[2mms[22m[39m
+     [32m✓[39m rejects workspaceId too long[32m 0[2mms[22m[39m
+     [32m✓[39m rejects unknown mode[32m 0[2mms[22m[39m
+     [32m✓[39m rejects unknown policy[32m 0[2mms[22m[39m
+     [32m✓[39m rejects negative policyVersion[32m 0[2mms[22m[39m
+     [32m✓[39m rejects fractional policyVersion[32m 1[2mms[22m[39m
+     [32m✓[39m rejects unknown status[32m 0[2mms[22m[39m
+     [32m✓[39m rejects timestamp with offset[32m 0[2mms[22m[39m
+     [32m✓[39m rejects timestamp without zone[32m 0[2mms[22m[39m
+     [32m✓[39m rejects date only[32m 0[2mms[22m[39m
+     [32m✓[39m rejects missing createdAt[32m 0[2mms[22m[39m
+   [32m✓[39m Event [2m(11)[22m
+     [32m✓[39m accepts a valid event, with and without parentEventId[32m 2[2mms[22m[39m
+     [32m✓[39m rejects unknown top-level field[32m 0[2mms[22m[39m
+     [32m✓[39m rejects unknown payload field[32m 0[2mms[22m[39m
+     [32m✓[39m rejects seq 0[32m 0[2mms[22m[39m
+     [32m✓[39m rejects negative seq[32m 0[2mms[22m[39m
+     [32m✓[39m rejects fractional seq[32m 0[2mms[22m[39m
+     [32m✓[39m rejects string seq[32m 0[2mms[22m[39m
+     [32m✓[39m rejects non-UTC timestamp[32m 0[2mms[22m[39m
+     [32m✓[39m rejects non-ISO timestamp[32m 0[2mms[22m[39m
+     [32m✓[39m rejects bad parentEventId[32m 0[2mms[22m[39m
+     [32m✓[39m rejects unknown payload kind[32m 0[2mms[22m[39m
+   [31m❯[39m EventPayload [2m(51)[22m
+     [32m✓[39m accepts harness.compatibility_checked[32m 1[2mms[22m[39m
+     [32m✓[39m accepts context.indexed[32m 1[2mms[22m[39m
+     [32m✓[39m accepts context.prepared[32m 1[2mms[22m[39m
+     [32m✓[39m accepts context.cache_cleared[32m 0[2mms[22m[39m
+     [32m✓[39m accepts context.refused[32m 0[2mms[22m[39m
+     [32m✓[39m accepts context.queried[32m 0[2mms[22m[39m
+     [32m✓[39m accepts context.packed[32m 1[2mms[22m[39m
+     [32m✓[39m accepts context.dispatch_prepared[32m 1[2mms[22m[39m
+     [32m✓[39m accepts orchestrator.changed[32m 0[2mms[22m[39m
+     [32m✓[39m accepts orchestrator.model_result[32m 1[2mms[22m[39m
+     [32m✓[39m accepts reviewer.changed[32m 0[2mms[22m[39m
+     [32m✓[39m accepts reviewer.disposition[32m 0[2mms[22m[39m
+     [32m✓[39m accepts reviewer.model_result[32m 0[2mms[22m[39m
+     [32m✓[39m accepts reviewer.correction_linked[32m 0[2mms[22m[39m
+     [32m✓[39m accepts session.created[32m 0[2mms[22m[39m
+     [32m✓[39m accepts session.mode_changed[32m 0[2mms[22m[39m
+     [32m✓[39m accepts session.policy_changed[32m 0[2mms[22m[39m
+     [32m✓[39m accepts chat.user_message[32m 0[2mms[22m[39m
+     [32m✓[39m accepts model.stream_started[32m 0[2mms[22m[39m
+     [32m✓[39m accepts model.text_delta[32m 0[2mms[22m[39m
+     [32m✓[39m accepts model.stream_finished[32m 0[2mms[22m[39m
+     [32m✓[39m accepts model.stream_cancelled[32m 0[2mms[22m[39m
+     [32m✓[39m accepts model.stream_failed[32m 0[2mms[22m[39m
+     [32m✓[39m accepts log[32m 0[2mms[22m[39m
+     [32m✓[39m accepts patch.review_changed[32m 0[2mms[22m[39m
+     [32m✓[39m accepts workflow.changed[32m 0[2mms[22m[39m
+     [32m✓[39m accepts workflow.model_result[32m 1[2mms[22m[39m
+     [32m✓[39m accepts workflow.decision[32m 0[2mms[22m[39m
+     [32m✓[39m accepts mcp.server_status[32m 1[2mms[22m[39m
+     [32m✓[39m accepts mcp.tools_changed[32m 0[2mms[22m[39m
+     [32m✓[39m accepts mcp.tool_call_pending[32m 1[2mms[22m[39m
+     [32m✓[39m accepts mcp.tool_call_decided[32m 0[2mms[22m[39m
+     [32m✓[39m accepts mcp.tool_call_result[32m 0[2mms[22m[39m
+     [32m✓[39m accepts mcp.server_request_denied[32m 0[2mms[22m[39m
+     [32m✓[39m accepts mcp.oauth_required[32m 0[2mms[22m[39m
+     [32m✓[39m accepts session.model_changed[32m 0[2mms[22m[39m
+     [32m✓[39m accepts model.run_bound[32m 0[2mms[22m[39m
+     [32m✓[39m accepts model.tool_request[32m 0[2mms[22m[39m
+     [32m✓[39m accepts model.usage[32m 0[2mms[22m[39m
+     [32m✓[39m accepts model.finish_reason[32m 0[2mms[22m[39m
+     [32m✓[39m accepts model.retry[32m 0[2mms[22m[39m
+[31m     [31m×[31m covers every payload kind[39m[32m 8[2mms[22m[39m
+     [32m✓[39m rejects an unknown field on every kind[32m 1[2mms[22m[39m
+     [32m✓[39m rejects missing kind[32m 0[2mms[22m[39m
+     [32m✓[39m rejects nested invalid session[32m 0[2mms[22m[39m
+     [32m✓[39m rejects bad mode[32m 0[2mms[22m[39m
+     [32m✓[39m rejects negative text_delta index[32m 0[2mms[22m[39m
+     [32m✓[39m rejects text over 16 KiB[32m 0[2mms[22m[39m
+     [32m✓[39m rejects unknown error code[32m 0[2mms[22m[39m
+     [32m✓[39m rejects unknown log level[32m 0[2mms[22m[39m
+     [32m✓[39m rejects providerId too long[32m 0[2mms[22m[39m
+   [32m✓[39m MODE_CAPABILITIES [2m(6)[22m
+     [32m✓[39m defines exactly the four modes[32m 0[2mms[22m[39m
+     [32m✓[39m never allows writing original source[32m 0[2mms[22m[39m
+     [32m✓[39m PLAN and REVIEWER cannot write scratch; CODE and ORCHESTRATOR can[32m 0[2mms[22m[39m
+     [32m✓[39m only ORCHESTRATOR delegates[32m 0[2mms[22m[39m
+     [32m✓[39m is deeply frozen and cannot be mutated at runtime[32m 0[2mms[22m[39m
+     [32m✓[39m execution policy is a separate enum[32m 0[2mms[22m[39m
+   [32m✓[39m RuntimeMethods params [2m(22)[22m
+     [32m✓[39m has a valid sample for every method[32m 0[2mms[22m[39m
+     [32m✓[39m accepts session.create[32m 0[2mms[22m[39m
+     [32m✓[39m accepts session.get[32m 0[2mms[22m[39m
+     [32m✓[39m accepts session.list[32m 0[2mms[22m[39m
+     [32m✓[39m accepts session.setMode[32m 0[2mms[22m[39m
+     [32m✓[39m accepts session.setPolicy[32m 0[2mms[22m[39m
+     [32m✓[39m accepts chat.send[32m 0[2mms[22m[39m
+     [32m✓[39m accepts chat.cancel[32m 0[2mms[22m[39m
+     [32m✓[39m accepts events.replay[32m 0[2mms[22m[39m
+     [32m✓[39m rejects session.create #0[32m 0[2mms[22m[39m
+     [32m✓[39m rejects session.create #1[32m 0[2mms[22m[39m
+     [32m✓[39m rejects session.get #2[32m 0[2mms[22m[39m
+     [32m✓[39m rejects session.list #3[32m 0[2mms[22m[39m
+     [32m✓[39m rejects session.setMode #4[32m 0[2mms[22m[39m
+     [32m✓[39m rejects session.setPolicy #5[32m 0[2mms[22m[39m
+     [32m✓[39m rejects chat.send #6[32m 0[2mms[22m[39m
+     [32m✓[39m rejects chat.send #7[32m 0[2mms[22m[39m
+     [32m✓[39m rejects chat.cancel #8[32m 0[2mms[22m[39m
+     [32m✓[39m rejects events.replay #9[32m 0[2mms[22m[39m
+     [32m✓[39m rejects events.replay #10[32m 0[2mms[22m[39m
+     [32m✓[39m rejects events.replay #11[32m 0[2mms[22m[39m
+     [32m✓[39m results validate representative values[32m 1[2mms[22m[39m
+   [32m✓[39m NativeMethods [2m(1)[22m
+     [32m✓[39m Stage 01 broker exposes only capabilities and is never a strict executor[32m 1[2mms[22m[39m
+   [32m✓[39m ErrorCode [2m(3)[22m
+     [32m✓[39m contains all nine DESIGN §3.1 codes[32m 1[2mms[22m[39m
+     [32m✓[39m has no duplicates[32m 0[2mms[22m[39m
+     [32m✓[39m RpcError is strict and bounded[32m 0[2mms[22m[39m
+ [31m❯[39m test/generated-schemas.test.ts [2m([22m[2m24 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 62[2mms[22m[39m
+   [31m❯[39m generated JSON Schemas (protocols/schemas) [2m(24)[22m
+[31m     [31m×[31m builds exactly the expected files[39m[32m 7[2mms[22m[39m
+[31m     [31m×[31m committed directory contains exactly the generated files[39m[32m 1[2mms[22m[39m
+     [32m✓[39m context-v9-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 1[2mms[22m[39m
+     [32m✓[39m event.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 1[2mms[22m[39m
+     [32m✓[39m harness-native-v1-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 1[2mms[22m[39m
+     [32m✓[39m harness-v10-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 0[2mms[22m[39m
+     [32m✓[39m mcp-native-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 1[2mms[22m[39m
+     [32m✓[39m mcp-v4-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 1[2mms[22m[39m
+     [32m✓[39m message.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 0[2mms[22m[39m
+     [32m✓[39m model-assets-v11-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 0[2mms[22m[39m
+     [32m✓[39m model-catalog-v12-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 0[2mms[22m[39m
+     [32m✓[39m model-v3-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 0[2mms[22m[39m
+     [32m✓[39m native-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 0[2mms[22m[39m
+     [32m✓[39m orchestrator-v8-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 2[2mms[22m[39m
+     [32m✓[39m patch-native-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 0[2mms[22m[39m
+     [32m✓[39m patch-v5-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 1[2mms[22m[39m
+     [32m✓[39m reviewer-v7-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 1[2mms[22m[39m
+     [32m✓[39m runtime-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 2[2mms[22m[39m
+     [32m✓[39m safety-v2-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 0[2mms[22m[39m
+     [32m✓[39m session.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 0[2mms[22m[39m
+     [32m✓[39m workflow-v6-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`)[32m 1[2mms[22m[39m
+     [32m✓[39m generation is deterministic[32m 39[2mms[22m[39m
+     [32m✓[39m sortKeys sorts recursively and keeps array order[32m 0[2mms[22m[39m
+     [32m✓[39m strict objects are closed in the JSON Schemas[32m 1[2mms[22m[39m
+ [32m✓[39m test/framing.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m test/messages.test.ts [2m([22m[2m41 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m test/workflow.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m test/safety.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m test/reviewer.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/orchestrator.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/patch.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/mcp.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/project-context.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/model-assets.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/generated-schemas.test.ts[2m > [22mgenerated JSON Schemas (protocols/schemas)[2m > [22mbuilds exactly the expected files
+[31m[1mAssertionError[22m: expected [ …(20) ] to deeply equal [ …(19) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -11,10 +11,11 @@[39m
+[2m    "model-v3-methods.schema.json",[22m
+[2m    "native-methods.schema.json",[22m
+[2m    "orchestrator-v8-methods.schema.json",[22m
+[2m    "patch-native-methods.schema.json",[22m
+[2m    "patch-v5-methods.schema.json",[22m
+[31m+   "project-context-v13-methods.schema.json",[39m
+[2m    "reviewer-v7-methods.schema.json",[22m
+[2m    "runtime-methods.schema.json",[22m
+[2m    "safety-v2-methods.schema.json",[22m
+[2m    "session.schema.json",[22m
+[2m    "workflow-v6-methods.schema.json",[22m
+
+[36m [2m❯[22m test/generated-schemas.test.ts:[2m34:39[22m[39m
+    [90m 32|[39m
+    [90m 33|[39m   [34mit[39m([32m"builds exactly the expected files"[39m[33m,[39m () [33m=>[39m {
+    [90m 34|[39m     [34mexpect[39m([33mObject[39m[33m.[39m[34mkeys[39m(built)[33m.[39m[34msort[39m())[33m.[39m[34mtoEqual[39m([33mEXPECTED_FILES[39m)[33m;[39m
+    [90m   |[39m                                       [31m^[39m
+    [90m 35|[39m   })[33m;[39m
+    [90m 36|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/generated-schemas.test.ts[2m > [22mgenerated JSON Schemas (protocols/schemas)[2m > [22mcommitted directory contains exactly the generated files
+[31m[1mAssertionError[22m: expected [ …(20) ] to deeply equal [ …(19) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -11,10 +11,11 @@[39m
+[2m    "model-v3-methods.schema.json",[22m
+[2m    "native-methods.schema.json",[22m
+[2m    "orchestrator-v8-methods.schema.json",[22m
+[2m    "patch-native-methods.schema.json",[22m
+[2m    "patch-v5-methods.schema.json",[22m
+[31m+   "project-context-v13-methods.schema.json",[39m
+[2m    "reviewer-v7-methods.schema.json",[22m
+[2m    "runtime-methods.schema.json",[22m
+[2m    "safety-v2-methods.schema.json",[22m
+[2m    "session.schema.json",[22m
+[2m    "workflow-v6-methods.schema.json",[22m
+
+[36m [2m❯[22m test/generated-schemas.test.ts:[2m38:45[22m[39m
+    [90m 36|[39m
+    [90m 37|[39m   it("committed directory contains exactly the generated files", () =>…
+    [90m 38|[39m     [34mexpect[39m([34mreaddirSync[39m([33mSCHEMAS_DIR[39m)[33m.[39m[34msort[39m())[33m.[39m[34mtoEqual[39m([33mEXPECTED_FILES[39m)[33m;[39m
+    [90m   |[39m                                             [31m^[39m
+    [90m 39|[39m   })[33m;[39m
+    [90m 40|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/schemas.test.ts[2m > [22mEventPayload[2m > [22mcovers every payload kind
+[31m[1mAssertionError[22m: expected 41 to be 43 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 43[39m
+[31m+ 41[39m
+
+[36m [2m❯[22m test/schemas.test.ts:[2m127:52[22m[39m
+    [90m125|[39m
+    [90m126|[39m   [34mit[39m([32m"covers every payload kind"[39m[33m,[39m () [33m=>[39m {
+    [90m127|[39m     expect(new Set(valid.map((p) => p.kind)).size).toBe(EventPayload.o…
+    [90m   |[39m                                                    [31m^[39m
+    [90m128|[39m   })[33m;[39m
+    [90m129|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m10 passed[39m[22m[90m (12)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m248 passed[39m[22m[90m (251)[39m
+[2m   Start at [22m 10:16:31
+[2m   Duration [22m 1.38s[2m (import 67%, tests 18%, transform 12%, worker 3%)[22m
+
+[2m    Isolate [22m [33m12 workers spawned[39m[2m · ~120ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~599ms faster with [22m[33misolate: false[39m[2m — reuses workers across files instead of one per file[22m
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/contracts
+

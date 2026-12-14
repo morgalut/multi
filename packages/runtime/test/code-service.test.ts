@@ -4,6 +4,8 @@ import { canonicalJson, WorkflowRuntimeMethods, type Session, type WorkflowPlanV
 import { RuntimeService } from "../src/application/runtime-service.js";
 import { SqliteUnitOfWork } from "../src/persistence/sqlite.js";
 import { CodeService } from "../src/workflow/code-service.js";
+import type {ModelGateway} from "../src/models/gateway.js";
+import {WorkflowCodeOutputV2JsonSchema} from "@agent-studio/contracts";
 import { fixedClock, seqIds, tempDir, type TempDir } from "./helpers.js";
 const hash = (v: unknown) => createHash("sha256").update(canonicalJson(v)).digest("hex");
 const textHash = (v: string) => createHash("sha256").update(v).digest("hex");
@@ -12,7 +14,7 @@ let tmp: TempDir, uow: SqliteUnitOfWork, service: RuntimeService, workflow: Code
 let review: { handle: ReturnType<typeof vi.fn<(method: string, input: unknown) => Promise<unknown>>> }, snapshot: string, source: string;
 const ids = seqIds(72), clock = fixedClock();
 beforeEach(async () => {
-  tmp = tempDir(); uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }); service = new RuntimeService({ uow, ids, clock });
+  tmp = tempDir(); uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }); service = new RuntimeService({allowTestModels:true, uow, ids, clock });
   session = await service.handle("session.create", { workspaceId: "workflow-fixture", mode: "PLAN", policy: "MANUAL" }) as Session;
   snapshot = "a".repeat(64); source = "original\n";
   review = { handle: vi.fn(async (method: string, input: unknown) => {
@@ -218,4 +220,85 @@ describe("approved single-model coding workflow", () => {
     for (const event of codeEvents) expect(event).toMatchObject({ taskId: task.id, planRevisionId: plan.revision.id, model: plan.revision.model });
     expect(new Set(codeEvents.map(e => e.runId)).size).toBe(2);
   });
+});
+describe("exact search/replace code output (additive V2)", () => {
+  const usage = { inputTokens: 1, outputTokens: 1, costMicroUsd: null, billing: "local" as const };
+  async function run(files: Record<string, string>, outputs: unknown[]) {
+    const original = review.handle.getMockImplementation()!;
+    review.handle.mockImplementation(async (method, params) => method === "patch.base.content" ? { text: files[(params as { path: string }).path] } : original(method, params));
+    const plan = await create({ scope: Object.keys(files) }); await toCode(); await approve(plan);
+    const infer = vi.spyOn(service, "workflowInfer"); for (const output of outputs) infer.mockResolvedValueOnce({ text: JSON.stringify(output), usage });
+    return settled((await start(plan)).id);
+  }
+  const base = "alpha\nbeta\ngamma\n";
+  it("applies a unique replacement and persists a full-text proposal bound to the original base hash", async () => {
+    const task = await run({ "a.txt": base }, [{ edits: [{ path: "a.txt", beforeHash: textHash(base), replacements: [{ oldText: "beta\n", newText: "BETA $& $1\n" }] }], done: true }]);
+    expect(task.state).toBe("waiting_approval");
+    expect(task.proposedEdits).toEqual([{ path: "a.txt", beforeHash: textHash(base), text: "alpha\nBETA $& $1\ngamma\n" }]);
+    expect(task.editsDigest).toBe(hash(task.proposedEdits)); expect(task.editCount).toBe(1); expect(writes()).toEqual([]);
+  });
+  it.each([["absent\n", 0], ["a", 3]] as const)("refuses oldText %j that matches %i times with a precise message", async (oldText, count) => {
+    const task = await run({ "a.txt": base }, [{ edits: [{ path: "a.txt", beforeHash: textHash(base), replacements: [{ oldText: "alpha", newText: "A" }, { oldText, newText: "x" }] }], done: true }]);
+    expect(task.state).toBe("failed"); expect(task.error).toEqual({ code: "INVALID_MESSAGE", message: `replacement 2 for a.txt: oldText matched ${count} times` });
+    expect(task.proposedEdits).toEqual([]); expect(writes()).toEqual([]);
+  });
+  it("counts overlapping occurrences so an ambiguous anchor is never guessed", async () => {
+    const task = await run({ "a.txt": "aaa\n" }, [{ edits: [{ path: "a.txt", beforeHash: textHash("aaa\n"), replacements: [{ oldText: "aa", newText: "b" }] }], done: true }]);
+    expect(task.error).toEqual({ code: "INVALID_MESSAGE", message: "replacement 1 for a.txt: oldText matched 2 times" });
+  });
+  it("applies multiple replacements in order, each against the previous result", async () => {
+    const task = await run({ "a.txt": base }, [{ edits: [{ path: "a.txt", beforeHash: textHash(base), replacements: [{ oldText: "beta", newText: "delta" }, { oldText: "delta\ngamma", newText: "epsilon" }, { oldText: "alpha\n", newText: "" }] }], done: true }]);
+    expect(task.proposedEdits).toEqual([{ path: "a.txt", beforeHash: textHash(base), text: "epsilon\n" }]);
+  });
+  it("mixes full-text and replacement edits across files and rounds against the virtual text", async () => {
+    const other = "one\ntwo\n";
+    const after = "alpha\nBETA\ngamma\n";
+    const task = await run({ "a.txt": base, "b.txt": other }, [
+      { edits: [{ path: "a.txt", beforeHash: textHash(base), replacements: [{ oldText: "beta", newText: "BETA" }] }, { path: "b.txt", beforeHash: textHash(other), text: "whole\n" }], done: false },
+      { edits: [{ path: "a.txt", beforeHash: textHash(after), replacements: [{ oldText: "gamma", newText: "GAMMA" }] }], done: true },
+    ]);
+    expect(task.state).toBe("waiting_approval"); expect(task.editCount).toBe(3);
+    expect(task.proposedEdits).toEqual([{ path: "a.txt", beforeHash: textHash(base), text: "alpha\nBETA\nGAMMA\n" }, { path: "b.txt", beforeHash: textHash(other), text: "whole\n" }]);
+    expect(task.editsDigest).toBe(hash(task.proposedEdits));
+  });
+  it("refuses a stale replacement base hash before applying it", async () => {
+    const task = await run({ "a.txt": base }, [{ edits: [{ path: "a.txt", beforeHash: "f".repeat(64), replacements: [{ oldText: "beta", newText: "x" }] }], done: true }]);
+    expect(task.error?.code).toBe("POLICY_DENIED"); expect(writes()).toEqual([]);
+  });
+  it("refuses replacements against a new (empty) file; full text is required", async () => {
+    const task = await run({ "new.txt": "" }, [{ edits: [{ path: "new.txt", beforeHash: textHash(""), replacements: [{ oldText: "x", newText: "y" }] }], done: true }]);
+    expect(task.error).toEqual({ code: "INVALID_MESSAGE", message: "replacement edit for new.txt targets an empty or new file; return full text" });
+    expect(task.proposedEdits).toEqual([]); expect(writes()).toEqual([]);
+  });
+  it("still accepts the original full-text-only output", async () => {
+    const task = await run({ "a.txt": base }, [{ edits: [{ path: "a.txt", beforeHash: textHash(base), text: "full\n" }], done: true }]);
+    expect(task.proposedEdits).toEqual([{ path: "a.txt", beforeHash: textHash(base), text: "full\n" }]);
+  });
+  it("refuses a replacement result above the frozen full-text bound", async () => {
+    const big = "x".repeat(9000) + "\nEND\n";
+    const task = await run({ "a.txt": big }, [{ edits: [{ path: "a.txt", beforeHash: textHash(big), replacements: [{ oldText: "END", newText: "y".repeat(8000) }] }], done: true }]);
+    expect(task.error).toEqual({ code: "BUDGET_EXCEEDED", message: "replacement result for a.txt exceeds the full-text edit bound" }); expect(writes()).toEqual([]);
+  });
+  it("refuses replacement shapes outside the contract bounds", async () => {
+    const task = await run({ "a.txt": base }, [{ edits: [{ path: "a.txt", beforeHash: textHash(base), replacements: [{ oldText: "", newText: "x" }] }], done: true }]);
+    expect(task.error?.code).toBe("INVALID_MESSAGE"); expect(task.error?.message).toContain("failed its contract");
+  });
+});
+
+it('routes exact replacement output through the real fake-adapter gateway into immutable full-text approval',async()=>{
+ const adapter=(service as unknown as {gateway:ModelGateway}).gateway.registry.get('fake');const original=adapter.stream;
+ vi.spyOn(adapter,'stream').mockImplementation(async function*(ctx,request,signal){
+  if(!request.messages.some(m=>m.role==='system'&&m.content==='agentstudio.workflow.v1:code')){yield* original(ctx,request,signal);return;}
+  expect(request.responseFormat).toEqual(WorkflowCodeOutputV2JsonSchema);
+  expect(request.messages.some(m=>m.role==='system'&&m.content.includes('replacements:[{oldText,newText}]'))).toBe(true);
+  yield {type:'text_delta',text:JSON.stringify({edits:[{path:'a.txt',beforeHash:textHash(source),replacements:[{oldText:'original',newText:'changed'}]}],done:true})};
+  yield {type:'usage',inputTokens:1,outputTokens:40};yield {type:'finish',reason:'stop'};
+ });
+ const plan=await create();await toCode();await approve(plan);const task=await settled((await start(plan)).id);
+ expect(task.state).toBe('waiting_approval');expect(task.proposedEdits).toEqual([{path:'a.txt',beforeHash:textHash(source),text:'changed\n'}]);expect(task.editsDigest).toBe(hash(task.proposedEdits));expect(writes()).toEqual([]);
+});
+it('blocks invalid generated syntax with precise bounded diagnostics and no additional inference',async()=>{
+ const plan=await create({scope:['a.js'],budget:{...budget,maxRounds:1}});await toCode();await approve(plan);
+ const infer=vi.spyOn(service,'workflowInfer').mockResolvedValue({text:JSON.stringify({edits:[{path:'a.js',beforeHash:textHash(source),text:'const SECRET_SOURCE = ;'}],done:true}),usage:{inputTokens:1,outputTokens:1,costMicroUsd:null,billing:'local'}});
+ const task=await settled((await start(plan)).id);expect(task.state).toBe('failed');expect(task.error?.message).toMatch(/a.js:1:/);expect(task.error?.message).not.toContain('SECRET_SOURCE');expect(infer).toHaveBeenCalledTimes(1);expect(writes()).toEqual([]);
 });

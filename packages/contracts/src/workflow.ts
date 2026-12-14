@@ -16,6 +16,17 @@ export const WorkflowPlanOutput = z.strictObject({ summary: z.string().min(1).ma
 export const WorkflowEdit = z.strictObject({ path: PatchPath, beforeHash: Hash, text: Text.nullable() });
 export type WorkflowEdit = z.infer<typeof WorkflowEdit>;
 export const WorkflowCodeOutput = z.strictObject({ edits: z.array(WorkflowEdit).max(16), done: z.boolean() });
+export const WorkflowCodeOutputJsonSchema = /* @__PURE__ */ z.toJSONSchema(WorkflowCodeOutput);
+/** Additive (V2) model code output: an existing file may be edited by exact search/replace instead of full text.
+ *  Untrusted proposal only; the runtime applies it deterministically (each oldText must match exactly once) and
+ *  persists the result as a full-text WorkflowEdit, so WorkflowTask.proposedEdits and approval are unchanged. */
+export const WorkflowReplacement = z.strictObject({ oldText: Text.min(1), newText: Text });
+export type WorkflowReplacement = z.infer<typeof WorkflowReplacement>;
+export const WorkflowReplacementEdit = z.strictObject({ path: PatchPath, beforeHash: Hash, replacements: z.array(WorkflowReplacement).min(1).max(32) });
+export type WorkflowReplacementEdit = z.infer<typeof WorkflowReplacementEdit>;
+export const WorkflowCodeOutputV2 = z.strictObject({ edits: z.array(z.union([WorkflowEdit, WorkflowReplacementEdit])).max(16), done: z.boolean() });
+export type WorkflowCodeOutputV2 = z.infer<typeof WorkflowCodeOutputV2>;
+export const WorkflowCodeOutputV2JsonSchema = /* @__PURE__ */ z.toJSONSchema(WorkflowCodeOutputV2);
 export const WorkflowPlanRevision = z.strictObject({
   id: Uuid, planId: Uuid, sessionId: Uuid, workspaceId: z.string().min(1).max(256), revision: z.number().int().min(1).max(128),
   baseCommit: z.string().regex(/^[a-f0-9]{40}$/), baseManifestHash: Hash,

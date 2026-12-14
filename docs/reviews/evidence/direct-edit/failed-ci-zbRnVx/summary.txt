@@ -1,0 +1,156 @@
+Agent Studio CI — checks: failed
+Started: 2026-12-14T11:14:41.564Z; finished: 2026-12-14T11:15:01.472Z
+Source identity: {"host":{"platform":"linux","arch":"x64"},"node":"22.22.1","sourceBefore":{"algorithm":"sha256-public-input-path-and-content-v1","fileCount":868,"bytes":10139652,"sha256":"929259dcbf1e49fe3740733fad0152e592c67e17851925a6b4d5b06ef2900357"}}
+Failure: verification step failed: lint
+Step names describe scope, not test pass counts. Read the retained log for actual counts/skips.
+
+passed | Toolchain, build and static checks | pnpm-version | exit=0 signal=none durationMs=102
+command=["pnpm","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=pnpm-version.log; final 8 bytes
+12.26.0
+
+
+passed | Toolchain, build and static checks | rustc-version | exit=0 signal=none durationMs=26
+command=["rustc","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=rustc-version.log; final 37 bytes
+rustc 1.100.1 (20ddd0171 2026-11-25)
+
+
+passed | Toolchain, build and static checks | cargo-version | exit=0 signal=none durationMs=25
+command=["cargo","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=cargo-version.log; final 37 bytes
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+
+
+passed | Toolchain, build and static checks | workspace-build | exit=0 signal=none durationMs=4354
+command=["pnpm","-r","--workspace-concurrency=1","run","build"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=workspace-build.log; final 110 bytes
+Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.build.json
+$ node scripts/build.mjs
+
+
+passed | Toolchain, build and static checks | typecheck | exit=0 signal=none durationMs=11851
+command=["pnpm","-r","--workspace-concurrency=1","run","typecheck"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=typecheck.log; final 212 bytes
+Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.json && tsc -p src/webview/client/tsconfig.json && tsc -p test/tsconfig.json
+
+
+failed | Toolchain, build and static checks | lint | exit=1 signal=none durationMs=3541
+command=["pnpm","lint"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=lint.log; final 2341 bytes
+$ eslint .
+
+/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/test/live/direct-edit-live.mjs
+   5:30   error  'URL' is not defined      no-undef
+  12:1    error  'console' is not defined  no-undef
+  13:1    error  'console' is not defined  no-undef
+  14:122  error  'URL' is not defined      no-undef
+  14:532  error  'console' is not defined  no-undef
+  14:584  error  'console' is not defined  no-undef
+  14:642  error  'process' is not defined  no-undef
+
+/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/test/live/direct-edit-real-test.cjs
+   1:14   error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   1:14   error  'require' is not defined                 no-undef
+   1:39   error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   1:39   error  'require' is not defined                 no-undef
+   1:72   error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   1:72   error  'require' is not defined                 no-undef
+   1:96   error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   1:96   error  'require' is not defined                 no-undef
+   1:120  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   1:120  error  'require' is not defined                 no-undef
+   4:1    error  'exports' is not defined                 no-undef
+  18:69   error  'process' is not defined                 no-undef
+  20:138  error  Unnecessary escape character: \"         no-useless-escape
+  20:157  error  Unnecessary escape character: \"         no-useless-escape
+  24:97   error  'process' is not defined                 no-undef
+  30:44   error  'process' is not defined                 no-undef
+  32:84   error  'process' is not defined                 no-undef
+  34:162  error  'process' is not defined                 no-undef
+  36:146  error  'process' is not defined                 no-undef
+
+/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/test/unit/chat-edit.test.ts
+  36:44  error  '_showDiff' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 27 problems (27 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.
+
+
+not_run | Contract validation | contracts-unit | exit=not recorded signal=none durationMs=not recorded
+command=["pnpm","--filter","@agent-studio/contracts","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Runtime unit suites including orchestrator | runtime-unit | exit=not recorded signal=none durationMs=not recorded
+command=["pnpm","--filter","@agent-studio/runtime","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Extension UI, consent and replay unit suites | extension-unit | exit=not recorded signal=none durationMs=not recorded
+command=["pnpm","--filter","agent-studio-vscode","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Release artifact validation | release-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","apps/vscode-extension/scripts/release-artifacts.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | install-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","apps/vscode-extension/scripts/install.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Developer process lifecycle | ci-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","scripts/ci.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Persistent result reporting | report-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","scripts/ci-report.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Inference budget contracts | budget-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","packages/runtime/test/live/api-test-budget.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Authored real-code evaluator | real-code-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","packages/runtime/test/live/evaluation-real-code.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | rust-format | exit=not recorded signal=none durationMs=not recorded
+command=["cargo","fmt","--all","--","--check"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | rust-clippy | exit=not recorded signal=none durationMs=not recorded
+command=["cargo","clippy","--workspace","--all-targets","--locked","--offline","--","-D","warnings"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Native default unit and conformance suites | rust-unit | exit=not recorded signal=none durationMs=not recorded
+command=["cargo","test","--workspace","--locked","--offline"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+Unverified gates:
+- hosted CI is not established by this local run
+- human security/release acceptance
+- live provider/model quality
+- other operating systems and Remote/WSL

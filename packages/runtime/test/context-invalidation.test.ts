@@ -6,7 +6,7 @@ import { RuntimeService } from "../src/application/runtime-service.js";
 import { SqliteUnitOfWork } from "../src/persistence/sqlite.js";
 import { fixedClock, seqIds, tempDir } from "./helpers.js";
 async function fixture() {
-  const tmp = tempDir(), ids = seqIds(123), clock = fixedClock(), uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }), runtime = new RuntimeService({ uow, ids, clock });
+  const tmp = tempDir(), ids = seqIds(123), clock = fixedClock(), uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }), runtime = new RuntimeService({allowTestModels:true, uow, ids, clock });
   const session = await runtime.handle("session.create", { workspaceId: "context-pins", mode: "PLAN", policy: "MANUAL" }) as Session;
   let source = async () => ({ text: "export const scopedValue = 1;\n" }); let closed = 0, available = true;
   const request = async (method: string) => {

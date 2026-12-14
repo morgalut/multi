@@ -1,3 +1,4 @@
+import { listModelConnections, listModelCatalog, probeModelCatalog } from "./model-catalog.js";
 /**
  * Model connection and model selection flows (Stage 03, DESIGN §5, ADR 0012). Pure: no vscode import.
  * The VS Code quick pick / input box UI is injected as a ModelUi port; the E2E harness injects a scripted
@@ -226,7 +227,8 @@ export function fallbackAllowed(primary: ModelConnection, candidate: ModelConnec
 export const MODEL_STATUS_ICON = "$(hubot)";
 
 export function bindingLabel(binding: ModelBinding | null, connections: readonly ModelConnection[] = [], models: readonly ModelInfo[] = []): string {
-  if (!binding || binding.providerKind === "fake") return "Fake model (offline)";
+  if (!binding) return "No model configured";
+  if(binding.providerKind==="fake")return "Fake model (test fixture)";
   const info = models.find((m) => m.connectionId === binding.connectionId && m.modelId === binding.modelId);
   const conn = connections.find((c) => c.id === binding.connectionId);
   const name = info?.displayName ?? binding.modelId;
@@ -234,14 +236,14 @@ export function bindingLabel(binding: ModelBinding | null, connections: readonly
 }
 
 export function modelStatusText(binding: ModelBinding | null, models: readonly ModelInfo[] = []): string {
-  if (!binding) return `${MODEL_STATUS_ICON} Fake model · local`;
+  if (!binding) return `${MODEL_STATUS_ICON} Configure model`;
   const info = models.find((m) => m.connectionId === binding.connectionId && m.modelId === binding.modelId);
   const name = binding.providerKind === "fake" ? "Fake model" : (info?.displayName ?? binding.modelId);
   return `${MODEL_STATUS_ICON} ${name.slice(0, 48)} · ${binding.billing}`;
 }
 
 export function modelStatusTooltip(binding: ModelBinding | null, connections: readonly ModelConnection[] = []): string {
-  if (!binding) return "Agent Studio model: offline fake model (no network). Click to select a model.";
+  if (!binding) return "Agent Studio: select a configured real API or local model. Chat is disabled until setup is complete.";
   const conn = connections.find((c) => c.id === binding.connectionId);
   const fb = binding.fallback ? `explicit fallback ${binding.fallback.modelId}` : "no fallback (failures are surfaced)";
   return `Agent Studio model: ${binding.modelId} via ${KIND_NAMES[binding.providerKind]}${conn ? ` "${conn.label}"` : ""}. Billing ${binding.billing}, data ${binding.dataPolicy}, ${conn ? formatPricing(conn.pricing) : "cost unknown"}; ${fb}. Click to select a model.`;
@@ -271,12 +273,12 @@ function errorText(e: unknown): string {
 
 /**
  * Add a connection: kind → label → base URL → allowlist confirmation → billing → data policy → pricing →
- * API key. Then upsert, provide the credential and probe. Returns undefined when the user cancels at any step.
+ * API key for providers requiring it. Local Ollama never prompts for a key. Then upsert and probe. Returns undefined when the user cancels at any step.
  */
-export async function addModelConnection(deps: ModelFlowDeps): Promise<AddConnectionResult | undefined> {
+export async function addModelConnection(deps: ModelFlowDeps, selectedKind?: UserProviderKind, options: {localOllama?:boolean} = {}): Promise<AddConnectionResult | undefined> {
   const { ui } = deps;
   const title = "Add model connection";
-  const spec = await ui.pick(PROVIDERS.map((p) => ({ label: p.name, description: p.defaultBaseUrl, detail: p.docs, value: p })), { title, placeHolder: "Provider kind" });
+  const spec = selectedKind === undefined ? await ui.pick(PROVIDERS.map((p) => ({ label: p.name, description: p.defaultBaseUrl, detail: p.docs, value: p })), { title, placeHolder: "Provider kind" }) : PROVIDERS.find(p=>p.kind===selectedKind);
   if (!spec) return undefined;
 
   const label = await ui.input({
@@ -290,13 +292,14 @@ export async function addModelConnection(deps: ModelFlowDeps): Promise<AddConnec
     value: spec.defaultBaseUrl, placeHolder: spec.defaultBaseUrl,
     validate: (v) => {
       const r = parseBaseUrl(v);
-      return r.ok ? undefined : r.error;
+      return r.ok ? options.localOllama && !r.value.loopback ? "Choose a loopback URL for local Ollama (for example http://127.0.0.1:11434)." : undefined : r.error;
     },
   });
   if (rawUrl === undefined) return undefined;
   const parsed = parseBaseUrl(rawUrl);
   if (!parsed.ok) throw new Error(parsed.error); // defense in depth; the UI already validated
   const { url, host, loopback } = parsed.value;
+  if(options.localOllama && (spec.kind!=="ollama" || !loopback))throw new Error("Keyless local Ollama setup requires a loopback Ollama endpoint.");
   const allowedHosts = [host];
 
   const hostsOk = await ui.confirm(
@@ -309,12 +312,13 @@ export async function addModelConnection(deps: ModelFlowDeps): Promise<AddConnec
   const billingOptions = billingChoices(loopback);
   const defBilling = defaultBilling(spec.kind, loopback);
   const ordered = [defBilling, ...billingOptions.filter((b) => b !== defBilling)];
-  const billing = await ui.pick(ordered.map((b) => ({ label: b, description: b === defBilling ? "default" : "", detail: BILLING_DESCRIPTIONS[b], value: b })), { title, placeHolder: "Billing class (shown on every run)" });
+  const billing = options.localOllama ? "local" as const : await ui.pick(ordered.map((b) => ({ label: b, description: b === defBilling ? "default" : "", detail: BILLING_DESCRIPTIONS[b], value: b })), { title, placeHolder: "Billing class (shown on every run)" });
   if (!billing) return undefined;
 
   const policies = dataPolicyChoices(spec, loopback);
   let dataPolicy: DataPolicy | undefined;
-  if (policies.length === 1) {
+  if(options.localOllama){dataPolicy="local_only";}
+  else if (policies.length === 1) {
     dataPolicy = "cloud_allowed";
   } else {
     dataPolicy = await ui.pick(policies.map((p) => ({
@@ -325,7 +329,7 @@ export async function addModelConnection(deps: ModelFlowDeps): Promise<AddConnec
     if (!dataPolicy) return undefined;
   }
 
-  const wantsPricing = await ui.pick<boolean>([
+  const wantsPricing = options.localOllama ? false : await ui.pick<boolean>([
     { label: "No pricing", detail: "Cost is shown as \"cost unknown\" (never $0).", value: false },
     { label: "Enter prices", detail: "USD per million input and output tokens, used to compute per-run cost.", value: true },
   ], { title, placeHolder: "Pricing (optional)" });
@@ -344,7 +348,7 @@ export async function addModelConnection(deps: ModelFlowDeps): Promise<AddConnec
   }
 
   const keyOptional = loopback;
-  const secret = await ui.input({
+  const secret = spec.kind === "ollama" && loopback ? "" : await ui.input({
     title, password: true,
     prompt: keyOptional
       ? "API key (stored in VS Code secret storage). Leave empty for a local endpoint that needs no key."
@@ -379,7 +383,7 @@ export async function addModelConnection(deps: ModelFlowDeps): Promise<AddConnec
     if (credential === "failed") ui.warn(`The API key for "${connection.label}" could not be handed to the runtime. Run "Agent Studio: Restart Runtime" to retry.`);
   }
   try {
-    const models = await deps.rpc.request("models.probe", { connectionId: connection.id });
+    const models = await probeModelCatalog(deps.rpc, connection.id);
     ui.info(`Connection "${connection.label}" added: ${models.length} model(s) found. Billing ${connection.billing}, data ${connection.dataPolicy}, ${formatPricing(connection.pricing)}.`);
     return { connection, models, credential };
   } catch (e) {
@@ -391,7 +395,7 @@ export async function addModelConnection(deps: ModelFlowDeps): Promise<AddConnec
 }
 
 export async function removeModelConnection(deps: ModelFlowDeps): Promise<ModelConnection | undefined> {
-  const connections = (await deps.rpc.request("models.connections.list", {})).filter((c) => c.kind !== "fake");
+  const connections = (await listModelConnections(deps.rpc)).filter((c) => c.kind !== "fake");
   if (connections.length === 0) {
     deps.ui.info("There are no model connections to remove.");
     return undefined;
@@ -422,16 +426,24 @@ export const NO_FALLBACK_LABEL = "No fallback";
 
 export async function selectModel(deps: SelectModelDeps): Promise<ModelBinding | undefined> {
   deps.assertCurrent();
-  const [connections, models] = await Promise.all([deps.rpc.request("models.connections.list", {}), deps.rpc.request("models.list", {})]);
+  const [connections, models] = await Promise.all([listModelConnections(deps.rpc), listModelCatalog(deps.rpc)]);
   deps.assertCurrent();
   const items = modelPickItems(models, connections, deps.current);
   if (!items.some((i) => i.value)) {
     deps.ui.info("No models are available. Add a connection or run \"Agent Studio: Refresh Models\".");
     return undefined;
   }
-  const choice = await deps.ui.pick(items, { title: "Select model", placeHolder: "Applies to the next run; a running response keeps its model." });
+  let choice = await deps.ui.pick(items, { title: "Select model", placeHolder: "Applies to the next run; a running response keeps its model." });
   deps.assertCurrent();
   if (!choice) return undefined;
+  if(choice.connection.kind==="gemini"&&choice.info.capabilities.streaming==="unsupported"){
+    const refresh=await deps.ui.confirm("Refresh Gemini capabilities?","This cached result may come from an older build. Refresh lists models using this connection; it does not send a chat message.","Refresh models");
+    deps.assertCurrent();if(!refresh)return undefined;
+    const refreshed=await probeModelCatalog(deps.rpc,choice.connection.id);deps.assertCurrent();
+    const info=refreshed.find(row=>row.modelId===choice!.model.modelId);
+    if(!info)throw new Error("Selected model is no longer listed. Open Change model again.");
+    choice={...choice,info};
+  }
   if (choice.info.capabilities.streaming !== "supported") {
     deps.ui.warn(`${choice.info.displayName}: streaming is ${choice.info.capabilities.streaming}; responses may arrive only when complete.`);
   }
@@ -462,11 +474,11 @@ export interface RefreshResult {
 }
 
 export async function refreshModels(deps: ModelFlowDeps): Promise<RefreshResult[]> {
-  const connections = await deps.rpc.request("models.connections.list", {});
+  const connections = await listModelConnections(deps.rpc);
   const out: RefreshResult[] = [];
   for (const c of connections) {
     try {
-      const models = await deps.rpc.request("models.probe", { connectionId: c.id });
+      const models = await probeModelCatalog(deps.rpc, c.id);
       out.push({ connectionId: c.id, models: models.length });
     } catch (e) {
       out.push({ connectionId: c.id, models: null, error: errorText(e) });

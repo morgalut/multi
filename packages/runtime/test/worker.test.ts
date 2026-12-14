@@ -1,22 +1,30 @@
 import { HarnessService } from "../src/models/harnesses/service.js";
 import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Event, HelloAck, MAX_FRAME_BYTES, Response, RuntimeNotifications, type Session } from "@agent-studio/contracts";
+import { CONTEXT_PROTOCOL_VERSION, Event, EventPayload, HARNESS_PROTOCOL_VERSION, HelloAck, MAX_FRAME_BYTES, PROJECT_CONTEXT_PROTOCOL_VERSION, Response, RuntimeNotifications, type Session } from "@agent-studio/contracts";
 import { FakeModel } from "../src/adapters/fake-model.js";
 import { RuntimeService } from "../src/application/runtime-service.js";
 import { SqliteUnitOfWork } from "../src/persistence/sqlite.js";
-import { ExitCode, createWorker, type WorkerHandle } from "../src/worker/protocol-server.js";
+import { ExitCode, WIRE_EVENT_MIN_VERSION, WORKER_PROTOCOL_VERSIONS, createWorker, type WorkerHandle } from "../src/worker/protocol-server.js";
 import { FrameClient, fixedClock, seqIds, tempDir, type TempDir } from "./helpers.js";
 
 let tmp: TempDir;
 let uow: SqliteUnitOfWork;
 let service: RuntimeService;
 
+it('gates human model-asset operations behind v11 before parameter validation',async()=>{
+ for(const version of [10,11]){
+  const input=new PassThrough(),output=new PassThrough(),worker=createWorker({input,output,service}),client=new FrameClient(input,output);
+  client.hello([version]);await client.wait(m=>m['type']==='hello_ack');client.send({type:'request',id:1,method:'modelAssets.prepare',params:{}});
+  expect(await client.response(1)).toMatchObject({error:{code:version===10?'VERSION_MISMATCH':'INVALID_MESSAGE'}});worker.close(0);await worker.exited;
+ }
+});
+
 beforeEach(() => {
   tmp = tempDir();
   const ids = seqIds(7);
   uow = SqliteUnitOfWork.open(tmp.db, { clock: fixedClock(), ids });
-  service = new RuntimeService({ uow, clock: fixedClock(), ids, model: new FakeModel({ chunkSize: 5 }) });
+  service = new RuntimeService({allowTestModels:true, uow, clock: fixedClock(), ids, model: new FakeModel({ chunkSize: 5 }) });
 });
 afterEach(async () => {
   await service.dispose();
@@ -71,6 +79,103 @@ describe("handshake", () => {
       expect(uow.read(tx => [...tx.events.backward(session.id)])[0]).toMatchObject({ id: projected.id, seq: projected.seq, payload: { kind: "context.refused" } });
       worker.close(0); await worker.exited;
     }
+  });
+  it("projects v13 project-context chat events for v9-v12 peers, live and replayed, without touching durable evidence", async () => {
+    const hash = "a".repeat(64);
+    const prepared: EventPayload = { kind: "context.chat_prepared", inferenceId: "00000000-0000-4000-8000-0000000000c2", purpose: "chat", referenceId: "chat-ref", model: { connectionId: "00000000-0000-4000-8000-0000000000c1", modelId: "fake-model", providerKind: "fake", capabilityVersion: hash, billing: "local", dataPolicy: "local_only", fallback: null }, modelDigest: hash, packetDigest: hash, messagesDigest: hash, inputBytes: 10, maxInputBytes: 100, outputTokens: 5, modelContextTokens: null, status: "ready", components: ["files"], files: [] };
+    const refused: EventPayload = { kind: "context.chat_refused", code: "BUDGET_EXCEEDED" };
+    const v9: EventPayload = { kind: "context.refused", operation: "context.pack", code: "BUDGET_EXCEEDED" };
+    for (let version = 9; version <= 13; version++) {
+      const session = await service.handle("session.create", { workspaceId: `chat-compat-${version}`, mode: "PLAN", policy: "MANUAL" }) as Session;
+      const context = { handle: vi.fn().mockResolvedValue({}), close: vi.fn(async () => {}) };
+      const input = new PassThrough(), output = new PassThrough(), worker = createWorker({ input, output, service, context }), client = new FrameClient(input, output);
+      client.hello([version]); expect(await client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version });
+      // context.chat is refused below v13 before reaching the context handler.
+      client.send({ type: "request", id: 1, method: "context.chat", params: {} });
+      if (version < 13) { expect(await client.response(1)).toMatchObject({ error: { code: "VERSION_MISMATCH", message: expect.stringContaining("v13") } }); expect(context.handle).not.toHaveBeenCalled(); }
+      else { expect(await client.response(1)).toMatchObject({ result: {} }); expect(context.handle).toHaveBeenCalledWith("context.chat", {}); }
+      service.recordEvent(session.id, prepared); service.recordEvent(session.id, refused); service.recordEvent(session.id, v9);
+      await client.wait(m => m["type"] === "notification" && (m["params"] as { event: Event }).event.seq === 4);
+      const live = client.messages.filter(m => (m as Record<string, unknown>)["type"] === "notification")
+        .map(m => RuntimeNotifications["event.appended"].parse((m as { params: unknown }).params).event).filter(e => e.sessionId === session.id);
+      const durable = uow.read(tx => tx.events.replay(session.id, 1, 10));
+      expect(durable.map(e => e.payload)).toEqual([prepared, refused, v9]);
+      // The projection keeps durable identity: same ID, sequence, trace and timestamp.
+      expect(live.map(e => [e.id, e.seq, e.traceId, e.timestamp])).toEqual(durable.map(e => [e.id, e.seq, e.traceId, e.timestamp]));
+      expect(live.every(e => typeof e.timestamp === "string" && e.timestamp.length > 0)).toBe(true);
+      if (version < 13) {
+        for (const [i, kind] of [[0, "context.chat_prepared"], [1, "context.chat_refused"]] as const) {
+          expect(live[i]!.payload).toEqual({ kind: "log", level: "info", message: expect.stringMatching(new RegExp(`${kind.replace(".", "\\.")}.*protocol v13`)) });
+          expect(JSON.stringify(live[i]!.payload)).not.toContain(hash);
+        }
+      } else expect(live.slice(0, 2).map(e => e.payload)).toEqual([prepared, refused]);
+      // The original v9 context event keeps its v9 behavior.
+      expect(live[2]!.payload).toEqual(v9);
+      client.send({ type: "request", id: 2, method: "events.replay", params: { sessionId: session.id, afterSeq: 1, limit: 100 } });
+      expect((await client.response(2))["result"]).toEqual(live);
+      expect(uow.read(tx => tx.events.replay(session.id, 1, 10))).toEqual(durable);
+      worker.close(0); await worker.exited;
+    }
+  });
+  it("assigns every event kind an explicit wire version (fail closed for new kinds)", () => {
+    const v1 = ["session.created", "session.mode_changed", "session.policy_changed", "chat.user_message", "model.stream_started", "model.text_delta", "model.stream_finished", "model.stream_cancelled", "model.stream_failed", "log"];
+    const family: Record<string, number> = { session: 3, model: 3, mcp: 4, patch: 5, workflow: 6, reviewer: 7, orchestrator: 8, context: CONTEXT_PROTOCOL_VERSION, harness: HARNESS_PROTOCOL_VERSION };
+    const expected = (kind: string): number => v1.includes(kind) ? 1 : kind === "context.chat_prepared" || kind === "context.chat_refused" ? PROJECT_CONTEXT_PROTOCOL_VERSION : family[kind.split(".")[0]!]!;
+    const kinds = EventPayload.options.map(o => o.shape.kind.value as string);
+    expect(Object.keys(WIRE_EVENT_MIN_VERSION).sort()).toEqual([...kinds].sort());
+    expect(kinds.map(kind => [kind, WIRE_EVENT_MIN_VERSION[kind as keyof typeof WIRE_EVENT_MIN_VERSION]])).toEqual(kinds.map(kind => [kind, expected(kind)]));
+    expect(Math.max(...Object.values(WIRE_EVENT_MIN_VERSION))).toBeLessThanOrEqual(Math.max(...WORKER_PROTOCOL_VERSIONS));
+  });
+  it("projects later-version mcp/reviewer/orchestrator events for older peers, live and replayed", async () => {
+    const id = "00000000-0000-4000-8000-0000000000d1";
+    const payloads: EventPayload[] = [
+      { kind: "log", level: "info", message: "v1 log" },
+      { kind: "mcp.server_request_denied", serverId: id, method: "sampling/createMessage" },
+      { kind: "reviewer.changed", reviewId: id, findingId: null, change: "running" },
+      { kind: "orchestrator.changed", runId: id, taskId: null, change: "started" },
+    ];
+    const min = [1, 4, 7, 8];
+    for (let version = 1; version <= 13; version++) {
+      const session = await service.handle("session.create", { workspaceId: `family-${version}`, mode: "PLAN", policy: "MANUAL" }) as Session;
+      const input = new PassThrough(), output = new PassThrough(), worker = createWorker({ input, output, service }), client = new FrameClient(input, output);
+      client.hello([version]); expect(await client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version });
+      for (const p of payloads) service.recordEvent(session.id, p);
+      await client.wait(m => m["type"] === "notification" && (m["params"] as { event: Event }).event.seq === 5);
+      const live = client.messages.filter(m => (m as Record<string, unknown>)["type"] === "notification")
+        .map(m => RuntimeNotifications["event.appended"].parse((m as { params: unknown }).params).event).filter(e => e.sessionId === session.id && e.seq > 1);
+      const durable = uow.read(tx => tx.events.replay(session.id, 1, 10));
+      expect(durable.map(e => e.payload)).toEqual(payloads);
+      expect(live.map(e => [e.id, e.seq, e.traceId, e.timestamp])).toEqual(durable.map(e => [e.id, e.seq, e.traceId, e.timestamp]));
+      payloads.forEach((p, i) => {
+        if (version >= min[i]!) expect(live[i]!.payload).toEqual(p);
+        else expect(live[i]!.payload).toEqual({ kind: "log", level: "info", message: expect.stringMatching(new RegExp(`${p.kind.replace(".", "\\.")};.*protocol v${min[i]}`)) });
+      });
+      client.send({ type: "request", id: 1, method: "events.replay", params: { sessionId: session.id, afterSeq: 1, limit: 100 } });
+      expect((await client.response(1))["result"]).toEqual(live);
+      worker.close(0); await worker.exited;
+    }
+  });
+  it("gates all v14 direct-edit methods before the workflow handler and keeps v6-v13 workflow methods", async () => {
+    for (const version of [6, 13, 14]) {
+      const input = new PassThrough(), output = new PassThrough();
+      const workflow = { handle: vi.fn().mockResolvedValue({}), close: vi.fn(async () => {}) };
+      const worker = createWorker({ input, output, service, workflow }), client = new FrameClient(input, output);
+      client.hello([version]); expect(await client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version });
+      for (const [i, method] of ["workflow.edit.prepare", "workflow.edit.request", "workflow.edit.get"].entries()) {
+        client.send({ type: "request", id: 10 + i, method, params: {} });
+        if (version < 14) expect(await client.response(10 + i)).toMatchObject({ error: { code: "VERSION_MISMATCH", message: expect.stringContaining("v14") } });
+        else { expect(await client.response(10 + i)).toMatchObject({ result: {} }); expect(workflow.handle).toHaveBeenCalledWith(method, {}); }
+      }
+      if (version < 14) expect(workflow.handle).not.toHaveBeenCalled();
+      // Existing v6 workflow methods still reach the same single workflow owner.
+      client.send({ type: "request", id: 2, method: "workflow.model", params: {} });
+      expect(await client.response(2)).toMatchObject({ result: {} });
+      expect(workflow.handle).toHaveBeenCalledWith("workflow.model", {});
+      worker.close(0); await worker.exited;
+    }
+    const { client, worker } = start();
+    client.hello([14, 13, 1]); expect(await client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version: 14 });
+    worker.close(0); await worker.exited;
   });
   it("gates context behind v9 and settles context before native shutdown", async () => {
     for (let version = 1; version <= 9; version++) {
@@ -312,7 +417,7 @@ describe("session over the protocol", () => {
 
     const ids = seqIds(7);
     uow = SqliteUnitOfWork.open(tmp.db, { clock: fixedClock(), ids });
-    service = new RuntimeService({ uow, clock: fixedClock(), ids, model: new FakeModel({ chunkSize: 5 }) });
+    service = new RuntimeService({allowTestModels:true, uow, clock: fixedClock(), ids, model: new FakeModel({ chunkSize: 5 }) });
     const second = await ready();
     second.client.send({ type: "request", id: 1, method: "session.list", params: { workspaceId: "w" } });
     const response = Response.parse(await second.client.response(1));
@@ -365,4 +470,13 @@ describe("session over the protocol", () => {
     toWorker.end();
     expect(await worker.exited).toBe(ExitCode.OK);
   });
+});
+
+it("gates paged catalogs behind v12 before validating parameters",async()=>{
+ for(const version of [11,12]){
+  const {client,worker}=start();client.hello([version]);await client.wait(m=>m["type"]==="hello_ack");
+  client.send({type:"request",id:1,method:"models.catalogPage",params:{}});
+  expect(await client.response(1)).toMatchObject({error:{code:version===11?"VERSION_MISMATCH":"INVALID_MESSAGE"}});
+  worker.close(0);await worker.exited;
+ }
 });

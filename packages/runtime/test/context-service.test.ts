@@ -6,7 +6,7 @@ import { RuntimeService } from "../src/application/runtime-service.js";
 import { SqliteUnitOfWork } from "../src/persistence/sqlite.js";
 import { fixedClock, seqIds, tempDir } from "./helpers.js";
 it("captures scoped evidence, preserves mandatory context and refuses stale or foreign reuse", async () => {
-  const tmp = tempDir(), ids = seqIds(119), clock = fixedClock(), uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }), runtime = new RuntimeService({ uow, ids, clock });
+  const tmp = tempDir(), ids = seqIds(119), clock = fixedClock(), uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }), runtime = new RuntimeService({allowTestModels:true, uow, ids, clock });
   const session = await runtime.handle("session.create", { workspaceId: "context-test", mode: "PLAN", policy: "MANUAL" }) as Session;
   let base = "a".repeat(40), reads = 0, checks = 0;
   const text = "export function normalizeEmailAddress(value: string) { return value.trim(); }";

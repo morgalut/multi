@@ -1,0 +1,2099 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "methods": {
+      "additionalProperties": false,
+      "properties": {
+        "workflow.edit.get": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "requestId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "sessionId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sessionId",
+                "requestId"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "anyOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "plan": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "planDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "revision": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "acceptance": {
+                              "items": {
+                                "maxLength": 1024,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "maxItems": 12,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "baseCommit": {
+                              "pattern": "^[a-f0-9]{40}$",
+                              "type": "string"
+                            },
+                            "baseManifestHash": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            },
+                            "budget": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "maxContextBytes": {
+                                  "maximum": 49152,
+                                  "minimum": 1024,
+                                  "type": "integer"
+                                },
+                                "maxEdits": {
+                                  "maximum": 16,
+                                  "minimum": 1,
+                                  "type": "integer"
+                                },
+                                "maxOutputTokens": {
+                                  "maximum": 8192,
+                                  "minimum": 256,
+                                  "type": "integer"
+                                },
+                                "maxRounds": {
+                                  "maximum": 3,
+                                  "minimum": 1,
+                                  "type": "integer"
+                                },
+                                "timeoutMs": {
+                                  "maximum": 120000,
+                                  "minimum": 1000,
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "maxOutputTokens",
+                                "maxContextBytes",
+                                "timeoutMs",
+                                "maxEdits",
+                                "maxRounds"
+                              ],
+                              "type": "object"
+                            },
+                            "contextFiles": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "hash": {
+                                    "pattern": "^[a-f0-9]{64}$",
+                                    "type": "string"
+                                  },
+                                  "path": {
+                                    "maxLength": 512,
+                                    "minLength": 1,
+                                    "pattern": "^[\\x20-\\x7e]+$",
+                                    "type": "string"
+                                  },
+                                  "text": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "path",
+                                  "hash",
+                                  "text"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 8,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "createdAt": {
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                              "type": "string"
+                            },
+                            "feedback": {
+                              "items": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "body": {
+                                    "maxLength": 4096,
+                                    "minLength": 1,
+                                    "type": "string"
+                                  },
+                                  "commentId": {
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                    "type": "string"
+                                  },
+                                  "path": {
+                                    "maxLength": 512,
+                                    "minLength": 1,
+                                    "pattern": "^[\\x20-\\x7e]+$",
+                                    "type": "string"
+                                  },
+                                  "selectedText": {
+                                    "type": "string"
+                                  },
+                                  "side": {
+                                    "enum": [
+                                      "old",
+                                      "new"
+                                    ],
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "enum": [
+                                      "open",
+                                      "addressed",
+                                      "resolved",
+                                      "outdated"
+                                    ],
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "commentId",
+                                  "path",
+                                  "side",
+                                  "selectedText",
+                                  "body",
+                                  "status"
+                                ],
+                                "type": "object"
+                              },
+                              "maxItems": 32,
+                              "type": "array"
+                            },
+                            "id": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "instruction": {
+                              "maxLength": 4096,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "model": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "billing": {
+                                  "enum": [
+                                    "subscription",
+                                    "metered",
+                                    "free_quota",
+                                    "local",
+                                    "unknown"
+                                  ],
+                                  "type": "string"
+                                },
+                                "capabilityVersion": {
+                                  "pattern": "^[0-9a-f]{64}$",
+                                  "type": "string"
+                                },
+                                "connectionId": {
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "type": "string"
+                                },
+                                "dataPolicy": {
+                                  "enum": [
+                                    "local_only",
+                                    "cloud_allowed"
+                                  ],
+                                  "type": "string"
+                                },
+                                "fallback": {
+                                  "anyOf": [
+                                    {
+                                      "additionalProperties": false,
+                                      "properties": {
+                                        "connectionId": {
+                                          "format": "uuid",
+                                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                          "type": "string"
+                                        },
+                                        "modelId": {
+                                          "maxLength": 256,
+                                          "minLength": 1,
+                                          "pattern": "^[\\x21-\\x7e]+$",
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "connectionId",
+                                        "modelId"
+                                      ],
+                                      "type": "object"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "modelId": {
+                                  "maxLength": 256,
+                                  "minLength": 1,
+                                  "pattern": "^[\\x21-\\x7e]+$",
+                                  "type": "string"
+                                },
+                                "providerKind": {
+                                  "enum": [
+                                    "fake",
+                                    "openai_compatible",
+                                    "ollama",
+                                    "anthropic",
+                                    "gemini",
+                                    "openrouter"
+                                  ],
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "connectionId",
+                                "modelId",
+                                "providerKind",
+                                "capabilityVersion",
+                                "billing",
+                                "dataPolicy",
+                                "fallback"
+                              ],
+                              "type": "object"
+                            },
+                            "modelDigest": {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            },
+                            "parentPlanId": {
+                              "anyOf": [
+                                {
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "parentRevisionId": {
+                              "anyOf": [
+                                {
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "planId": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "revision": {
+                              "maximum": 128,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "scope": {
+                              "items": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "pattern": "^[\\x20-\\x7e]+$",
+                                "type": "string"
+                              },
+                              "maxItems": 8,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "sessionId": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "steps": {
+                              "items": {
+                                "maxLength": 2048,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "maxItems": 12,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            "summary": {
+                              "maxLength": 2048,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "workspaceId": {
+                              "maxLength": 256,
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "planId",
+                            "sessionId",
+                            "workspaceId",
+                            "revision",
+                            "baseCommit",
+                            "baseManifestHash",
+                            "instruction",
+                            "summary",
+                            "steps",
+                            "scope",
+                            "acceptance",
+                            "model",
+                            "modelDigest",
+                            "budget",
+                            "contextFiles",
+                            "feedback",
+                            "parentPlanId",
+                            "parentRevisionId",
+                            "createdAt"
+                          ],
+                          "type": "object"
+                        },
+                        "state": {
+                          "enum": [
+                            "proposed",
+                            "approved",
+                            "superseded"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "revision",
+                        "planDigest",
+                        "state"
+                      ],
+                      "type": "object"
+                    },
+                    "task": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "approvalId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "contextDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "editCount": {
+                          "maximum": 16,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "editsDigest": {
+                          "anyOf": [
+                            {
+                              "pattern": "^[a-f0-9]{64}$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "error": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "code": {
+                                  "enum": [
+                                    "POLICY_DENIED",
+                                    "APPROVAL_REQUIRED",
+                                    "STALE_BASE",
+                                    "CONFLICT",
+                                    "UNSUPPORTED_ISOLATION",
+                                    "BUDGET_EXCEEDED",
+                                    "UNKNOWN_OUTCOME",
+                                    "PROVIDER_UNAVAILABLE",
+                                    "CANCELLED",
+                                    "INVALID_MESSAGE",
+                                    "PROTOCOL_ERROR",
+                                    "VERSION_MISMATCH",
+                                    "NOT_FOUND",
+                                    "INVALID_TRANSITION",
+                                    "PERSISTENCE_UNAVAILABLE",
+                                    "INTERNAL",
+                                    "RATE_LIMITED",
+                                    "EGRESS_DENIED",
+                                    "CAPABILITY_UNSUPPORTED",
+                                    "CREDENTIAL_MISSING"
+                                  ],
+                                  "type": "string"
+                                },
+                                "message": {
+                                  "maxLength": 1024,
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "message"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "finishedAt": {
+                          "anyOf": [
+                            {
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "mode": {
+                          "enum": [
+                            "PLAN",
+                            "CODE",
+                            "ORCHESTRATOR",
+                            "REVIEWER"
+                          ],
+                          "type": "string"
+                        },
+                        "model": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "billing": {
+                              "enum": [
+                                "subscription",
+                                "metered",
+                                "free_quota",
+                                "local",
+                                "unknown"
+                              ],
+                              "type": "string"
+                            },
+                            "capabilityVersion": {
+                              "pattern": "^[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "connectionId": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "dataPolicy": {
+                              "enum": [
+                                "local_only",
+                                "cloud_allowed"
+                              ],
+                              "type": "string"
+                            },
+                            "fallback": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "connectionId": {
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                      "type": "string"
+                                    },
+                                    "modelId": {
+                                      "maxLength": 256,
+                                      "minLength": 1,
+                                      "pattern": "^[\\x21-\\x7e]+$",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "connectionId",
+                                    "modelId"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "modelId": {
+                              "maxLength": 256,
+                              "minLength": 1,
+                              "pattern": "^[\\x21-\\x7e]+$",
+                              "type": "string"
+                            },
+                            "providerKind": {
+                              "enum": [
+                                "fake",
+                                "openai_compatible",
+                                "ollama",
+                                "anthropic",
+                                "gemini",
+                                "openrouter"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "connectionId",
+                            "modelId",
+                            "providerKind",
+                            "capabilityVersion",
+                            "billing",
+                            "dataPolicy",
+                            "fallback"
+                          ],
+                          "type": "object"
+                        },
+                        "modelDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "patchId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "patchRevisionId": {
+                          "anyOf": [
+                            {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "planDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "planRevisionId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "policyVersion": {
+                          "maximum": 9007199254740991,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "proposedEdits": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "beforeHash": {
+                                "pattern": "^[a-f0-9]{64}$",
+                                "type": "string"
+                              },
+                              "path": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "pattern": "^[\\x20-\\x7e]+$",
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "beforeHash",
+                              "text"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 16,
+                          "type": "array"
+                        },
+                        "sessionId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "startedAt": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        },
+                        "state": {
+                          "enum": [
+                            "running",
+                            "waiting_approval",
+                            "review_pending",
+                            "failed",
+                            "cancelled",
+                            "interrupted"
+                          ],
+                          "type": "string"
+                        },
+                        "usage": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "billing": {
+                                  "enum": [
+                                    "subscription",
+                                    "metered",
+                                    "free_quota",
+                                    "local",
+                                    "unknown"
+                                  ],
+                                  "type": "string"
+                                },
+                                "costMicroUsd": {
+                                  "anyOf": [
+                                    {
+                                      "maximum": 1000000000,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "inputTokens": {
+                                  "anyOf": [
+                                    {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "outputTokens": {
+                                  "anyOf": [
+                                    {
+                                      "maximum": 9007199254740991,
+                                      "minimum": 0,
+                                      "type": "integer"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "inputTokens",
+                                "outputTokens",
+                                "costMicroUsd",
+                                "billing"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "sessionId",
+                        "planRevisionId",
+                        "planDigest",
+                        "approvalId",
+                        "mode",
+                        "policyVersion",
+                        "model",
+                        "modelDigest",
+                        "patchId",
+                        "patchRevisionId",
+                        "state",
+                        "contextDigest",
+                        "startedAt",
+                        "finishedAt",
+                        "error",
+                        "usage",
+                        "editCount",
+                        "proposedEdits",
+                        "editsDigest"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "plan",
+                    "task"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "workflow.edit.prepare": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "acceptance": {
+                  "items": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "maxItems": 12,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "budget": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "maxContextBytes": {
+                      "maximum": 49152,
+                      "minimum": 1024,
+                      "type": "integer"
+                    },
+                    "maxEdits": {
+                      "maximum": 16,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "maxOutputTokens": {
+                      "maximum": 8192,
+                      "minimum": 256,
+                      "type": "integer"
+                    },
+                    "maxRounds": {
+                      "const": 1,
+                      "type": "number"
+                    },
+                    "timeoutMs": {
+                      "maximum": 120000,
+                      "minimum": 1000,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "maxOutputTokens",
+                    "maxContextBytes",
+                    "timeoutMs",
+                    "maxEdits",
+                    "maxRounds"
+                  ],
+                  "type": "object"
+                },
+                "expectedModelDigest": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "instruction": {
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "scope": {
+                  "items": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[\\x20-\\x7e]+$",
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "sessionId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sessionId",
+                "expectedModelDigest",
+                "instruction",
+                "scope",
+                "acceptance",
+                "budget"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "planDigest": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "revision": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "acceptance": {
+                      "items": {
+                        "maxLength": 1024,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "maxItems": 12,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "baseCommit": {
+                      "pattern": "^[a-f0-9]{40}$",
+                      "type": "string"
+                    },
+                    "baseManifestHash": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    },
+                    "budget": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "maxContextBytes": {
+                          "maximum": 49152,
+                          "minimum": 1024,
+                          "type": "integer"
+                        },
+                        "maxEdits": {
+                          "maximum": 16,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "maxOutputTokens": {
+                          "maximum": 8192,
+                          "minimum": 256,
+                          "type": "integer"
+                        },
+                        "maxRounds": {
+                          "maximum": 3,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "timeoutMs": {
+                          "maximum": 120000,
+                          "minimum": 1000,
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "maxOutputTokens",
+                        "maxContextBytes",
+                        "timeoutMs",
+                        "maxEdits",
+                        "maxRounds"
+                      ],
+                      "type": "object"
+                    },
+                    "contextFiles": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "hash": {
+                            "pattern": "^[a-f0-9]{64}$",
+                            "type": "string"
+                          },
+                          "path": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[\\x20-\\x7e]+$",
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "hash",
+                          "text"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 8,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "createdAt": {
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "type": "string"
+                    },
+                    "feedback": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "body": {
+                            "maxLength": 4096,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "commentId": {
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "type": "string"
+                          },
+                          "path": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[\\x20-\\x7e]+$",
+                            "type": "string"
+                          },
+                          "selectedText": {
+                            "type": "string"
+                          },
+                          "side": {
+                            "enum": [
+                              "old",
+                              "new"
+                            ],
+                            "type": "string"
+                          },
+                          "status": {
+                            "enum": [
+                              "open",
+                              "addressed",
+                              "resolved",
+                              "outdated"
+                            ],
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "commentId",
+                          "path",
+                          "side",
+                          "selectedText",
+                          "body",
+                          "status"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 32,
+                      "type": "array"
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "instruction": {
+                      "maxLength": 4096,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "model": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "billing": {
+                          "enum": [
+                            "subscription",
+                            "metered",
+                            "free_quota",
+                            "local",
+                            "unknown"
+                          ],
+                          "type": "string"
+                        },
+                        "capabilityVersion": {
+                          "pattern": "^[0-9a-f]{64}$",
+                          "type": "string"
+                        },
+                        "connectionId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "dataPolicy": {
+                          "enum": [
+                            "local_only",
+                            "cloud_allowed"
+                          ],
+                          "type": "string"
+                        },
+                        "fallback": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "connectionId": {
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "type": "string"
+                                },
+                                "modelId": {
+                                  "maxLength": 256,
+                                  "minLength": 1,
+                                  "pattern": "^[\\x21-\\x7e]+$",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "connectionId",
+                                "modelId"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "modelId": {
+                          "maxLength": 256,
+                          "minLength": 1,
+                          "pattern": "^[\\x21-\\x7e]+$",
+                          "type": "string"
+                        },
+                        "providerKind": {
+                          "enum": [
+                            "fake",
+                            "openai_compatible",
+                            "ollama",
+                            "anthropic",
+                            "gemini",
+                            "openrouter"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "connectionId",
+                        "modelId",
+                        "providerKind",
+                        "capabilityVersion",
+                        "billing",
+                        "dataPolicy",
+                        "fallback"
+                      ],
+                      "type": "object"
+                    },
+                    "modelDigest": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    },
+                    "parentPlanId": {
+                      "anyOf": [
+                        {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "parentRevisionId": {
+                      "anyOf": [
+                        {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "planId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "revision": {
+                      "maximum": 128,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "scope": {
+                      "items": {
+                        "maxLength": 512,
+                        "minLength": 1,
+                        "pattern": "^[\\x20-\\x7e]+$",
+                        "type": "string"
+                      },
+                      "maxItems": 8,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "sessionId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "steps": {
+                      "items": {
+                        "maxLength": 2048,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "maxItems": 12,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "summary": {
+                      "maxLength": 2048,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    "workspaceId": {
+                      "maxLength": 256,
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "planId",
+                    "sessionId",
+                    "workspaceId",
+                    "revision",
+                    "baseCommit",
+                    "baseManifestHash",
+                    "instruction",
+                    "summary",
+                    "steps",
+                    "scope",
+                    "acceptance",
+                    "model",
+                    "modelDigest",
+                    "budget",
+                    "contextFiles",
+                    "feedback",
+                    "parentPlanId",
+                    "parentRevisionId",
+                    "createdAt"
+                  ],
+                  "type": "object"
+                },
+                "state": {
+                  "enum": [
+                    "proposed",
+                    "approved",
+                    "superseded"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "revision",
+                "planDigest",
+                "state"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        },
+        "workflow.edit.request": {
+          "additionalProperties": false,
+          "properties": {
+            "params": {
+              "additionalProperties": false,
+              "properties": {
+                "acceptance": {
+                  "items": {
+                    "maxLength": 1024,
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "maxItems": 12,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "budget": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "maxContextBytes": {
+                      "maximum": 49152,
+                      "minimum": 1024,
+                      "type": "integer"
+                    },
+                    "maxEdits": {
+                      "maximum": 16,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "maxOutputTokens": {
+                      "maximum": 8192,
+                      "minimum": 256,
+                      "type": "integer"
+                    },
+                    "maxRounds": {
+                      "const": 1,
+                      "type": "number"
+                    },
+                    "timeoutMs": {
+                      "maximum": 120000,
+                      "minimum": 1000,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "maxOutputTokens",
+                    "maxContextBytes",
+                    "timeoutMs",
+                    "maxEdits",
+                    "maxRounds"
+                  ],
+                  "type": "object"
+                },
+                "expectedModelDigest": {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                "instruction": {
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "requestId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "scope": {
+                  "items": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "pattern": "^[\\x20-\\x7e]+$",
+                    "type": "string"
+                  },
+                  "maxItems": 8,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "sessionId": {
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                  "type": "string"
+                },
+                "verification": {
+                  "const": "required",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sessionId",
+                "expectedModelDigest",
+                "instruction",
+                "scope",
+                "acceptance",
+                "budget",
+                "requestId",
+                "verification"
+              ],
+              "type": "object"
+            },
+            "result": {
+              "additionalProperties": false,
+              "properties": {
+                "plan": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "planDigest": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    },
+                    "revision": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "acceptance": {
+                          "items": {
+                            "maxLength": 1024,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 12,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        "baseCommit": {
+                          "pattern": "^[a-f0-9]{40}$",
+                          "type": "string"
+                        },
+                        "baseManifestHash": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "budget": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "maxContextBytes": {
+                              "maximum": 49152,
+                              "minimum": 1024,
+                              "type": "integer"
+                            },
+                            "maxEdits": {
+                              "maximum": 16,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "maxOutputTokens": {
+                              "maximum": 8192,
+                              "minimum": 256,
+                              "type": "integer"
+                            },
+                            "maxRounds": {
+                              "maximum": 3,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "timeoutMs": {
+                              "maximum": 120000,
+                              "minimum": 1000,
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "maxOutputTokens",
+                            "maxContextBytes",
+                            "timeoutMs",
+                            "maxEdits",
+                            "maxRounds"
+                          ],
+                          "type": "object"
+                        },
+                        "contextFiles": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "hash": {
+                                "pattern": "^[a-f0-9]{64}$",
+                                "type": "string"
+                              },
+                              "path": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "pattern": "^[\\x20-\\x7e]+$",
+                                "type": "string"
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "hash",
+                              "text"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 8,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        "createdAt": {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        },
+                        "feedback": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "body": {
+                                "maxLength": 4096,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "commentId": {
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                "type": "string"
+                              },
+                              "path": {
+                                "maxLength": 512,
+                                "minLength": 1,
+                                "pattern": "^[\\x20-\\x7e]+$",
+                                "type": "string"
+                              },
+                              "selectedText": {
+                                "type": "string"
+                              },
+                              "side": {
+                                "enum": [
+                                  "old",
+                                  "new"
+                                ],
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "open",
+                                  "addressed",
+                                  "resolved",
+                                  "outdated"
+                                ],
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "commentId",
+                              "path",
+                              "side",
+                              "selectedText",
+                              "body",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 32,
+                          "type": "array"
+                        },
+                        "id": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "instruction": {
+                          "maxLength": 4096,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "model": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "billing": {
+                              "enum": [
+                                "subscription",
+                                "metered",
+                                "free_quota",
+                                "local",
+                                "unknown"
+                              ],
+                              "type": "string"
+                            },
+                            "capabilityVersion": {
+                              "pattern": "^[0-9a-f]{64}$",
+                              "type": "string"
+                            },
+                            "connectionId": {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            "dataPolicy": {
+                              "enum": [
+                                "local_only",
+                                "cloud_allowed"
+                              ],
+                              "type": "string"
+                            },
+                            "fallback": {
+                              "anyOf": [
+                                {
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "connectionId": {
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                      "type": "string"
+                                    },
+                                    "modelId": {
+                                      "maxLength": 256,
+                                      "minLength": 1,
+                                      "pattern": "^[\\x21-\\x7e]+$",
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "connectionId",
+                                    "modelId"
+                                  ],
+                                  "type": "object"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "modelId": {
+                              "maxLength": 256,
+                              "minLength": 1,
+                              "pattern": "^[\\x21-\\x7e]+$",
+                              "type": "string"
+                            },
+                            "providerKind": {
+                              "enum": [
+                                "fake",
+                                "openai_compatible",
+                                "ollama",
+                                "anthropic",
+                                "gemini",
+                                "openrouter"
+                              ],
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "connectionId",
+                            "modelId",
+                            "providerKind",
+                            "capabilityVersion",
+                            "billing",
+                            "dataPolicy",
+                            "fallback"
+                          ],
+                          "type": "object"
+                        },
+                        "modelDigest": {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        "parentPlanId": {
+                          "anyOf": [
+                            {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "parentRevisionId": {
+                          "anyOf": [
+                            {
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "planId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "revision": {
+                          "maximum": 128,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "scope": {
+                          "items": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[\\x20-\\x7e]+$",
+                            "type": "string"
+                          },
+                          "maxItems": 8,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        "sessionId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "steps": {
+                          "items": {
+                            "maxLength": 2048,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "maxItems": 12,
+                          "minItems": 1,
+                          "type": "array"
+                        },
+                        "summary": {
+                          "maxLength": 2048,
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "workspaceId": {
+                          "maxLength": 256,
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "planId",
+                        "sessionId",
+                        "workspaceId",
+                        "revision",
+                        "baseCommit",
+                        "baseManifestHash",
+                        "instruction",
+                        "summary",
+                        "steps",
+                        "scope",
+                        "acceptance",
+                        "model",
+                        "modelDigest",
+                        "budget",
+                        "contextFiles",
+                        "feedback",
+                        "parentPlanId",
+                        "parentRevisionId",
+                        "createdAt"
+                      ],
+                      "type": "object"
+                    },
+                    "state": {
+                      "enum": [
+                        "proposed",
+                        "approved",
+                        "superseded"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "revision",
+                    "planDigest",
+                    "state"
+                  ],
+                  "type": "object"
+                },
+                "task": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "approvalId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "contextDigest": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    },
+                    "editCount": {
+                      "maximum": 16,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "editsDigest": {
+                      "anyOf": [
+                        {
+                          "pattern": "^[a-f0-9]{64}$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "error": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "code": {
+                              "enum": [
+                                "POLICY_DENIED",
+                                "APPROVAL_REQUIRED",
+                                "STALE_BASE",
+                                "CONFLICT",
+                                "UNSUPPORTED_ISOLATION",
+                                "BUDGET_EXCEEDED",
+                                "UNKNOWN_OUTCOME",
+                                "PROVIDER_UNAVAILABLE",
+                                "CANCELLED",
+                                "INVALID_MESSAGE",
+                                "PROTOCOL_ERROR",
+                                "VERSION_MISMATCH",
+                                "NOT_FOUND",
+                                "INVALID_TRANSITION",
+                                "PERSISTENCE_UNAVAILABLE",
+                                "INTERNAL",
+                                "RATE_LIMITED",
+                                "EGRESS_DENIED",
+                                "CAPABILITY_UNSUPPORTED",
+                                "CREDENTIAL_MISSING"
+                              ],
+                              "type": "string"
+                            },
+                            "message": {
+                              "maxLength": 1024,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "code",
+                            "message"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "finishedAt": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "id": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "mode": {
+                      "enum": [
+                        "PLAN",
+                        "CODE",
+                        "ORCHESTRATOR",
+                        "REVIEWER"
+                      ],
+                      "type": "string"
+                    },
+                    "model": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "billing": {
+                          "enum": [
+                            "subscription",
+                            "metered",
+                            "free_quota",
+                            "local",
+                            "unknown"
+                          ],
+                          "type": "string"
+                        },
+                        "capabilityVersion": {
+                          "pattern": "^[0-9a-f]{64}$",
+                          "type": "string"
+                        },
+                        "connectionId": {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        "dataPolicy": {
+                          "enum": [
+                            "local_only",
+                            "cloud_allowed"
+                          ],
+                          "type": "string"
+                        },
+                        "fallback": {
+                          "anyOf": [
+                            {
+                              "additionalProperties": false,
+                              "properties": {
+                                "connectionId": {
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "type": "string"
+                                },
+                                "modelId": {
+                                  "maxLength": 256,
+                                  "minLength": 1,
+                                  "pattern": "^[\\x21-\\x7e]+$",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "connectionId",
+                                "modelId"
+                              ],
+                              "type": "object"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "modelId": {
+                          "maxLength": 256,
+                          "minLength": 1,
+                          "pattern": "^[\\x21-\\x7e]+$",
+                          "type": "string"
+                        },
+                        "providerKind": {
+                          "enum": [
+                            "fake",
+                            "openai_compatible",
+                            "ollama",
+                            "anthropic",
+                            "gemini",
+                            "openrouter"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "connectionId",
+                        "modelId",
+                        "providerKind",
+                        "capabilityVersion",
+                        "billing",
+                        "dataPolicy",
+                        "fallback"
+                      ],
+                      "type": "object"
+                    },
+                    "modelDigest": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    },
+                    "patchId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "patchRevisionId": {
+                      "anyOf": [
+                        {
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "planDigest": {
+                      "pattern": "^[a-f0-9]{64}$",
+                      "type": "string"
+                    },
+                    "planRevisionId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "policyVersion": {
+                      "maximum": 9007199254740991,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "proposedEdits": {
+                      "items": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "beforeHash": {
+                            "pattern": "^[a-f0-9]{64}$",
+                            "type": "string"
+                          },
+                          "path": {
+                            "maxLength": 512,
+                            "minLength": 1,
+                            "pattern": "^[\\x20-\\x7e]+$",
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "path",
+                          "beforeHash",
+                          "text"
+                        ],
+                        "type": "object"
+                      },
+                      "maxItems": 16,
+                      "type": "array"
+                    },
+                    "sessionId": {
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                      "type": "string"
+                    },
+                    "startedAt": {
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+                      "type": "string"
+                    },
+                    "state": {
+                      "enum": [
+                        "running",
+                        "waiting_approval",
+                        "review_pending",
+                        "failed",
+                        "cancelled",
+                        "interrupted"
+                      ],
+                      "type": "string"
+                    },
+                    "usage": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "properties": {
+                            "billing": {
+                              "enum": [
+                                "subscription",
+                                "metered",
+                                "free_quota",
+                                "local",
+                                "unknown"
+                              ],
+                              "type": "string"
+                            },
+                            "costMicroUsd": {
+                              "anyOf": [
+                                {
+                                  "maximum": 1000000000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "inputTokens": {
+                              "anyOf": [
+                                {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "outputTokens": {
+                              "anyOf": [
+                                {
+                                  "maximum": 9007199254740991,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "inputTokens",
+                            "outputTokens",
+                            "costMicroUsd",
+                            "billing"
+                          ],
+                          "type": "object"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sessionId",
+                    "planRevisionId",
+                    "planDigest",
+                    "approvalId",
+                    "mode",
+                    "policyVersion",
+                    "model",
+                    "modelDigest",
+                    "patchId",
+                    "patchRevisionId",
+                    "state",
+                    "contextDigest",
+                    "startedAt",
+                    "finishedAt",
+                    "error",
+                    "usage",
+                    "editCount",
+                    "proposedEdits",
+                    "editsDigest"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "plan",
+                "task"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "params",
+            "result"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "workflow.edit.prepare",
+        "workflow.edit.request",
+        "workflow.edit.get"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "methods"
+  ],
+  "type": "object"
+}

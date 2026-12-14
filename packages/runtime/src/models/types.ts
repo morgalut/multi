@@ -35,6 +35,8 @@ export interface ToolSpec {
 }
 
 export interface ChatRequest {
+  /** Optional trusted structured-output hint; adapters may support it without granting tool authority. */
+  readonly responseFormat?: "json" | Readonly<Record<string, unknown>>;
   readonly modelId: string;
   readonly messages: readonly ChatMessage[];
   /** Hard upper bound requested from the provider; the gateway always sets it. */
@@ -81,6 +83,10 @@ export interface HttpRequest {
   /** Must not contain authorization material; the transport rejects such headers. */
   readonly headers: Readonly<Record<string, string>>;
   readonly body?: string;
+  /** Human-approved GGUF upload only; never retried or redirected. */
+  readonly streamBody?: AsyncIterable<Uint8Array>;
+  /** Human model-store mutations must never be replayed through a redirect. */
+  readonly allowRedirects?: boolean;
   readonly credential: CredentialPlacement;
   /** Per-request wall-clock cap; the transport also enforces connect and idle-read timeouts. */
   readonly timeoutMs: number;

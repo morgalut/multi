@@ -10,7 +10,7 @@ import { fixedClock, seqIds, tempDir } from "./helpers.js";
 it("measures unchanged-source baseline versus scoped retrieval on calibration and held-out tasks", async () => {
   const read = (name: string) => JSON.parse(readFileSync(new URL(`../../../fixtures/context/${name}.json`, import.meta.url), "utf8"));
   const files = (read("corpus").files as { path: string; text: string }[]).map(f => ({ ...f, hash: createHash("sha256").update(f.text).digest("hex") }));
-  const tmp = tempDir(), ids = seqIds(120), clock = fixedClock(), uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }), runtime = new RuntimeService({ uow, ids, clock });
+  const tmp = tempDir(), ids = seqIds(120), clock = fixedClock(), uow = SqliteUnitOfWork.open(tmp.db, { ids, clock }), runtime = new RuntimeService({allowTestModels:true, uow, ids, clock });
   try {
     const session = await runtime.handle("session.create", { workspaceId: "benchmark", mode: "PLAN", policy: "MANUAL" }) as Session;
     const snapshot: ContextSnapshot = { id: ids.uuid(), sessionId: session.id, workspaceId: session.workspaceId, mode: session.mode, policy: session.policy, policyVersion: 0, ...runtime.workflowModel(session.id), baseCommit: "a".repeat(40), baseManifestHash: "b".repeat(64), scope: files.map(f => f.path), files: files.map(f => ({ path: f.path, hash: f.hash })), snapshotDigest: "0".repeat(64), engineVersion: "scoped-fts5-ts6.0.3-v1", createdAt: clock.nowIso() };

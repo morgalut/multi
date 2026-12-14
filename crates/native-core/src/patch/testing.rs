@@ -32,6 +32,83 @@ impl PatchStore {
             &crate::workspace::open_root(snapshot.root()).map_err(io_error)?,
         )?)
     }
+    /// Rehydrate a durable candidate for an explicitly requested verification after broker restart.
+    /// Only a fresh private base copy may be replaced; unrelated scratch data is never discarded.
+    /// `before_write` (the durable restore intent) runs once, after every check and immediately before
+    /// the first private write; its error is returned unchanged and nothing is written.
+    pub fn restore_test_candidate(
+        &self,
+        snapshot: &WorkspaceSnapshot,
+        revision: &PatchRevision,
+        before_write: impl FnOnce() -> Result<(), RpcError>,
+    ) -> Result<bool, RpcError> {
+        if self.revision(&revision.id)?.digest()? != revision.digest()? {
+            return Err(stale());
+        }
+        self.latest(revision)?;
+        if self.pending()?.is_some() || self.state(&revision.id)? != "review_pending" {
+            return Err(conflict());
+        }
+        let expected = self.expected_scratch_digest(snapshot, revision)?;
+        let scratch = crate::workspace::open_root(snapshot.root()).map_err(io_error)?;
+        let current = scan(&scratch)?;
+        if digest(&current)? == expected {
+            return Ok(false);
+        }
+        let original = crate::workspace::open_root(snapshot.original_root()).map_err(io_error)?;
+        if current.len() != snapshot.tracked_paths().len() {
+            return Err(stale());
+        }
+        for path in snapshot.tracked_paths() {
+            let base =
+                read_file(&original, Path::new(path), 16 * 1024 * 1024)?.ok_or_else(stale)?;
+            let actual = current.get(path).ok_or_else(stale)?;
+            if actual.bytes != base.bytes
+                || actual.executable != base.executable
+                || actual.permissions != if base.executable { 0o700 } else { 0o600 }
+            {
+                return Err(stale());
+            }
+        }
+        // Validate all immutable blobs and parent handles before the first private write.
+        let mut changes = Vec::new();
+        for file in &revision.files {
+            validate_path(&file.path)?;
+            let path = Path::new(&file.path);
+            let parent_path = path.parent().ok_or_else(invalid)?;
+            let parent = open_dir(
+                &scratch,
+                if parent_path.as_os_str().is_empty() {
+                    Path::new(".")
+                } else {
+                    parent_path
+                },
+            )?;
+            let leaf = path.file_name().ok_or_else(invalid)?.to_owned();
+            let content = file
+                .after_hash
+                .as_ref()
+                .map(|hash| self.blob(hash))
+                .transpose()?;
+            changes.push((parent, leaf, content, file.after_mode.unwrap_or(0o644)));
+        }
+        snapshot.verify_original_unchanged().map_err(|_| stale())?;
+        before_write()?;
+        for (parent, leaf, content, mode) in changes {
+            if read_file(&parent, Path::new(&leaf), 16 * 1024 * 1024)?.is_some() {
+                unlinkat(&parent, &leaf, AtFlags::empty()).map_err(io_error)?;
+            }
+            if let Some(bytes) = content {
+                create_file(&parent, Path::new(&leaf), &bytes, mode)?;
+            }
+            fsync(&parent).map_err(io_error)?;
+        }
+        if Self::scratch_digest(snapshot)? != expected {
+            return Err(stale());
+        }
+        snapshot.verify_original_unchanged().map_err(|_| stale())?;
+        Ok(true)
+    }
     pub fn expected_scratch_digest(
         &self,
         snapshot: &WorkspaceSnapshot,

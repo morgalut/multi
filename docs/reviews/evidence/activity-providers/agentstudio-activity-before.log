@@ -1,0 +1,25 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+ ❯ test/unit/activity.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/activity.test.ts [ test/unit/activity.test.ts ]
+Error: Cannot find module '../../src/activity.js' imported from /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/test/unit/activity.test.ts
+ ❯ test/unit/activity.test.ts:3:1
+      1| import { describe, expect, it } from "vitest";
+      2| import type { Event, EventPayload } from "@agent-studio/contracts";
+      3| import { buildActivity, MAX_ACTIVITY_ITEMS } from "../../src/activity.…
+       | ^
+      4| import { Redactor } from "../../src/redaction.js";
+      5| import { StructuredLog } from "../../src/structured-log.js";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  22:51:35
+   Duration  169ms (worker 96%, environment 4%)
+

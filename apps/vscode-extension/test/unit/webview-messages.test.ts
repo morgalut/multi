@@ -11,11 +11,19 @@ describe("webview -> extension messages", () => {
     [{ type: "restartRuntime" }],
     [{ type: "resumeHistory" }],
     [{ type: "showLogs" }],
+    [{ type: "openModelSettings" }],
+    [{ type: "newSession" }],
+    [{ type: "showSessionHistory" }],
+    [{ type: "selectModel" }],
   ])("accepts %j", (msg) => {
     expect(WebviewToExtension.safeParse(msg).success).toBe(true);
   });
 
   it.each([
+    ["settings cannot supply keys or paths",{type:"openModelSettings",secret:"not-a-key",path:"/tmp/anything"}],
+    ["new session cannot supply authority", { type: "newSession", policy: "AUTO", sessionId: "other" }],
+    ["model changes cannot supply credentials or targets", { type: "selectModel", secret: "private", modelId: "unapproved" }],
+    ["history picker cannot supply a foreign session", { type: "showSessionHistory", sessionId: "other" }],
     ["unknown type", { type: "runShell", argv: ["rm", "-rf", "/"] }],
     ["extra field", { type: "send", text: "x", cwd: "/" }],
     ["history resume cannot carry action authority", { type: "resumeHistory", approve: true }],
@@ -34,6 +42,7 @@ describe("webview -> extension messages", () => {
 
 describe("extension -> webview state", () => {
   const base: ViewState = {
+    activity: [],
     runtime: { status: "ready" },
     modelLabel: "Fake model (offline)",
     model: null,

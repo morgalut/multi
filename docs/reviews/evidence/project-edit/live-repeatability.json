@@ -1,0 +1,74 @@
+{
+  "prompt": "Create a tic tac toe game",
+  "model": "qwen3:8b",
+  "cloudCalls": 0,
+  "postCompatibilityRuns": [
+    {
+      "run": "first",
+      "status": "passed",
+      "checks": 21,
+      "candidateGameplayChecks": 9,
+      "appliedGameplayChecks": 9,
+      "restartMethod": "browser_reload",
+      "commands": [
+        {
+          "prompt": "run ls",
+          "exitCode": 0
+        },
+        {
+          "prompt": "run /bin/missing-test-executable",
+          "exitCode": 69
+        },
+        {
+          "prompt": "run ls",
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "run": "second",
+      "status": "passed",
+      "checks": 21,
+      "candidateGameplayChecks": 9,
+      "appliedGameplayChecks": 9,
+      "restartMethod": "browser_reload",
+      "commands": [
+        {
+          "prompt": "run ls",
+          "exitCode": 0
+        },
+        {
+          "prompt": "run /bin/missing-test-executable",
+          "exitCode": 69
+        },
+        {
+          "prompt": "run ls",
+          "exitCode": 0
+        }
+      ]
+    },
+    {
+      "run": "third",
+      "status": "passed",
+      "checks": 21,
+      "candidateGameplayChecks": 9,
+      "appliedGameplayChecks": 9,
+      "restartMethod": "browser_reload",
+      "commands": [
+        {
+          "prompt": "run ls",
+          "exitCode": 0
+        },
+        {
+          "prompt": "run /bin/missing-test-executable",
+          "exitCode": 69
+        },
+        {
+          "prompt": "run ls",
+          "exitCode": 0
+        }
+      ]
+    }
+  ],
+  "successRate": "3/3 in this observed sample; not a quality guarantee"
+}

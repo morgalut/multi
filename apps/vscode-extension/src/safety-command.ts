@@ -11,7 +11,7 @@ const APPROVAL_WINDOW_MS = 120_000;
 /** One finite observer for an already approved native command; it grants no authority. */
 export async function pollApprovedSafetyRun(options: {
   assertCurrent(): void; cancelled(): boolean; poll(): Promise<SafetyRunState>; cancel(): Promise<unknown>;
-  timeoutMs: number; intervalMs: number;
+  timeoutMs: number; intervalMs: number; onState?(state:SafetyRunState):void;
 }): Promise<SafetyRunState> {
   if (!Number.isSafeInteger(options.timeoutMs) || options.timeoutMs < 1 || options.timeoutMs > 120000 || !Number.isSafeInteger(options.intervalMs) || options.intervalMs < 1 || options.intervalMs > 1000) throw new Error("Invalid native polling bounds.");
   const deadline=performance.now()+options.timeoutMs+5000,maxPolls=Math.ceil((options.timeoutMs+5000)/options.intervalMs)+1;
@@ -21,7 +21,7 @@ export async function pollApprovedSafetyRun(options: {
     options.assertCurrent();
     if(performance.now()>=deadline) {await cancelOnce();throw new RpcRequestError("timeout","UNKNOWN_OUTCOME","Native command observation exceeded its deadline; inspect persisted state before another action.","safety.poll");}
     if(options.cancelled()) await cancelOnce();
-    const state=await options.poll();options.assertCurrent();
+    const state=await options.poll();options.assertCurrent();options.onState?.(state);
     if(performance.now()>=deadline){await cancelOnce();throw new RpcRequestError("timeout","UNKNOWN_OUTCOME","Native command terminal response arrived after its observation deadline; inspect persisted state.","safety.poll");}
     if(state.state==="idle") throw new RpcRequestError("remote","UNKNOWN_OUTCOME","The broker returned no command state; reconcile before retrying.","safety.poll");
     if(state.state!=="running") return state;
@@ -36,6 +36,7 @@ export interface SafetyCommandContext {
   readonly workspaceRoot: string;
   request<M extends SafetyRuntimeMethod>(method: M, params: SafetyParams<M>): Promise<SafetyResult<M>>;
   assertCurrent(): void;
+  assertControl?():void;
 }
 
 export interface SafetyCommandUi {
@@ -44,6 +45,7 @@ export interface SafetyCommandUi {
   recordDecision(trace: SafetyCommandTrace, decision: "approve" | "deny"): void;
   progress(run: (cancellation: { readonly isCancellationRequested: boolean }) => Promise<SafetyRunState | undefined>): Promise<SafetyRunState | undefined>;
   showResult(result: SafetyRunState, trace: SafetyCommandTrace): void;
+  onState?(state:SafetyRunState,trace:SafetyCommandTrace,argv:readonly string[]):void;
 }
 
 interface SafetyCommandTrace {
@@ -137,8 +139,8 @@ export async function runIsolatedCommand(context: SafetyCommandContext, ui: Safe
     if (cancellation.isCancellationRequested) return undefined;
     context.assertCurrent();
     await context.request("safety.start", { sessionId, request, token: receipt.token });
-    context.assertCurrent();
-    return pollApprovedSafetyRun({assertCurrent:()=>context.assertCurrent(),cancelled:()=>cancellation.isCancellationRequested,poll:()=>context.request("safety.poll",{sessionId}),cancel:()=>context.request("safety.cancel",{sessionId}),timeoutMs:request.timeoutMs,intervalMs:300});
+    (context.assertControl ?? context.assertCurrent)();
+    return pollApprovedSafetyRun({onState:state=>ui.onState?.(state,trace,argv),assertCurrent:()=> (context.assertControl ?? context.assertCurrent)(),cancelled:()=>cancellation.isCancellationRequested,poll:()=>context.request("safety.poll",{sessionId}),cancel:()=>context.request("safety.cancel",{sessionId}),timeoutMs:request.timeoutMs,intervalMs:300});
   });
   if (result) ui.showResult(result, trace);
 }

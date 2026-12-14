@@ -5,6 +5,7 @@
 import type { Event } from "@agent-studio/contracts";
 import { Redactor } from "./redaction.js";
 import type { EventSource } from "./session-controller.js";
+import type { ActivityItem } from "./webview/messages.js";
 
 export type LogLevel = "debug" | "info" | "warn" | "error";
 
@@ -20,6 +21,10 @@ export interface LineSink {
  */
 export class StructuredLog {
   private readonly recent: string[] = [];
+  private readonly issues: ActivityItem[] = [];
+  private readonly diagnosticListeners = new Set<() => void>();
+  private diagnosticId = 0;
+  private notifyingDiagnostics = false;
   readonly redactor: Redactor;
   constructor(private readonly channel: LineSink, redactor: Redactor = new Redactor()) {
     this.redactor = redactor;
@@ -31,11 +36,25 @@ export class StructuredLog {
   }
 
   write(type: string, fields: Record<string, unknown>): void {
-    const line = this.redactor.redact(JSON.stringify({ ts: new Date().toISOString(), type, ...fields }));
+    const timestamp = new Date().toISOString();
+    const line = this.redactor.redact(JSON.stringify({ ts: timestamp, type, ...fields }));
     this.channel.appendLine(line);
     this.recent.push(line);
     if (this.recent.length > 2000) this.recent.splice(0, this.recent.length - 2000);
+    if(type==="log"&&(fields["level"]==="warn"||fields["level"]==="error")&&typeof fields["message"]==="string"){
+      const safe=this.redact(fields["message"]);
+      this.issues.push({id:`diagnostic:${++this.diagnosticId}`,timestamp,seq:null,eventId:null,runId:null,category:"system",status:fields["level"]==="error"?"error":"warning",title:safe.split("\n")[0]!.slice(0,160),detail:safe.slice(0,1900)+"\nRetained in this app session; Show Logs contains the full diagnostic."});
+      if(this.issues.length>20)this.issues.shift();
+      if(!this.notifyingDiagnostics){
+        this.notifyingDiagnostics=true;
+        try{for(const listener of this.diagnosticListeners){try{listener();}catch{/* View observers cannot break evidence logging. */}}}
+        finally{this.notifyingDiagnostics=false;}
+      }
+    }
   }
+
+  diagnostics(): readonly ActivityItem[] { return this.issues.map(row=>({...row})); }
+  onDiagnostic(listener:()=>void):()=>void { this.diagnosticListeners.add(listener);return()=>this.diagnosticListeners.delete(listener); }
 
   log(level: LogLevel, message: string): void {
     this.write("log", { level, message });

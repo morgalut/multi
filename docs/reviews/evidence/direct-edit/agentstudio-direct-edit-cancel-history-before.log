@@ -1,0 +1,55 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+ ❯ test/unit/chat-edit.test.ts (25 tests | 2 failed) 83ms
+   ❯ ChatEditController actions (13)
+     × cancels a running task by its exact id, even after a mode switch in the same session 56ms
+     × resumes the actual applied patch state rather than its earlier task review state 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/chat-edit.test.ts > ChatEditController actions > cancels a running task by its exact id, even after a mode switch in the same session
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ test/unit/chat-edit.test.ts:246:32
+    244|     expect(fx.calls("workflow.task.cancel").map(([, p]) => p)).toEqual…
+    245|     expect(fx.controller.view()!.state).toBe("cancelled");
+    246|     expect(fx.controller.busy).toBe(false);
+       |                                ^
+    247|     expect(fx.patch.run).not.toHaveBeenCalled();
+    248|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  test/unit/chat-edit.test.ts > ChatEditController actions > resumes the actual applied patch state rather than its earlier task review state
+AssertionError: expected 'review_pending' to be 'applied' // Object.is equality
+
+Expected: "applied"
+Received: "review_pending"
+
+ ❯ test/unit/chat-edit.test.ts:272:33
+    270|     fx.patchState.state = "applied";
+    271|     const fresh = new ChatEditController(fx.deps); await fresh.resume(…
+    272|     expect(fresh.view()!.state).toBe("applied");
+       |                                 ^
+    273|     expect(fx.calls("workflow.edit.request")).toHaveLength(1);
+    274|     expect(fx.patch.run).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 23 passed (25)
+   Start at  13:15:49
+   Duration  356ms (tests 38%, import 37%, transform 24%, worker 1%)
+
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+

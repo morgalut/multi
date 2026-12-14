@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+
+ Test Files  1 passed (1)
+      Tests  59 passed (59)
+   Start at  17:08:04
+   Duration  306ms (import 50%, transform 28%, tests 21%, worker 2%)
+

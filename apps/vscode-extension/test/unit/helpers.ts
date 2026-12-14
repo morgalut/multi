@@ -69,7 +69,7 @@ export interface InProcessRuntime {
 /** The REAL runtime service + protocol server, connected in-process through PassThrough streams. */
 export function inProcessRuntime(dbPath: string, opts: { delayMs?: number } = {}): InProcessRuntime {
   const uow = SqliteUnitOfWork.open(dbPath, { clock: systemClock, ids: randomIds });
-  const service = new RuntimeService({ uow, clock: systemClock, ids: randomIds, model: new FakeModel({ delayMs: opts.delayMs ?? 1 }) });
+  const service = new RuntimeService({allowTestModels:true, uow, clock: systemClock, ids: randomIds, model: new FakeModel({ delayMs: opts.delayMs ?? 1 }) });
   service.recover();
   const toWorker = new PassThrough();
   const toClient = new PassThrough();

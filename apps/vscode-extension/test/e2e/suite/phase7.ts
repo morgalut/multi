@@ -22,7 +22,7 @@ export function registerPhase7(): void {
     };
     suiteSetup(async () => {
       api = await getApi();
-      assert.equal(api.protocolVersion(), 10);
+      assert.equal(api.protocolVersion(), 15);
       assert.equal(api.session()?.mode, "PLAN");
       unchanged();
     });

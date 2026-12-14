@@ -51,7 +51,7 @@ function reviewer() {
 async function retrieval() {
  const files=read<{files:{path:string;text:string}[]}>('context/corpus.json').files.map(f=>({...f,hash:hash(f.text)}));
  let sequence=0,tick=0;const ids={uuid:()=>`00000000-0000-4000-8000-${(++sequence).toString(16).padStart(12,'0')}`},clock={nowIso:()=>new Date(Date.UTC(2026,11,10)+tick++).toISOString()};
- const dir=mkdtempSync(join(tmpdir(),'agentstudio-eval-')),uow=SqliteUnitOfWork.open(join(dir,'eval.db'),{ids,clock}),runtime=new RuntimeService({uow,ids,clock});
+ const dir=mkdtempSync(join(tmpdir(),'agentstudio-eval-')),uow=SqliteUnitOfWork.open(join(dir,'eval.db'),{ids,clock}),runtime=new RuntimeService({allowTestModels:true,uow,ids,clock});
  try {
   const session=await runtime.handle('session.create',{workspaceId:'evaluation',mode:'PLAN',policy:'MANUAL'}) as Session;
   const snapshot:ContextSnapshot={id:ids.uuid(),sessionId:session.id,workspaceId:session.workspaceId,mode:session.mode,policy:session.policy,policyVersion:0,...runtime.workflowModel(session.id),baseCommit:'a'.repeat(40),baseManifestHash:'b'.repeat(64),scope:files.map(f=>f.path),files:files.map(f=>({path:f.path,hash:f.hash})),snapshotDigest:'0'.repeat(64),engineVersion:'scoped-fts5-ts6.0.3-v1',createdAt:clock.nowIso()};

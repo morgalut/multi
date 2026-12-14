@@ -26,17 +26,21 @@ afterEach(async () => {
   stderr = [];
 });
 
-async function launch(dbPath: string): Promise<WorkerConnection> {
-  const c = await launchWorker({ execPath: ELECTRON, workerPath: WORKER, dbPath, peer, onStderrLine: (l) => stderr.push(l) });
+async function launch(dbPath: string,allowTestModels=true): Promise<WorkerConnection> {
+  const c = await launchWorker({ allowTestModels, execPath: ELECTRON, workerPath: WORKER, dbPath, peer, onStderrLine: (l) => stderr.push(l) });
   conns.push(c);
   return c;
 }
 
 describe("bundled worker under VS Code's Electron (ELECTRON_RUN_AS_NODE=1)", () => {
+  it('production bootstrap lists no fake model and refuses unconfigured chat',async()=>{
+    tmp=tempDir();const c=await launch(tmp.db,false);const controller=new SessionController(c.rpc,'prod');await controller.start();
+    expect(await c.rpc.request('models.list',{})).toEqual([]);await expect(controller.send('must use real model')).rejects.toMatchObject({code:'CAPABILITY_UNSUPPORTED'});controller.dispose();
+  });
   it("handshakes (v3 with the Stage 03 runtime), creates a session, streams the fake model to finished and restores after restart", async () => {
     tmp = tempDir();
     const a = await launch(tmp.db);
-    expect(a.ack).toMatchObject({ type: "hello_ack", version: 10, peer: { name: "agent-studio-runtime" } });
+    expect(a.ack).toMatchObject({ type: "hello_ack", version: 15, peer: { name: "agent-studio-runtime" } });
     const c = new SessionController(a.rpc, "ws");
     await c.start();
     await c.send("bundle check");
@@ -78,6 +82,32 @@ describe("bundled worker under VS Code's Electron (ELECTRON_RUN_AS_NODE=1)", () 
     const c2 = new SessionController(b.rpc, "ws");
     await c2.start();
     expect(c2.session?.id).toBe(c.session!.id);
+  });
+
+  it("live saved conversations restore mode, policy and events while rejecting a foreign workspace", async () => {
+    tmp = tempDir();
+    const worker = await launch(tmp.db, false);
+    const controller = new SessionController(worker.rpc, "history-workspace");
+    await controller.start();
+    const original = controller.session!.id;
+    await controller.setMode("REVIEWER");
+    await controller.togglePolicy();
+    const originalEvents = controller.events.map(event => event.id);
+    await controller.newSession();
+    const fresh = controller.session!.id;
+    expect(fresh).not.toBe(original);
+    expect((await controller.savedSessions()).map(session => session.id)).toContain(original);
+    await controller.openSavedSession(original);
+    expect(controller.session).toMatchObject({ id: original, mode: "REVIEWER", policy: "AUTO" });
+    expect(controller.events.map(event => event.id)).toEqual(originalEvents);
+    const foreign = await worker.rpc.request("session.create", {workspaceId:"foreign-workspace",mode:"PLAN",policy:"MANUAL"});
+    await expect(controller.openSavedSession(foreign.id)).rejects.toMatchObject({code:"POLICY_DENIED"});
+    expect(controller.session!.id).toBe(original);
+    expect(controller.events.map(event => event.id)).toEqual(originalEvents);
+    await controller.openSavedSession(fresh);
+    expect(controller.session!.id).toBe(fresh);
+    expect(controller.events.some(event => event.payload.kind === "model.stream_started")).toBe(false);
+    controller.dispose();
   });
 
   it("rejects a relative database path before spawning", async () => {

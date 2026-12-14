@@ -1,3 +1,5 @@
+import {URL} from 'node:url';
+import {isLoopbackHost} from '../transport.js';
 import type { FinishReason } from "@agent-studio/contracts";
 import type { AdapterContext, ChatRequest, CredentialPlacement, ProviderAdapter, ProviderEvent } from "../types.js";
 import { functionTools, ollamaMessages } from "../tool-messages.js";
@@ -45,7 +47,18 @@ function mapDoneReason(reason: string | undefined, hadTools: boolean): FinishRea
   return "unknown";
 }
 
+/** Sampler hint only: the tested Ollama union grammar can fail/loop on code-in-JSON.
+ * Use its documented JSON mode for unions, then let the unchanged runtime schema validate the result.
+ * This is selected before dispatch, never a retry/fallback and never an execution permission. */
+function hasUnion(value:unknown):boolean{
+ if(Array.isArray(value))return value.some(hasUnion);
+ if(value===null||typeof value!=='object')return false;
+ const object=value as Record<string,unknown>;
+ return Array.isArray(object['anyOf'])||Array.isArray(object['oneOf'])||Object.values(object).some(hasUnion);
+}
+
 async function* streamChat(ctx: AdapterContext, request: ChatRequest, signal: AbortSignal): AsyncGenerator<ProviderEvent> {
+  const structured=request.responseFormat && ctx.connection.baseUrl && isLoopbackHost(new URL(ctx.connection.baseUrl).hostname);
   const res = await ctx.http.request(
     {
       method: "POST",
@@ -56,7 +69,8 @@ async function* streamChat(ctx: AdapterContext, request: ChatRequest, signal: Ab
         messages: ollamaMessages(request.messages),
         ...(request.tools?.length ? { tools: functionTools(request.tools) } : {}),
         stream: true,
-        options: { num_predict: request.maxOutputTokens },
+        ...(structured ? {format:hasUnion(request.responseFormat)?'json':request.responseFormat,think:false} : {}),
+        options: { num_predict: request.maxOutputTokens, ...(structured ? {temperature:0}: {}) },
       }),
       credential: credential(ctx),
       timeoutMs: STREAM_TIMEOUT_MS,

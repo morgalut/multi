@@ -13,8 +13,9 @@ import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync }
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { argv, env, exit, stderr, stdout, platform, arch } from "node:process";
-import { fileURLToPath } from "node:url";
-import { readZipEntries, verifyVsix, verifyInstalledPackage } from "./release-artifacts.mjs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { readZipEntries, verifyVsix, verifyInstalledProduct } from "./release-artifacts.mjs";
+import { installOnlyNewer } from "./install-version.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(root, "../..");
@@ -54,6 +55,13 @@ function findCli() {
 
 const sha256 = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
 
+/** Existing trusted developer CLI adapter, shared by real updates and disposable smoke tests. */
+export function createVsCodeCli(cli, profile = []) {
+  const cliEnv = { ...env };
+  for (const key of Object.keys(cliEnv)) if (key.startsWith("VSCODE_") || key === "ELECTRON_RUN_AS_NODE") delete cliEnv[key];
+  return (...args) => execFileSync(cli, [...profile, ...args], { env: cliEnv, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 120_000, maxBuffer: 131072 });
+}
+async function runInstallSmoke() {
 if (!existsSync(vsix)) report(new SmokeFailure(`VSIX not found: ${vsix} (run \`pnpm --filter agent-studio-vscode run package\` first)`));
 if (platform !== "linux" || arch !== "x64") report(new SmokeFailure("install smoke is supported only on Linux x64"));
 try { verifyVsix(vsix, root); } catch (error) { report(error); }
@@ -62,15 +70,11 @@ const found = findCli();
 if (!found) report(new SmokeFailure("no VS Code CLI found: set VSCODE_CLI, or install VS Code; this script does not download one"));
 const { cli, source } = found;
 
-// Never let the CLI forward to an already running VS Code window (e.g. when started from its terminal).
-const cliEnv = { ...env };
-for (const key of Object.keys(cliEnv)) if (key.startsWith("VSCODE_") || key === "ELECTRON_RUN_AS_NODE") delete cliEnv[key];
-
 const tmp = mkdtempSync(join(tmpdir(), "agent-studio-install-"));
 const userData = join(tmp, "user-data");
 const extensionsDir = join(tmp, "extensions");
 const profile = ["--user-data-dir", userData, "--extensions-dir", extensionsDir];
-const code = (...args) => execFileSync(cli, [...profile, ...args], { env: cliEnv, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 120_000 });
+const code = createVsCodeCli(cli, profile);
 
 let failure;
 try {
@@ -81,8 +85,19 @@ try {
   const listedBefore = code("--list-extensions").split("\n").filter(Boolean);
   if (listedBefore.length !== 0) fail(`fresh profile is not empty: ${JSON.stringify(listedBefore)}`);
 
-  const installOut = code("--install-extension", vsix, "--force");
-  log(`install: ${installOut.trim().replace(/\n/g, " | ")}`);
+  let installCalls=0;
+  const candidate={extensionId,version:pkg.version};
+  const ports={
+    list:()=>code("--list-extensions","--show-versions"),
+    validate:()=>verifyVsix(vsix,root),
+    authorize:()=>true, // Explicit test-owner grant for this disposable profile only.
+    install:()=>{installCalls++;log(`install: ${code("--install-extension",vsix).trim().replace(/\n/g," | ")}`);},
+    verify:()=>verifyInstalledProduct(packaged,code("--locate-extension",extensionId).trim()),
+  };
+  if((await installOnlyNewer(candidate,ports)).action!=="installed")fail("fresh profile was not installed");
+  if((await installOnlyNewer(candidate,ports)).action!=="skipped"||installCalls!==1)fail("equal version caused a reinstall");
+  if((await installOnlyNewer({...candidate,version:"0.0.0"},ports)).action!=="skipped"||installCalls!==1)fail("older candidate caused a downgrade");
+  log("version gate: same version skipped; older candidate skipped; exactly one installation");
 
   const listed = code("--list-extensions", "--show-versions").split("\n").filter(Boolean);
   log(`--list-extensions --show-versions: ${JSON.stringify(listed)}`);
@@ -94,15 +109,6 @@ try {
   const installed = join(extensionsDir, dirs[0]);
   log(`installed at ${installed}`);
   if (lstatSync(installed).isSymbolicLink()) fail("installed extension directory is a symlink");
-  for (const entry of packaged) {
-    if (!entry.name.startsWith("extension/")) continue;
-    const path = join(installed, entry.name.slice(10));
-    const stat = lstatSync(path);
-    if (!stat.isFile() || stat.isSymbolicLink()) fail(`installed product is not a regular file: ${entry.name}`);
-    const bytes = readFileSync(path);
-    if (entry.name === "extension/package.json") verifyInstalledPackage(entry.bytes, bytes);
-    else if (!bytes.equals(entry.bytes)) fail(`installed bytes differ: ${entry.name}`);
-  }
   log("installed product bytes match; package fields match with validated installer metadata");
 
   const manifestPath = join(installed, "native", "manifest.json");
@@ -137,3 +143,6 @@ try {
 }
 if (failure !== undefined) report(failure);
 log("PASS");
+
+}
+if (argv[1] && import.meta.url === pathToFileURL(resolve(argv[1])).href) runInstallSmoke().catch(report);

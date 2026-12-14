@@ -3,8 +3,8 @@ import test from "node:test";
 import { createHash } from "node:crypto";
 import { Buffer } from "node:buffer";
 import { deflateRawSync } from "node:zlib";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync, symlinkSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { makeAttribution } from "./attribution.mjs";
 import { readZipEntries, normalizeZip, verifyReleaseEntries, crc32, RELEASE_FILES } from "./release-artifacts.mjs";
@@ -24,7 +24,7 @@ function fixtureZip(entries) {
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 function fixtureRelease() {
   const core = Buffer.alloc(64), shim = Buffer.alloc(64); for (const data of [core, shim]) { data.set([0x7f,69,76,70,2,1]); data.writeUInt16LE(62,18); }
-  const pkg = { name: "fixture", publisher: "fixture", version: "0.1.0", license: "Apache-2.0", main: "./dist/extension.js", engines: { vscode: "^1.146.0" } };
+  const pkg = { name: "fixture", publisher: "fixture", version: "0.1.0", license: "Apache-2.0", icon: "media/icon.png", main: "./dist/extension.js", engines: { vscode: "^1.146.0" } };
   const data = new Map(RELEASE_FILES.map(name => [name, Buffer.from("fixture") ]));
   data.set("extension/package.json", Buffer.from(JSON.stringify(pkg)));
   data.set("extension.vsixmanifest", Buffer.from('<Identity Id="fixture" Version="0.1.0" Publisher="fixture" TargetPlatform="linux-x64"/>'));
@@ -35,6 +35,19 @@ function fixtureRelease() {
   data.set("extension/licenses/THIRD_PARTY_LICENSES.txt", Buffer.from("Agent Studio bundled dependency attribution\nGenerated from pinned installed inputs; not legal approval.\n\n===== npm:fixture@1 (MIT) =====\nfixture"));
   return { pkg, entries: [...data].map(([name, bytes]) => ({ name, bytes, mode: name.includes("agentstudio-") ? 0o100700 : 0o100644 })) };
 }
+
+test("shared installed product verification rejects changed bytes, symlinks and writable native binaries",()=>{
+  const root=mkdtempSync(join(tmpdir(),"agentstudio-installed-test-")),fixture=fixtureRelease();
+  try{
+    for(const entry of fixture.entries){if(!entry.name.startsWith("extension/"))continue;const file=join(root,entry.name.slice(10));mkdirSync(dirname(file),{recursive:true});writeFileSync(file,entry.bytes,{mode:entry.mode&0o777});}
+    assert.equal(releaseArtifacts.verifyInstalledProduct(fixture.entries,root).files,15);
+    const icon=join(root,"media/icon.png");writeFileSync(icon,"old icon");assert.throws(()=>releaseArtifacts.verifyInstalledProduct(fixture.entries,root),/bytes differ/);writeFileSync(icon,fixture.entries.find(e=>e.name==="extension/media/icon.png").bytes);
+    const webview=join(root,"dist/webview.js");writeFileSync(webview,"changed");assert.throws(()=>releaseArtifacts.verifyInstalledProduct(fixture.entries,root),/bytes differ/);
+    writeFileSync(webview,fixture.entries.find(e=>e.name==="extension/dist/webview.js").bytes);
+    chmodSync(join(root,"native/agentstudio-core"),0o777);assert.throws(()=>releaseArtifacts.verifyInstalledProduct(fixture.entries,root),/permissions/);chmodSync(join(root,"native/agentstudio-core"),0o700);
+    rmSync(webview);symlinkSync(join(root,"dist/extension.js"),webview);assert.throws(()=>releaseArtifacts.verifyInstalledProduct(fixture.entries,root),/regular file/);
+  }finally{rmSync(root,{recursive:true,force:true});}
+});
 
 test("CRC and bounded ZIP decoding reject corruption, duplicate/traversal/symlink entries", () => {
   assert.equal(crc32(Buffer.from("123456789")), 0xcbf43926);

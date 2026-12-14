@@ -1,0 +1,312 @@
+{
+  "baseCommit": "832ab11f304eb50140493561aa434a146e4d285e",
+  "status": "proposed",
+  "selfExcluded": true,
+  "privateKeyMatches": 0,
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "e788a6340eca389343674a2df23b0e390ccde5ffec575ee4256014dd15457a0c"
+    },
+    {
+      "path": "apps/vscode-extension/package.json",
+      "sha256": "c179470c515f49a878580c43875b257de78c94ab27f1a0946471c5d5cbbc843e"
+    },
+    {
+      "path": "apps/vscode-extension/src/studio.ts",
+      "sha256": "feb0d5fa04140648d613a962114e5fcbc3a4ac35c47dacc9a85434695ea17863"
+    },
+    {
+      "path": "apps/vscode-extension/src/workflow/editor.ts",
+      "sha256": "2615284faf0d6a7171240a820dab456105968a99e99f8dc5c3e833ca5cddfb90"
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/frontend-process-bounds.test.ts",
+      "sha256": "1c255c7011e10c5416f0475d7b79d7a6696c792511e6e66e7ca8fbf2c4ddef4a"
+    },
+    {
+      "path": "docs/INSTALL.md",
+      "sha256": "7660bcc65a6446dc804cededbb56b11f1765cce8e2e9920c780a3c6dc148ec4d"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "sha256": "708387cb8829b2b042e15b01115ec53784ac571d377e1b56c4c2fa9b53aad22c"
+    },
+    {
+      "path": "docs/reviews/HELLO-WORLD-LIVE-TEST.md",
+      "sha256": "7b040fff14151276469ed5048d2d9bbb027e08f618dc125c63b2e8a696543387"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/chat-first-parser-failure.json",
+      "sha256": "47011e77dafaaa9e8de52f9470f8fea0e9fc513acf2f324927824605aed35ec6"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/chat-first-run.log",
+      "sha256": "dec02caab1c6c47a9b583718d6a6c319b57634ef8fe69e846b01b1be0e2d2d6a"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/budget-regressions.log",
+      "sha256": "97e9878ba7f9c115b277b5ebe5b053c9ebafb2ce0db32874e31436e586f31b6c"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/ci-regressions.log",
+      "sha256": "a68a5121df9d87599a7e252b47354fa0b78ba72ef8b17b8d7af3556663b43552"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/contracts-unit.log",
+      "sha256": "ef84cbc8541e38bedde37cb358d120c3cbe51951df3a43ead08c1e6b2c6055aa"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/evidence.json",
+      "sha256": "712228776f97437c39119bfc13ab3e2822261670478c333bb84ab7a3c3bcadc9"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/extension-unit.log",
+      "sha256": "1cae2184c9f684c48bb844a375f051f5c30a565c329d4740ae8abdaa398fda30"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/index.html",
+      "sha256": "31f7b91adac623fdb2ba87a3eed2f185ad8d1d3e66245f1ad6d8cdd8d1af589f"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/install-regressions.log",
+      "sha256": "9a8234161a5ab4415ea65e8177394660e1c62e1387b36e8047f18ff64ca2b51a"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/lint.log",
+      "sha256": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/real-code-regressions.log",
+      "sha256": "0b67ef1e94cd9d99ee837c4336fa4c7dd86c40461fef3956b546ffd29fec5e76"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/release-regressions.log",
+      "sha256": "212273c89c201f99d56c5f09007f8f934d050aeac16bfea2b5f28b49ec050c1a"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/report-regressions.log",
+      "sha256": "42f2ac1641086b6cda38f402cb7d7789c84b2ab7842ce2e254b354077163b1ee"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/runtime-unit.log",
+      "sha256": "d0dee0f9188049ee9489e4121a8ed412f2e8ad07505155ce0da2ac562e5a53e6"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/rust-clippy.log",
+      "sha256": "736e2582f563605dd272e5fb977840b0c0767377d27b6940c440caf75eec7157"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/rust-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/rust-unit.log",
+      "sha256": "cbf1861c0eaa0450d734923ba9ec026412b10e21cb05f9ac097c3cd7b7d39e6b"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/summary.txt",
+      "sha256": "1b38068c0d7b53fe2068fd9fb1cfb2b8a28ca1c0161f788ae1235c09350a261e"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/typecheck.log",
+      "sha256": "e7c14c6dcd6f175302a82d1335b905b6755a1d4e558e154fe799e13e5774cd04"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/checks/workspace-build.log",
+      "sha256": "4707ebf16147b05b9788758bf00bd608d22dc7a31fb6621f03b4ad606b1843e2"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/desktop/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/desktop/desktop-build.log",
+      "sha256": "4beacbeb82a42205f489006fdce24e72cb2ec0fafb20ecdb486bb4d4698fbadc"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/desktop/desktop-e2e.log",
+      "sha256": "5572d822c780c81b8a47c264a07f0b453dd3e2d6ea34d96c35bd87c6f6362222"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/desktop/evidence.json",
+      "sha256": "427d1e93c965c5bdb27d5345db2d9125f9fd5948fdadb68f8e88dcb6880d6a9e"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/desktop/extension-integration.log",
+      "sha256": "ca21c62d1ac2ce55a6f7d2bc6d70d76e9ca2da41f791b18d60714b9379ae938c"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/desktop/index.html",
+      "sha256": "f9f494dac2015e2cfd57905e9077bbb1e414b41b7ed551590eca486af17b1d19"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/desktop/install-uninstall.log",
+      "sha256": "fdc4b4022f6260c468026f31deb151eddefd357982a1a68c129ef0364eec2016"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/desktop/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/desktop/runtime-integration.log",
+      "sha256": "66452ae6474671d0fad3777cd151237aed86716cb31c82ec55b7feba43b5641e"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/desktop/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/desktop/summary.txt",
+      "sha256": "c97ace8ec8d2587530934cf30d7146e4dd1b8da25082643392afedcef9e3886d"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/discarded-allocator-after.log",
+      "sha256": "cd6676b163389df31dea4f948b38fc33528c628f056969c3b15414576b92983e"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/discarded-allocator-before.log",
+      "sha256": "98bc61f19eb47837706058c652411d81cadd40061cfb021471902f21a6ffc77c"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/discarded-allocator-checks/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/discarded-allocator-checks/contracts-unit.log",
+      "sha256": "e19c8ff35640eb7d0e80a49f2aefc0f428bf72d2bd5cbb3989736c1e9dbb6fd1"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/discarded-allocator-checks/evidence.json",
+      "sha256": "3ef74d2276889135366433fed3513c1feee36a681b1e36e561a7471a89dd9d8b"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/discarded-allocator-checks/index.html",
+      "sha256": "1290897eb671aaaab5632e2834ae302c6445505e94fff1bb76be7647c106e1ad"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/discarded-allocator-checks/lint.log",
+      "sha256": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/discarded-allocator-checks/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/discarded-allocator-checks/runtime-unit.log",
+      "sha256": "625baf0e59341f9397842187744898bc92e3dad297c1c9cbe6bf8e034801a979"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/discarded-allocator-checks/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/discarded-allocator-checks/summary.txt",
+      "sha256": "f61911c7d83631dac79a890718794d21bdc0d8c13098cfc94cd4879a6bfe296e"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/discarded-allocator-checks/typecheck.log",
+      "sha256": "e7c14c6dcd6f175302a82d1335b905b6755a1d4e558e154fe799e13e5774cd04"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/discarded-allocator-checks/workspace-build.log",
+      "sha256": "4707ebf16147b05b9788758bf00bd608d22dc7a31fb6621f03b4ad606b1843e2"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/editor-harness-source.txt",
+      "sha256": "f4f7c10675a5be9abe35b5480f0223faae6161e58a1a0c8273681c75bed09b7f"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/editor-launcher-source.txt",
+      "sha256": "2a146cb1a0ee707f762ffa1bbe7eb9ea869824c6648df2b80d93324daaa7bdbe"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/execution.json",
+      "sha256": "dd262a01dbab1d5ddad528d3c4285f597d1b4de529ed2b6f0f60a21ab1a5099d"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/hello-world.js",
+      "sha256": "3b8b000e04c38f910ff3a79f56d38423be8d90a65ea0a1d1cd02250758f8f0b8"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/release/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/release/evidence.json",
+      "sha256": "128727ff4b7d84d4afbe921c86201ca043d24211aaa7e3ce6cd946ed8b3c23c5"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/release/index.html",
+      "sha256": "cf71b72ae850203deca44809a990b3dabdcc9a164c2003dfa95d4a2fb2616da8"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/release/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/release/release-first.log",
+      "sha256": "d9ff3f9b8de1cc4ab59dfeccb9d6a1d1327bd52963aded75783e0096be193dc0"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/release/release-repeat.log",
+      "sha256": "d9ff3f9b8de1cc4ab59dfeccb9d6a1d1327bd52963aded75783e0096be193dc0"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/release/release-verify.log",
+      "sha256": "adccdc0620752e7f06bc4d0965bfecceb8cc601d3dabc56ad98947f219b642ef"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/release/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/release/summary.txt",
+      "sha256": "f485f1e0b2b23b46ec7194a7adbf4698f17188d23ca9273e092f2cca7723d1ce"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/ui-regression-before.log",
+      "sha256": "52f76a8eb34490c8d608dbdc587526d136f19b953027c13dc73f2d399c75d321"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/user-skip.log",
+      "sha256": "d70dedf6fc6f95486b52b6963cf484dce9dc8468f34c8b2768b6facfa64604a2"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/user-upgrade.log",
+      "sha256": "21c818c323857401b9c475322f00cc5036067df654d0312f6b41930451f9902d"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/workflow-after.json",
+      "sha256": "7ce13701cdf96d085728b0955c0aaade883da51831b7f5ff05ea5f9b10307a4c"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/workflow-after.log",
+      "sha256": "29057e4b0d4da7cab268e633a06660642fa818bcb3b8df1ccbc2ff5fd2afd4c7"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/workflow-before.json",
+      "sha256": "5cdddd4e4409d4a1d1741bfcb23aefc62c27800ac7b5f923626fd5e5758ad00f"
+    },
+    {
+      "path": "docs/reviews/evidence/hello-world-live/workflow-before.log",
+      "sha256": "06601c9cfd6c14bff01c752b66def7d862be2cd51325502cd5c11c72fd7cef52"
+    },
+    {
+      "path": "packages/runtime/src/worker/main.ts",
+      "sha256": "c5bd6e2096a2f3bde9ce1f3ae68cfe019422ffcf78d57dce96678404c8404838"
+    }
+  ]
+}

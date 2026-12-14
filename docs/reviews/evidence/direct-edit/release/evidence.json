@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "phase": "release",
+  "host": {
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "node": "22.22.1",
+  "sourceBefore": {
+    "algorithm": "sha256-public-input-path-and-content-v1",
+    "fileCount": 869,
+    "bytes": 10145493,
+    "sha256": "3fc51c833962adc2106ce4329a6e8a2023cf484f3c0aeb53486b332a84de899e"
+  },
+  "startedAt": "2026-12-14T11:23:04.118Z",
+  "status": "passed",
+  "steps": [
+    {
+      "id": "pnpm-version",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 85,
+      "log": "/tmp/agent-studio-ci-U3pOWh/pnpm-version.log",
+      "version": "12.26.0"
+    },
+    {
+      "id": "rustc-version",
+      "group": "Toolchain, build and static checks",
+      "command": "rustc",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 22,
+      "log": "/tmp/agent-studio-ci-U3pOWh/rustc-version.log",
+      "version": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+    },
+    {
+      "id": "cargo-version",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 21,
+      "log": "/tmp/agent-studio-ci-U3pOWh/cargo-version.log",
+      "version": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+    },
+    {
+      "id": "release-first",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/build.mjs",
+        "--release"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 3075,
+      "log": "/tmp/agent-studio-ci-U3pOWh/release-first.log"
+    },
+    {
+      "id": "release-repeat",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/build.mjs",
+        "--release"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 3052,
+      "log": "/tmp/agent-studio-ci-U3pOWh/release-repeat.log"
+    },
+    {
+      "id": "release-verify",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/release-artifacts.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes",
+      "status": 0,
+      "signal": null,
+      "spawnFailed": false,
+      "timedOut": false,
+      "terminated": false,
+      "durationMs": 238,
+      "log": "/tmp/agent-studio-ci-U3pOWh/release-verify.log"
+    }
+  ],
+  "unverified": [
+    "hosted CI is not established by this local run",
+    "human security/release acceptance",
+    "live provider/model quality",
+    "other operating systems and Remote/WSL"
+  ],
+  "plannedSteps": [
+    {
+      "id": "pnpm-version",
+      "group": "Toolchain, build and static checks",
+      "command": "pnpm",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "rustc-version",
+      "group": "Toolchain, build and static checks",
+      "command": "rustc",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "cargo-version",
+      "group": "Toolchain, build and static checks",
+      "command": "cargo",
+      "args": [
+        "--version"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "release-first",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/build.mjs",
+        "--release"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "release-repeat",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/build.mjs",
+        "--release"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    },
+    {
+      "id": "release-verify",
+      "group": "Release reproducibility and content",
+      "command": "/usr/bin/node",
+      "args": [
+        "apps/vscode-extension/scripts/release-artifacts.mjs"
+      ],
+      "cwd": "/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes"
+    }
+  ],
+  "reproducibility": {
+    "firstSha256": "a58347036285a372de3ba6527cd4a5ec2a7f156a9e1b5a627a95f745de33cdd7",
+    "secondSha256": "a58347036285a372de3ba6527cd4a5ec2a7f156a9e1b5a627a95f745de33cdd7",
+    "identical": true
+  },
+  "sourceAfter": {
+    "algorithm": "sha256-public-input-path-and-content-v1",
+    "fileCount": 869,
+    "bytes": 10145493,
+    "sha256": "3fc51c833962adc2106ce4329a6e8a2023cf484f3c0aeb53486b332a84de899e"
+  },
+  "finishedAt": "2026-12-14T11:23:10.655Z"
+}

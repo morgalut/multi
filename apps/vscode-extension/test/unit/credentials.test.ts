@@ -162,3 +162,7 @@ describe("output channel redaction guard", () => {
     expect(r.redact(JSON.stringify({ v: odd }))).not.toContain(JSON.stringify(odd).slice(1, -1));
   });
 });
+
+it("redacts authorization-style Gemini keys even before registration",()=>{
+ const value="AQ."+"fixture_value_".repeat(4);expect(new Redactor().redact("Provider diagnostic: "+value)).not.toContain(value);
+});

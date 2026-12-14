@@ -3,6 +3,8 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   { ignores: [".claude/**", "**/dist/**", "**/out/**", "**/node_modules/**", "prototypes/**", "target/**", "**/.vscode-test/**"] },
+  // Captured program evidence is immutable output; its exact bytes and hash are verified in the live report.
+  { ignores: ["docs/reviews/evidence/hello-world-live/hello-world.js"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

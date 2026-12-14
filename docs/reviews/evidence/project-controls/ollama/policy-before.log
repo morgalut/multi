@@ -1,0 +1,29 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+ ❯ test/unit/model-settings.test.ts (12 tests | 1 failed) 16ms
+   ❯ gear model settings (12)
+     × repairs loopback cloud-allowed credentials without entering the local-only download flow 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/model-settings.test.ts > gear model settings > repairs loopback cloud-allowed credentials without entering the local-only download flow
+Error: Local catalog requires a local-only Ollama connection.
+ ❯ browseLocalModels src/model-settings.ts:215:87
+    213|
+    214| async function browseLocalModels(deps: ModelSettingsDeps, connection: …
+    215|     if (connection.kind !== 'ollama' || connection.dataPolicy !== 'loc…
+       |                                                                                       ^
+    216|     const models = knownModels ?? await probeModelCatalog(deps.rpc, co…
+    217|     deps.assertCurrent();
+ ❯ openModelSettings src/model-settings.ts:120:15
+ ❯ test/unit/model-settings.test.ts:56:59
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  10:53:23
+   Duration  304ms (import 53%, transform 34%, tests 10%, worker 2%)
+

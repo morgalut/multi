@@ -62,6 +62,7 @@ export interface RunTarget {
 }
 
 export interface GatewayRunInput {
+  readonly responseFormat?: "json" | Readonly<Record<string, unknown>>;
   readonly primary: RunTarget;
   readonly fallback: RunTarget | null;
   readonly messages: readonly ChatMessage[];
@@ -280,6 +281,9 @@ export class ModelGateway {
     return safeSlice(this.deps.vault.redact(message), this.limits.maxMessageChars);
   }
 
+  /** Trusted human model-management port; shares the existing egress/credential transport. */
+  managementTransport(connection: ModelConnection): HttpTransport { return this.context(connection).http; }
+
   private context(connection: ModelConnection): AdapterContext {
     const http =
       connection.kind === "fake" ? denyAllTransport : (this.deps.transport ?? ((c: ModelConnection) => createHttpTransport(c, this.deps.vault)))(connection);
@@ -413,7 +417,7 @@ export class ModelGateway {
       const adapter = this.deps.registry.get(target.connection.kind), context = this.context(target.connection);
       if (signal.aborted) return { kind: "cancelled" };
       const stream = adapter.stream(context, { modelId: target.binding.modelId, messages: input.messages, maxOutputTokens,
-        ...(input.tools?.length ? { tools: input.tools } : {}) }, local.signal);
+        ...(input.tools?.length ? { tools: input.tools } : {}), ...(input.responseFormat ? {responseFormat:input.responseFormat} : {}) }, local.signal);
       if (signal.aborted) return { kind: "cancelled" };
       iterator = stream[Symbol.asyncIterator]();
       let pulled = false;

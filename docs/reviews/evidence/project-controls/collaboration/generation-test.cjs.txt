@@ -1,0 +1,40 @@
+const vscode=require('vscode'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const report={status:'running',test:'real same-task multi-model analysis, model code editing and native code execution',checks:[],startedAt:new Date().toISOString()};let api;
+const check=(name,value)=>{report.checks.push({name,passed:!!value});assert.ok(value,name);};
+exports.run=async()=>{try{
+ api=await vscode.extensions.getExtension('agent-studio-dev.agent-studio-vscode').activate();await api.whenStarted();
+ const workspace=process.env.AS_HELLO_WORKSPACE,file='scripts/a.sh',original=fs.readFileSync(path.join(workspace,file),'utf8'),unchanged=()=>fs.readFileSync(path.join(workspace,file),'utf8')===original;
+ const cmd=async(name,answers=[])=>{api.scriptModelUi(answers);await vscode.commands.executeCommand('agentStudio.'+name);};
+ await cmd('modelSettings',['Connect local Ollama (no API key)','Collaboration local models','http://127.0.0.1:11434','Allow','Use qwen3:4b']);
+ check('keyless local setup selected a real model',api.binding()?.providerKind==='ollama'&&api.binding()?.modelId==='qwen3:4b');
+ const local=api.connections().find(c=>c.label==='Collaboration local models');check('distinct local analyst model is installed',api.models().some(m=>m.connectionId===local.id&&m.modelId==='qwen3:8b'));
+ const ports=JSON.parse(fs.readFileSync('/tmp/agentstudio-live-cloud-ports.json','utf8'));
+ await cmd('modelSettings',['Add API key or local server','OpenAI-compatible','Budgeted collaboration API',`http://127.0.0.1:${ports.openai_compatible}/v1`,'Allow','metered','cloud_allowed','No pricing','live-budget-proxy-fixture','gpt-6-luna']);
+ const cloud=api.connections().find(c=>c.label==='Budgeted collaboration API');check('real API catalog includes bounded test model',!!cloud&&api.models().some(m=>m.connectionId===cloud.id&&m.modelId==='gpt-6-luna'));
+ await cmd('setMode.orchestrator');
+ const ref={connectionId:cloud.id,modelId:'gpt-6-luna'},scope=[file],instruction='Change the declared shell script to print exactly Hello, world! and newline. Preserve #!/bin/sh and use one printf or echo statement. Output compact valid JSON only. /no_think';
+ const task=(id,role,dependsOn,model,maxOutputTokens=1024)=>({id,role,dependsOn,readPaths:scope,writePaths:role==='writer'?scope:[],instruction:role==='reader'?'Briefly analyze the SAME shared task and file. Return summary, edits:[] and verdict:null. Do not edit. /no_think':role==='judge'?'Judge whether the proposed script safely prints Hello, world! and newline. Return summary, edits:[] and verdict accept or reject. /no_think':instruction,priority:0,maxOutputTokens,maxContextBytes:16384,models:[model]});
+ const config={instruction,scope,tasks:[task('analysis_a','reader',[],ref),task('analysis_b','reader',[],{connectionId:local.id,modelId:'qwen3:8b'},4096),task('implementation','writer',['analysis_a','analysis_b'],ref),task('judge','judge',['implementation'],{connectionId:local.id,modelId:'qwen3:4b'},4096)],policy:{maxConcurrency:2,maxPerProvider:1,maxPerResource:1,maxCalls:4,maxTokens:200000,maxCostMicroUsd:1000000,unknownCost:'reserve',unknownCostReserveMicroUsd:250000,timeoutMs:120000,maxAttempts:1,dataPolicy:'cloud_allowed'}};
+ api.scriptModelUi([JSON.stringify(config),'gpt-6-luna','qwen3:8b','gpt-6-luna','qwen3:4b','Capture Plan']);
+ await api.postWebviewMessage({type:'projectAction',action:'multiModelTask'});report.proposed=api.orchestrationState().run;
+ check('chat collaboration control captures the shared-task plan',report.proposed?.state==='proposed'&&report.proposed.plan.tasks.length===4&&api.modelUiRemaining()===0);
+ await cmd('orchestrator.start');check('unapproved plan starts no model requests',api.orchestrationState().run?.ledger.calls===0&&unchanged());
+ api.scriptModelUi(['Multi-model: approve plan','Approve Plan']);await api.postWebviewMessage({type:'projectAction',action:'taskControls'});check('exact plan approval applied',api.orchestrationState().run?.state==='approved');
+ api.scriptModelUi(['Multi-model: start']);await api.postWebviewMessage({type:'projectAction',action:'taskControls'});report.generated=api.orchestrationState().run;
+ check('four real model tasks reach edit approval',report.generated?.state==='waiting_approval'&&report.generated.tasks.every(t=>t.state==='succeeded'));
+ check('all four tasks have model-result evidence',api.events().filter(e=>e.payload.kind==='orchestrator.model_result').length===4);
+ check('one writer receives both analysis summaries',report.generated.tasks.filter(t=>t.id.startsWith('analysis_')).every(t=>t.summary.length>0)&&report.generated.plan.tasks.find(t=>t.id==='implementation').dependsOn.length===2);
+ check('original file unchanged before exact edit approval',unchanged());
+ const edits=report.generated.edits;check('actual model returned a safe executable Hello World proposal',edits.length===1&&edits[0].path===file&&/^#!\/bin\/sh\n(?:printf (?:'Hello, world!\\n'|"Hello, world!\\n")|echo (?:'Hello, world!'|"Hello, world!"))\n?$/.test(edits[0].text));
+ await cmd('orchestrator.integrate',['Integrate Scratch']);check('unapproved edit batch cannot integrate',api.orchestrationState().run?.patchRevisionId===null&&unchanged());
+ api.scriptModelUi(['Multi-model: approve edits','Approve Merged Edits']);await api.postWebviewMessage({type:'projectAction',action:'taskControls'});
+ api.scriptModelUi(['Multi-model: integrate scratch','Integrate Scratch']);await api.postWebviewMessage({type:'projectAction',action:'taskControls'});report.integrated=api.orchestrationState().run;
+ check('approved model edit becomes a native captured scratch revision',report.integrated?.state==='review_pending'&&!!report.integrated.patchRevisionId&&unchanged());
+ await cmd('orchestrator.reviewPatch',[file]);
+ await cmd('patch.runTest',[JSON.stringify({argv:['/bin/sh','/work/scripts/a.sh'],cwd:'.',timeoutMs:5000,maxOutputBytes:8192}),'Approve and Run']);report.patch=api.patchState();
+ check('real model-generated code executes successfully in native isolation',report.patch.selected?.tests.some(t=>t.state==='passed'&&t.exitCode===0));
+ await cmd('patch.apply',['Approve and Apply']);check('source apply still requires independent standalone review',unchanged());
+ report.events=api.events().filter(e=>['context.dispatch_prepared','orchestrator.model_result'].includes(e.payload.kind));report.status='passed';
+ }catch(error){report.status='failed';report.error=error.message;if(api){report.current=api.orchestrationState();report.messages=api.modelUiMessages();report.prompts=api.modelUiPrompts();}throw error;}
+ finally{report.finishedAt=new Date().toISOString();fs.writeFileSync('/tmp/agentstudio-collaboration-live-result.json',JSON.stringify(report,null,2)+'\n',{mode:0o600});}
+};

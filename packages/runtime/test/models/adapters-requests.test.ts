@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import {WorkflowCodeOutputV2JsonSchema} from "@agent-studio/contracts";
 import type { ProviderKind } from "@agent-studio/contracts";
 import { DomainError, isDomainError } from "../../src/domain/errors.js";
 import { remoteAdapters } from "../../src/models/adapters/remote.js";
@@ -255,4 +256,20 @@ describe("provider-specific request details", () => {
   it("exports exactly the five remote adapters", () => {
     expect(remoteAdapters.map((a) => a.kind).sort()).toEqual(["anthropic", "gemini", "ollama", "openai_compatible", "openrouter"]);
   });
+});
+
+it('uses native structured JSON for trusted loopback Ollama workflow requests only',async()=>{
+ const schema={type:'object',properties:{edits:{type:'array'}},required:['edits'],additionalProperties:false};
+ const local=connectionFor('ollama'),http=new FakeTransport(fixtureResponses(fixture('ollama','stream-text')));
+ await collect(adapter('ollama').stream({connection:local,http},{...REQUEST,responseFormat:schema},new AbortController().signal));
+ expect(JSON.parse(http.requests[0]!.body!)).toMatchObject({format:schema,think:false,options:{temperature:0,num_predict:REQUEST.maxOutputTokens}});
+ const remote={...local,baseUrl:'https://ollama.com',allowedHosts:['ollama.com']},other=new FakeTransport(fixtureResponses(fixture('ollama','stream-text')));
+ await collect(adapter('ollama').stream({connection:remote,http:other},{...REQUEST,responseFormat:schema},new AbortController().signal));
+ expect(JSON.parse(other.requests[0]!.body!)).not.toHaveProperty('format');
+});
+
+it('uses native JSON mode for union schemas unsupported by the tested local Ollama code grammar, without another request',async()=>{
+ const http=new FakeTransport(fixtureResponses(fixture('ollama','stream-text')));
+ await collect(adapter('ollama').stream({connection:connectionFor('ollama'),http},{...REQUEST,responseFormat:WorkflowCodeOutputV2JsonSchema},new AbortController().signal));
+ expect(http.requests).toHaveLength(1);expect(JSON.parse(http.requests[0]!.body!)).toMatchObject({format:'json',think:false,options:{temperature:0}});
 });

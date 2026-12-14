@@ -1,0 +1,360 @@
+Agent Studio CI — checks: failed
+Started: 2026-12-14T08:16:11.555Z; finished: 2026-12-14T08:16:32.486Z
+Source identity: {"host":{"platform":"linux","arch":"x64"},"node":"22.22.1","sourceBefore":{"algorithm":"sha256-public-input-path-and-content-v1","fileCount":810,"bytes":8943731,"sha256":"02f2112c01922c7733e3250deed1e7363be3060bc91ae785295fdcb272eb755a"}}
+Failure: verification step failed: contracts-unit
+Step names describe scope, not test pass counts. Read the retained log for actual counts/skips.
+
+passed | Toolchain, build and static checks | pnpm-version | exit=0 signal=none durationMs=103
+command=["pnpm","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=pnpm-version.log; final 8 bytes
+12.26.0
+
+
+passed | Toolchain, build and static checks | rustc-version | exit=0 signal=none durationMs=25
+command=["rustc","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=rustc-version.log; final 37 bytes
+rustc 1.100.1 (20ddd0171 2026-11-25)
+
+
+passed | Toolchain, build and static checks | cargo-version | exit=0 signal=none durationMs=24
+command=["cargo","--version"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=cargo-version.log; final 37 bytes
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+
+
+passed | Toolchain, build and static checks | workspace-build | exit=0 signal=none durationMs=4294
+command=["pnpm","-r","--workspace-concurrency=1","run","build"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=workspace-build.log; final 110 bytes
+Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.build.json
+$ node scripts/build.mjs
+
+
+passed | Toolchain, build and static checks | typecheck | exit=0 signal=none durationMs=11258
+command=["pnpm","-r","--workspace-concurrency=1","run","typecheck"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=typecheck.log; final 212 bytes
+Scope: 3 of 4 workspace projects
+$ tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json
+$ tsc -p tsconfig.json
+$ tsc -p tsconfig.json && tsc -p src/webview/client/tsconfig.json && tsc -p test/tsconfig.json
+
+
+passed | Toolchain, build and static checks | lint | exit=0 signal=none durationMs=3395
+command=["pnpm","lint"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=lint.log; final 11 bytes
+$ eslint .
+
+
+failed | Contract validation | contracts-unit | exit=1 signal=none durationMs=1821
+command=["pnpm","--filter","@agent-studio/contracts","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+log=contracts-unit.log; final 16384 bytes (earlier output omitted)
+     ✓ rejects workspaceId too long 0ms
+     ✓ rejects unknown mode 0ms
+     ✓ rejects unknown policy 0ms
+     ✓ rejects negative policyVersion 0ms
+     ✓ rejects fractional policyVersion 1ms
+     ✓ rejects unknown status 0ms
+     ✓ rejects timestamp with offset 0ms
+     ✓ rejects timestamp without zone 0ms
+     ✓ rejects date only 0ms
+     ✓ rejects missing createdAt 0ms
+   ✓ Event (11)
+     ✓ accepts a valid event, with and without parentEventId 2ms
+     ✓ rejects unknown top-level field 0ms
+     ✓ rejects unknown payload field 0ms
+     ✓ rejects seq 0 0ms
+     ✓ rejects negative seq 0ms
+     ✓ rejects fractional seq 0ms
+     ✓ rejects string seq 0ms
+     ✓ rejects non-UTC timestamp 0ms
+     ✓ rejects non-ISO timestamp 0ms
+     ✓ rejects bad parentEventId 0ms
+     ✓ rejects unknown payload kind 0ms
+   ❯ EventPayload (51)
+     ✓ accepts harness.compatibility_checked 1ms
+     ✓ accepts context.indexed 1ms
+     ✓ accepts context.prepared 1ms
+     ✓ accepts context.cache_cleared 0ms
+     ✓ accepts context.refused 0ms
+     ✓ accepts context.queried 0ms
+     ✓ accepts context.packed 1ms
+     ✓ accepts context.dispatch_prepared 1ms
+     ✓ accepts orchestrator.changed 0ms
+     ✓ accepts orchestrator.model_result 1ms
+     ✓ accepts reviewer.changed 0ms
+     ✓ accepts reviewer.disposition 0ms
+     ✓ accepts reviewer.model_result 0ms
+     ✓ accepts reviewer.correction_linked 0ms
+     ✓ accepts session.created 0ms
+     ✓ accepts session.mode_changed 0ms
+     ✓ accepts session.policy_changed 0ms
+     ✓ accepts chat.user_message 0ms
+     ✓ accepts model.stream_started 0ms
+     ✓ accepts model.text_delta 0ms
+     ✓ accepts model.stream_finished 0ms
+     ✓ accepts model.stream_cancelled 0ms
+     ✓ accepts model.stream_failed 0ms
+     ✓ accepts log 0ms
+     ✓ accepts patch.review_changed 0ms
+     ✓ accepts workflow.changed 0ms
+     ✓ accepts workflow.model_result 1ms
+     ✓ accepts workflow.decision 0ms
+     ✓ accepts mcp.server_status 1ms
+     ✓ accepts mcp.tools_changed 0ms
+     ✓ accepts mcp.tool_call_pending 1ms
+     ✓ accepts mcp.tool_call_decided 0ms
+     ✓ accepts mcp.tool_call_result 0ms
+     ✓ accepts mcp.server_request_denied 0ms
+     ✓ accepts mcp.oauth_required 0ms
+     ✓ accepts session.model_changed 0ms
+     ✓ accepts model.run_bound 0ms
+     ✓ accepts model.tool_request 0ms
+     ✓ accepts model.usage 0ms
+     ✓ accepts model.finish_reason 0ms
+     ✓ accepts model.retry 0ms
+     × covers every payload kind 8ms
+     ✓ rejects an unknown field on every kind 1ms
+     ✓ rejects missing kind 0ms
+     ✓ rejects nested invalid session 0ms
+     ✓ rejects bad mode 0ms
+     ✓ rejects negative text_delta index 0ms
+     ✓ rejects text over 16 KiB 0ms
+     ✓ rejects unknown error code 0ms
+     ✓ rejects unknown log level 0ms
+     ✓ rejects providerId too long 0ms
+   ✓ MODE_CAPABILITIES (6)
+     ✓ defines exactly the four modes 0ms
+     ✓ never allows writing original source 0ms
+     ✓ PLAN and REVIEWER cannot write scratch; CODE and ORCHESTRATOR can 0ms
+     ✓ only ORCHESTRATOR delegates 0ms
+     ✓ is deeply frozen and cannot be mutated at runtime 0ms
+     ✓ execution policy is a separate enum 0ms
+   ✓ RuntimeMethods params (22)
+     ✓ has a valid sample for every method 0ms
+     ✓ accepts session.create 0ms
+     ✓ accepts session.get 0ms
+     ✓ accepts session.list 0ms
+     ✓ accepts session.setMode 0ms
+     ✓ accepts session.setPolicy 0ms
+     ✓ accepts chat.send 0ms
+     ✓ accepts chat.cancel 0ms
+     ✓ accepts events.replay 0ms
+     ✓ rejects session.create #0 0ms
+     ✓ rejects session.create #1 0ms
+     ✓ rejects session.get #2 0ms
+     ✓ rejects session.list #3 0ms
+     ✓ rejects session.setMode #4 0ms
+     ✓ rejects session.setPolicy #5 0ms
+     ✓ rejects chat.send #6 0ms
+     ✓ rejects chat.send #7 0ms
+     ✓ rejects chat.cancel #8 0ms
+     ✓ rejects events.replay #9 0ms
+     ✓ rejects events.replay #10 0ms
+     ✓ rejects events.replay #11 0ms
+     ✓ results validate representative values 1ms
+   ✓ NativeMethods (1)
+     ✓ Stage 01 broker exposes only capabilities and is never a strict executor 1ms
+   ✓ ErrorCode (3)
+     ✓ contains all nine DESIGN §3.1 codes 1ms
+     ✓ has no duplicates 0ms
+     ✓ RpcError is strict and bounded 0ms
+ ❯ test/generated-schemas.test.ts (24 tests | 2 failed) 62ms
+   ❯ generated JSON Schemas (protocols/schemas) (24)
+     × builds exactly the expected files 7ms
+     × committed directory contains exactly the generated files 1ms
+     ✓ context-v9-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ event.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ harness-native-v1-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ harness-v10-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ mcp-native-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ mcp-v4-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ message.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ model-assets-v11-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ model-catalog-v12-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ model-v3-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ native-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ orchestrator-v8-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 2ms
+     ✓ patch-native-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ patch-v5-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ reviewer-v7-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ runtime-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 2ms
+     ✓ safety-v2-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ session.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 0ms
+     ✓ workflow-v6-methods.schema.json has no drift from the zod contracts (run `pnpm schemas:generate`) 1ms
+     ✓ generation is deterministic 39ms
+     ✓ sortKeys sorts recursively and keeps array order 0ms
+     ✓ strict objects are closed in the JSON Schemas 1ms
+ ✓ test/framing.test.ts (30 tests) 21ms
+ ✓ test/messages.test.ts (41 tests) 17ms
+ ✓ test/workflow.test.ts (3 tests) 11ms
+ ✓ test/safety.test.ts (20 tests) 11ms
+ ✓ test/reviewer.test.ts (3 tests) 8ms
+ ✓ test/orchestrator.test.ts (3 tests) 8ms
+ ✓ test/patch.test.ts (2 tests) 8ms
+ ✓ test/mcp.test.ts (2 tests) 7ms
+ ✓ test/project-context.test.ts (5 tests) 7ms
+ ✓ test/model-assets.test.ts (10 tests) 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/generated-schemas.test.ts > generated JSON Schemas (protocols/schemas) > builds exactly the expected files
+AssertionError: expected [ …(20) ] to deeply equal [ …(19) ]
+
+- Expected
++ Received
+
+@@ -11,10 +11,11 @@
+    "model-v3-methods.schema.json",
+    "native-methods.schema.json",
+    "orchestrator-v8-methods.schema.json",
+    "patch-native-methods.schema.json",
+    "patch-v5-methods.schema.json",
++   "project-context-v13-methods.schema.json",
+    "reviewer-v7-methods.schema.json",
+    "runtime-methods.schema.json",
+    "safety-v2-methods.schema.json",
+    "session.schema.json",
+    "workflow-v6-methods.schema.json",
+
+ ❯ test/generated-schemas.test.ts:34:39
+     32|
+     33|   it("builds exactly the expected files", () => {
+     34|     expect(Object.keys(built).sort()).toEqual(EXPECTED_FILES);
+       |                                       ^
+     35|   });
+     36|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/generated-schemas.test.ts > generated JSON Schemas (protocols/schemas) > committed directory contains exactly the generated files
+AssertionError: expected [ …(20) ] to deeply equal [ …(19) ]
+
+- Expected
++ Received
+
+@@ -11,10 +11,11 @@
+    "model-v3-methods.schema.json",
+    "native-methods.schema.json",
+    "orchestrator-v8-methods.schema.json",
+    "patch-native-methods.schema.json",
+    "patch-v5-methods.schema.json",
++   "project-context-v13-methods.schema.json",
+    "reviewer-v7-methods.schema.json",
+    "runtime-methods.schema.json",
+    "safety-v2-methods.schema.json",
+    "session.schema.json",
+    "workflow-v6-methods.schema.json",
+
+ ❯ test/generated-schemas.test.ts:38:45
+     36|
+     37|   it("committed directory contains exactly the generated files", () =>…
+     38|     expect(readdirSync(SCHEMAS_DIR).sort()).toEqual(EXPECTED_FILES);
+       |                                             ^
+     39|   });
+     40|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/schemas.test.ts > EventPayload > covers every payload kind
+AssertionError: expected 41 to be 43 // Object.is equality
+
+- Expected
++ Received
+
+- 43
++ 41
+
+ ❯ test/schemas.test.ts:127:52
+    125|
+    126|   it("covers every payload kind", () => {
+    127|     expect(new Set(valid.map((p) => p.kind)).size).toBe(EventPayload.o…
+       |                                                    ^
+    128|   });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 10 passed (12)
+      Tests  3 failed | 248 passed (251)
+   Start at  10:16:31
+   Duration  1.38s (import 67%, tests 18%, transform 12%, worker 3%)
+
+    Isolate  12 workers spawned · ~120ms startup each (spawn + environment, per file)
+             at least ~599ms faster with isolate: false — reuses workers across files instead of one per file
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/contracts
+
+
+
+not_run | Runtime unit suites including orchestrator | runtime-unit | exit=not recorded signal=none durationMs=not recorded
+command=["pnpm","--filter","@agent-studio/runtime","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Extension UI, consent and replay unit suites | extension-unit | exit=not recorded signal=none durationMs=not recorded
+command=["pnpm","--filter","agent-studio-vscode","run","test"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Release artifact validation | release-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","apps/vscode-extension/scripts/release-artifacts.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | install-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","apps/vscode-extension/scripts/install.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Developer process lifecycle | ci-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","scripts/ci.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Persistent result reporting | report-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","scripts/ci-report.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Inference budget contracts | budget-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","packages/runtime/test/live/api-test-budget.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Authored real-code evaluator | real-code-regressions | exit=not recorded signal=none durationMs=not recorded
+command=["/usr/bin/node","packages/runtime/test/live/evaluation-real-code.test.mjs"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | rust-format | exit=not recorded signal=none durationMs=not recorded
+command=["cargo","fmt","--all","--","--check"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Toolchain, build and static checks | rust-clippy | exit=not recorded signal=none durationMs=not recorded
+command=["cargo","clippy","--workspace","--all-targets","--locked","--offline","--","-D","warnings"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+not_run | Native default unit and conformance suites | rust-unit | exit=not recorded signal=none durationMs=not recorded
+command=["cargo","test","--workspace","--locked","--offline"]
+cwd=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes
+No completed command evidence; this step is not counted as passing.
+
+Unverified gates:
+- hosted CI is not established by this local run
+- human security/release acceptance
+- live provider/model quality
+- other operating systems and Remote/WSL

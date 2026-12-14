@@ -155,7 +155,8 @@ function toModel(m: unknown): DiscoveredModel | null {
   // Skip models that cannot generate content at all (embeddings, AQA, ...).
   if (methods && !methods.includes("generateContent") && !methods.includes("streamGenerateContent")) return null;
   const caps: Partial<ModelCapabilities> = {};
-  if (methods) caps.streaming = methods.includes("streamGenerateContent") ? "supported" : "unsupported";
+  // streamGenerateContent is the streaming transport for generateContent; listings commonly omit it.
+  if (methods) caps.streaming = methods.includes("generateContent") || methods.includes("streamGenerateContent") ? "supported" : "unsupported";
   const ctxTokens = tokenLimit(m["inputTokenLimit"]);
   if (ctxTokens !== undefined) caps.contextTokens = ctxTokens;
   const outTokens = tokenLimit(m["outputTokenLimit"]);

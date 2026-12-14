@@ -1,0 +1,27 @@
+   Compiling agentstudio-native-core v0.1.0 (/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/crates/native-core)
+error[E0599]: no method named `restore_test_candidate` found for struct `PatchStore` in the current scope
+   --> crates/native-core/tests/patch_security.rs:741:19
+    |
+741 |     assert!(store.restore_test_candidate(&fresh, &revision).unwrap());
+    |                   ^^^^^^^^^^^^^^^^^^^^^^ method not found in `PatchStore`
+
+error[E0599]: no method named `restore_test_candidate` found for struct `PatchStore` in the current scope
+   --> crates/native-core/tests/patch_security.rs:747:20
+    |
+747 |     assert!(!store.restore_test_candidate(&fresh, &revision).unwrap());
+    |                    ^^^^^^^^^^^^^^^^^^^^^^ method not found in `PatchStore`
+
+error[E0599]: no method named `restore_test_candidate` found for struct `PatchStore` in the current scope
+   --> crates/native-core/tests/patch_security.rs:758:22
+    |
+758 |     assert_eq!(store.restore_test_candidate(&fresh, &revision).unwrap_err().code, ErrorCode::StaleBase);
+    |                      ^^^^^^^^^^^^^^^^^^^^^^ method not found in `PatchStore`
+
+error[E0599]: no method named `restore_test_candidate` found for struct `PatchStore` in the current scope
+   --> crates/native-core/tests/patch_security.rs:762:19
+    |
+762 |     assert!(store.restore_test_candidate(&pristine, &revision).is_err());
+    |                   ^^^^^^^^^^^^^^^^^^^^^^ method not found in `PatchStore`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `agentstudio-native-core` (test "patch_security") due to 4 previous errors

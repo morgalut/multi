@@ -1,8 +1,8 @@
 {
   "name": "agent-studio-vscode",
   "displayName": "Agent Studio",
-  "description": "Review-first multi-agent coding studio with an offline fake model and optional isolated commands.",
-  "version": "0.1.0",
+  "description": "Review-first coding studio with real local/API models, readable activity and approved isolated commands.",
+  "version": "0.1.8",
   "private": true,
   "publisher": "agent-studio-dev",
   "license": "Apache-2.0",
@@ -449,6 +449,33 @@
       {
         "command": "agentStudio.harness.inspect",
         "title": "Agent Studio: External Harness Compatibility"
+      },
+      {
+        "command": "agentStudio.modelSettings",
+        "title": "Model Settings",
+        "category": "Agent Studio",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "agentStudio.projectActions",
+        "title": "Project and Task Controls",
+        "category": "Agent Studio"
+      },
+      {
+        "command": "agentStudio.editFiles",
+        "title": "Agent Studio: Edit Files from Chat"
+      },
+      {
+        "command": "agentStudio.editAction",
+        "title": "Agent Studio: Edit Controls"
+      },
+      {
+        "command": "agentStudio.editHistory",
+        "title": "Agent Studio: Resume Saved Edits"
+      },
+      {
+        "command": "agentStudio.editSelectedFiles",
+        "title": "Agent Studio: Choose Files to Edit"
       }
     ],
     "keybindings": [
@@ -477,7 +504,16 @@
         "key": "ctrl+alt+a m",
         "mac": "cmd+alt+a m"
       }
-    ]
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "agentStudio.modelSettings",
+          "when": "view == agentStudio.chat",
+          "group": "navigation"
+        }
+      ]
+    }
   },
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -498,5 +534,6 @@
     "esbuild": "0.28.2",
     "mocha": "12.0.3",
     "zod": "4.6.7"
-  }
+  },
+  "icon": "media/icon.png"
 }

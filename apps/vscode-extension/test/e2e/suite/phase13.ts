@@ -1,0 +1,73 @@
+/** Live editor/native execution. Deterministic test model; no provider-quality claim. */
+import * as assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import * as vscode from "vscode";
+import type { AgentStudioTestApi } from "../../../src/extension.js";
+import { getApi } from "./common.js";
+export function registerPhase13(): void {
+  suite("Agent Studio E2E — direct chat edits", function () {
+    this.timeout(120_000);
+    let api: AgentStudioTestApi;
+    const target = join(process.env["AS_E2E_WORKSPACE"]!, "src/hello.txt");
+    const unchanged = () => assert.equal(readFileSync(target, "utf8"), "original content\n");
+    const action = async (action: string, answers: readonly string[] = []) => {
+      const v = api.viewState().edit; assert.ok(v);
+      const { requestId, sessionId, planRevisionId, planDigest, taskId, patchRevisionId } = v;
+      api.scriptModelUi(answers);
+      await api.postWebviewMessage({ type: "editAction", action, requestId, sessionId, planRevisionId, planDigest, taskId, patchRevisionId });
+    };
+    suiteSetup(async () => { api = await getApi(); assert.equal(api.protocolVersion(), 15); unchanged(); });
+    test("PLAN refuses an edit before file selection or generation", async () => {
+      api.scriptModelUi([]);
+      await api.postWebviewMessage({ type: "edit", text: "Append the direct edit fixture marker to src/hello.txt." });
+      assert.equal(api.viewState().edit, null); unchanged();
+      assert.equal(api.events().filter(e => e.payload.kind === "workflow.model_result").length, 0);
+    });
+    test("optional manual file selection can be cancelled without a request", async () => {
+      await vscode.commands.executeCommand("agentStudio.setMode.code"); api.scriptModelUi([]);
+      api.scriptModelUi(["Append the direct edit fixture marker."]);
+      await vscode.commands.executeCommand("agentStudio.editSelectedFiles");
+      assert.equal(api.viewState().edit, null); unchanged();
+    });
+    test("automatic discovery and one coding call stage a diff with no file picker or original writes", async () => {
+      const promptCount=api.modelUiPrompts().length;
+      api.scriptModelUi([]);
+      await api.postWebviewMessage({ type: "edit", text: "Append the direct edit fixture marker to src/hello.txt." });
+      assert.equal(api.modelUiPrompts().length,promptCount,'No file picker or diff picker is needed');
+      assert.equal(api.viewState().edit?.state, "review_pending", api.modelUiMessages().join("\n"));
+      assert.ok(api.viewState().edit?.patchRevisionId); assert.equal(api.modelUiRemaining(), 0); unchanged();
+      const calls = api.events().filter(e => e.payload.kind === "workflow.model_result");
+      assert.equal(calls.length, 2); assert.equal(calls[0]?.payload.kind === "workflow.model_result" && calls[0].payload.phase, "plan"); assert.equal(calls[1]?.payload.kind === "workflow.model_result" && calls[1].payload.phase, "code");
+      assert.equal(api.events().filter(e => e.payload.kind === "workflow.decision").length, 0);
+    });
+    test("missing verification approval cannot apply", async () => {
+      await action("apply"); unchanged(); assert.equal(api.viewState().edit?.state, "review_pending");
+    });
+    test("actually executes the required test in native scratch", async () => {
+      await action("verify", [JSON.stringify(["/bin/busybox", "grep", "-F", "Agent Studio change:", "/work/src/hello.txt"]), "Approve Once"]);
+      assert.equal(api.viewState().edit?.verification, "passed", api.modelUiMessages().join("\n")); unchanged();
+    });
+    test("missing exact apply approval leaves source unchanged", async () => { await action("apply"); unchanged(); });
+    test("exact apply approval changes the real selected file", async () => {
+      await action("apply", ["Approve and Apply"]);
+      assert.equal(api.viewState().edit?.state, "applied", api.modelUiMessages().join("\n"));
+      assert.match(readFileSync(target, "utf8"), /Agent Studio change:/);
+    });
+    test("restart refresh is read-only and exact rollback restores original bytes", async () => {
+      await vscode.commands.executeCommand("agentStudio.restartRuntime");
+      await action("refresh"); assert.equal(api.viewState().edit?.state, "applied");
+      await action("rollback", ["Approve and Roll Back"]);
+      assert.equal(api.viewState().edit?.state, "rolled_back", api.modelUiMessages().join("\n")); unchanged();
+    });
+    test("discovers the active file for a natural-language request with no path or picker", async()=>{
+      const document=await vscode.workspace.openTextDocument(vscode.Uri.file(target));await vscode.window.showTextDocument(document);
+      const before=api.events().filter(e=>e.payload.kind==='workflow.model_result').length;
+      api.scriptModelUi([]);await api.postWebviewMessage({type:'edit',text:'Improve the greeting in the active file.'});
+      assert.equal(api.viewState().edit?.state,'review_pending',api.modelUiMessages().join('\n'));assert.deepEqual(api.viewState().edit?.paths,['src/hello.txt']);
+      const calls=api.events().filter(e=>e.payload.kind==='workflow.model_result').slice(before);assert.equal(calls.length,2);assert.equal(calls[0]?.payload.kind==='workflow.model_result'&&calls[0].payload.phase,'plan');assert.equal(calls[1]?.payload.kind==='workflow.model_result'&&calls[1].payload.phase,'code');
+      assert.equal(api.modelUiRemaining(),0);unchanged();
+      await action('cancel');assert.equal(api.viewState().edit?.state,'discarded');unchanged();
+    });
+  });
+}

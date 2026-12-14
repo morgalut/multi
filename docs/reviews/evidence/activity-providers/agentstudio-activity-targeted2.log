@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+
+ Test Files  6 passed (6)
+      Tests  77 passed (77)
+   Start at  23:00:04
+   Duration  1.26s (import 50%, tests 25%, transform 24%, worker 1%)
+
+    Isolate  6 workers spawned · ~138ms startup each (spawn + environment, per file)
+             at least ~276ms faster with isolate: false — reuses workers across files instead of one per file
+

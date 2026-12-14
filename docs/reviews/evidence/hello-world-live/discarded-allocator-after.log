@@ -1,0 +1,33 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+(node:1358930) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ❯ test/code-service.test.ts (26 tests | 1 failed) 349ms
+   ❯ approved single-model coding workflow (21)
+     × correlates proposal inference and every code round with the immutable plan and task 19ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/code-service.test.ts > approved single-model coding workflow > correlates proposal inference and every code round with the immutable plan and task
+AssertionError: expected 'failed' to be 'waiting_approval' // Object.is equality
+
+Expected: "waiting_approval"
+Received: "failed"
+
+ ❯ test/code-service.test.ts:214:113
+    212|       return input.phase === "code" && ++rounds === 1 ? { ...result, t…
+    213|     });
+    214|     await toCode(); await approve(plan); const task = await settled((a…
+       |                                                                                                                 ^
+    215|     const events = uow.read(tx => tx.events.replay(session.id, 0, 100)…
+    216|     expect(events.find(p => p.phase === "plan")).toMatchObject({ taskI…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 passed (26)
+   Start at  00:36:21
+   Duration  928ms (tests 44%, import 40%, transform 15%)
+

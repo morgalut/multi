@@ -1,6 +1,6 @@
 /** Scoped, read-only context application port; the existing broker and SQLite owner retain authority. */
 import { createHash } from "node:crypto";
-import { ContextRuntimeMethods, ContextSnapshot, CONTEXT_ENGINE_VERSION, type ContextRuntimeMethod, type Session } from "@agent-studio/contracts";
+import { ProjectContextRuntimeMethods, ContextRuntimeMethods, ContextSnapshot, CONTEXT_ENGINE_VERSION, type ContextRuntimeMethod, type Session } from "@agent-studio/contracts";
 import type { RuntimeService } from "../application/runtime-service.js";
 import type { ReviewService } from "../review/review-service.js";
 import type { UnitOfWork, Clock, IdGenerator } from "../ports/index.js";
@@ -26,6 +26,7 @@ export class ContextService {
   }
   async handle(method: string, raw: unknown): Promise<unknown> {
     if (this.disposed) throw new DomainError("CANCELLED", "context service stopped");
+    if (method === "context.chat") return this.sendChat(raw);
     if (!Object.hasOwn(ContextRuntimeMethods, method)) throw new DomainError("INVALID_MESSAGE", "unknown context method");
     const key = method as ContextRuntimeMethod, parsed = ContextRuntimeMethods[key].params.safeParse(raw);
     if (!parsed.success) throw new DomainError("INVALID_MESSAGE", "invalid context parameters");
@@ -39,6 +40,29 @@ export class ContextService {
       }
       throw error;
     } finally { this.operation = undefined; }
+  }
+  private async sendChat(raw: unknown): Promise<{runId:string}> {
+    const parsed = ProjectContextRuntimeMethods["context.chat"].params.safeParse(raw);
+    if(!parsed.success)throw new DomainError("INVALID_MESSAGE","Invalid project context chat parameters.");
+    const input = parsed.data;
+    if (this.operation) throw new DomainError("CONFLICT", "another context operation is pending");
+    const operation = (async () => {
+      try {
+        const {text, expectedPackDigest, ...params} = input;
+        const pack = await this.execute("context.pack", params) as import("@agent-studio/contracts").ContextPack;
+        if (pack.packDigest !== expectedPackDigest) throw new DomainError("STALE_BASE", "Approved context differs from the current pack; preview and approve it again.");
+        const snapshot = this.deps.uow.read(tx => tx.context.snapshot(input.sessionId, input.snapshotId));
+        if (!snapshot) throw new DomainError("POLICY_DENIED", "Context snapshot is unavailable.");
+        if(input.requiredPaths.length!==snapshot.scope.length || snapshot.scope.some(path=>!input.requiredPaths.includes(path)))throw new DomainError("POLICY_DENIED","All approved project files must be retained whole.");
+        const pin = this.deps.service.getSession(input.sessionId); this.pin(pin, snapshot.modelDigest);
+        return this.deps.service.chatSend({sessionId:input.sessionId,text}, {pack,modelDigest:snapshot.modelDigest});
+      } catch (error) {
+        if (isDomainError(error)) this.deps.service.recordEvent(input.sessionId,{kind:"context.chat_refused",code:error.code});
+        throw error;
+      }
+    })();
+    this.operation = operation;
+    try { return await operation; } finally { this.operation = undefined; }
   }
   private async capture(pin: Session, digest: string, scope?: string[], expected?: ContextSnapshot, reads?: { hits: number; loads: number; coalesced: number }) {
     return this.deps.review.withExclusive(async request => {

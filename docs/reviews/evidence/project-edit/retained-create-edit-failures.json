@@ -1,0 +1,32 @@
+[
+  {
+    "localEvidence": "/tmp/agentstudio-direct-edit-real-xvGOWQ",
+    "category": "obsolete /no_think marker refused scope",
+    "status": "failed",
+    "error": "real model produced immutable review diff",
+    "cardError": "The model must locate1-8 safe project paths. Name the file or use Choose files.",
+    "existingEditError": null,
+    "actualExistingPreview": null,
+    "passedChecks": 2
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-direct-edit-real-R0BChc",
+    "category": "obsolete /no_think marker refused scope",
+    "status": "failed",
+    "error": "existing file edit stages without choosing files",
+    "cardError": null,
+    "existingEditError": "The model must locate1-8 safe project paths. Name the file or use Choose files.",
+    "actualExistingPreview": null,
+    "passedChecks": 2
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-direct-edit-real-58MMUm",
+    "category": "test assertion omitted period present in request and actual diff",
+    "status": "failed",
+    "error": "existing-file immutable diff matches the requested edit",
+    "cardError": null,
+    "existingEditError": null,
+    "actualExistingPreview": "Hello World edit test.",
+    "passedChecks": 17
+  }
+]

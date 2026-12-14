@@ -230,7 +230,15 @@ export function createFakeAdapter(opts: FakeAdapterOptions = {}): ProviderAdapte
       }
       try {
         const orchestration = orchestrationResponse(request);
-        const response = orchestration ?? reviewerResponse(request) ?? workflowResponse(request);
+        const projectScope = request.messages.some(m=>m.role==='system'&&m.content==='agentstudio.project-edit.v1') ? (()=>{
+          const packet=JSON.parse(lastUserText(request.messages)) as {candidates:string[];activePath:string|null;instruction:string};
+          const paths=PatchPath.array().max(256).parse(packet.candidates);
+          const named=paths.find(path=>packet.instruction.includes(path));
+          const path=named??(packet.activePath&&paths.includes(packet.activePath)?packet.activePath:paths[0]);
+          if(!path)throw new DomainError('INVALID_MESSAGE','No candidate in project-scope test fixture.');
+          return JSON.stringify({paths:[path]});
+        })() : undefined;
+        const response = projectScope ?? orchestration ?? reviewerResponse(request) ?? workflowResponse(request);
         if (response !== undefined) {
           // Fixed fixture delay makes concurrent provider calls observable; no production speed claim.
           if (orchestration !== undefined) await sleep(25, signal);

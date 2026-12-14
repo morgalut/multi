@@ -44,14 +44,14 @@ export class PatchEditor implements vscode.Disposable {
   }
   threadMetadata(): readonly PatchThreadMetadata[] { return this.threadInfo; }
   /** Trusted workflow handoff reuses this review UI and its existing apply/verification guards. */
-  async openRevision(revisionId: string): Promise<void> {
+  async openRevision(revisionId: string, showDiff: boolean|"first" = true): Promise<void> {
     if (this.busy || this.draft && !this.draft.document.isClosed) throw new Error("Close or submit the current patch draft before opening workflow results.");
     this.busy = true;
     try {
       const c = this.checkedContext();
       this.selected = await c.request("patch.get", { sessionId: c.session.id, revisionId });
       c.assertCurrent(); this.selectedContext = c;
-      await this.review();
+      if (showDiff) await this.review(showDiff === "first" ? this.selected.revision.files[0]?.path : undefined);
     } finally { this.busy = false; }
   }
   async revisions() { const c = this.context(); return c.request("patch.list", { sessionId: c.session.id }); }
@@ -180,10 +180,10 @@ export class PatchEditor implements vscode.Disposable {
     }
     return uri;
   }
-  private async review(): Promise<void> {
+  private async review(selectedPath?:string): Promise<void> {
     const view = await this.pickRevision(); if (!view) return;
     const c = this.checkedContext();
-    const path = await this.ui.pick(view.revision.files.map(f => ({ label: f.path, description: f.beforeHash === null ? "added" : f.afterHash === null ? "deleted" : "modified", value: f.path })), { title: "Patch diff", placeHolder: "Select a changed file; all changed paths are listed" });
+    const path = selectedPath ?? await this.ui.pick(view.revision.files.map(f => ({ label: f.path, description: f.beforeHash === null ? "added" : f.afterHash === null ? "deleted" : "modified", value: f.path })), { title: "Patch diff", placeHolder: "Select a changed file; all changed paths are listed" });
     if (!path) return;
     const oldUri = await this.loadPreview(c, { revisionId: view.revision.id, path, side: "old" });
     const newUri = await this.loadPreview(c, { revisionId: view.revision.id, path, side: "new" });
@@ -226,7 +226,7 @@ export class PatchEditor implements vscode.Disposable {
   private async runTest(): Promise<void> {
     const view = await this.pickRevision(); if (!view) return;
     const c = this.checkedContext(); requireCommandSession(c.session); c.editorDigest();
-    const argv = await this.ui.input({ title: "Patch verification command", prompt: "Enter a JSON argv array. Only the approved scratch command can provide test evidence.", placeHolder: '["/bin/true"]' });
+    const argv = await this.ui.input({ title: "Patch verification command", prompt: "Enter your project test argv. A zero exit status records this command result; choose checks covering the requested change.", placeHolder: '["/bin/sh","/work/scripts/test.sh"]' });
     if (argv === undefined) return;
     const result = await verifyPatch(c, view, argv, detail => this.ui.confirm("Approve one patch verification command?", detail, "Approve Once"), async operation => vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: "Verifying patch revision", cancellable: true }, (_progress, token) => operation(() => token.isCancellationRequested)));
     if (result) { this.selected = result; this.ui.info(`Revision verification: ${result.tests.map(t => t.state).join(", ")}.`); }

@@ -71,7 +71,8 @@ export function registerPhase1(): void {
       const ext = vscode.extensions.getExtension(EXT_ID);
       const contributed = ((ext?.packageJSON as { contributes: { commands: Array<{ command: string }> } }).contributes.commands ?? []).map((c) => c.command);
       // Reviewed command surface, including explicit read-only session-history recovery.
-      assert.equal(contributed.length, 78);
+      assert.equal(contributed.length, 84);
+      assert.ok(contributed.includes("agentStudio.modelSettings"), "model settings gear command contributed");
       assert.equal(new Set(contributed).size, contributed.length, "command IDs must be unique");
       assert.ok(contributed.includes("agentStudio.resumeHistory"));
       assert.ok(contributed.includes("agentStudio.harness.inspect"));
@@ -140,7 +141,7 @@ export function registerPhase1(): void {
       assert.equal(r.accepted, true);
       await waitFor(() => api.session()?.mode === "CODE", "mode CODE via webview");
       assert.equal(api.statusBarText(), "CODE · MANUAL");
-      assert.equal(api.viewState().modelLabel, "Fake model (offline)");
+      assert.equal(api.viewState().modelLabel, "Configure a real API or local model using ⚙");
     });
 
     test("chat.send from the webview streams fake output to finished", async () => {

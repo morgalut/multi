@@ -1,0 +1,20 @@
+/** Opt-in live Linux editor test. Requires existing keyless Ollama qwen3:8b and a desktop. */
+import {createRequire} from 'node:module';
+import {fileURLToPath, URL} from 'node:url';
+import fs from 'node:fs';
+import path from 'node:path';
+import cp from 'node:child_process';
+import process from 'node:process';
+import console from 'node:console';
+const root=fileURLToPath(new URL('../..',import.meta.url));
+const req=createRequire(path.join(root,'package.json'));const {runTests}=req('@vscode/test-electron');
+const tmp=fs.mkdtempSync('/tmp/agentstudio-direct-edit-real-');const workspace=path.join(tmp,'workspace'),user=path.join(tmp,'user');
+fs.mkdirSync(workspace);fs.mkdirSync(path.join(user,'User'),{recursive:true});fs.writeFileSync(path.join(workspace,'README.md'),'Disposable owner-authorized Hello World test.\n');
+const env={PATH:'/usr/bin:/bin',HOME:tmp,GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_AUTHOR_NAME:'Agent Studio test',GIT_AUTHOR_EMAIL:'test@invalid',GIT_COMMITTER_NAME:'Agent Studio test',GIT_COMMITTER_EMAIL:'test@invalid'};
+for(const args of [['init','--quiet','--initial-branch=main','--object-format=sha1'],['add','README.md'],['commit','--quiet','--no-gpg-sign','-m','hello test base']])cp.execFileSync('/usr/bin/git',args,{cwd:workspace,env});
+fs.writeFileSync(path.join(user,'User','settings.json'),JSON.stringify({'security.workspace.trust.enabled':false,'workbench.startupEditor':'none','update.mode':'none','extensions.autoUpdate':false,'extensions.autoCheckUpdates':false,'telemetry.telemetryLevel':'off','files.autoSave':'off'}));
+console.log('[direct-edit-live] evidence '+tmp);
+console.log('[direct-edit-live] Requires an existing local Ollama server with qwen3:8b; downloads nothing; no API keys.');
+const testPath=path.join(tmp,'test.cjs');
+await req('esbuild').build({entryPoints:[fileURLToPath(new URL('./direct-edit-real-test.mjs',import.meta.url))],outfile:testPath,bundle:true,platform:'node',format:'cjs',external:['vscode']});
+await runTests({vscodeExecutablePath:'/usr/share/code/code',extensionDevelopmentPath:root,extensionTestsPath:testPath,launchArgs:[workspace,'--user-data-dir',user,'--extensions-dir',path.join(tmp,'extensions'),'--disable-extensions','--disable-gpu','--skip-welcome','--skip-release-notes','--disable-workspace-trust','--password-store=basic','--new-window'],extensionTestsEnv:{AS_DIRECT_EDIT_WORKSPACE:workspace,AS_DIRECT_EDIT_RESULT:path.join(tmp,'result.json')}}).then(()=>{console.log('[hello-test] editor passed');},error=>{console.error('[hello-test] editor failed',error.message);process.exitCode=1;});

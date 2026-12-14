@@ -12,6 +12,8 @@ export * from "./validate.js";
 export * from "./safety.js";
 export * from "./safety-wire.js";
 export * from "./models.js";
+export * from "./model-catalog.js";
+export * from "./model-assets.js";
 export * from "./mcp.js";
 
 export * from "./patch.js";
@@ -19,3 +21,8 @@ export * from "./workflow.js";
 export * from "./reviewer.js";
 export * from './orchestrator.js';
 export * from "./context.js";
+
+export * from "./project-context.js";
+export * from "./direct-edit.js";
+
+export * from "./project-edit.js";

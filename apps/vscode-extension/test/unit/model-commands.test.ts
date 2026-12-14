@@ -161,9 +161,17 @@ describe("URL and policy rules", () => {
 });
 
 describe("addModelConnection (scripted UI port)", () => {
+  it("connects standard local Ollama without asking for any API key",async()=>{
+    const h=harness();h.ui.enqueue(["Ollama","Keyless local","http://127.0.0.1:11434","Allow","local","local_only","No pricing"]);
+    const result=await addModelConnection(h.deps);
+    expect(result?.connection.credentialRef).toBeNull();expect(result?.credential).toBe("none");
+    expect(h.ui.prompts().some(prompt=>prompt.kind==="input"&&prompt.shown.join(" ").includes("API key"))).toBe(false);
+    expect(h.rpc.calls.map(call=>call.method)).toEqual(["models.connections.upsert","models.probe"]);
+  });
+
   it("Ollama on loopback: local billing, local_only, no key; upsert then probe", async () => {
     const h = harness();
-    h.ui.enqueue(["Ollama", "My Ollama", "http://127.0.0.1:11434", "Allow", "local", "local_only", "No pricing", ""]);
+    h.ui.enqueue(["Ollama", "My Ollama", "http://127.0.0.1:11434", "Allow", "local", "local_only", "No pricing"]);
     const r = await addModelConnection(h.deps);
     expect(h.ui.remaining()).toBe(0);
     expect(r?.connection).toMatchObject({ kind: "ollama", label: "My Ollama", baseUrl: "http://127.0.0.1:11434", allowedHosts: ["127.0.0.1"], billing: "local", dataPolicy: "local_only", credentialRef: null, pricing: null });
@@ -250,7 +258,7 @@ describe("addModelConnection (scripted UI port)", () => {
     h.rpc.probeResult = () => {
       throw new RpcRequestError("remote", "PROVIDER_UNAVAILABLE", "connection refused", "models.probe");
     };
-    h.ui.enqueue(["Ollama", "x", "http://127.0.0.1:11434", "Allow", "local", "local_only", "No pricing", ""]);
+    h.ui.enqueue(["Ollama", "x", "http://127.0.0.1:11434", "Allow", "local", "local_only", "No pricing"]);
     const r = await addModelConnection(h.deps);
     expect(r?.probeError).toMatch(/PROVIDER_UNAVAILABLE/);
     expect(h.rpc.connections.size).toBe(1);
@@ -316,9 +324,9 @@ describe("selectModel rendering and binding", () => {
     const items = modelPickItems(models, [local, cloud], binding);
     expect(items.find((i) => i.value?.model.modelId === "llama3")?.label).toBe("$(pass-filled) llama3");
     expect(modelStatusText(binding, models)).toBe("$(hubot) llama3 · local");
-    expect(modelStatusText(null)).toBe("$(hubot) Fake model · local");
+    expect(modelStatusText(null)).toBe("$(hubot) Configure model");
     expect(bindingLabel(binding, [local], models)).toBe("llama3 (Ollama)");
-    expect(bindingLabel({ ...binding, providerKind: "fake" })).toBe("Fake model (offline)");
+    expect(bindingLabel({ ...binding, providerKind: "fake" })).toBe("Fake model (test fixture)");
   });
 
   async function runSelect(answers: string[], current: ModelBinding | null = null) {
@@ -398,4 +406,12 @@ describe("refreshModels", () => {
     expect(r).toEqual([{ connectionId: uuid(1), models: 1 }, { connectionId: uuid(2), models: null, error: "PROVIDER_UNAVAILABLE: refused" }]);
     expect(h.ui.messages()[0]).toMatch(/^warn: .*down: PROVIDER_UNAVAILABLE/);
   });
+});
+
+it.each([true,false])("refreshes an old Gemini capability cache only with consent: %s",async(approved)=>{
+ const h=harness(),connection=conn(uuid(55),{kind:"gemini",label:"Gemini",dataPolicy:"cloud_allowed",billing:"metered"});
+ h.rpc.connections.set(connection.id,connection);h.rpc.models=[info(connection.id,"gemini-cached",{streaming:"unsupported"})];
+ h.rpc.probeResult=()=>[info(connection.id,"gemini-cached")];h.ui.enqueue(["gemini-cached",approved?"Refresh models":"Deny","No fallback"]);
+ let dispatches=0;const result=await selectModel({...h.deps,sessionId:SID,current:null,assertCurrent:()=>{},setModel:async(model,fallback)=>{dispatches++;return {...model,providerKind:"gemini",capabilityVersion:HASH,billing:"metered",dataPolicy:"cloud_allowed",fallback};}});
+ expect(h.rpc.calls.filter(c=>c.method==="models.probe")).toHaveLength(approved?1:0);expect(dispatches).toBe(approved?1:0);expect(result?.modelId).toBe(approved?"gemini-cached":undefined);
 });

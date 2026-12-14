@@ -1,0 +1,9 @@
+{
+  "authorizedCeilingMicroUsd": 6000000,
+  "chargedAndHeldMicroUsd": 4608890,
+  "remainingMicroUsd": 1391110,
+  "providerInvoice": false,
+  "unknownAndFailedReservationsRetained": true,
+  "continuationNewInferenceCalls": 0,
+  "developerClaudeAccess": "owner-opened signed-in Claude Code session; separate from product account integration"
+}

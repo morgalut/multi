@@ -1,0 +1,287 @@
+{
+  "base": "3dcd64692f3f6641d6c12ce7f36cd1a12ba385b6",
+  "releaseVersion": "0.1.1",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "691eaef17bdea7d5889dc8161ec53d9460fef2d3df60287b82ec573cfc0585a3"
+    },
+    {
+      "path": "apps/vscode-extension/package.json",
+      "sha256": "b27223b4fe544d1b4536d2652ab6b72b855b947ae21d5d13aae232aa3d545869"
+    },
+    {
+      "path": "apps/vscode-extension/scripts/install-smoke.mjs",
+      "sha256": "d060e7b2cdacaab21f03a679ae48d77ac7e89b82fe93cc4355748b3f5daa24fe"
+    },
+    {
+      "path": "apps/vscode-extension/scripts/install-version.mjs",
+      "sha256": "7f390a921fe7bce4298bb608719ba90657acbb9d778e4331064ff3ba0d1530c2"
+    },
+    {
+      "path": "apps/vscode-extension/scripts/install.mjs",
+      "sha256": "56bee623b0617e4bf9b001dadb86abf98daf6f04a2c5e5974fe5d9b68ca3091e"
+    },
+    {
+      "path": "apps/vscode-extension/scripts/install.test.mjs",
+      "sha256": "736ce30809075bf900d0c8e7e6ad3ea6409a55a24a0c0f2956eda3304194d36b"
+    },
+    {
+      "path": "apps/vscode-extension/scripts/release-artifacts.mjs",
+      "sha256": "c07d452d110ac35e30b621015499c940937952d07df7375bdf2ab84b960c9234"
+    },
+    {
+      "path": "apps/vscode-extension/scripts/release-artifacts.test.mjs",
+      "sha256": "86da287d191f13721843ff61ed366722cfb5a6f5ca565f9f14706493079011ab"
+    },
+    {
+      "path": "apps/vscode-extension/src/studio.ts",
+      "sha256": "eeabb40790a24cb059bdc1bba32d0ea06d61da743ac0aca5dd60dbed51fb60d5"
+    },
+    {
+      "path": "docs/INSTALL.md",
+      "sha256": "ca25a1728950e9ecf0fce714f0d40b2e156323a4e77ff4ced7c4defe59dddd88"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "sha256": "5fb160bba59e46d355644c67a3b8f0123a6e14a84ab5e5421cead4d5780fb6dc"
+    },
+    {
+      "path": "docs/reviews/VERSION-INSTALLER-COMPLETION.md",
+      "sha256": "37f6d4102aea87da2a00c833b8e9bbe90700c51a48cda2a2cefed19f390810e4"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/after.log",
+      "sha256": "40f5d93605c2d75d37ffff0a6c7ad91a9979b2a3d0b719a374d5d59a3a9df64e"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/before.log",
+      "sha256": "0142176e6006761fa9e0d3ecc5621e4ce6dd3a4cc2916ce18ffc3381df857896"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/budget-regressions.log",
+      "sha256": "4a856975fdcd5c1f49cbc6afc6891244b4498b4e3e61cf2416be0b4c2025a591"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/ci-regressions.log",
+      "sha256": "6a77decb9a8d863f9eb022b66710a48b3f3b6bb6b45a24289b8d22a2df9c9cd4"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/contracts-unit.log",
+      "sha256": "1ee3ecb5122d7b3323573c2732f6d48e7188ce12afedcfed5d6d293d6ada93b3"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/evidence.json",
+      "sha256": "6d37abc4f84f5a6429c2b207bc297bfa0c311834c804cd6e2b16a92b73a06edc"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/extension-unit.log",
+      "sha256": "5afbf2c094cfa773a14e037873f782464daeb5e2d6658b7b3dc9e1a8948377b0"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/index.html",
+      "sha256": "a6a35b3a70ca5daa6408979c756a2e3189fee17d42acad35d52e29aa73118dad"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/install-regressions.log",
+      "sha256": "9e5b0a086ccac875f36f807e4be5c3cfe552280d282aad5052db0a83ac3aacef"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/lint.log",
+      "sha256": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/real-code-regressions.log",
+      "sha256": "8d79e0d6e21e8c737d8c13e6d3f820d9b2a84abccf006942388c13a0abf2bf64"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/release-regressions.log",
+      "sha256": "ad5cfdfd4204030dab6918ed8846f498e52d3e91a690bca47cd255293d666305"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/report-regressions.log",
+      "sha256": "db0efbb7911a292dedd862dd01126aee7900f582fa465d766591ee542afcc22a"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/runtime-unit.log",
+      "sha256": "ecad8ba0283ad496312d2fe78fcecb705247f9876c62d826f0a50bb23b208ccf"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/rust-clippy.log",
+      "sha256": "736e2582f563605dd272e5fb977840b0c0767377d27b6940c440caf75eec7157"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/rust-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/rust-unit.log",
+      "sha256": "d3a0291e6a83d0af965d9a943b2c51c00b20e018b60eb4bb0ef778eb9e205af0"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/summary.txt",
+      "sha256": "626f61400ad21a57994c8e67869c957952359e10686d58d607805443c8225e84"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/typecheck.log",
+      "sha256": "e7c14c6dcd6f175302a82d1335b905b6755a1d4e558e154fe799e13e5774cd04"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/checks/workspace-build.log",
+      "sha256": "4707ebf16147b05b9788758bf00bd608d22dc7a31fb6621f03b4ad606b1843e2"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/desktop/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/desktop/desktop-build.log",
+      "sha256": "4beacbeb82a42205f489006fdce24e72cb2ec0fafb20ecdb486bb4d4698fbadc"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/desktop/desktop-e2e.log",
+      "sha256": "93269b0f44ae19b310e4c2ab5f03d963bcb2535e7b69ae8fdb654691499c85d6"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/desktop/evidence.json",
+      "sha256": "def2f20c0f7ea096c6c9394caef066054cd08bc47825337bf176cd5f0b52bb68"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/desktop/extension-integration.log",
+      "sha256": "e4ff06a1745be2cd54109e9ca8cb55778c8c5df723307634fe9cdcdc390b9206"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/desktop/index.html",
+      "sha256": "14a476c36d1e4757359098b7ef6ff8683923e284c60ad308da660c218a59d581"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/desktop/install-uninstall.log",
+      "sha256": "a9f126186d946556752c3d1b3a25fa0ee2c5d5cff5712c648822d99e932d2f5f"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/desktop/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/desktop/runtime-integration.log",
+      "sha256": "f0096a6eecbb74f9838624de917cd8fc4a330c06a033a967a2db2e3abc1e1740"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/desktop/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/desktop/summary.txt",
+      "sha256": "4eee2acb229e5266e6cfad9d27d43e71e1cd28dc9fe28cd7a815053dd05d6608"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/failure-developer-adapter/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/failure-developer-adapter/evidence.json",
+      "sha256": "2b946beb716a84c8b744eb5eaa8e9ad8e606b42677ed4fcd66c17eb283533a7d"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/failure-developer-adapter/index.html",
+      "sha256": "039c086901a938320662d4bc7db4a0e5051b1bb45355151e04f350233a82d16a"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/failure-developer-adapter/lint.log",
+      "sha256": "8490cd411a171d6728efa4e0b9cd8bf253970dcbaa4b4a804bce58c8ac38417d"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/failure-developer-adapter/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/failure-developer-adapter/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/failure-developer-adapter/summary.txt",
+      "sha256": "12a8e4ec0489469bd9f1e65e4a143a6e53d660e2ee433174644e9c0c7ee498f6"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/failure-developer-adapter/typecheck.log",
+      "sha256": "e7c14c6dcd6f175302a82d1335b905b6755a1d4e558e154fe799e13e5774cd04"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/failure-developer-adapter/workspace-build.log",
+      "sha256": "4707ebf16147b05b9788758bf00bd608d22dc7a31fb6621f03b4ad606b1843e2"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/final-targeted.log",
+      "sha256": "6f6db67cf5d4ea4ab2005251944b9d8906078d5b356493c99603bb15daebb29f"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/publication-scan.json",
+      "sha256": "fa07548c9c3bc7b636b9c15fd4d0b7dc4297913858d65cb1e204a560f475e217"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/release/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/release/evidence.json",
+      "sha256": "ec9e47ea2a312b0b5a0b814bbcf541cbd6fc66e65ec6a353958ad15ee4d53e10"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/release/index.html",
+      "sha256": "e9a18f9259857a2ec4e01e3ba8a56162a990070db3e955a271145b23e007794b"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/release/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/release/release-first.log",
+      "sha256": "f1ea96db2d102b23690967e85134df62cb896809044b2a2d509950b00e4b434c"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/release/release-repeat.log",
+      "sha256": "f1ea96db2d102b23690967e85134df62cb896809044b2a2d509950b00e4b434c"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/release/release-verify.log",
+      "sha256": "1e5b0dfe670f4db2f92ae9d5b21d104617b88d575415a695bdcb6f4da50974c4"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/release/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/release/summary.txt",
+      "sha256": "0c2136724444e3949052d7ef6b4aad5ba6da31b89f1ae2228d6404c543be2364"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/user-no-reinstall.json",
+      "sha256": "87d80c867dbf3366cdd6201fd85514e599a0d024ea757b8309b1e3e636b74403"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/user-skip.log",
+      "sha256": "d8d1aa840d126c9bc29f501edeea21ff869bcd538d779854178e70c45e1bbdbc"
+    },
+    {
+      "path": "docs/reviews/evidence/version-installer/user-upgrade.log",
+      "sha256": "f2b613d98031427cecc04d6676f4d8b10b42dcbf9888a29928cd10492bcf5ade"
+    },
+    {
+      "path": "scripts/ci-plan.mjs",
+      "sha256": "4a88a3111220ab4e22bbe6d062885843513976692d4a308bb7a1c4856f4d050b"
+    }
+  ],
+  "selfExcluded": "docs/reviews/evidence/version-installer/changed-paths.json"
+}

@@ -1,0 +1,17 @@
+{
+  "syntaxCommand": [
+    "node",
+    "--check",
+    "/tmp/agentstudio-hello-world-proposed.js"
+  ],
+  "syntaxExitCode": 0,
+  "executionCommand": [
+    "node",
+    "/tmp/agentstudio-hello-world-proposed.js"
+  ],
+  "executionExitCode": 0,
+  "stdout": "Hello, world!\n",
+  "nativeCreationHashMatched": true,
+  "fileSha256": "3b8b000e04c38f910ff3a79f56d38423be8d90a65ea0a1d1cd02250758f8f0b8",
+  "cloudCalls": 0
+}

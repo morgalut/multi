@@ -1,0 +1,13 @@
+[install-smoke] vsix=/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/agent-studio-vscode-linux-x64.vsix sha256=31dac71cbfe2513b5e68f455b820b3d0372f511abaf6bc762e7abcfaea4645ee
+[install-smoke] cli=/usr/share/code/bin/code (system install) version=1.147.0
+[install-smoke] profile=/tmp/agent-studio-install-WFE42k
+[install-smoke] install: Installing extensions... | Extension 'agent-studio-vscode-linux-x64.vsix' was successfully installed.
+[install-smoke] version gate: same version skipped; older candidate skipped; exactly one installation
+[install-smoke] --list-extensions --show-versions: ["agent-studio-dev.agent-studio-vscode@0.1.8"]
+[install-smoke] installed at /tmp/agent-studio-install-WFE42k/extensions/agent-studio-dev.agent-studio-vscode-0.1.8
+[install-smoke] installed product bytes match; package fields match with validated installer metadata
+[install-smoke] agentstudio-core: sha256=f6391433fcb3fa1c78fdec2b77b241b95b7774658765e4fd75c2767ba055d860 manifest=f6391433fcb3fa1c78fdec2b77b241b95b7774658765e4fd75c2767ba055d860 mode=700
+[install-smoke] agentstudio-exec-shim: sha256=a5ebc6fbb138250dc72d8809b7ff654a138dd09bba00b945b3e35419efac3d75 manifest=a5ebc6fbb138250dc72d8809b7ff654a138dd09bba00b945b3e35419efac3d75 mode=700
+[install-smoke] uninstall: extension list is empty
+[install-smoke] removed /tmp/agent-studio-install-WFE42k: true
+[install-smoke] PASS

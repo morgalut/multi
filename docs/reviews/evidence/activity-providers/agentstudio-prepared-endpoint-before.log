@@ -1,0 +1,31 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/packages/runtime
+
+ ❯ test/model-assets.test.ts (9 tests | 1 failed) 143ms
+   ❯ explicit model asset approval (9)
+     × returns the exact prepared endpoint for the human confirmation 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/model-assets.test.ts > explicit model asset approval > returns the exact prepared endpoint for the human confirmation
+AssertionError: expected 'Waiting for explicit approval.' to contain 'http://127.0.0.1:9999'
+
+Expected: "http://127.0.0.1:9999"
+Received: "Waiting for explicit approval."
+
+ ❯ test/model-assets.test.ts:33:27
+     31|     it('returns the exact prepared endpoint for the human confirmation…
+     32|         const f=fixture();f.change();const p=f.m.prepare({sessionId:si…
+     33|         expect(p.message).toContain('http://127.0.0.1:9999');expect(p.…
+       |                           ^
+     34|     });
+     35|     it('keeps failed terminal evidence unknown without an unhandled ba…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  23:08:04
+   Duration  402ms (tests 52%, import 30%, transform 17%, worker 1%)
+

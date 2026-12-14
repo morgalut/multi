@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  11:08:56
+   Duration  19.67s (tests 99%)
+

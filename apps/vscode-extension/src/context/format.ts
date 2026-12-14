@@ -1,12 +1,15 @@
 import type { EventPayload } from "@agent-studio/contracts";
 /** Plain text metadata only. Source, query and required-body text never enter the activity log. */
-export function contextNotice(p: EventPayload): string | undefined {
-  const text = formatContextNotice(p);
+export function contextNotice(p: EventPayload, redact: (text:string)=>string = text=>text): string | undefined {
+  const raw = formatContextNotice(p);
+  const text = raw === undefined ? undefined : redact(raw);
   return text && text.length > 4000 ? text.slice(0, 3850) + "\nSummary shortened; full metadata remains in the durable context event." : text;
 }
 function formatContextNotice(p: EventPayload): string | undefined {
   switch (p.kind) {
     case "harness.compatibility_checked": return `External harness ${p.harness}: disabled. Reference: ${p.referenceProtocol}. Required checks: ${p.reasons.join(", ")}. Account access and model dispatch are unavailable through this integration.`;
+    case "context.chat_refused": return `Project context chat refused: ${p.code}. No context was sent. Preview and approve current files before trying again.`;
+    case "context.chat_prepared":
     case "context.dispatch_prepared": return [`Context ${p.status === "ready" ? "prepared for model request" : "blocked before model request"}: ${p.purpose} → ${p.model.modelId} (${p.model.dataPolicy}); ${p.inputBytes}/${p.maxInputBytes} UTF-8 bytes; output reserve ${p.outputTokens} tokens; model capacity ${p.modelContextTokens ?? "unknown"}.`, `Retained whole: ${p.components.join(", ")}. Files: ${p.files.length}. No context was silently truncated.`, ...p.files.slice(0, 6).map(f => `${f.path}:${f.startLine + 1}–${f.endLine + 1} [${f.contentHash.slice(0, 12)}]`), ...(p.files.length > 6 ? [`${p.files.length - 6} further file citations retained in the durable event.`] : []), `Context fingerprint ${p.messagesDigest.slice(0, 12)}; request ${p.inferenceId}. ${p.status === "ready" ? "See the model outcome for execution status." : "Reduce required scope or increase the explicit budget."}`].join("\n");
     case "context.prepared": return `Context ${p.reusedSnapshot ? "reused" : "captured"}: ${p.paths.length} selected files; ${p.cacheHits} cached reads, ${p.coalescedReads} shared pending reads, ${p.sourceLoads} native reads. Snapshot ${p.snapshotDigest.slice(0, 12)}; model ${p.model.modelId} (${p.model.dataPolicy}). Files: ${p.paths.join(", ")}. Stored locally; no inference dispatched.`;
     case "context.indexed": return `Context indexed: ${p.fileCount} files, ${p.evidenceCount} immutable evidence records.`;

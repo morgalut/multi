@@ -1,0 +1,82 @@
+[ci] checks/pnpm-version
+[ci] checks/pnpm-version
+[ci] release/pnpm-version
+[ci] release/rustc-version
+[ci] release/cargo-version
+[ci] release/release-first
+[ci] release/release-repeat
+[ci] checks/pnpm-version
+[ci] checks/rustc-version
+[ci] checks/cargo-version
+[ci] checks/workspace-build
+[ci] checks/typecheck
+[ci] checks/lint
+[ci] checks/contracts-unit
+[ci] checks/runtime-unit
+[ci] checks/extension-unit
+[ci] checks/release-regressions
+[ci] checks/ci-regressions
+[ci] checks/report-regressions
+[ci] checks/budget-regressions
+[ci] checks/real-code-regressions
+[ci] checks/rust-format
+[ci] checks/rust-clippy
+[ci] checks/rust-unit
+TAP version 13
+# Subtest: unsupported Linux architectures and other OS fail before any command
+ok 1 - unsupported Linux architectures and other OS fail before any command
+  ---
+  duration_ms: 1.726358
+  type: 'test'
+  ...
+# Subtest: developer CI strips provider credentials, live toggles and execution overrides
+ok 2 - developer CI strips provider credentials, live toggles and execution overrides
+  ---
+  duration_ms: 0.451614
+  type: 'test'
+  ...
+# Subtest: first command failure persists evidence and never launches later work
+ok 3 - first command failure persists evidence and never launches later work
+  ---
+  duration_ms: 10.581357
+  type: 'test'
+  ...
+# Subtest: wrong pinned toolchain stops before builds even when executable exits zero
+ok 4 - wrong pinned toolchain stops before builds even when executable exits zero
+  ---
+  duration_ms: 3.241893
+  type: 'test'
+  ...
+# Subtest: two successful packaging commands with different bytes fail the reproducibility gate
+ok 5 - two successful packaging commands with different bytes fail the reproducibility gate
+  ---
+  duration_ms: 5.425286
+  type: 'test'
+  ...
+# Subtest: successful commands cannot certify a source tree changed during verification
+ok 6 - successful commands cannot certify a source tree changed during verification
+  ---
+  duration_ms: 23.953082
+  type: 'test'
+  ...
+# Subtest: source freeze includes the shared compiler configuration
+ok 7 - source freeze includes the shared compiler configuration
+  ---
+  duration_ms: 0.65242
+  type: 'test'
+  ...
+# Subtest: cancelled verification kills its remaining process group after the direct child exits
+ok 8 - cancelled verification kills its remaining process group after the direct child exits
+  ---
+  duration_ms: 239.666399
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 291.630932

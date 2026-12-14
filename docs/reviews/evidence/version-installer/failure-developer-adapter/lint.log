@@ -1,0 +1,12 @@
+$ eslint .
+
+/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/scripts/install.mjs
+  2:1  error  'node:child_process' import is restricted from being used. Process spawning is restricted; only the worker launcher may spawn (see docs/adr/0003)  no-restricted-imports
+
+/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/scripts/install.test.mjs
+  40:41   error  'URL' is not defined  no-undef
+  40:119  error  'URL' is not defined  no-undef
+
+✖ 3 problems (3 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

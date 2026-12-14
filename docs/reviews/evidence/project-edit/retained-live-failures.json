@@ -1,0 +1,113 @@
+[
+  {
+    "localEvidence": "/tmp/agentstudio-tic-tac-toe-live-YQbp5K",
+    "status": "failed",
+    "testError": "actual typed prompt creates an immutable review diff",
+    "editError": "workflow output/state validation failed",
+    "candidateGameplay": null,
+    "commandChecksPassed": 0
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-tic-tac-toe-live-cuoTQS",
+    "status": "failed",
+    "testError": "Deadline: game generation",
+    "editError": null,
+    "candidateGameplay": null,
+    "commandChecksPassed": 1
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-tic-tac-toe-live-BCiL92",
+    "status": "failed",
+    "testError": "actual typed prompt creates an immutable review diff",
+    "editError": "workflow requires complete bounded JSON output",
+    "candidateGameplay": null,
+    "commandChecksPassed": 1
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-tic-tac-toe-live-bs3NVr",
+    "status": "failed",
+    "testError": "actual typed prompt creates an immutable review diff",
+    "editError": null,
+    "candidateGameplay": null,
+    "commandChecksPassed": 1
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-tic-tac-toe-live-RVU1Ve",
+    "status": "failed",
+    "testError": "actual typed prompt creates an immutable review diff",
+    "editError": "The model returned invalid JSON edit output. No original files changed.",
+    "candidateGameplay": null,
+    "commandChecksPassed": 1
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-tic-tac-toe-live-Y3HzV1",
+    "status": "failed",
+    "testError": "actual typed prompt creates an immutable review diff",
+    "editError": "The model returned invalid JSON edit output. No original files changed.",
+    "candidateGameplay": null,
+    "commandChecksPassed": 1
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-tic-tac-toe-live-07aF29",
+    "status": "failed",
+    "testError": "actual typed prompt creates an immutable review diff",
+    "editError": "workflow requires complete bounded JSON output",
+    "candidateGameplay": null,
+    "commandChecksPassed": 1
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-tic-tac-toe-live-dMFwl1",
+    "status": "failed",
+    "testError": "actual typed prompt creates an immutable review diff",
+    "editError": "The model chose a new file whose parent directory does not exist. Choose a file in an existing project directory. Name the file, e.g. 'create tictactoe.html', or use Choose files.",
+    "candidateGameplay": null,
+    "commandChecksPassed": 1
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-tic-tac-toe-live-5ig1Dp",
+    "status": "failed",
+    "testError": "actual typed prompt creates an immutable review diff",
+    "editError": "workflow requires complete bounded JSON output",
+    "candidateGameplay": null,
+    "commandChecksPassed": 1
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-tic-tac-toe-live-0colAr",
+    "status": "failed",
+    "testError": "live chat shows the processing request while the model is active",
+    "editError": null,
+    "candidateGameplay": null,
+    "commandChecksPassed": 4
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-tic-tac-toe-live-6zq6eP",
+    "status": "failed",
+    "testError": "actual typed prompt creates an immutable review diff",
+    "editError": "workflow requires complete bounded JSON output",
+    "candidateGameplay": null,
+    "commandChecksPassed": 4
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-tic-tac-toe-live-VDvRl1",
+    "status": "failed",
+    "testError": "actual typed prompt creates an immutable review diff",
+    "editError": "workflow requires complete bounded JSON output",
+    "candidateGameplay": null,
+    "commandChecksPassed": 4
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-tic-tac-toe-live-OwexZ2",
+    "status": "failed",
+    "testError": "actual candidate game is playable",
+    "editError": null,
+    "candidateGameplay": {
+      "status": "failed",
+      "checks": [
+        "nine playable board cells"
+      ],
+      "errors": [],
+      "error": "Uncaught Error: No visible reset control\n    at <anonymous>:1:164\n    at <anonymous>:1:210"
+    },
+    "commandChecksPassed": 4
+  }
+]

@@ -1,0 +1,29 @@
+   Compiling agentstudio-native-core v0.1.0 (/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/crates/native-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.19s
+     Running tests/patch_security.rs (target/debug/build/agentstudio-native-core/7d675d7fac9c3552/out/patch_security-7d675d7fac9c3552)
+
+running 2 tests
+test verification_restores_exact_saved_candidate_only_into_pristine_scratch ... FAILED
+test verification_restore_preserves_unrelated_scratch_changes_and_original_drift ... FAILED
+
+failures:
+
+---- verification_restores_exact_saved_candidate_only_into_pristine_scratch stdout ----
+
+thread 'verification_restores_exact_saved_candidate_only_into_pristine_scratch' (515) panicked at crates/native-core/tests/patch_security.rs:103:71:
+called `Result::unwrap()` on an `Err` value: WorkspaceError { code: "UNSUPPORTED_ISOLATION", message: "trusted system Git is unavailable" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- verification_restore_preserves_unrelated_scratch_changes_and_original_drift stdout ----
+
+thread 'verification_restore_preserves_unrelated_scratch_changes_and_original_drift' (514) panicked at crates/native-core/tests/patch_security.rs:103:71:
+called `Result::unwrap()` on an `Err` value: WorkspaceError { code: "UNSUPPORTED_ISOLATION", message: "trusted system Git is unavailable" }
+
+
+failures:
+    verification_restore_preserves_unrelated_scratch_changes_and_original_drift
+    verification_restores_exact_saved_candidate_only_into_pristine_scratch
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p agentstudio-native-core --test patch_security`
