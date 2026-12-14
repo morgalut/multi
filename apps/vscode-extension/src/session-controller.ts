@@ -318,6 +318,26 @@ export class SessionController {
     return session;
   }
 
+  /** Read the existing runtime-owned session index; no new history store. */
+  async savedSessions(): Promise<Session[]> {
+    const current = this.require(), epoch = this.replayEpoch;
+    if (this.activeRun) throw new RpcRequestError("remote", "INVALID_TRANSITION", "Cancel the active run before opening history.", "session.list");
+    const sessions = await this.rpc.request("session.list", { workspaceId: this.workspaceId });
+    this.assertSameSession(current, epoch, "session.list");
+    return sessions.filter(session => session.workspaceId === this.workspaceId && session.status !== "closed");
+  }
+
+  async openSavedSession(sessionId: string): Promise<void> {
+    const current = this.require(), epoch = this.replayEpoch;
+    if (this.activeRun) throw new RpcRequestError("remote", "INVALID_TRANSITION", "Cancel the active run before opening history.", "session.get");
+    const session = await this.rpc.request("session.get", { sessionId });
+    this.assertSameSession(current, epoch, "session.get");
+    if (this.activeRun || session.workspaceId !== this.workspaceId || session.status === "closed") {
+      throw new RpcRequestError("remote", "POLICY_DENIED", "The saved session is unavailable in this workspace or a run became active.", "session.get");
+    }
+    await this.switchTo(session);
+  }
+
   async setMode(mode: Mode): Promise<Session> {
     return this.mutate((s) => (s.mode === mode ? null : this.rpc.request("session.setMode", { sessionId: s.id, mode, expectedPolicyVersion: s.policyVersion })));
   }

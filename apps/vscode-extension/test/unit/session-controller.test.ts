@@ -412,3 +412,32 @@ it.each(["ollama","fake"] as const)("new session preserves only a real selected 
  const selected:string[]=[];const models={request:async(method:string,p:{sessionId:string})=>{if(method==="session.setModel"){selected.push(p.sessionId);return binding;}return p.sessionId===SID?binding:null;}} as RuntimeRequester;
  const c=new SessionController(rpc,"ws",{models});await c.start();await c.newSession();expect(selected).toEqual(providerKind==="fake"?[]:[replacement.id]);expect(c.binding).toEqual(providerKind==="fake"?null:binding);c.dispose();
 });
+
+describe("saved conversation selection", () => {
+  it("reopens an existing session through the same runtime event replay", async () => {
+    const first=mkSession(), older=mkSession({id:uuid(82),mode:"REVIEWER"});
+    const rpc=new FakeRpc(method=>method==="session.list"?[first,older]:method==="session.get"?older:[]);
+    const controller=new SessionController(rpc,"ws");await controller.start();
+    expect(await controller.savedSessions()).toEqual([first,older]);
+    await controller.openSavedSession(older.id);
+    expect(controller.session).toEqual(older);
+    expect(rpc.calls.filter(call=>call.method==="session.create")).toHaveLength(0);
+    controller.dispose();
+  });
+  it.each([mkSession({workspaceId:"foreign"}),mkSession({status:"closed"})])("refuses unavailable sessions without replacing the current one",async target=>{
+    const first=mkSession();const rpc=new FakeRpc(method=>method==="session.list"?[first]:method==="session.get"?target:[]);
+    const controller=new SessionController(rpc,"ws");await controller.start();
+    await expect(controller.openSavedSession(target.id)).rejects.toMatchObject({code:"POLICY_DENIED"});
+    expect(controller.session).toEqual(first);controller.dispose();
+  });
+  it("rejects a selection returned after the conversation changed",async()=>{
+    const first=mkSession(), replacement=mkSession({id:uuid(83)});
+    let resolve!: (value:Session)=>void;
+    const delayed=new Promise<Session>(done=>{resolve=done;});
+    const rpc=new FakeRpc(method=>method==="session.list"?[first]:method==="session.get"?delayed:method==="session.create"?replacement:[]);
+    const controller=new SessionController(rpc,"ws");await controller.start();
+    const selected=controller.openSavedSession(uuid(84));const refused=expect(selected).rejects.toMatchObject({code:"UNKNOWN_OUTCOME"});
+    await controller.newSession();resolve(mkSession({id:uuid(84)}));await refused;
+    expect(controller.session).toEqual(replacement);controller.dispose();
+  });
+});

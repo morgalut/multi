@@ -15,13 +15,14 @@ export function installedVersion(output,extensionId) {
   if(!versions.length)return null;
   stableParts(versions[0]);return versions[0];
 }
-export function installOnlyNewer(candidate,ports) {
+export async function installOnlyNewer(candidate,ports) {
   stableParts(candidate.version);
   const read=()=>installedVersion(ports.list(),candidate.extensionId);
   const skip=current=>current!==null&&compareStableVersions(current,candidate.version)>=0;
   const first=read();
   if(skip(first))return {action:"skipped",candidateVersion:candidate.version,installedVersion:first,reason:"same or newer version already installed"};
   ports.validate();
+  if(typeof ports.authorize!=="function"||await ports.authorize()!==true)throw Error("Installation was not approved; no installation performed.");
   const current=read();
   if(skip(current))return {action:"skipped",candidateVersion:candidate.version,installedVersion:current,reason:"same or newer version installed during validation"};
   if(current!==first)throw Error("Installed version changed during validation; inspect the profile before retrying.");

@@ -8,7 +8,7 @@ export const REDACTED = "[REDACTED]";
  * samples legitimately contain such shapes (model text gets exact known-secret redaction only).
  */
 const BEARER = /\b(?:Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{4,}/gi;
-const KEY_SHAPES = /\b(?:sk-[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{20,})/g;
+const KEY_SHAPES = /\b(?:sk-[A-Za-z0-9_-]{8,}|AIza[0-9A-Za-z_-]{20,}|AQ\.[A-Za-z0-9_-]{20,})/g;
 const QUERY_SECRET = /\b((?:api[_-]?key|access[_-]?token|token|key|secret|password)=)[^&\s"']+/gi;
 const JSON_SECRET = /("(?:api[_-]?key|x-api-key|x-goog-api-key|authorization|access_token|secret|password)"\s*:\s*")[^"]*(")/gi;
 

@@ -20,6 +20,7 @@ export const WebviewToExtension = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("showLogs") }),
   z.strictObject({ type: z.literal("openModelSettings") }),
   z.strictObject({ type: z.literal("newSession") }),
+  z.strictObject({ type: z.literal("showSessionHistory") }),
   z.strictObject({ type: z.literal("selectModel") }),
 ]);
 export type WebviewToExtension = z.infer<typeof WebviewToExtension>;

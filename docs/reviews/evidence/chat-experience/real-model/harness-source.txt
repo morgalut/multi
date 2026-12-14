@@ -1,0 +1,28 @@
+const vscode=require('vscode'),assert=require('node:assert/strict'),fs=require('node:fs');
+const result={test:'fresh real-model chat through final Agent Studio webview message route',provider:'ollama',model:'qwen3:4b',cloudCalls:0,checks:[],startedAt:new Date().toISOString()};
+const check=(name,value)=>{assert.ok(value,name);result.checks.push(name);};
+async function wait(predicate,label){const end=Date.now()+120000;while(!predicate()){if(Date.now()>end)throw Error('Timed out: '+label);await new Promise(r=>setTimeout(r,50));}}
+exports.run=async()=>{
+ try{
+  const api=await vscode.extensions.getExtension('agent-studio-dev.agent-studio-vscode').activate();await api.whenStarted();
+  check('runtime ready',api.runtimeStatus().status==='ready');
+  api.scriptModelUi(['Add API key or local server','Ollama','Fresh local chat verification','http://127.0.0.1:11434','Allow','local','local_only','No pricing','','Use qwen3:4b']);
+  await vscode.commands.executeCommand('agentStudio.modelSettings');
+  check('settings consumed and real local model selected',api.modelUiRemaining()===0&&api.binding()?.providerKind==='ollama'&&api.binding()?.modelId==='qwen3:4b');
+  await vscode.commands.executeCommand('agentStudio.chat.focus');await wait(()=>api.webviewClientReady(),'rendered chat ready');
+  check('final rendered webview loaded',api.webviewClientReady());
+  const reply=await api.postWebviewMessage({type:'send',text:'Return only this single JavaScript statement, with no explanation: console.log("Hello, world!");'});
+  check('typed webview send accepted',reply.accepted);
+  await wait(()=>api.events().some(event=>['model.stream_finished','model.stream_failed'].includes(event.payload.kind)),'actual model response');
+  const bound=api.events().find(event=>event.payload.kind==='model.run_bound');
+  check('durable binding proves actual Ollama inference',bound?.payload.binding.providerKind==='ollama'&&bound.payload.binding.modelId==='qwen3:4b');
+  check('real response finished',api.events().some(event=>event.payload.kind==='model.stream_finished')&&!api.events().some(event=>event.payload.kind==='model.stream_failed'));
+  const answer=api.viewState().transcript.find(entry=>entry.kind==='assistant');result.response=answer?.text;result.runId=bound?.payload.runId;
+  check('real response contains requested program',answer?.text.includes('console.log(')&&answer.text.includes('Hello, world!'));
+  const text=answer.text.trim();const code=(/^```(?:javascript|js)?\s*\n([\s\S]*?)\n```$/.exec(text)?.[1]??text).trim();
+  check('generated program matches the reviewed safe one-line form',/^console\.log\((["'])Hello, world!\1\);?$/.test(code));
+  fs.writeFileSync('/tmp/agentstudio-chat-real-model-generated.js',code+'\n',{mode:0o600});
+  result.status='passed';
+ }catch(error){result.status='failed';result.error=error.message;throw error;}
+ finally{result.finishedAt=new Date().toISOString();fs.writeFileSync('/tmp/agentstudio-chat-real-model-result.json',JSON.stringify(result,null,2)+'\n',{mode:0o600});}
+};

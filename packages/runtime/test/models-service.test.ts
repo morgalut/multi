@@ -504,3 +504,7 @@ it("records unresponsive cancellation as one unknown outcome and discards all la
     expect(blocked.calls).toHaveLength(1);
   } finally { release(); await service.settled(runId); }
 });
+
+it("redacts unknown authorization-style Gemini key shapes from diagnostics",()=>{
+ const value="AQ."+"fixture_value_".repeat(4),vault=new CredentialVault();expect(vault.redact("Provider diagnostic: "+value)).not.toContain(value);
+});

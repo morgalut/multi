@@ -44,7 +44,7 @@ import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worke
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 
 export const MODEL_LABEL = "Configure a real API or local model using ⚙";
-export const EXTENSION_BUILD = "0.1.3";
+export const EXTENSION_BUILD = "0.1.4";
 
 export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
 import { StructuredLog } from "./structured-log.js";
@@ -229,6 +229,20 @@ export class AgentStudio implements vscode.Disposable {
 
   async newSession(): Promise<Session> {
     return this.require().newSession();
+  }
+
+  async showSessionHistory(): Promise<void> {
+    const controller = this.require(), session = controller.session;
+    const sessions = await controller.savedSessions();
+    const selected = await vscode.window.showQuickPick(sessions.map(saved => ({
+      label: `${saved.mode} · ${saved.policy}`,
+      description: `${saved.createdAt}${saved.id === session?.id ? " · current" : ""}`,
+      detail: saved.id,
+      sessionId: saved.id,
+    })), { title: "Saved conversations", placeHolder: "Choose a conversation from this workspace" });
+    if (!selected) return;
+    if (this.require() !== controller || controller.session?.id !== session?.id) throw new Error("The conversation changed while history was open. Open History again.");
+    await controller.openSavedSession(selected.sessionId);
   }
 
   // ---- Stage 03 model gateway ----

@@ -633,6 +633,7 @@ export class RuntimeService {
 
   chatSend(p: RuntimeParams<"chat.send">): RuntimeResult<"chat.send"> {
     if (this.disposed) throw new DomainError("INVALID_TRANSITION", "runtime is shutting down");
+    if (this.runs.size >= 4) throw new DomainError("BUDGET_EXCEEDED", "This runtime already has four active chats. Cancel or finish one before sending another message; no new run was started.");
     const runId = this.deps.ids.uuid();
     const traceId = this.deps.ids.uuid();
     const { pin, startedId, plan, messages } = this.commit((tx, emit) => {

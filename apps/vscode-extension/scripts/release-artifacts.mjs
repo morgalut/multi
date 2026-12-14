@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const MAX_ARCHIVE = 32 * 1024 * 1024, MAX_ENTRY = 16 * 1024 * 1024, MAX_EXPANDED = 32 * 1024 * 1024;
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
 const bad = reason => { throw new Error(`release verification failed: ${reason}`); };
-const product = ["LICENSE.txt", "package.json", "dist/extension.js", "dist/webview.js", "dist/worker.js", "licenses/typescript-LICENSE.txt", "licenses/typescript-ThirdPartyNoticeText.txt", "licenses/THIRD_PARTY_LICENSES.txt", "licenses/THIRD_PARTY_MANIFEST.json", "native/agentstudio-core", "native/agentstudio-exec-shim", "native/manifest.json", "media/agent-studio.svg"];
+const product = ["LICENSE.txt", "package.json", "dist/extension.js", "dist/webview.js", "dist/worker.js", "licenses/typescript-LICENSE.txt", "licenses/typescript-ThirdPartyNoticeText.txt", "licenses/THIRD_PARTY_LICENSES.txt", "licenses/THIRD_PARTY_MANIFEST.json", "native/agentstudio-core", "native/agentstudio-exec-shim", "native/manifest.json", "media/agent-studio.svg", "media/icon.png", "media/icon.svg"];
 export const RELEASE_FILES = Object.freeze(["[Content_Types].xml", "extension.vsixmanifest", ...product.map(path => `extension/${path}`)].sort());
 const table = Array.from({ length: 256 }, (_, n) => { let c = n; for (let bit = 0; bit < 8; bit++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 export function crc32(bytes) { let crc = 0xffffffff; for (const byte of bytes) crc = table[(crc ^ byte) & 255] ^ (crc >>> 8); return (crc ^ 0xffffffff) >>> 0; }
@@ -106,7 +106,7 @@ export function verifyReleaseEntries(entries, expectedPackage) {
   for (const entry of entries) { safeName(entry.name); if (byName.has(entry.name)) bad("duplicate release file"); byName.set(entry.name,entry); }
   if (entries.length !== RELEASE_FILES.length || RELEASE_FILES.some(name => !byName.has(name))) bad("release file allowlist differs");
   const pkg = parseJson(byName.get("extension/package.json")), native = parseJson(byName.get("extension/native/manifest.json")), attribution = parseJson(byName.get("extension/licenses/THIRD_PARTY_MANIFEST.json"));
-  if (["name","publisher","version","license","main"].some(key => pkg[key] !== expectedPackage[key]) || pkg.main !== "./dist/extension.js" || pkg.license !== "Apache-2.0" || pkg.engines?.vscode !== expectedPackage.engines?.vscode) bad("extension identity/engine/license differs from source");
+  if (["name","publisher","version","license","main","icon"].some(key => pkg[key] !== expectedPackage[key]) || pkg.main !== "./dist/extension.js" || pkg.license !== "Apache-2.0" || pkg.engines?.vscode !== expectedPackage.engines?.vscode) bad("extension identity/engine/license differs from source");
   const metadata = byName.get("extension.vsixmanifest").bytes.toString("utf8");
   if (/<!--|<!DOCTYPE|<!\[CDATA\[/i.test(metadata)) bad("unsupported VSIX metadata markup");
   const identities = [...metadata.matchAll(/<Identity\b([^<>]*?)\s*\/>/g)];

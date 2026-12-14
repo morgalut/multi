@@ -8,10 +8,13 @@ afterEach(() => vi.restoreAllMocks());
 describe("chat action routing", () => {
   it("uses the existing session lifecycle and native model/settings commands", async () => {
     const newSession = vi.fn(async () => ({}));
-    const studio = { newSession, log: { log: vi.fn(), redact: (s: string) => s } } as unknown as AgentStudio;
+    const showSessionHistory = vi.fn(async () => {});
+    const studio = { newSession, showSessionHistory, log: { log: vi.fn(), redact: (s: string) => s } } as unknown as AgentStudio;
     const command = vi.spyOn(vscode.commands, "executeCommand");
     expect(await handleWebviewMessage(studio, { type: "newSession" })).toEqual({ accepted: true });
     expect(newSession).toHaveBeenCalledTimes(1);
+    expect(await handleWebviewMessage(studio, {type:"showSessionHistory"})).toEqual({accepted:true});
+    expect(showSessionHistory).toHaveBeenCalledTimes(1);
     expect(await handleWebviewMessage(studio, { type: "selectModel" })).toEqual({ accepted: true });
     expect(command).toHaveBeenLastCalledWith("agentStudio.selectModel");
     expect(await handleWebviewMessage(studio, { type: "openModelSettings" })).toEqual({ accepted: true });

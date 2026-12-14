@@ -1,0 +1,8 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/sandbox_security.rs (target/debug/build/agentstudio-native-core/996eeb9fe2b57650/out/sandbox_security-996eeb9fe2b57650)
+
+running 1 test
+test aggregate_memory_limit_kills_allocation_beyond_the_cap ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.39s
+

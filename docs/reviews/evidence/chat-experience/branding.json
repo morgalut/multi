@@ -1,0 +1,9 @@
+{
+  "version": "0.1.4",
+  "vsixSha256": "33cc3f5f061f8fc3fbf3c3d14dfb48bcf57acf9fbbf3c15fcab1972e3b1c961c",
+  "assets": {
+    "agent-studio.svg": "9d41ea5aa0ad8160d9161af6027703febeb53cb41bed588cbed34e4ea269842b",
+    "icon.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789",
+    "icon.svg": "c23977157a7fcdf1c3c9f4b1103571b507021b163843a14f7b0d6efc3053489b"
+  }
+}

@@ -3,6 +3,7 @@
  * user text is never interpreted as HTML. Messages from the extension are validated before rendering.
  */
 import { z } from "zod";
+import { splitChatContent } from "./chat-content.js";
 import { createActivityView } from "./activity-view.js";
 import type { Mode } from "@agent-studio/contracts";
 import { ExtensionToWebview, HISTORY_REPLAY_RECOVERY_MESSAGE, isRunPinnedToOlderPolicy, MAX_CHAT_TEXT, assistantMeta, modelLine, toolRequestLines, type TranscriptEntry, type ViewState, type WebviewToExtension } from "../messages.js";
@@ -30,7 +31,9 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 const app = document.getElementById("app");
 if (!app) throw new Error("missing #app");
 
-const modeBar = el("div", "bar");
+const header = el("header", "chat-header");
+const brand = el("strong", "brand", "Agent Studio");
+const modeBar = el("div", "bar mode-tabs");
 modeBar.setAttribute("role", "toolbar");
 modeBar.setAttribute("aria-label", "Mode");
 const modeButtons = new Map<Mode, HTMLButtonElement>();
@@ -42,7 +45,7 @@ for (const m of MODES) {
   modeButtons.set(m, b);
   modeBar.append(b);
 }
-const policyBar = el("div", "bar");
+const policyBar = el("div", "bar policy-bar");
 const policyButton = el("button");
 policyButton.type = "button";
 policyButton.title = "Toggle Manual/Auto execution policy";
@@ -51,7 +54,7 @@ const settingsButton=el("button",undefined,"⚙ Settings");
 settingsButton.type="button";settingsButton.title="Model settings";settingsButton.setAttribute("aria-label","Model settings");
 settingsButton.addEventListener("click",()=>post({type:"openModelSettings"}));
 policyBar.append(policyButton);
-const chatBar = el("div", "bar");
+const chatBar = el("div", "bar chat-actions");
 chatBar.setAttribute("role", "toolbar");
 chatBar.setAttribute("aria-label", "Chat actions");
 const newSessionButton = actionButton("New session", { type: "newSession" });
@@ -59,7 +62,11 @@ newSessionButton.title = "Start a fresh conversation; previous history stays sav
 const changeModelButton = actionButton("Change model", { type: "selectModel" });
 changeModelButton.title = "Choose the model for future messages; active work keeps its selected model.";
 for (const button of [newSessionButton, changeModelButton, settingsButton]) button.disabled = true;
-chatBar.append(newSessionButton, changeModelButton, settingsButton);
+const historyButton = actionButton("History", {type:"showSessionHistory"});
+historyButton.title = "Browse saved conversations";
+chatBar.append(newSessionButton, historyButton, settingsButton);
+header.append(brand, chatBar);
+changeModelButton.classList.add("model-picker");
 
 const model = el("div", "model");
 const banner = el("div", "banner");
@@ -68,8 +75,25 @@ const bannerText = el("span");
 const bannerActions = el("span", "bar");
 banner.append(bannerText, bannerActions);
 
+const conversation = el("main", "conversation");
+conversation.setAttribute("aria-label", "Conversation");
+const welcome = el("section", "welcome");
+welcome.append(el("h2", undefined, "What would you like to build?"), el("p", undefined, "Plan a change, explore your code, or review your work."));
+const suggestions = el("div", "suggestions");
+for (const [title, prompt] of [["Explore this project", "Explain the structure of this project and its main components."], ["Plan a change", "Help me plan a change. Ask me what I want to build first."], ["Hello world", "Help me create a file that prints Hello, world! Explain the proposed change first."]]) {
+  const button = el("button", "suggestion", title); button.type = "button";
+  button.addEventListener("click", () => { input.value = prompt!; resizeInput(); input.focus(); });
+  suggestions.append(button);
+}
+welcome.append(suggestions);
 const transcript = el("div", "transcript");
 transcript.setAttribute("role", "log");
+transcript.setAttribute("aria-label", "Chat messages");
+transcript.setAttribute("aria-live", "polite");
+const jumpButton = el("button", "jump-latest", "↓ Latest message");
+jumpButton.type = "button"; jumpButton.hidden = true;
+jumpButton.addEventListener("click", scrollToEnd);
+conversation.addEventListener("scroll", () => { jumpButton.hidden = isAtBottom(); });
 const historyNotice = el("div", "notice");
 historyNotice.textContent = "Showing a bounded conversation view. Full events remain saved in session history.";
 historyNotice.hidden = true;
@@ -82,21 +106,34 @@ const sendButton = el("button", "primary", "Send");
 sendButton.type = "button";
 const cancelButton = el("button", undefined, "Cancel");
 cancelButton.type = "button";
-const actions = el("div", "bar");
+const composer = el("footer", "composer");
+const composerBox = el("div", "composer-box");
+const actions = el("div", "bar composer-actions");
 actions.append(sendButton, cancelButton);
 const activity = createActivityView(post);
 
-app.append(chatBar, modeBar, policyBar, model, banner, historyNotice, transcript, activity.node, input, actions);
+const composerHint = el("div", "composer-hint", "Ctrl/⌘ + Enter to send · Enter for a new line");
+composerBox.append(input, actions);
+policyBar.prepend(changeModelButton);
+composer.append(policyBar, model, composerBox, composerHint);
+conversation.append(welcome, historyNotice, transcript, activity.node);
+app.append(header, modeBar, banner, conversation, jumpButton, composer);
+function resizeInput(): void { input.style.height = "auto"; input.style.height = `${Math.min(input.scrollHeight, 180)}px`; }
+input.addEventListener("input", resizeInput);
+let canSend = false;
 
 function send(): void {
   const text = input.value.trim();
-  if (!text) return;
+  if (!text || !canSend) return;
+  canSend = false;
+  sendButton.disabled = true;
   post({ type: "send", text });
   input.value = "";
+  resizeInput();
 }
 sendButton.addEventListener("click", send);
 input.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+  if (!e.isComposing && e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
     e.preventDefault();
     send();
   }
@@ -113,15 +150,39 @@ function actionButton(label: string, msg: WebviewToExtension): HTMLButtonElement
 const rendered = new Map<string, HTMLElement>();
 let modelName = "model";
 
+function appendCopy(node: HTMLElement, text: string, label: string): void {
+  const button = el("button", "copy-button", label); button.type = "button";
+  button.setAttribute("aria-label", label);
+  button.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; }
+    catch { button.textContent = "Select text to copy"; }
+  });
+  node.append(button);
+}
 function renderEntry(entry: TranscriptEntry, node: HTMLElement): void {
   node.replaceChildren();
   if (entry.kind === "user") {
     node.className = "msg user";
-    node.append(el("span", "meta", "You"), document.createTextNode(entry.text));
+    node.append(el("span", "meta", "You"), el("div", "message-content", entry.text));
+    appendCopy(node, entry.text, "Copy message");
   } else if (entry.kind === "assistant") {
     node.className = "msg assistant";
     const meta = assistantMeta(entry, modelName);
-    node.append(el("span", "meta", meta.header), document.createTextNode(entry.text));
+    node.append(el("span", "meta", meta.header));
+    const content = el("div", "message-content");
+    for (const block of splitChatContent(entry.text)) {
+      if (block.kind === "text") content.append(el("div", "prose", block.text));
+      else {
+        const codeBlock = el("section", "code-block");
+        const codeHeader = el("div", "code-header");
+        codeHeader.append(el("span", undefined, block.language));
+        appendCopy(codeHeader, block.text, "Copy code");
+        const pre = el("pre"); pre.append(el("code", undefined, block.text));
+        codeBlock.append(codeHeader, pre); content.append(codeBlock);
+      }
+    }
+    node.append(content);
+    if (entry.text) appendCopy(node, entry.text, "Copy response");
     if (meta.usage) node.append(el("span", "meta usage", meta.usage));
     if (entry.error) node.append(el("span", "meta", entry.error));
   } else if (entry.kind === "tool_request") {
@@ -138,7 +199,7 @@ function renderEntry(entry: TranscriptEntry, node: HTMLElement): void {
 function renderTranscript(entries: readonly TranscriptEntry[]): void {
   const keep = new Set<string>();
   let prev: HTMLElement | null = null;
-  const atBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 24;
+  const atBottom = isAtBottom();
   for (const entry of entries) {
     keep.add(entry.key);
     let node = rendered.get(entry.key);
@@ -163,8 +224,10 @@ function renderTranscript(entries: readonly TranscriptEntry[]): void {
   }
   if (atBottom) scrollToEnd();
 }
+function isAtBottom(): boolean { return conversation.scrollHeight - conversation.scrollTop - conversation.clientHeight <= 40; }
 function scrollToEnd(): void {
-  window.scrollTo(0, document.body.scrollHeight);
+  conversation.scrollTop = conversation.scrollHeight;
+  jumpButton.hidden = true;
 }
 
 function render(state: ViewState): void {
@@ -175,7 +238,7 @@ function render(state: ViewState): void {
     b.setAttribute("aria-pressed", String(s?.mode === m));
     b.disabled = !ready;
   }
-  policyButton.textContent = s ? (s.policy === "MANUAL" ? "Manual ⇄ Auto: MANUAL" : "Manual ⇄ Auto: AUTO") : "Manual ⇄ Auto";
+  policyButton.textContent = s ? (s.policy === "MANUAL" ? "Manual" : "Auto") : "Manual";
   policyButton.setAttribute("aria-pressed", String(s?.policy === "AUTO"));
   policyButton.disabled = !ready;
   model.textContent = modelLine(state);
@@ -209,10 +272,17 @@ function render(state: ViewState): void {
     bannerActions.append(actionButton("Choose model",{type:"selectModel"}),actionButton("Model settings",{type:"openModelSettings"}));
   }
 
+  welcome.hidden = state.transcript.some(entry => entry.kind === "user" || entry.kind === "assistant");
   renderTranscript(state.transcript);
   activity.render(state);
   historyNotice.hidden = !state.historyWindowed;
-  sendButton.disabled = !ready || state.activeRun !== null || state.model===null;
+  canSend = ready && state.activeRun === null && state.model !== null;
+  sendButton.disabled = !canSend;
+  cancelButton.hidden = state.activeRun === null;
+  sendButton.hidden = state.activeRun !== null;
+  historyButton.disabled = !ready || state.activeRun !== null;
+  changeModelButton.textContent = `▾ ${state.modelLabel || "Choose model"}`;
+  changeModelButton.setAttribute("aria-label", "Change model");
   input.disabled = !ready || state.model===null;
   input.placeholder = state.model === null ? "Use Choose model or Change model to enable chat with a saved API/local connection" : "Ask the selected model… (Ctrl+Enter to send)";
   settingsButton.disabled = !ready;

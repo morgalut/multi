@@ -24,7 +24,7 @@ function fixtureZip(entries) {
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 function fixtureRelease() {
   const core = Buffer.alloc(64), shim = Buffer.alloc(64); for (const data of [core, shim]) { data.set([0x7f,69,76,70,2,1]); data.writeUInt16LE(62,18); }
-  const pkg = { name: "fixture", publisher: "fixture", version: "0.1.0", license: "Apache-2.0", main: "./dist/extension.js", engines: { vscode: "^1.146.0" } };
+  const pkg = { name: "fixture", publisher: "fixture", version: "0.1.0", license: "Apache-2.0", icon: "media/icon.png", main: "./dist/extension.js", engines: { vscode: "^1.146.0" } };
   const data = new Map(RELEASE_FILES.map(name => [name, Buffer.from("fixture") ]));
   data.set("extension/package.json", Buffer.from(JSON.stringify(pkg)));
   data.set("extension.vsixmanifest", Buffer.from('<Identity Id="fixture" Version="0.1.0" Publisher="fixture" TargetPlatform="linux-x64"/>'));
@@ -40,7 +40,8 @@ test("shared installed product verification rejects changed bytes, symlinks and 
   const root=mkdtempSync(join(tmpdir(),"agentstudio-installed-test-")),fixture=fixtureRelease();
   try{
     for(const entry of fixture.entries){if(!entry.name.startsWith("extension/"))continue;const file=join(root,entry.name.slice(10));mkdirSync(dirname(file),{recursive:true});writeFileSync(file,entry.bytes,{mode:entry.mode&0o777});}
-    assert.equal(releaseArtifacts.verifyInstalledProduct(fixture.entries,root).files,13);
+    assert.equal(releaseArtifacts.verifyInstalledProduct(fixture.entries,root).files,15);
+    const icon=join(root,"media/icon.png");writeFileSync(icon,"old icon");assert.throws(()=>releaseArtifacts.verifyInstalledProduct(fixture.entries,root),/bytes differ/);writeFileSync(icon,fixture.entries.find(e=>e.name==="extension/media/icon.png").bytes);
     const webview=join(root,"dist/webview.js");writeFileSync(webview,"changed");assert.throws(()=>releaseArtifacts.verifyInstalledProduct(fixture.entries,root),/bytes differ/);
     writeFileSync(webview,fixture.entries.find(e=>e.name==="extension/dist/webview.js").bytes);
     chmodSync(join(root,"native/agentstudio-core"),0o777);assert.throws(()=>releaseArtifacts.verifyInstalledProduct(fixture.entries,root),/permissions/);chmodSync(join(root,"native/agentstudio-core"),0o700);

@@ -187,17 +187,26 @@ describe("chat streaming", () => {
     expect(events.at(-1)?.payload).toMatchObject({ kind: "model.stream_failed", runId, code: "PROVIDER_UNAVAILABLE" });
   });
 
-  it("keeps per-session seq gap-free with many concurrent runs", async () => {
-    const { service } = make(new FakeModel({ chunkSize: 1, delayMs: 1 }));
+  it("keeps six sessions gap-free across bounded concurrent waves and refuses overflow without mutation", async () => {
+    const { service, uow } = make(new FakeModel({ chunkSize: 1, delayMs: 1 }));
     const sessions = await Promise.all(Array.from({ length: 6 }, () => create(service)));
-    const runs = (await Promise.all(sessions.map((s, i) => service.handle("chat.send", { sessionId: s.id, text: `msg ${i}` })))) as Array<{
-      runId: string;
-    }>;
-    await Promise.all(sessions.map((s) => service.handle("session.setPolicy", { sessionId: s.id, policy: "AUTO", expectedPolicyVersion: 0 })));
-    await Promise.all(runs.map((r) => service.settled(r.runId)));
-    for (const s of sessions) {
-      const events = (await service.handle("events.replay", { sessionId: s.id, afterSeq: 0, limit: 1000 })) as Event[];
-      expect(events.map((e) => e.seq)).toEqual(events.map((_, i) => i + 1));
+    const first = sessions.slice(0, 4), second = sessions.slice(4);
+    const runs = await Promise.all(first.map((session, i) => service.handle("chat.send", {sessionId:session.id,text:`msg ${i}`}))) as Array<{runId:string}>;
+    expect(service.activeRunCount).toBe(4);
+    for (const session of second) {
+      const before = uow.read(tx => tx.events.replay(session.id, 0, 1000));
+      expect(await errCode(service.handle("chat.send", {sessionId:session.id,text:"overflow"}))).toBe("BUDGET_EXCEEDED");
+      expect(uow.read(tx => tx.events.replay(session.id, 0, 1000))).toEqual(before);
+    }
+    await Promise.all(first.map(session => service.handle("session.setPolicy", {sessionId:session.id,policy:"AUTO",expectedPolicyVersion:0})));
+    await Promise.all(runs.map(run => service.settled(run.runId)));
+    expect(service.activeRunCount).toBe(0);
+    const remaining = await Promise.all(second.map((session, i) => service.handle("chat.send", {sessionId:session.id,text:`msg ${i+4}`}))) as Array<{runId:string}>;
+    await Promise.all(second.map(session => service.handle("session.setPolicy", {sessionId:session.id,policy:"AUTO",expectedPolicyVersion:0})));
+    await Promise.all(remaining.map(run => service.settled(run.runId)));
+    for (const session of sessions) {
+      const events = await service.handle("events.replay", {sessionId:session.id,afterSeq:0,limit:1000}) as Event[];
+      expect(events.map(event => event.seq)).toEqual(events.map((_, i) => i+1));
       expect(events.at(-1)?.payload.kind).toBe("model.stream_finished");
     }
   });

@@ -1,0 +1,8 @@
+{
+  "test": "explicit test-harness execution of reviewed one-line real-model output; not automatic product execution",
+  "sha256": "fe8f40803a256b5b65c97f5f4cae862fd55b37cb81f2a803c56c3f654c22e9ef",
+  "syntaxExit": 0,
+  "executionExit": 0,
+  "stdout": "Hello, world!\n",
+  "stderr": ""
+}

@@ -55,6 +55,8 @@ export const ExitCode = Object.freeze({
   INTERNAL: 70,
   /** The workspace database is exclusively owned by another live runtime (CONFLICT at open; EX_TEMPFAIL). */
   DB_IN_USE: 75,
+  /** Queued protocol output reached its byte bound; saved events remain durable. */
+  RESOURCE_LIMIT: 76,
 });
 
 export interface WorkerOptions {
@@ -124,6 +126,11 @@ export function createWorker(opts: WorkerOptions): WorkerHandle {
       if (e instanceof FrameError) return false;
       throw e;
     }
+    if (opts.output.writableLength + frame.byteLength > 1024 * 1024) {
+      log("warn", "protocol output reached its one-MiB memory bound; closing the slow connection. Saved events remain available for replay.");
+      close(ExitCode.RESOURCE_LIMIT);
+      return false;
+    }
     opts.output.write(frame);
     return true;
   }
@@ -147,7 +154,7 @@ export function createWorker(opts: WorkerOptions): WorkerHandle {
     if (state !== "ready") return;
     const params = RuntimeNotifications["event.appended"].parse({ event: wireEvent(event) });
     const n: Notification = { type: "notification", method: "event.appended", params };
-    if (!write(n)) log("error", `event ${event.id} notification exceeds frame cap`);
+    if (!write(n) && (state as State) !== "closed") log("error", `event ${event.id} notification exceeds frame cap`);
   }
 
   function close(code: number): void {

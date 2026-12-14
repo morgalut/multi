@@ -1,5 +1,5 @@
 import type { FinishReason, ProviderKind } from "@agent-studio/contracts";
-import type { AdapterContext, ChatRequest, DiscoveredModel, ProviderAdapter, ProviderEvent } from "../types.js";
+import type { AdapterContext, ChatRequest, CredentialPlacement, DiscoveredModel, ProviderAdapter, ProviderEvent } from "../types.js";
 import { functionTools, openAiMessages } from "../tool-messages.js";
 import {
   LIST_TIMEOUT_MS,
@@ -62,6 +62,13 @@ export function openAiChatBody(request: ChatRequest, officialOpenAi = false): st
   });
 }
 
+/** A declared no-auth compatible endpoint can be local; the official API still requires a key. */
+function credentialFor(ctx: AdapterContext): CredentialPlacement {
+  if (ctx.connection.kind !== "openai_compatible" || ctx.connection.credentialRef !== null) return { kind: "bearer" };
+  const target = new URL(endpoint(ctx.connection.baseUrl, "/models"));
+  return target.hostname === "api.openai.com" ? { kind: "bearer" } : { kind: "none" };
+}
+
 async function* streamChat(ctx: AdapterContext, request: ChatRequest, signal: AbortSignal): AsyncGenerator<ProviderEvent> {
   const url = endpoint(ctx.connection.baseUrl, "/chat/completions");
   const target = new URL(url);
@@ -72,7 +79,7 @@ async function* streamChat(ctx: AdapterContext, request: ChatRequest, signal: Ab
       url,
       headers: { "content-type": "application/json", accept: "text/event-stream" },
       body: openAiChatBody(request, officialOpenAi),
-      credential: { kind: "bearer" },
+      credential: credentialFor(ctx),
       timeoutMs: STREAM_TIMEOUT_MS,
     },
     signal,
@@ -137,7 +144,7 @@ export function openAiLikeAdapter(kind: ProviderKind, parseListing: (body: unkno
     async listModels(ctx, signal) {
       throwIfAborted(signal);
       const res = await ctx.http.request(
-        { method: "GET", url: endpoint(ctx.connection.baseUrl, "/models"), headers: { accept: "application/json" }, credential: { kind: "bearer" }, timeoutMs: LIST_TIMEOUT_MS },
+        { method: "GET", url: endpoint(ctx.connection.baseUrl, "/models"), headers: { accept: "application/json" }, credential: credentialFor(ctx), timeoutMs: LIST_TIMEOUT_MS },
         signal,
       );
       const body = await readListing(res);

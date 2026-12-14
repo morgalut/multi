@@ -1,5 +1,11 @@
 # Implementation ledger
 
+## Familiar chat experience, bounded memory and installation consent — 0.1.4
+
+Status: **proposed / verified and installed**. The chat now has a compact New session/History/Settings header, model and policy controls above a fixed composer, draft suggestions, safe fenced code with copy buttons, preserved scroll position and a Latest message action. Activity opens for new errors, warnings and approval requests. Saved conversations reuse existing workspace-scoped runtime replay; stale/foreign/closed selections fail closed. Pending memory limits, exact installation consent, keyless custom-endpoint handling, Gemini key redaction and the owner's dragon media are included in the verified0.1.4 package.
+
+Final serial checks/release/desktop all exited0 against unchanged source fingerprint `dd51bb24900d16ff6a94c5eb03d6a6aa14bd7e6eb224e05ef235508bad98a5d8`:1289 TypeScript tests,112 default Rust tests,42 helper regressions,22 integrations and67 editor tests passed. An additional16 real-browser checks and8 fresh local-Qwen editor checks passed; its reviewed generated program ran with stdout `Hello, world!`. VSIX SHA256 `33cc3f5f061f8fc3fbf3c3d14dfb48bcf57acf9fbbf3c15fcab1972e3b1c961c`; two builds are identical. Owner-profile installer installed/verified0.1.4 and skipped repetition. **One window reload is still required**; it was not performed automatically. Documentation/evidence added after executable-source verification. [Report, previews, failures and proof](reviews/CHAT-EXPERIENCE-COMPLETION.md). No new paid inference or account activation; Linux x64 only verified. Human gates remain proposed/blocked as documented; no dependent stage started.
+
 ## Real Hello World test and default coding budget — 0.1.3
 
 Status: **proposed / verified and installed**. Owner requested running the example in Agent Studio. Real local Ollama `qwen3:4b` returned correct JavaScript; Node syntax/execution passed with `Hello, world!`. The real workflow exposed first-round truncation:4096 tokens split over3 rounds gave1365. New UI plans now use1 complete coding round within the same4096 total; deterministic runtime allocation and saved approved budgets are unchanged. Final live editor test passed15 checks through exact plan/scratch approvals, native new-file capture and diff review; no original apply. No paid API calls or model downloads.

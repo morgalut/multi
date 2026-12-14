@@ -41,6 +41,9 @@ export async function handleWebviewMessage(studio: AgentStudio, raw: unknown): P
       await runOp(studio,()=>studio.resumeHistory());return {accepted:true};
     case "openModelSettings":
       await vscode.commands.executeCommand("agentStudio.modelSettings");return {accepted:true};
+    case "showSessionHistory":
+      await runOp(studio, () => studio.showSessionHistory());
+      return { accepted: true };
     case "newSession":
       await runOp(studio, () => studio.newSession());
       return { accepted: true };
@@ -134,7 +137,7 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, vscode.Disp
 <style nonce="${n}">${STYLE}</style>
 </head>
 <body>
-<div id="app" aria-live="polite"></div>
+<div id="app"></div>
 <script nonce="${n}" src="${webview.asWebviewUri(script).toString()}"></script>
 </body>
 </html>`;
@@ -148,15 +151,17 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, vscode.Disp
 
 /** Styling uses VS Code theme tokens only. */
 const STYLE = `
-body { padding: 0 8px; color: var(--vscode-foreground); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { color: var(--vscode-foreground); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); margin: 0; padding: 0; line-height: 1.5; }
 .bar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 8px 0 4px; }
-button { color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); border: 1px solid var(--vscode-button-border, transparent); padding: 2px 8px; cursor: pointer; font: inherit; }
+button { color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground); border: 1px solid var(--vscode-button-border, transparent); padding: 4px 8px; cursor: pointer; font: inherit; border-radius: 6px; min-height: 28px; }
 button:hover { background: var(--vscode-button-secondaryHoverBackground); }
 button.primary, button[aria-pressed="true"] { color: var(--vscode-button-foreground); background: var(--vscode-button-background); }
 button.primary:hover, button[aria-pressed="true"]:hover { background: var(--vscode-button-hoverBackground); }
 button:disabled { opacity: 0.5; cursor: default; }
 button:focus-visible, textarea:focus { outline: 1px solid var(--vscode-focusBorder); outline-offset: -1px; }
-.activity { margin: 10px 0; border: 1px solid var(--vscode-panel-border); border-radius: 4px; padding: 6px; }
+.activity { margin: 20px 0 10px; border: 1px solid var(--vscode-panel-border); border-radius: 6px; padding: 6px; background: var(--vscode-editor-background); }
 .activity > summary { cursor: pointer; font-weight: 600; }
 .activity-status { margin-top: 6px; color: var(--vscode-descriptionForeground); }
 .activity-list { max-height: 260px; overflow: auto; }
@@ -170,16 +175,50 @@ button:focus-visible, textarea:focus { outline: 1px solid var(--vscode-focusBord
 .activity-card time { color: var(--vscode-descriptionForeground); font-size: .85em; margin-left: 8px; }
 .activity-detail { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; }
 .activity input { flex: 1; min-width: 90px; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); padding: 3px; }
-.model { color: var(--vscode-descriptionForeground); margin: 2px 0 6px; }
-.banner { padding: 6px; margin: 6px 0; border-left: 3px solid var(--vscode-inputValidation-warningBorder); background: var(--vscode-inputValidation-warningBackground); }
+.model { color: var(--vscode-descriptionForeground); margin: 2px 0 6px; font-size: .8em; overflow-wrap: anywhere; }
+.banner { padding: 6px; margin: 0 12px 6px; max-height: 150px; overflow: auto; flex-shrink: 0; border-left: 3px solid var(--vscode-inputValidation-warningBorder); background: var(--vscode-inputValidation-warningBackground); }
 .banner.error { border-left-color: var(--vscode-inputValidation-errorBorder); background: var(--vscode-inputValidation-errorBackground); }
-.transcript { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
-.msg { white-space: pre-wrap; word-break: break-word; padding: 4px 6px; border-radius: 2px; }
-.msg.user { background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); }
-.msg.assistant { border-left: 2px solid var(--vscode-textLink-foreground); }
-.msg .meta { display: block; color: var(--vscode-descriptionForeground); font-size: 0.9em; }
+.transcript { display: flex; flex-direction: column; gap: 20px; margin-top: 8px; margin-bottom: 8px; }
+.msg { white-space: normal; overflow-wrap: anywhere; padding: 0; min-width: 0; }
+.msg.user { background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); padding: 10px 12px; border-radius: 12px; margin-left: 24px; align-self: flex-end; max-width: calc(100% - 24px); }
+.msg .meta { display: block; color: var(--vscode-descriptionForeground); font-size: .82em; margin-bottom: 6px; }
 .notice { color: var(--vscode-descriptionForeground); font-style: italic; white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg.tool { border-left: 2px dashed var(--vscode-descriptionForeground); }
 .msg.tool code { display: block; white-space: pre-wrap; font-family: var(--vscode-editor-font-family); }
-textarea { width: 100%; box-sizing: border-box; min-height: 4em; resize: vertical; color: var(--vscode-input-foreground); background: var(--vscode-input-background); border: 1px solid var(--vscode-input-border, transparent); font: inherit; }
+textarea { width: 100%; display: block; min-height: 64px; max-height: 180px; resize: none; padding: 6px; color: var(--vscode-input-foreground); background: transparent; border: 0; font: inherit; }
+html, body { height: 100%; overflow: hidden; }
+#app { height: 100dvh; display: flex; flex-direction: column; position: relative; }
+.chat-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 4px; }
+.brand { white-space: nowrap; font-size: 1.05em; }
+.chat-actions { justify-content: flex-end; margin: 0; }
+.chat-actions button { background: transparent; color: var(--vscode-foreground); }
+.chat-actions button:hover { background: var(--vscode-toolbar-hoverBackground); }
+.mode-tabs { margin: 4px 12px 8px; gap: 3px; flex-wrap: nowrap; }
+.mode-tabs button { flex: 1; min-width: 0; padding: 4px; font-size: .85em; }
+.conversation { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 16px; scrollbar-gutter: stable; }
+.transcript, .welcome, .activity { max-width: 820px; width: 100%; margin-left: auto; margin-right: auto; }
+.welcome { padding: 28px 4px; }
+.welcome h2 { font-size: 1.5em; line-height: 1.3; letter-spacing: -.025em; margin-bottom: 8px; }
+.welcome p { color: var(--vscode-descriptionForeground); }
+.suggestions { display: grid; gap: 8px; margin-top: 20px; }
+.suggestion { text-align: left; padding: 10px 12px; border: 1px solid var(--vscode-panel-border); background: transparent; color: var(--vscode-foreground); }
+.message-content, .prose { white-space: pre-wrap; overflow-wrap: anywhere; }
+.copy-button { font-size: .8em; background: transparent; color: var(--vscode-descriptionForeground); min-height: 24px; padding: 2px 6px; margin-top: 6px; }
+.code-block { margin: 10px 0; border: 1px solid var(--vscode-panel-border); border-radius: 8px; overflow: hidden; white-space: normal; }
+.code-header { display: flex; align-items: center; justify-content: space-between; padding: 4px 10px; background: var(--vscode-editorGroupHeader-tabsBackground); color: var(--vscode-descriptionForeground); font-size: .85em; }
+.code-header .copy-button { margin: 0; }
+.code-block pre { margin: 0; padding: 12px; overflow: auto; background: var(--vscode-textCodeBlock-background); white-space: pre; }
+.code-block code { font-family: var(--vscode-editor-font-family); font-size: var(--vscode-editor-font-size); }
+.composer { flex-shrink: 0; padding: 8px 12px; border-top: 1px solid var(--vscode-panel-border); background: var(--vscode-sideBar-background); }
+.composer > * { max-width: 820px; margin-left: auto; margin-right: auto; }
+.policy-bar { justify-content: space-between; margin-top: 0; }
+.model-picker { max-width: calc(100% - 78px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.composer-box { border: 1px solid var(--vscode-input-border, var(--vscode-panel-border)); border-radius: 10px; padding: 6px; background: var(--vscode-input-background); }
+.composer-box:focus-within { border-color: var(--vscode-focusBorder); }
+textarea:focus { outline: none; }
+.composer-actions { justify-content: flex-end; margin: 2px 0 0; }
+.composer-hint { color: var(--vscode-descriptionForeground); font-size: .75em; margin-top: 5px; text-align: center; }
+.jump-latest { position: absolute; bottom: 230px; align-self: center; z-index: 1; border: 1px solid var(--vscode-panel-border); border-radius: 20px; }
+@media (max-width: 360px) { .chat-header { flex-wrap: wrap; } .chat-actions { width: 100%; justify-content: flex-start; } .conversation { padding-left: 10px; padding-right: 10px; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 `;

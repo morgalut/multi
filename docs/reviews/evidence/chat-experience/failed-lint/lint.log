@@ -1,0 +1,8 @@
+$ eslint .
+
+/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/docs/reviews/evidence/hello-world-live/hello-world.js
+  1:1  error  'console' is not defined  no-undef
+
+✖ 1 problem (1 error, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

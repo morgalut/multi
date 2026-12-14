@@ -1,0 +1,537 @@
+{
+  "baseCommit": "643b2d59157c09f33b07702c1c793ae24cfcab16",
+  "status": "proposed",
+  "manifestExcludesItself": true,
+  "privateCredentialsChecked": 3,
+  "privateCredentialMatches": 0,
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "ac64dc4192540c6dbca3249fecdee946afa9a9decd08452117bf8dd2102d4e17"
+    },
+    {
+      "path": "apps/vscode-extension/media/agent-studio.svg",
+      "sha256": "9d41ea5aa0ad8160d9161af6027703febeb53cb41bed588cbed34e4ea269842b"
+    },
+    {
+      "path": "apps/vscode-extension/media/icon.png",
+      "sha256": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789"
+    },
+    {
+      "path": "apps/vscode-extension/media/icon.svg",
+      "sha256": "c23977157a7fcdf1c3c9f4b1103571b507021b163843a14f7b0d6efc3053489b"
+    },
+    {
+      "path": "apps/vscode-extension/package.json",
+      "sha256": "3c50e435e18ba1a25a01ccc4f60c73e04be46b14293b051782e469b55c611460"
+    },
+    {
+      "path": "apps/vscode-extension/scripts/install-permissions.mjs",
+      "sha256": "ce6e619376c49e8ba0e9f977206f7c7b2ab236514d1b202ffb5699e144ea283e"
+    },
+    {
+      "path": "apps/vscode-extension/scripts/install-smoke.mjs",
+      "sha256": "4cd349cd3674d0e6ea7df7a9adae8569826d8d8515c8c77b6e36216175ccb180"
+    },
+    {
+      "path": "apps/vscode-extension/scripts/install-version.mjs",
+      "sha256": "6604837053cb4e3873e1b1b11fd9a32f2dbf645ce4c0d635a895797b39ae7ee3"
+    },
+    {
+      "path": "apps/vscode-extension/scripts/install.mjs",
+      "sha256": "4c8d1b8d692850dde425995e045c299a29fba7b2573df7a04cc8843772452e62"
+    },
+    {
+      "path": "apps/vscode-extension/scripts/install.test.mjs",
+      "sha256": "62bc33f5715c94c4e0d29ff69f8bddcc9915b4345b3a920d155c95e12d2fac28"
+    },
+    {
+      "path": "apps/vscode-extension/scripts/release-artifacts.mjs",
+      "sha256": "86e857798f04c4702420a36d4571642898f8566705f4fa2faf30eb311974bafd"
+    },
+    {
+      "path": "apps/vscode-extension/scripts/release-artifacts.test.mjs",
+      "sha256": "e859e15e3ba6cb5587b951b3ec3b55b83b46a59aa0544b3f064970ff592f2373"
+    },
+    {
+      "path": "apps/vscode-extension/src/redaction.ts",
+      "sha256": "b0a1d82f019e9d1bc3108ce9c281725a77b0a57b37f47718207949279c24aa37"
+    },
+    {
+      "path": "apps/vscode-extension/src/rpc-client.ts",
+      "sha256": "07a01c0f88615e089bbcb6dae5eb8361d86169706a2dafc8346372df5869582f"
+    },
+    {
+      "path": "apps/vscode-extension/src/session-controller.ts",
+      "sha256": "37a95d7892835e2a5a75680c1e28d50ebf81026b5c5cb7fe9d00087899d1c2a3"
+    },
+    {
+      "path": "apps/vscode-extension/src/studio.ts",
+      "sha256": "dcbdeaa7f1b778aad2784157efe70c8e0feb440ee39a5a25029829e1f1708ff0"
+    },
+    {
+      "path": "apps/vscode-extension/src/transport.ts",
+      "sha256": "01e783113301a54495345433905263fce15f82b98dd826a377573e249bb05f00"
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/client/activity-view.ts",
+      "sha256": "82a2ec81f759d1cf64635d4e9b8d2033de2ffc9d823bec995f9684d2ccb0b82f"
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/client/chat-content.ts",
+      "sha256": "2da5055299a4e7ed8535e2c2b5deccb8da23feb82b57301a4ce2e1e18a67ac37"
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/client/main.ts",
+      "sha256": "0e7498371cd29d4be661eef245793f4c33f6a6db2c9d7d4cac3b18909c009f73"
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/messages.ts",
+      "sha256": "edeb310b464e955f2dd0617c9b4e34c6713f93852dd8ea735e54668df42f70c9"
+    },
+    {
+      "path": "apps/vscode-extension/src/webview/provider.ts",
+      "sha256": "cd0e1bb7c80ad48650e0ea86bf129a68cd7a114b1625480c63f554109de5c06e"
+    },
+    {
+      "path": "apps/vscode-extension/src/worker-launcher.ts",
+      "sha256": "dd7b126023711888176709c14963fd4cf7d33a0e472b12c4b5fa77ffb8ba0e45"
+    },
+    {
+      "path": "apps/vscode-extension/test/integration/memory-live.test.ts",
+      "sha256": "c892a5f267313970cb0a4cb4c3d6125af2ae71a139b205ba904da2038487a62f"
+    },
+    {
+      "path": "apps/vscode-extension/test/integration/worker-bundle.test.ts",
+      "sha256": "8031ac096218155c2cd7f22a9460aeaa47cced268f9d39b68d0fa2fa3e2335fc"
+    },
+    {
+      "path": "apps/vscode-extension/test/live/chat-ui-live.mjs",
+      "sha256": "26a178a99fc00f0f8af875f144e130032a5b73d9b654de6d266d2d8360a41d5e"
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/chat-actions.test.ts",
+      "sha256": "9ae7a17f23c9df1702d501c875f817c45edcfff3bbab59f622ee164fdf9c99cd"
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/chat-content.test.ts",
+      "sha256": "f9e464921ae3775b6083c2582a1dfc5fe02fe9cacef96a538b369d98fd94d7ca"
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/credentials.test.ts",
+      "sha256": "981232e85d2e86740eb46f0319799f0758ea4eb644ed37fda68a87352e4beb54"
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/session-controller.test.ts",
+      "sha256": "d654d2f9a1691e17508787af77aed39467060bdf26727c36fbf333749381830e"
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/webview-messages.test.ts",
+      "sha256": "955a112651aad16d5f30bcfe14667f2e1304a96c33ae5d157801ca447d3bb9b4"
+    },
+    {
+      "path": "docs/INSTALL.md",
+      "sha256": "037ddbb6da73e07b1e4f7fb59411cd6e1221c45478ed2d24c2b8adfbcec483cd"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "sha256": "442356a2c32f4c842fe905cc0a0fc72de0d0900b51de6058679904a42ee084f6"
+    },
+    {
+      "path": "docs/reviews/CHAT-EXPERIENCE-COMPLETION.md",
+      "sha256": "9a1149d32d4deb8050c2470f169250b2b7c07b44ba4b93041f5b097679e247ec"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/branding-after.log",
+      "sha256": "d7d386c4820aca6627fc404bc2314b38d20830a9b352ff06d7536e3aabb990a0"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/branding-before.log",
+      "sha256": "3fd187b02484131eb7007bbe4724fc18998726e45bb0bcd659682811d8e301ed"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/branding.json",
+      "sha256": "e10f1699b66348f28d8738c4e114d12264e0685d5482c45acfc5dd4af40a387e"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/browser/chat-narrow.png",
+      "sha256": "0118a4a422f3ead4c30dbc170277122058b233f06162e017c57d56dbb1d91caf"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/browser/chat-wide.png",
+      "sha256": "302cead9290c6a5f7703a4030747d8784019e16feef0cb0b641dcb76260d1732"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/browser/results.json",
+      "sha256": "d197153e10f26bbb9ec7aea3cd6b4106d1b9df9984319bd64e27759a2776e233"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/browser/run.log",
+      "sha256": "7255093fd6e5d9e81f3d8514f3b1ff100e99b6ee967db1fc24bf8aacc1426b58"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/budget-regressions.log",
+      "sha256": "318438297138732efff6cc1ebd16e47701da3e2921e732e4ab6fec04b91027be"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/ci-regressions.log",
+      "sha256": "170d2988253638c7b3e0fed1862a1c5dce1579f43ba0be7399562a30d9a9790b"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/contracts-unit.log",
+      "sha256": "b3e29daae75d0d8e730b360f3eaa0eb178cd98497493dca3bb53176444686e77"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/evidence.json",
+      "sha256": "abb0a12f25a6900609015a502f1de8cd32c5d110f6b732ee484f113d3ca84e11"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/extension-unit.log",
+      "sha256": "994d3bedc6bbd7f619c4aed8cce20fc8c03fff533161a39c6e7cca871fd66afd"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/index.html",
+      "sha256": "40bfa7a771b859bc3eb98fe04391590099871b8a7ae9c325b598482e50b77e93"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/install-regressions.log",
+      "sha256": "9cde6c566d25f6c3046f66e5f725e4ff6f2edac8d58aa66d5e7d06463f659cc2"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/lint.log",
+      "sha256": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/real-code-regressions.log",
+      "sha256": "da77de4024da04e404267e9bb6d42ca2bcaca60f86ff51c44825169e1830a507"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/release-regressions.log",
+      "sha256": "388e4ad41c22fe856636f702a7cc3412c80a6434a7a9411ec3939a942fa8183c"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/report-regressions.log",
+      "sha256": "9f110a92ffa5430186e0170d32ce4d9890c1ff0b7b7b55a9140cff3792d189ee"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/runtime-unit.log",
+      "sha256": "0f3d435922f3214bec3bc4b63ca61c8540fee0b026fa9c21d7d8dd97cd000860"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/rust-clippy.log",
+      "sha256": "ee1d3fffa2022e962e63e0dbe4d35c9c198450a20c29fc09030f635dbb38bfcd"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/rust-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/rust-unit.log",
+      "sha256": "29e3bf98ea88c6696f5469277887e9091906b89ca033fe5cf3f955f05ccccf99"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/summary.txt",
+      "sha256": "05b55c19e4b0d30deba5547d0914571d0fa01fe75c69a3703449bdb940ff0f6b"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/typecheck.log",
+      "sha256": "e7c14c6dcd6f175302a82d1335b905b6755a1d4e558e154fe799e13e5774cd04"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/checks/workspace-build.log",
+      "sha256": "4707ebf16147b05b9788758bf00bd608d22dc7a31fb6621f03b4ad606b1843e2"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/desktop/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/desktop/desktop-build.log",
+      "sha256": "4beacbeb82a42205f489006fdce24e72cb2ec0fafb20ecdb486bb4d4698fbadc"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/desktop/desktop-e2e.log",
+      "sha256": "ac9c5b8c2bab878746e92f1e75c55be38b8ef2f619f096b213edf448ca006019"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/desktop/evidence.json",
+      "sha256": "b2e29acd4ac668519927933fc31bf1259068a5d4a92cd3488938eb2da64bb044"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/desktop/extension-integration.log",
+      "sha256": "34be77098d5c117d19b7aa537b6394e7ea0fc6a246371263289eda782f3e42b0"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/desktop/index.html",
+      "sha256": "4d763b4655ee921cf65c4f1f5cefa77c163e4e3d1822e64868ef16263f599f0e"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/desktop/install-uninstall.log",
+      "sha256": "f467bba839702d0792de2ea250d730156c5171f65e30f639203aff26d6fc8bae"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/desktop/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/desktop/runtime-integration.log",
+      "sha256": "a40ba35e8b5e56c0fe2f13b3c5c967a0a51df85894f727f6569496e437c7f048"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/desktop/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/desktop/summary.txt",
+      "sha256": "4fb00e367f4835d8aad0d60d5c449a0bd9dac88c3630f51501f8a958b12abfdd"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-concurrency/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-concurrency/contracts-unit.log",
+      "sha256": "220907a95d99696f71abcf66dd53352c9615c23e9a2e73d38852e7ceee2d3723"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-concurrency/evidence.json",
+      "sha256": "e679d481aee0975b0e830de14734480d58fbac845b872e80c6914fdd2b4ebb99"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-concurrency/index.html",
+      "sha256": "bd1b92a6706ca2659f130ccfded6a200d02233800c8a8b817f6e2919cb8b58dc"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-concurrency/lint.log",
+      "sha256": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-concurrency/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-concurrency/runtime-unit.log",
+      "sha256": "5782c11e79a80bdba7e7d0146ad4a845b0fefba63c2c518ed337774535ad92f5"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-concurrency/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-concurrency/summary.txt",
+      "sha256": "f90c399ef50ab3ef5ea1d9dd4f9ae5138489e772f71b7a36ae12bde3d55c7766"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-concurrency/typecheck.log",
+      "sha256": "e7c14c6dcd6f175302a82d1335b905b6755a1d4e558e154fe799e13e5774cd04"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-concurrency/workspace-build.log",
+      "sha256": "4707ebf16147b05b9788758bf00bd608d22dc7a31fb6621f03b4ad606b1843e2"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-lint/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-lint/evidence.json",
+      "sha256": "9fdf83a2fd79adef742695175ec799e3841e2c974a4c97fb7d38cfcf7f850d23"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-lint/index.html",
+      "sha256": "a8ab4d93549ac80e4f9879542aa295171b4f15b2464aa805d86e691f0d22f5c5"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-lint/lint.log",
+      "sha256": "b5c01e57333977ee0799dc26ba058c559c2f7f1da66d10ba8a2fb19232c7f7c3"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-lint/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-lint/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-lint/summary.txt",
+      "sha256": "f3d4793f03bef9789b0fd7e8cebc6db59150057afae09926a61a5cd6b1fbcf1f"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-lint/typecheck.log",
+      "sha256": "e7c14c6dcd6f175302a82d1335b905b6755a1d4e558e154fe799e13e5774cd04"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/failed-lint/workspace-build.log",
+      "sha256": "4707ebf16147b05b9788758bf00bd608d22dc7a31fb6621f03b4ad606b1843e2"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/history-worker-live.log",
+      "sha256": "2f8efb8ddc64416b45b2f13dbe6755ac6c9ca5f0703f4851eb5a0cd583beeb88"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/installation/denied.log",
+      "sha256": "7221461103a4dfb9380c6c8e143f5428d346d18d601646976182380d83a95718"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/installation/no-consent.log",
+      "sha256": "f859818bd462ab50ec1b98317d7b5df482c7b91ac7c36b06373cd204c0ad4c12"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/installation/repeat.log",
+      "sha256": "2f2d8f35b3c7f592a2a3df2219fd87b268f19b9df5f8017fe34a0b9cb7147e5c"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/installation/timeout.log",
+      "sha256": "f0aa4b6b55024b390e0acab30fa76bbf893ec3be5b2b4c571c6fa3299b806b2b"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/installation/upgrade.log",
+      "sha256": "7ed4ff59c68fffa8a2d83770d4bb2bd8287fe9c2c13b61ba59a752744dbf9c88"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/installation/wrong-hash.log",
+      "sha256": "786e80a78199c4ffd64a13bf9c1618564c789c4e3d665940bea853749e1bc3af"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/memory/after.log",
+      "sha256": "05788033ae389fd57bb5b6b0ffb168e1586ebbc65e2f120b5ae7c7e9cff4ef6e"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/memory/before.log",
+      "sha256": "ca78c3943b1068eca308d9ee34a96b7e9ad7f269803302e69950a034ceb2151d"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/memory/chats.json",
+      "sha256": "003c20e7a8792dbdbcba24297d6977788588e2689edb1064b487847f5c8443e2"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/memory/native-cgroup.log",
+      "sha256": "1a7054703600258162b27c5169c63398b60668de67cebbc216e6c1ad7a7b501e"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/memory/pipe.json",
+      "sha256": "843a57b20762becffe2f0b277cc765b7490f66a86452daf58fcbf5bb7cf1eb85"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/memory/rpc.json",
+      "sha256": "0b4ce066b246aae842d3e5fcae56b661f72c32b81c0b686513bd8ae822d5ac1a"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/real-model/editor.log",
+      "sha256": "d411dc19ae3ba8fb058cc469abcc9d93c1c9ae957003ed47b1f5a46847e468b8"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/real-model/execution.json",
+      "sha256": "50dca36f6da73c00a293e048b28ff5a78a496ee92e04495425266c23597f22bd"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/real-model/harness-source.txt",
+      "sha256": "e12985d0cd4a017c4d5832996d1b6954ae0fcfcaef8797545046b9355704b6e5"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/real-model/launcher-source.txt",
+      "sha256": "cd222b4af39e4dca1977e3f9ec902d89a0b18c9d5dcae2cdfd71e13dfb5340be"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/real-model/result.json",
+      "sha256": "8c244b826ebed15a40b7c53b079adabaa629e855fafdfef031f31356f950ee6b"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/regression-before.log",
+      "sha256": "236ee5961eeaebd83bfee423670c5626151a916b0d92fe905592687db5b89ac4"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/release/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/release/evidence.json",
+      "sha256": "5f28d6e7be13f4f39575e2614a796209e78e70be7fd159702b8b4dcb60ef1e6e"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/release/index.html",
+      "sha256": "0921c53e86616d86b96bcbb4a8e85d97468b958c66f1700a09def0feac50c746"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/release/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/release/release-first.log",
+      "sha256": "830a2881999e68097798083179bf1f4009fb81d5f6b729fbc337cca01d82a40d"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/release/release-repeat.log",
+      "sha256": "830a2881999e68097798083179bf1f4009fb81d5f6b729fbc337cca01d82a40d"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/release/release-verify.log",
+      "sha256": "625ec686267e9e01279ea3016af07ebdd82e1b72b7319d910d319bfcef78ad9a"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/release/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/release/summary.txt",
+      "sha256": "0e3f7bbba939268acc03b0d90837149136f778b027b7a4d8a14a37236adc11eb"
+    },
+    {
+      "path": "docs/reviews/evidence/chat-experience/two-launches.log",
+      "sha256": "2fef3cba228946ff42fa4ed1a8fae63ec244850bc57c490ee90edb9232d4294b"
+    },
+    {
+      "path": "eslint.config.mjs",
+      "sha256": "04e60c564b8e2f7e279c9186655750c117529b2bcab033d7978382378d42c907"
+    },
+    {
+      "path": "packages/runtime/src/application/runtime-service.ts",
+      "sha256": "17645649516903a58cf472f8c72fa16061d8306497c661bdff36470284d34586"
+    },
+    {
+      "path": "packages/runtime/src/models/adapters/openai-compatible.ts",
+      "sha256": "b3aac3baf272370dce4711ece26059d700a1325f48f3b520632f4b18bda11a7e"
+    },
+    {
+      "path": "packages/runtime/src/models/credentials.ts",
+      "sha256": "fe69c83c4ce9cce36851a2d0ecd00d2dce0213c39240374c393533bb31e19bc4"
+    },
+    {
+      "path": "packages/runtime/src/worker/main.ts",
+      "sha256": "2ac04f44b4a4d8ecd17dac6718c1168f3353288000bed12a8dde54f782faa921"
+    },
+    {
+      "path": "packages/runtime/src/worker/protocol-server.ts",
+      "sha256": "17e4dfa4fac7db3d071bb1879247b63319387ded95ef10c64c06b38493edb649"
+    },
+    {
+      "path": "packages/runtime/test/live/api-test-budget.mjs",
+      "sha256": "76d47cb043e41f442f69773e70cfe8be21d194bedfc9f6bf4cae345c0f5ea46f"
+    },
+    {
+      "path": "packages/runtime/test/models-service.test.ts",
+      "sha256": "819b64edec66eb6f3b87bdcdc5f094d079115c1d2febb7f28c001f054ac51eda"
+    },
+    {
+      "path": "packages/runtime/test/service.test.ts",
+      "sha256": "acaef20a9462d4b47b14d3ed00097d1a1d6f8a6d77c78e1d74e66c45f3b31c6e"
+    }
+  ]
+}

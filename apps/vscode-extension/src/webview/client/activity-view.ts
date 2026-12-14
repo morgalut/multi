@@ -1,7 +1,7 @@
 import { activityStatus, type ViewState, type WebviewToExtension } from "../messages.js";
 /** Plain DOM only. Metadata is untrusted text; this view never authorizes or retries work. */
 export function createActivityView(post: (message: WebviewToExtension) => void): { node: HTMLElement; render(state: ViewState): void } {
-  const node = document.createElement("details");node.className="activity";node.open=true;
+  const node = document.createElement("details");node.className="activity";node.open=false;
   const summary=document.createElement("summary");summary.textContent="Activity";
   const status=document.createElement("div");status.className="activity-status";status.setAttribute("role","status");
   const toolbar=document.createElement("div");toolbar.className="bar";toolbar.setAttribute("aria-label","Activity filters");
@@ -15,7 +15,9 @@ export function createActivityView(post: (message: WebviewToExtension) => void):
   const draw=()=>{
     if(!current)return;
     const items=current.activity,errors=items.filter(r=>r.status==="error").length;
-    summary.textContent=`Activity · ${items.length} entries${errors?` · ${errors} errors`:""}`;
+    if (items.some(row => ["error", "warning", "waiting"].includes(row.status) && !cards.has(row.id))) node.open = true;
+    const waiting = items.filter(row => row.status === "waiting").length;
+    summary.textContent=`Activity · ${items.length} entries${errors?` · ${errors} errors`:""}${waiting?` · ${waiting} awaiting approval`:""}`;
     status.textContent=activityStatus(current);
     for(const [label,button] of buttons)button.setAttribute("aria-pressed",String(filter===label));
     const query=search.value.trim().toLowerCase();

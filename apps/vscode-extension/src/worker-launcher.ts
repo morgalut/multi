@@ -22,6 +22,7 @@ export const WORKER_EXIT_MESSAGES: Readonly<Record<number, string>> = Object.fre
   64: "The runtime was started incorrectly (missing protocol pipe or invalid database path).",
   69: "The session database is unavailable (PERSISTENCE_UNAVAILABLE). Check disk space and permissions of the extension storage folder.",
   70: "The runtime hit an internal error.",
+  76: "The runtime stopped to bound queued message memory. Saved events remain available. Restart the runtime and inspect the session before retrying an operation.",
   75: "This workspace's Agent Studio session is already open in another VS Code window. Close Agent Studio there (or that window), then run \"Agent Studio: Restart Runtime\".",
 });
 

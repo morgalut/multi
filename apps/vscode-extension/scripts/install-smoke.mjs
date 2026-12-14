@@ -61,7 +61,7 @@ export function createVsCodeCli(cli, profile = []) {
   for (const key of Object.keys(cliEnv)) if (key.startsWith("VSCODE_") || key === "ELECTRON_RUN_AS_NODE") delete cliEnv[key];
   return (...args) => execFileSync(cli, [...profile, ...args], { env: cliEnv, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 120_000, maxBuffer: 131072 });
 }
-function runInstallSmoke() {
+async function runInstallSmoke() {
 if (!existsSync(vsix)) report(new SmokeFailure(`VSIX not found: ${vsix} (run \`pnpm --filter agent-studio-vscode run package\` first)`));
 if (platform !== "linux" || arch !== "x64") report(new SmokeFailure("install smoke is supported only on Linux x64"));
 try { verifyVsix(vsix, root); } catch (error) { report(error); }
@@ -90,12 +90,13 @@ try {
   const ports={
     list:()=>code("--list-extensions","--show-versions"),
     validate:()=>verifyVsix(vsix,root),
+    authorize:()=>true, // Explicit test-owner grant for this disposable profile only.
     install:()=>{installCalls++;log(`install: ${code("--install-extension",vsix).trim().replace(/\n/g," | ")}`);},
     verify:()=>verifyInstalledProduct(packaged,code("--locate-extension",extensionId).trim()),
   };
-  if(installOnlyNewer(candidate,ports).action!=="installed")fail("fresh profile was not installed");
-  if(installOnlyNewer(candidate,ports).action!=="skipped"||installCalls!==1)fail("equal version caused a reinstall");
-  if(installOnlyNewer({...candidate,version:"0.0.0"},ports).action!=="skipped"||installCalls!==1)fail("older candidate caused a downgrade");
+  if((await installOnlyNewer(candidate,ports)).action!=="installed")fail("fresh profile was not installed");
+  if((await installOnlyNewer(candidate,ports)).action!=="skipped"||installCalls!==1)fail("equal version caused a reinstall");
+  if((await installOnlyNewer({...candidate,version:"0.0.0"},ports)).action!=="skipped"||installCalls!==1)fail("older candidate caused a downgrade");
   log("version gate: same version skipped; older candidate skipped; exactly one installation");
 
   const listed = code("--list-extensions", "--show-versions").split("\n").filter(Boolean);
@@ -144,4 +145,4 @@ if (failure !== undefined) report(failure);
 log("PASS");
 
 }
-if (argv[1] && import.meta.url === pathToFileURL(resolve(argv[1])).href) runInstallSmoke();
+if (argv[1] && import.meta.url === pathToFileURL(resolve(argv[1])).href) runInstallSmoke().catch(report);
