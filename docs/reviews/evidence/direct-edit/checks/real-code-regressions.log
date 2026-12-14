@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: real code fixture reproduces boundary failures before any model proposals
+ok 1 - real code fixture reproduces boundary failures before any model proposals
+  ---
+  duration_ms: 8.401786
+  type: 'test'
+  ...
+# Subtest: restricted scorer accepts correction and never executes model code or ambient access
+ok 2 - restricted scorer accepts correction and never executes model code or ambient access
+  ---
+  duration_ms: 2.75042
+  type: 'test'
+  ...
+# Subtest: live integration contract uses fourteen fake dispatches and preserves original files
+ok 3 - live integration contract uses fourteen fake dispatches and preserves original files
+  ---
+  duration_ms: 62.911049
+  type: 'test'
+  ...
+# Subtest: rejected correct proposals preserve judge diagnosis and never become baseline scores
+ok 4 - rejected correct proposals preserve judge diagnosis and never become baseline scores
+  ---
+  duration_ms: 9.271468
+  type: 'test'
+  ...
+# Subtest: stages whitelisted TypeScript as JavaScript while retaining originals and fixed trusted tests
+ok 5 - stages whitelisted TypeScript as JavaScript while retaining originals and fixed trusted tests
+  ---
+  duration_ms: 3.143813
+  type: 'test'
+  ...
+# Subtest: runs an explicit local-only subset serially without touching the cloud callback
+ok 6 - runs an explicit local-only subset serially without touching the cloud callback
+  ---
+  duration_ms: 6.931852
+  type: 'test'
+  ...
+# Subtest: local proposal decoding schema scopes provenance without forcing code or judge acceptance
+ok 7 - local proposal decoding schema scopes provenance without forcing code or judge acceptance
+  ---
+  duration_ms: 0.507297
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.85784

@@ -1,3 +1,6 @@
+import {selectProjectFiles} from './project-files.js';
+import {ChatEditController} from './workflow/chat-edit.js';
+import {EditActionRequest,EditAction} from './webview/messages.js';
 import { ProjectAction } from "./webview/messages.js";
 import {openModelSettings} from "./model-settings.js";
 import { inspectHarness, HARNESS_INSPECT_COMMAND } from "./harness-controls.js";
@@ -172,24 +175,10 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
   const patchEditor = new PatchEditor(() => s.patchContext(), modelUi);
   const workflowOutput = vscode.window.createOutputChannel("Agent Studio Workflow");
   const workflowEditor = new WorkflowEditor(() => s.workflowContext(), modelUi, revisionId => patchEditor.openRevision(revisionId), workflowOutput, () => s.events);
+  const editController=new ChatEditController({context:()=>workflowEditor.editContext(),currentSessionId:()=>s.session?.id,chooseFiles:()=>selectProjectFiles(()=>s.workflowContext(),modelUi,!!scriptedModels,true),patch:patchEditor,ui:modelUi,changed:()=>s.refreshView(),redact:text=>s.log.redact(text)});
+  s.setEditViewProvider(editController);
   const reviewer = new ReviewerEditor(() => s.reviewerContext(), modelUi, plan => workflowEditor.adoptPlan(plan), () => patchEditor.state().selected?.revision.id ?? null);
-  const contextEditor = new ContextEditor(() => s.contextContext(), modelUi,(params,scope)=>s.attachProjectContext(params,scope),async()=>{
-    const scope=s.contextContext();scope.assertCurrent();
-    if(scriptedModels){const text=await modelUi.input({title:"Choose project files",prompt:"Select 1–8 project-relative files as a JSON array.",value:'["README.md"]'});scope.assertCurrent();if(text===undefined)return undefined;const paths:unknown=JSON.parse(text);if(!Array.isArray(paths)||paths.some(path=>typeof path!=="string"))throw new Error("Invalid context file selection.");return paths as string[];}
-    const cancellation=new vscode.CancellationTokenSource();const deadline=setTimeout(()=>cancellation.cancel(),5000);
-    let candidates:vscode.Uri[];
-    try{candidates=await vscode.workspace.findFiles(new vscode.RelativePattern(scope.workspaceRoot,"**/*"),"{**/{.git,node_modules,target,dist,build,out,.venv,venv,__pycache__,.aws,.ssh,.codex,.claude}/**,**/.env*,**/*.{pem,key,p12,pfx,db,sqlite,log}}",257,cancellation.token);if(cancellation.token.isCancellationRequested)throw new Error("Project map timed out. Choose a smaller project folder.");}finally{clearTimeout(deadline);cancellation.dispose();}
-    scope.assertCurrent();
-    const rows=candidates.slice(0,256).map(uri=>({label:vscode.workspace.asRelativePath(uri,false),uri})).filter(row=>/\.(?:[cm]?[jt]sx?|rs|py|go|java|kt|c|h|cpp|hpp|json|toml|ya?ml|md|txt|css|html|sh|sql)$/i.test(row.label)).sort((a,b)=>a.label.localeCompare(b.label));
-    const picks=await vscode.window.showQuickPick([...rows,{label:"Browse other project files…",uri:undefined}],{title:"Project context files",placeHolder:`Choose 1–8 files from ${Math.min(candidates.length,256)} mapped paths. Native ignored/secret-path checks still apply.`,canPickMany:true,ignoreFocusOut:true});scope.assertCurrent();
-    if(!picks?.length)return undefined;
-    const browse=picks.some(row=>!row.uri);
-    if(browse&&picks.length!==1)throw new Error("Choose Browse alone, or select project files from the list.");
-    const selected=browse?await vscode.window.showOpenDialog({title:"Choose up to eight project context files",canSelectFiles:true,canSelectFolders:false,canSelectMany:true,defaultUri:vscode.Uri.file(scope.workspaceRoot),openLabel:"Preview context"}):picks.flatMap(row=>row.uri?[row.uri]:[]);scope.assertCurrent();
-    if(!selected)return undefined;
-    if(selected.length>8||selected.some(uri=>uri.scheme!=="file"||vscode.workspace.getWorkspaceFolder(uri)?.uri.fsPath!==scope.workspaceRoot))throw new Error("Select up to eight files inside this project only.");
-    return selected.map(uri=>vscode.workspace.asRelativePath(uri,false));
-  });
+  const contextEditor = new ContextEditor(() => s.contextContext(), modelUi,(params,scope)=>s.attachProjectContext(params,scope),()=>selectProjectFiles(()=>s.contextContext(),modelUi,!!scriptedModels));
   const orchestration = new OrchestrationEditor(() => s.orchestrationContext(), modelUi, revisionId => patchEditor.openRevision(revisionId));
 
   const mcpTree = new McpTree(() => s.mcpRpc);
@@ -261,6 +250,7 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     modelStatus,
     mcpTree,
     patchEditor,
+    editController,
     workflowEditor,
     workflowOutput,
     reviewer,
@@ -311,8 +301,28 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     vscode.commands.registerCommand(COMMANDS.togglePolicy, () => runOp(s, () => s.togglePolicy())),
     vscode.commands.registerCommand(COMMANDS.selectMode, () => selectMode(s)),
     vscode.commands.registerCommand(COMMANDS.showLogs, () => channel.show(true)),
+    vscode.commands.registerCommand('agentStudio.editFiles',(raw:unknown)=>runOp(s,async()=>{
+      if(!s.session||!['CODE','ORCHESTRATOR'].includes(s.session.mode))throw Error('Switch to CODE mode to request file edits.');
+      if(s.viewState().activeRun)throw Error('Finish or cancel the chat response before requesting file edits.');
+      const text=raw===undefined?await modelUi.input({title:'Edit project files',prompt:'Describe the requested change. You will select its file scope next; project files change only after Apply.'}):raw;
+      if(text===undefined)return;if(typeof text!=='string')throw Error('Enter a text editing request.');
+      await editController.request(text);
+    })),
+    vscode.commands.registerCommand('agentStudio.editHistory',()=>runOp(s,()=>editController.resume())),
+    vscode.commands.registerCommand('agentStudio.editAction',(raw:unknown)=>runOp(s,async()=>{
+      let request=raw;
+      if(request===undefined){
+        const view=editController.view();if(!view)throw Error('No edit request is selected. Request an edit or open Edit history.');
+        const action=await modelUi.pick(EditAction.options.map(value=>({label:{review:'View diff',verify:'Run verification',apply:'Apply to project files',rollback:'Roll back',cancel:'Discard or cancel edits',refresh:'Refresh saved status'}[value],value})),{title:'Edit controls',placeHolder:'Choose an action for this exact edit request.'});
+        if(!action)return;
+        request={action,requestId:view.requestId,sessionId:view.sessionId,planRevisionId:view.planRevisionId,planDigest:view.planDigest,taskId:view.taskId,patchRevisionId:view.patchRevisionId};
+      }
+      await editController.action(EditActionRequest.parse(request));
+    })),
     vscode.commands.registerCommand("agentStudio.projectActions", (raw:unknown) => runOp(s, async()=>{
       const action=raw===undefined?"taskControls":ProjectAction.parse(raw);
+      if(action==='editFiles')return vscode.commands.executeCommand('agentStudio.editFiles');
+      if(action==='editHistory')return editController.resume();
       if(action==="attachContext")return contextEditor.run("attach");
       if(action==="codeTask")return vscode.commands.executeCommand(WORKFLOW_COMMANDS.createPlan);
       if(action==="multiModelTask")return orchestration.run("create",true,true);

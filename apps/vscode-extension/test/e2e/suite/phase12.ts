@@ -11,7 +11,7 @@ export function registerPhase12():void {
   const workspace=process.env["AS_E2E_WORKSPACE"]!,path="src/example.ts",original="export const projectMarker = 'violet-bridge';\n";
   const attach=async(decision="Attach context")=>{api.scriptModelUi([JSON.stringify([path]),"projectMarker","Capture and preview",decision]);await api.postWebviewMessage({type:"projectAction",action:"attachContext"});assert.equal(api.modelUiRemaining(),0,api.modelUiMessages().join("\n"));};
   const runCount=()=>api.events().filter(event=>event.payload.kind==="model.stream_started").length;
-  suiteSetup(async()=>{api=await getApi();assert.equal(api.protocolVersion(),13);assert.equal(readFileSync(join(workspace,path),"utf8"),original);});
+  suiteSetup(async()=>{api=await getApi();assert.equal(api.protocolVersion(),14);assert.equal(readFileSync(join(workspace,path),"utf8"),original);});
   test("shows the actual project and refuses path/argv injection through chat",async()=>{
    assert.equal(api.viewState().project?.root,workspace);
    assert.equal((await api.postWebviewMessage({type:"selectProject",path:"/foreign"})).accepted,false);

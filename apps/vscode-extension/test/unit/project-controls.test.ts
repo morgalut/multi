@@ -39,6 +39,10 @@ describe("project action boundaries",()=>{
   const transport=new FakeTransport(),rpc=new RpcClient(transport,{protocolVersion:12});
   await expect(rpc.request("context.chat",{} as never)).rejects.toMatchObject({code:"VERSION_MISMATCH"});expect(transport.sent).toHaveLength(0);rpc.close();
  });
+ it("refuses direct-edit preparation on protocol13 before sending a frame",async()=>{
+  const transport=new FakeTransport(),rpc=new RpcClient(transport,{protocolVersion:13});
+  await expect(rpc.request("workflow.edit.prepare" as never,{} as never)).rejects.toMatchObject({code:"VERSION_MISMATCH"});expect(transport.sent).toHaveLength(0);rpc.close();
+ });
  it("builds same-task collaboration with two readers, a writer and an independent-identity judge slot",()=>{
   const config=JSON.parse(collaborationConfig());
   expect(config.tasks.map((task:{role:string})=>task.role)).toEqual(["reader","reader","writer","judge"]);

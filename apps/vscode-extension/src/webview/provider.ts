@@ -23,6 +23,12 @@ export async function handleWebviewMessage(studio: AgentStudio, raw: unknown): P
   switch (msg.type) {
     case "ready":
       return { accepted: true };
+    case 'edit':
+      await vscode.commands.executeCommand('agentStudio.editFiles',msg.text);return {accepted:true};
+    case 'editAction': {
+      const {type:_type,...request}=msg;void _type;
+      await vscode.commands.executeCommand('agentStudio.editAction',request);return {accepted:true};
+    }
     case "selectProject":
       await vscode.commands.executeCommand("vscode.openFolder", undefined, true); return {accepted:true};
     case "clearContext":
@@ -252,6 +258,13 @@ textarea:focus { outline: none; }
 .process-panel[data-state="finished"] { border-left-color:var(--vscode-testing-iconPassed); }
 .process-panel[data-state="failed"] { border-left-color:var(--vscode-errorForeground); }
 .process-panel summary { cursor:pointer; font-weight:600; }
+.edit-card { margin:16px 0; border:1px solid var(--vscode-panel-border); border-left:3px solid var(--vscode-charts-green,var(--vscode-focusBorder)); padding:10px; border-radius:8px; }
+.edit-card p { white-space:pre-wrap; overflow-wrap:anywhere; margin:6px 0; }
+.edit-files { padding-left:20px; overflow-wrap:anywhere; }
+.edit-detail { color:var(--vscode-descriptionForeground); }
+.edit-card[data-state="failed"] { border-left-color:var(--vscode-errorForeground); }
+.compose-modes { margin:0 0 6px; }
+.compose-modes button { font-size:.85em; }
 .process-command { white-space:pre-wrap; overflow-wrap:anywhere; color:var(--vscode-descriptionForeground); }
 .process-output { max-height:220px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; padding:8px; background:var(--vscode-terminal-background,var(--vscode-editor-background)); color:var(--vscode-terminal-foreground,var(--vscode-foreground)); }
 @media (max-width: 360px) { .chat-header { flex-wrap: wrap; } .chat-actions { width: 100%; justify-content: flex-start; } .conversation { padding-left: 10px; padding-right: 10px; } }

@@ -1,0 +1,38 @@
+$ eslint .
+
+/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/test/live/direct-edit-live.mjs
+   5:30   error  'URL' is not defined      no-undef
+  12:1    error  'console' is not defined  no-undef
+  13:1    error  'console' is not defined  no-undef
+  14:122  error  'URL' is not defined      no-undef
+  14:532  error  'console' is not defined  no-undef
+  14:584  error  'console' is not defined  no-undef
+  14:642  error  'process' is not defined  no-undef
+
+/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/test/live/direct-edit-real-test.cjs
+   1:14   error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   1:14   error  'require' is not defined                 no-undef
+   1:39   error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   1:39   error  'require' is not defined                 no-undef
+   1:72   error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   1:72   error  'require' is not defined                 no-undef
+   1:96   error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   1:96   error  'require' is not defined                 no-undef
+   1:120  error  A `require()` style import is forbidden  @typescript-eslint/no-require-imports
+   1:120  error  'require' is not defined                 no-undef
+   4:1    error  'exports' is not defined                 no-undef
+  18:69   error  'process' is not defined                 no-undef
+  20:138  error  Unnecessary escape character: \"         no-useless-escape
+  20:157  error  Unnecessary escape character: \"         no-useless-escape
+  24:97   error  'process' is not defined                 no-undef
+  30:44   error  'process' is not defined                 no-undef
+  32:84   error  'process' is not defined                 no-undef
+  34:162  error  'process' is not defined                 no-undef
+  36:146  error  'process' is not defined                 no-undef
+
+/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension/test/unit/chat-edit.test.ts
+  36:44  error  '_showDiff' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 27 problems (27 errors, 0 warnings)
+
+[ELIFECYCLE] Command failed with exit code 1.

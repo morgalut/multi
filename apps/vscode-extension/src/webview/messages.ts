@@ -6,12 +6,20 @@
 import { z } from "zod";
 import { SafetyRunState, BillingClass, DataPolicy, ExecutionPolicy, FinishReason, Mode, ProviderKind, SessionStatus, Usage } from "@agent-studio/contracts";
 
-export const ProjectAction = z.enum(["attachContext","codeTask","multiModelTask","taskControls","runCommand","processes","cancelProcess"]);
+export const ProjectAction = z.enum(["attachContext","codeTask","multiModelTask","taskControls","runCommand","processes","cancelProcess","editFiles","editHistory"]);
+export const EditAction = z.enum(['review','verify','apply','rollback','cancel','refresh']);
+export const EditAnchor = z.strictObject({requestId:z.string().uuid(),sessionId:z.string().uuid(),planRevisionId:z.string().uuid().nullable(),planDigest:z.string().regex(/^[a-f0-9]{64}$/).nullable(),taskId:z.string().uuid().nullable(),patchRevisionId:z.string().uuid().nullable()});
+export const EditActionRequest = EditAnchor.extend({action:EditAction}).refine(value=>value.action==='refresh'||value.planRevisionId!==null&&value.planDigest!==null&&value.taskId!==null);
+export type EditActionRequest = z.infer<typeof EditActionRequest>;
+export const EditView = EditAnchor.extend({instruction:z.string().max(4096),paths:z.array(z.string().max(240)).min(1).max(8),model:z.string().max(256),state:z.string().max(64),busy:z.boolean(),stale:z.boolean(),uncertain:z.boolean(),editCount:z.number().int().min(0).max(16),verification:z.enum(['not_run','pending','passed','failed']),testsRequired:z.boolean(),error:z.string().max(1024).nullable()});
+export type EditView = z.infer<typeof EditView>;
 export const MAX_CHAT_TEXT = 16 * 1024;
 export const HISTORY_REPLAY_RECOVERY_MESSAGE="Saved history replay reached its safety budget. Resume Session History to continue from the retained cursor; session actions remain blocked.";
 
 export const WebviewToExtension = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("ready") }),
+  z.strictObject({type:z.literal('edit'),text:z.string().trim().min(1).max(4096)}),
+  EditActionRequest.safeExtend({type:z.literal('editAction')}),
   z.strictObject({type:z.literal("selectProject")}),
   z.strictObject({type:z.literal("clearContext")}),
   z.strictObject({type:z.literal("projectAction"),action:ProjectAction}),
@@ -78,6 +86,8 @@ export const ActivityItem = z.strictObject({
 export type ActivityItem = z.infer<typeof ActivityItem>;
 
 export const ViewState = z.strictObject({
+  edit: EditView.nullable().optional(),
+  editBusy:z.boolean().optional(),
   project: z.strictObject({name:z.string().max(128),root:z.string().max(4096)}).nullable().optional(),
   process: z.strictObject({uncertain:z.boolean().optional(),sessionId:z.string().max(64),argv:z.array(z.string().max(4096)).max(128),run:SafetyRunState}).nullable().optional(),
   contextAttachment: z.strictObject({valid:z.boolean().optional(),digest:z.string().regex(/^[a-f0-9]{64}$/),paths:z.array(z.string().max(240)).max(8),model:z.string().max(256)}).nullable().optional(),

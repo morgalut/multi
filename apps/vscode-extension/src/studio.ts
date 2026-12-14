@@ -44,7 +44,7 @@ import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worke
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 
 export const MODEL_LABEL = "Configure a real API or local model using ⚙";
-export const EXTENSION_BUILD = "0.1.5";
+export const EXTENSION_BUILD = "0.1.6";
 
 export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
 import { StructuredLog } from "./structured-log.js";
@@ -59,6 +59,7 @@ export class AgentStudio implements vscode.Disposable {
   private processView: ViewState["process"] = null;
   private processScope: {sessionId:string;connection:WorkerConnection;workspaceRoot:string} | undefined;
   private projectAttachment: {params: import("./rpc-client.js").ClientParams<"context.chat">;context: WorkflowContext} | undefined;
+  private editViewProvider: {view():import('./webview/messages.js').EditView|null;readonly busy:boolean}|undefined;
   private generation = 0;
   private starting: Promise<void> | undefined;
   private historyRecoveryGeneration:number|undefined;
@@ -153,6 +154,8 @@ export class AgentStudio implements vscode.Disposable {
     let attachmentValid=true;
     if(this.projectAttachment)try{this.projectAttachment.context.assertCurrent();}catch{attachmentValid=false;}
     state.contextAttachment = this.projectAttachment ? {digest:this.projectAttachment.params.expectedPackDigest,paths:this.projectAttachment.params.requiredPaths,model:this.projectAttachment.context.model?.modelId??"selected model",valid:attachmentValid} : null;
+    state.edit=this.editViewProvider?.view()??null;
+    state.editBusy=this.editViewProvider?.busy??false;
     return state;
   }
 
@@ -235,6 +238,8 @@ export class AgentStudio implements vscode.Disposable {
     context.assertCurrent(); this.projectAttachment = {params,context}; this.changed.fire();
   }
   clearProjectContext(): void {this.projectAttachment=undefined;this.changed.fire();}
+  setEditViewProvider(provider:{view():import('./webview/messages.js').EditView|null;readonly busy:boolean}):void {this.editViewProvider=provider;this.changed.fire();}
+  refreshView():void {this.changed.fire();}
   async send(text: string): Promise<{ runId: string }> {
     this.require();
     const attached = this.projectAttachment;
@@ -249,12 +254,14 @@ export class AgentStudio implements vscode.Disposable {
   }
 
   async newSession(): Promise<Session> {
+    if(this.editViewProvider?.busy)throw new Error('Cancel or finish the edit request before starting another session.');
     if(this.isolatedCommandActive)throw new Error("Cancel or finish the isolated command before switching sessions.");
     this.clearProjectContext();
     return this.require().newSession();
   }
 
   async showSessionHistory(): Promise<void> {
+    if(this.editViewProvider?.busy)throw new Error('Cancel or finish the edit request before switching conversations.');
     if(this.isolatedCommandActive)throw new Error("Cancel or finish the isolated command before opening another session.");
     const controller = this.require(), session = controller.session;
     const sessions = await controller.savedSessions();
@@ -307,7 +314,7 @@ export class AgentStudio implements vscode.Disposable {
       if (this.session?.status !== base.session.status || canonicalJson({ model: this.binding, connections: this.connectionsCache, models: this.modelsCache }) !== modelState) throw new Error("The workflow model, capabilities or session state changed. Review the current plan again.");
     };
     assertCurrent();
-    return { ...base, version: connection.rpc.version, model, assertCurrent, request: (method, params) => connection.rpc.request(method, params, method === "workflow.plan.create" ? 180000 : undefined) };
+    return { ...base, version: connection.rpc.version, model, assertCurrent, request: (method, params) => connection.rpc.request(method, params, ["workflow.plan.create","workflow.edit.prepare","workflow.edit.request"].includes(method) ? 180000 : undefined) };
   }
 
   harnessContext(): HarnessContext {

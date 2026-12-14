@@ -1,0 +1,286 @@
+import { describe, expect, it, vi } from "vitest";
+import { RpcRequestError } from "../../src/rpc-client.js";
+import { ChatEditController, EDIT_BUDGET, OBSERVE, type ChatEditDeps } from "../../src/workflow/chat-edit.js";
+import type { EditActionRequest } from "../../src/webview/messages.js";
+import type { WorkflowContext } from "../../src/workflow/editor.js";
+
+const SID = "00000000-0000-4000-8000-0000000000a1", OTHER = "00000000-0000-4000-8000-0000000000a2";
+const PLAN = "00000000-0000-4000-8000-0000000000b1", TASK = "00000000-0000-4000-8000-0000000000c1", REV = "00000000-0000-4000-8000-0000000000d1", REV2 = "00000000-0000-4000-8000-0000000000d2";
+const model = { connectionId: SID, modelId: "local-coder", providerKind: "ollama", capabilityVersion: "e".repeat(64), billing: "local", dataPolicy: "local_only", fallback: null };
+type TaskState = "running" | "review_pending" | "failed" | "cancelled" | "interrupted";
+type PatchState = "review_pending" | "applied" | "rejected" | "rolled_back";
+type TestState = "pending" | "passed" | "failed";
+
+function fixture(opts: { mode?: string; version?: number; picked?: string[] | undefined; states?: TaskState[]; requestError?: unknown; getNull?: boolean } = {}) {
+  let requestId = "", polls = 0; const states = opts.states ?? ["running", "review_pending"];
+  let session = { id: SID, mode: opts.mode ?? "CODE", status: "active", policyVersion: 1 };
+  let editor = "digest-1", current = true;
+  const patchState: { state: PatchState; tests: TestState[] } = { state: "review_pending", tests: ["pending"] };
+  const task = (state: TaskState) => ({ id: TASK, sessionId: SID, planRevisionId: PLAN, planDigest: "a".repeat(64), approvalId: requestId, mode: "CODE", policyVersion: 1, model, modelDigest: "f".repeat(64), patchId: SID, patchRevisionId: state === "review_pending" ? REV : null, state, contextDigest: "1".repeat(64), startedAt: "2026-12-14T00:00:00.000Z", finishedAt: null, error: state === "failed" ? { code: "POLICY_DENIED", message: "model edit is outside scope" } : null, usage: null, editCount: state === "running" ? 0 : 1, proposedEdits: [], editsDigest: null });
+  const plan = { revision: { id: PLAN, instruction: "Rename greet", scope: ["src/a.ts"], model }, planDigest: "a".repeat(64), state: "proposed" };
+  const record = () => { const s = states[Math.min(polls, states.length - 1)]!; polls++; return { plan, task: task(s) }; };
+  const patchView = (id = REV) => ({ revision: { id, requiredTests: patchState.tests.map((_, i) => `00000000-0000-4000-8000-00000000000${i}`) }, patchDigest: "9".repeat(64), state: patchState.state, tests: patchState.tests.map((state, i) => ({ actionId: `00000000-0000-4000-8000-00000000000${i}`, state, exitCode: state === "passed" ? 0 : null, requestDigest: null })) });
+  const request = vi.fn(async (method: string, params: Record<string, unknown>) => {
+    if (method === "workflow.model") return { model, modelDigest: "f".repeat(64) };
+    if (method === "workflow.edit.request") { requestId = params["requestId"] as string; if (opts.requestError) throw opts.requestError; polls = 0; return { plan, task: task("running") }; }
+    if (method === "workflow.edit.get") { if (opts.getNull || params["requestId"] !== requestId) return null; return record(); }
+    if (method === "workflow.task.cancel") return task("cancelled");
+    if (method === "workflow.task.get") return task("review_pending");
+    if (method === "workflow.task.list") return { items: [task("review_pending")], nextCursor: null };
+    if (method === "patch.get") return patchView(params["revisionId"] as string);
+    throw new Error(`unexpected ${method}`);
+  });
+  const context = (): WorkflowContext => ({ version: opts.version ?? 14, session: session as never, workspaceRoot: "/w", model: model as never, modelDigest: "f".repeat(64), request: request as never, assertCurrent: () => { if (!current) throw new Error("workflow context changed"); }, editorDigest: () => editor });
+  let selected: string | null = null, selectOverride: string | null = null;
+  const patch = {
+    openRevision: vi.fn<(id: string, showDiff?: boolean) => Promise<void>>(async id => { selected = selectOverride ?? id; }),
+    state: vi.fn(() => ({ draft: null, selected: selected ? patchView(selected) as never : null })),
+    run: vi.fn(async (name: string) => {
+      if (name === "runTest") patchState.tests = patchState.tests.map(() => fx.testOutcome);
+      if (name === "apply" && fx.approveApply) patchState.state = "applied";
+      if (name === "rollback") patchState.state = "rolled_back";
+      if (name === "reject") patchState.state = "rejected";
+    }),
+  };
+  const ui = { pick: vi.fn(async (items: Array<{ value: unknown }>) => items[0]!.value), input: vi.fn(), confirm: vi.fn(), info: vi.fn(), warn: vi.fn() };
+  const changed = vi.fn();
+  let clock = 0;
+  const deps: ChatEditDeps = { context: async () => context(), currentSessionId: () => session.id, chooseFiles: vi.fn(async () => "picked" in opts ? opts.picked : ["src/a.ts"]), patch: patch as never, ui: ui as never, changed, redact: t => t.replace(/sk-[a-z0-9]+/g, "[redacted]"), timing: { now: () => clock, sleep: async ms => { clock += ms; } } };
+  const fx = {
+    controller: new ChatEditController(deps), request, patch, ui, changed, deps, patchState, testOutcome: "passed" as TestState, approveApply: true,
+    setEditor: (d: string) => { editor = d; }, setCurrent: (v: boolean) => { current = v; }, setSession: (s: Partial<typeof session>) => { session = { ...session, ...s }; },
+    select: (id: string | null) => { selectOverride = id; },
+    calls: (...names: string[]) => request.mock.calls.filter(([m]) => names.includes(m)),
+    anchor: (action: EditActionRequest["action"]): EditActionRequest => { const v = fx.controller.view()!; return { action, requestId: v.requestId, sessionId: v.sessionId, planRevisionId: v.planRevisionId, planDigest: v.planDigest, taskId: v.taskId, patchRevisionId: v.patchRevisionId }; },
+  };
+  return fx;
+}
+const MUTATIONS = ["workflow.edit.request", "workflow.task.cancel", "workflow.task.decide", "workflow.plan.decide", "workflow.task.start"];
+
+describe("ChatEditController request", () => {
+  it("sends one exact required-verification request, observes only via edit.get and opens the real native diff", async () => {
+    const fx = fixture();
+    await fx.controller.request("  Rename greet to welcome  ");
+    const sent = fx.calls("workflow.edit.request");
+    expect(sent).toHaveLength(1);
+    expect(sent[0]![1]).toMatchObject({ sessionId: SID, instruction: "Rename greet to welcome", scope: ["src/a.ts"], verification: "required", budget: { ...EDIT_BUDGET }, expectedModelDigest: "f".repeat(64) });
+    expect(sent[0]![1]["requestId"]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(new Set(fx.request.mock.calls.map(([m]) => m))).toEqual(new Set(["workflow.edit.request", "workflow.edit.get"]));
+    expect(fx.patch.openRevision).toHaveBeenCalledWith(REV, true);
+    expect(fx.patch.run).not.toHaveBeenCalled();
+    expect(fx.controller.view()).toMatchObject({ requestId: sent[0]![1]["requestId"], planRevisionId: PLAN, taskId: TASK, patchRevisionId: REV, state: "review_pending", verification: "pending", testsRequired: true, uncertain: false, busy: false, editCount: 1 });
+  });
+
+  it.each([
+    ["PLAN mode", { mode: "PLAN" }, /CODE/],
+    ["REVIEWER mode", { mode: "REVIEWER" }, /CODE/],
+    ["an older runtime", { version: 13 }, /v14/],
+  ])("refuses in %s before picking files or any RPC mutation", async (_name, opts, error) => {
+    const fx = fixture(opts);
+    await expect(fx.controller.request("edit")).rejects.toThrow(error);
+    expect(fx.deps.chooseFiles).not.toHaveBeenCalled();
+    expect(fx.calls(...MUTATIONS)).toEqual([]);
+  });
+
+  it("does nothing when the picker is cancelled and refuses invalid or out-of-workspace scope", async () => {
+    const cancelled = fixture({ picked: undefined });
+    await cancelled.controller.request("edit");
+    expect(cancelled.calls(...MUTATIONS)).toEqual([]);
+    expect(cancelled.controller.view()).toBeNull();
+    for (const picked of [[], ["../secret"], ["/etc/passwd"], ["a", "a"], Array.from({ length: 9 }, (_, i) => `f${i}`)]) {
+      const fx = fixture({ picked });
+      await expect(fx.controller.request("edit")).rejects.toThrow(/1-8 unique files/);
+      expect(fx.calls(...MUTATIONS)).toEqual([]);
+    }
+  });
+
+  it("refuses when an editor became dirty/changed while choosing files", async () => {
+    const fx = fixture();
+    (fx.deps.chooseFiles as ReturnType<typeof vi.fn>).mockImplementation(async () => { fx.setEditor("digest-2"); return ["src/a.ts"]; });
+    await expect(fx.controller.request("edit")).rejects.toThrow(/Editor state changed/);
+    expect(fx.calls(...MUTATIONS)).toEqual([]);
+  });
+
+  it("marks a lost response uncertain, never resends, locks changes and reconciles only with a read-only refresh", async () => {
+    const fx = fixture({ requestError: new RpcRequestError("timeout", "UNKNOWN_OUTCOME", "timed out", "workflow.edit.request") });
+    await fx.controller.request("edit");
+    expect(fx.controller.view()).toMatchObject({ uncertain: true, state: "unknown", taskId: null });
+    expect(fx.calls("workflow.edit.request")).toHaveLength(1);
+    await expect(fx.controller.request("edit again")).rejects.toThrow(/refresh/i);
+    await expect(fx.controller.action({ ...fx.anchor("refresh"), action: "apply", planRevisionId: PLAN, planDigest: "a".repeat(64), taskId: TASK })).rejects.toThrow(/out of date/);
+    await fx.controller.action(fx.anchor("refresh"));
+    expect(fx.calls("workflow.edit.request")).toHaveLength(1);
+    expect(fx.controller.view()).toMatchObject({ uncertain: false, taskId: TASK, planRevisionId: PLAN });
+    expect(fx.patch.run).not.toHaveBeenCalled();
+  });
+
+  it("does not treat a missing record as cancellation and does not resend", async () => {
+    const fx = fixture({ requestError: new RpcRequestError("closed", "UNKNOWN_OUTCOME", "closed", "workflow.edit.request"), getNull: true });
+    await fx.controller.request("edit");
+    await fx.controller.action(fx.anchor("refresh"));
+    expect(fx.controller.view()).toMatchObject({ uncertain: true, state: "unknown" });
+    expect(fx.controller.view()!.error).toMatch(/Nothing was resent/);
+    expect(fx.calls("workflow.edit.request")).toHaveLength(1);
+  });
+
+  it("reports a definite runtime refusal without marking it uncertain", async () => {
+    const fx = fixture({ requestError: new RpcRequestError("remote", "STALE_BASE", "model changed", "workflow.edit.request") });
+    await expect(fx.controller.request("edit")).rejects.toThrow(/model changed/);
+    expect(fx.controller.view()).toMatchObject({ state: "refused", uncertain: false, error: "model changed" });
+  });
+
+  it("bounds observation by poll count and monotonic deadline with no mutation retry", async () => {
+    const fx = fixture({ states: ["running"] });
+    await fx.controller.request("edit");
+    const polls = fx.calls("workflow.edit.get").length;
+    expect(polls).toBeGreaterThan(0);
+    expect(polls).toBeLessThanOrEqual(Math.min(OBSERVE.maxPolls, OBSERVE.deadlineMs / OBSERVE.delayMs));
+    expect(fx.calls(...MUTATIONS).map(([m]) => m)).toEqual(["workflow.edit.request"]);
+    expect(fx.controller.view()).toMatchObject({ state: "generating", busy: false });
+    expect(fx.controller.view()!.error).toMatch(/Refresh/);
+  });
+
+  it("allows one active request only", async () => {
+    const fx = fixture({ states: ["running"] });
+    const first = fx.controller.request("edit");
+    await expect(fx.controller.request("second")).rejects.toThrow(/in progress|Finish/);
+    await first;
+    await expect(fx.controller.request("third")).rejects.toThrow(/Finish, cancel or refresh/);
+    expect(fx.calls("workflow.edit.request")).toHaveLength(1);
+  });
+
+  it("shows a failed staging error redacted and opens no diff", async () => {
+    const fx = fixture({ states: ["failed"] });
+    await fx.controller.request("use sk-abc123 please");
+    expect(fx.controller.view()).toMatchObject({ state: "failed", patchRevisionId: null, instruction: "use [redacted] please" });
+    expect(fx.patch.openRevision).not.toHaveBeenCalled();
+  });
+});
+
+describe("ChatEditController actions", () => {
+  const ready = async (opts = {}) => { const fx = fixture(opts); await fx.controller.request("edit"); return fx; };
+
+  it("rejects foreign, stale or unknown anchors before any command", async () => {
+    const fx = await ready(); fx.request.mockClear();
+    for (const change of [{ taskId: OTHER }, { patchRevisionId: REV2 }, { planDigest: "b".repeat(64) }, { requestId: OTHER }, { sessionId: OTHER }]) await expect(fx.controller.action({ ...fx.anchor("apply"), ...change })).rejects.toThrow(/out of date/);
+    expect(fx.request).not.toHaveBeenCalled();
+    expect(fx.patch.run).not.toHaveBeenCalled();
+  });
+
+  it("apply runs the required verification first and applies only after it passes, through the exact patch approval", async () => {
+    const fx = await ready();
+    await fx.controller.action(fx.anchor("apply"));
+    expect(fx.patch.run.mock.calls.map(([n]) => n)).toEqual(["runTest", "apply"]);
+    expect(fx.controller.view()).toMatchObject({ state: "applied", verification: "passed" });
+    expect(fx.calls("workflow.task.decide", "workflow.plan.decide")).toEqual([]);
+  });
+
+  it("never applies when verification is skipped, still pending or fails", async () => {
+    const pending = await ready(); pending.testOutcome = "pending";
+    await pending.controller.action(pending.anchor("apply"));
+    expect(pending.patch.run.mock.calls.map(([n]) => n)).toEqual(["runTest"]);
+    expect(pending.ui.warn).toHaveBeenCalled();
+    const failing = await ready(); failing.testOutcome = "failed";
+    await failing.controller.action(failing.anchor("apply"));
+    expect(failing.patch.run.mock.calls.map(([n]) => n)).toEqual(["runTest"]);
+    expect(failing.controller.view()!.verification).toBe("failed");
+    await expect(failing.controller.action(failing.anchor("apply"))).rejects.toThrow(/Verification failed/);
+    expect(failing.patch.run.mock.calls.map(([n]) => n)).toEqual(["runTest"]);
+  });
+
+  it("leaves the original unchanged when the apply approval is denied", async () => {
+    const fx = await ready(); fx.approveApply = false; fx.patch.openRevision.mockClear();
+    await fx.controller.action(fx.anchor("apply"));
+    expect(fx.patch.openRevision.mock.calls.every(args => args[1] === false)).toBe(true);
+    expect(fx.patchState.state).toBe("review_pending");
+    expect(fx.controller.view()!.state).toBe("review_pending");
+    expect(fx.ui.info).toHaveBeenCalledWith(expect.stringMatching(/not changed/));
+  });
+
+  it("refuses to act on another native patch selection", async () => {
+    const fx = await ready(); fx.select(REV2);
+    await expect(fx.controller.action(fx.anchor("apply"))).rejects.toThrow(/selection changed/);
+    await expect(fx.controller.action(fx.anchor("rollback"))).rejects.toThrow(/selection changed/);
+    expect(fx.patch.run).not.toHaveBeenCalled();
+  });
+
+  it("pins mutations to the current workflow context and writer mode", async () => {
+    const stale = await ready(); stale.setCurrent(false);
+    await expect(stale.controller.action(stale.anchor("apply"))).rejects.toThrow(/context changed/);
+    expect(stale.patch.run).not.toHaveBeenCalled();
+    const plan = await ready(); plan.setSession({ mode: "PLAN" });
+    await expect(plan.controller.action(plan.anchor("apply"))).rejects.toThrow(/CODE/);
+    expect(plan.patch.run).not.toHaveBeenCalled();
+  });
+
+  it("rolls back only an applied edit via the exact native rollback", async () => {
+    const fx = await ready();
+    await expect(fx.controller.action(fx.anchor("rollback"))).rejects.toThrow(/Only an applied/);
+    await fx.controller.action(fx.anchor("apply"));
+    await fx.controller.action(fx.anchor("rollback"));
+    expect(fx.patch.run.mock.calls.map(([n]) => n)).toEqual(["runTest", "apply", "rollback"]);
+    expect(fx.controller.view()!.state).toBe("rolled_back");
+  });
+
+  it("discards a ready diff by rejecting the exact revision and refuses to discard an applied edit", async () => {
+    const fx = await ready();
+    await fx.controller.action(fx.anchor("cancel"));
+    expect(fx.patch.run.mock.calls.map(([n]) => n)).toEqual(["reject"]);
+    expect(fx.calls("workflow.task.cancel")).toEqual([]);
+    expect(fx.controller.view()!.state).toBe("discarded");
+    const applied = await ready(); await applied.controller.action(applied.anchor("apply"));
+    await expect(applied.controller.action(applied.anchor("cancel"))).rejects.toThrow(/Roll back/);
+  });
+
+  it("cancels a running task by its exact id, even after a mode switch in the same session", async () => {
+    const fx = fixture({ states: ["running"] });
+    let release!: () => void;
+    const sleep = vi.spyOn(fx.deps.timing!, "sleep").mockImplementation(() => new Promise<void>(resolve => { release = resolve; }));
+    const pending = fx.controller.request("edit");
+    await vi.waitFor(() => expect(sleep).toHaveBeenCalled());
+    fx.setSession({ mode: "PLAN" });
+    await fx.controller.action(fx.anchor("cancel"));
+    release(); await pending;
+    expect(fx.calls("workflow.task.cancel").map(([, p]) => p)).toEqual([{ sessionId: SID, taskId: TASK }]);
+    expect(fx.controller.view()!.state).toBe("cancelled");
+    expect(fx.controller.busy).toBe(false);
+    expect(fx.patch.run).not.toHaveBeenCalled();
+  });
+
+  it("review only opens the exact immutable diff", async () => {
+    const fx = await ready(); fx.patch.openRevision.mockClear();
+    await fx.controller.action(fx.anchor("review"));
+    expect(fx.patch.openRevision).toHaveBeenCalledWith(REV, true);
+    expect(fx.patch.run).not.toHaveBeenCalled();
+  });
+
+  it("hides the card from a foreign session and stops callbacks after dispose", async () => {
+    const fx = await ready();
+    fx.setSession({ id: OTHER });
+    expect(fx.controller.view()).toBeNull();
+    fx.setSession({ id: SID });
+    expect(fx.controller.view()).not.toBeNull();
+    fx.controller.dispose(); fx.changed.mockClear();
+    expect(fx.controller.view()).toBeNull();
+    expect(fx.changed).not.toHaveBeenCalled();
+  });
+
+  it("resumes the actual applied patch state rather than its earlier task review state", async () => {
+    const fx = fixture(); await fx.controller.request("edit");
+    fx.patchState.state = "applied";
+    const fresh = new ChatEditController(fx.deps); await fresh.resume();
+    expect(fresh.view()!.state).toBe("applied");
+    expect(fx.calls("workflow.edit.request")).toHaveLength(1);
+    expect(fx.patch.run).not.toHaveBeenCalled();
+  });
+
+  it("resumes an existing direct edit from history without regenerating or resending", async () => {
+    const fx = fixture();
+    await fx.controller.request("edit");
+    const fresh = new ChatEditController(fx.deps);
+    await fresh.resume();
+    expect(fx.calls("workflow.edit.request")).toHaveLength(1);
+    expect(fresh.view()).toMatchObject({ taskId: TASK, patchRevisionId: REV, state: "review_pending", instruction: "Rename greet" });
+    expect(fx.patch.run).not.toHaveBeenCalled();
+  });
+});

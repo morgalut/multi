@@ -43,6 +43,8 @@ export class WorkflowEditor implements vscode.Disposable {
     } });
   }
   state(): { plan: WorkflowPlanView | null; task: WorkflowTask | null } { return { plan: this.plan ?? null, task: this.task ?? null }; }
+  /** Shared model/editor pin for the chat editing UI; no approval, inference or mutation. */
+  async editContext(): Promise<WorkflowContext> {const c=await this.checkedContext();c.editorDigest();return c;}
   /** Trusted selected-finding handoff reuses these exact approval and execution controls. */
   async adoptPlan(view: WorkflowPlanView): Promise<void> {
     if (this.busy) throw new Error("Wait for the current workflow operation before opening a correction plan.");

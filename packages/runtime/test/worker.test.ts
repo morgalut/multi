@@ -155,6 +155,28 @@ describe("handshake", () => {
       worker.close(0); await worker.exited;
     }
   });
+  it("gates all v14 direct-edit methods before the workflow handler and keeps v6-v13 workflow methods", async () => {
+    for (const version of [6, 13, 14]) {
+      const input = new PassThrough(), output = new PassThrough();
+      const workflow = { handle: vi.fn().mockResolvedValue({}), close: vi.fn(async () => {}) };
+      const worker = createWorker({ input, output, service, workflow }), client = new FrameClient(input, output);
+      client.hello([version]); expect(await client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version });
+      for (const [i, method] of ["workflow.edit.prepare", "workflow.edit.request", "workflow.edit.get"].entries()) {
+        client.send({ type: "request", id: 10 + i, method, params: {} });
+        if (version < 14) expect(await client.response(10 + i)).toMatchObject({ error: { code: "VERSION_MISMATCH", message: expect.stringContaining("v14") } });
+        else { expect(await client.response(10 + i)).toMatchObject({ result: {} }); expect(workflow.handle).toHaveBeenCalledWith(method, {}); }
+      }
+      if (version < 14) expect(workflow.handle).not.toHaveBeenCalled();
+      // Existing v6 workflow methods still reach the same single workflow owner.
+      client.send({ type: "request", id: 2, method: "workflow.model", params: {} });
+      expect(await client.response(2)).toMatchObject({ result: {} });
+      expect(workflow.handle).toHaveBeenCalledWith("workflow.model", {});
+      worker.close(0); await worker.exited;
+    }
+    const { client, worker } = start();
+    client.hello([14, 13, 1]); expect(await client.wait(m => m["type"] === "hello_ack")).toMatchObject({ version: 14 });
+    worker.close(0); await worker.exited;
+  });
   it("gates context behind v9 and settles context before native shutdown", async () => {
     for (let version = 1; version <= 9; version++) {
       const input = new PassThrough(), output = new PassThrough(), order: string[] = [];

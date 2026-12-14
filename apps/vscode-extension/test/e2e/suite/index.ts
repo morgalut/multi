@@ -1,3 +1,4 @@
+import { registerPhase13 } from "./phase13.js";
 import { registerPhase12 } from "./phase12.js";
 import { registerPhase11 } from "./phase11.js";
 import Mocha from "mocha";
@@ -18,6 +19,7 @@ export function run(): Promise<void> {
   mocha.suite.emit("pre-require", globalThis, "agent-studio-e2e", mocha);
   const phase = process.env["AS_E2E_PHASE"] ?? "1";
   if (phase === "2") registerPhase2();
+  else if (phase === "13") registerPhase13();
   else if (phase === "12") registerPhase12();
   else if (phase === "11") registerPhase11();
   else if (phase === "10") registerPhase10();

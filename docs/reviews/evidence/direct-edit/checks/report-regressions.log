@@ -1,0 +1,41 @@
+[ci] checks/pnpm-version
+TAP version 13
+# Subtest: CI retains readable failed results instead of closing with only an evidence path
+ok 1 - CI retains readable failed results instead of closing with only an evidence path
+  ---
+  duration_ms: 8.761505
+  type: 'test'
+  ...
+# Subtest: report escapes log HTML, redacts credentials and preserves failed/not-run scope
+ok 2 - report escapes log HTML, redacts credentials and preserves failed/not-run scope
+  ---
+  duration_ms: 1.40965
+  type: 'test'
+  ...
+# Subtest: tail reading is bounded and never follows links or arbitrary log paths
+ok 3 - tail reading is bounded and never follows links or arbitrary log paths
+  ---
+  duration_ms: 1.654964
+  type: 'test'
+  ...
+# Subtest: a truncated credential line and split UTF-8 prefix are discarded before rendering
+ok 4 - a truncated credential line and split UTF-8 prefix are discarded before rendering
+  ---
+  duration_ms: 1.815696
+  type: 'test'
+  ...
+# Subtest: aborted steps and failed validation remain visible with actual exit evidence
+ok 5 - aborted steps and failed validation remain visible with actual exit evidence
+  ---
+  duration_ms: 0.695483
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21.246848

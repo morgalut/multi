@@ -44,14 +44,14 @@ export class PatchEditor implements vscode.Disposable {
   }
   threadMetadata(): readonly PatchThreadMetadata[] { return this.threadInfo; }
   /** Trusted workflow handoff reuses this review UI and its existing apply/verification guards. */
-  async openRevision(revisionId: string): Promise<void> {
+  async openRevision(revisionId: string, showDiff = true): Promise<void> {
     if (this.busy || this.draft && !this.draft.document.isClosed) throw new Error("Close or submit the current patch draft before opening workflow results.");
     this.busy = true;
     try {
       const c = this.checkedContext();
       this.selected = await c.request("patch.get", { sessionId: c.session.id, revisionId });
       c.assertCurrent(); this.selectedContext = c;
-      await this.review();
+      if (showDiff) await this.review();
     } finally { this.busy = false; }
   }
   async revisions() { const c = this.context(); return c.request("patch.list", { sessionId: c.session.id }); }

@@ -37,6 +37,7 @@ function methodMap(methods) {
 export function buildSchemas(contracts) {
   const gen = (schema) => sortKeys(z.toJSONSchema(schema));
   return {
+    ...(contracts.DirectEditRuntimeMethods ? { "direct-edit-v14-methods.schema.json": gen(z.strictObject({ methods: methodMap(contracts.DirectEditRuntimeMethods) })) } : {}),
     "project-context-v13-methods.schema.json": gen(z.strictObject({methods: methodMap(contracts.ProjectContextRuntimeMethods)})),
     "model-catalog-v12-methods.schema.json": gen(z.strictObject({methods: methodMap(contracts.ModelCatalogRuntimeMethods)})),
     "model-assets-v11-methods.schema.json": gen(z.strictObject({methods: methodMap(contracts.ModelAssetRuntimeMethods)})),

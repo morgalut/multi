@@ -1,0 +1,161 @@
+$ vitest run --config vitest.config.mts
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension[39m
+
+(node:492190) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:492192) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/session-controller.test.ts [2m([22m[2m31 tests[22m[2m)[22m[33m 315[2mms[22m[39m
+ [32m✓[39m test/unit/safety-command.test.ts [2m([22m[2m22 tests[22m[2m)[22m[33m 385[2mms[22m[39m
+   [32m✓[39m isolated command approval [2m(9)[22m
+     [33m[2m✓[22m[39m bounds an endlessly running broker response and cancels once without claiming success[33m 365[2mms[22m[39m
+ [32m✓[39m test/unit/frontend-process-bounds.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 109[2mms[22m[39m
+ [31m❯[39m test/unit/chat-edit.test.ts [2m([22m[2m24 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 85[2mms[22m[39m
+   [31m❯[39m ChatEditController request [2m(12)[22m
+[31m     [31m×[31m sends one exact required-verification request, observes only via edit.get and opens the real native diff[39m[32m 11[2mms[22m[39m
+     [32m✓[39m refuses in PLAN mode before picking files or any RPC mutation[32m 1[2mms[22m[39m
+     [32m✓[39m refuses in REVIEWER mode before picking files or any RPC mutation[32m 0[2mms[22m[39m
+     [32m✓[39m refuses in an older runtime before picking files or any RPC mutation[32m 0[2mms[22m[39m
+     [32m✓[39m does nothing when the picker is cancelled and refuses invalid or out-of-workspace scope[32m 2[2mms[22m[39m
+     [32m✓[39m refuses when an editor became dirty/changed while choosing files[32m 1[2mms[22m[39m
+     [32m✓[39m marks a lost response uncertain, never resends, locks changes and reconciles only with a read-only refresh[32m 3[2mms[22m[39m
+     [32m✓[39m does not treat a missing record as cancellation and does not resend[32m 0[2mms[22m[39m
+     [32m✓[39m reports a definite runtime refusal without marking it uncertain[32m 1[2mms[22m[39m
+     [32m✓[39m bounds observation by poll count and monotonic deadline with no mutation retry[32m 2[2mms[22m[39m
+     [32m✓[39m allows one active request only[32m 2[2mms[22m[39m
+     [32m✓[39m shows a failed staging error redacted and opens no diff[32m 0[2mms[22m[39m
+   [31m❯[39m ChatEditController actions [2m(12)[22m
+     [32m✓[39m rejects foreign, stale or unknown anchors before any command[32m 2[2mms[22m[39m
+     [32m✓[39m apply runs the required verification first and applies only after it passes, through the exact patch approval[32m 1[2mms[22m[39m
+     [32m✓[39m never applies when verification is skipped, still pending or fails[32m 1[2mms[22m[39m
+     [32m✓[39m leaves the original unchanged when the apply approval is denied[32m 0[2mms[22m[39m
+     [32m✓[39m refuses to act on another native patch selection[32m 0[2mms[22m[39m
+     [32m✓[39m pins mutations to the current workflow context and writer mode[32m 1[2mms[22m[39m
+     [32m✓[39m rolls back only an applied edit via the exact native rollback[32m 0[2mms[22m[39m
+     [32m✓[39m discards a ready diff by rejecting the exact revision and refuses to discard an applied edit[32m 1[2mms[22m[39m
+     [32m✓[39m cancels a running task by its exact id, even after a mode switch in the same session[32m 51[2mms[22m[39m
+[31m     [31m×[31m review only opens the exact immutable diff[39m[32m 1[2mms[22m[39m
+     [32m✓[39m hides the card from a foreign session and stops callbacks after dispose[32m 0[2mms[22m[39m
+     [32m✓[39m resumes an existing direct edit from history without regenerating or resending[32m 1[2mms[22m[39m
+(node:492276) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:492282) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/handshake.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+ [32m✓[39m test/unit/history-recovery.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m test/unit/model-commands.test.ts [2m([22m[2m30 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+(node:492341) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/model-view.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m test/unit/rpc-client.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m test/unit/orchestration-editor-approval.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+(node:492401) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/model-rpc.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m test/unit/patch-controls.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m test/unit/activity.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m test/unit/workflow-controls.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m test/unit/webview-messages.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m test/unit/model-settings.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m test/unit/reviewer-controls.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m test/unit/mcp-controls.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m test/unit/credentials.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m test/unit/orchestration-controls.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+(node:492582) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/project-controls.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m test/unit/model-stages.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/unit/direct-edit-ui.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+(node:492673) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/mcp-rpc.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m test/unit/chat-actions.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+(node:492711) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/patch-rpc.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+(node:492718) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/harness-controls.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/unit/mode-picker.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+(node:492745) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/reviewer-rpc.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+(node:492810) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:492811) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/context-rpc.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/unit/orchestration-rpc.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/unit/model-catalog.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m test/unit/scripted-approval.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+(node:492905) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ [32m✓[39m test/unit/workflow-rpc.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/unit/local-models.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/unit/chat-content.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m test/unit/storage.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m test/unit/context-log.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/unit/chat-edit.test.ts[2m > [22mChatEditController request[2m > [22msends one exact required-verification request, observes only via edit.get and opens the real native diff
+[31m[1mAssertionError[22m: expected "vi.fn()" to be called with arguments: [ Array(1) ][90m
+
+Received:
+
+[1m  1st vi.fn() call:
+
+[22m[2m  [[22m
+[2m    "00000000-0000-4000-8000-0000000000d1",[22m
+[31m+   true,[90m
+[2m  ][22m
+[31m[90m
+
+Number of calls: [1m1[22m
+[31m[39m
+[36m [2m❯[22m test/unit/chat-edit.test.ts:[2m69:35[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/unit/chat-edit.test.ts[2m > [22mChatEditController actions[2m > [22mreview only opens the exact immutable diff
+[31m[1mAssertionError[22m: expected "vi.fn()" to be called with arguments: [ Array(1) ][90m
+
+Received:
+
+[1m  1st vi.fn() call:
+
+[22m[2m  [[22m
+[2m    "00000000-0000-4000-8000-0000000000d1",[22m
+[31m+   true,[90m
+[2m  ][22m
+[31m[90m
+
+Number of calls: [1m1[22m
+[31m[39m
+[36m [2m❯[22m test/unit/chat-edit.test.ts:[2m249:35[22m[39m
+    [90m247|[39m     [35mconst[39m fx [33m=[39m [35mawait[39m [34mready[39m()[33m;[39m fx[33m.[39mpatch[33m.[39mopenRevision[33m.[39m[34mmockClear[39m()[33m;[39m
+    [90m248|[39m     [35mawait[39m fx[33m.[39mcontroller[33m.[39m[34maction[39m(fx[33m.[39m[34manchor[39m([32m"review"[39m))[33m;[39m
+    [90m249|[39m     [34mexpect[39m(fx[33m.[39mpatch[33m.[39mopenRevision)[33m.[39m[34mtoHaveBeenCalledWith[39m([33mREV[39m)[33m;[39m
+    [90m   |[39m                                   [31m^[39m
+    [90m250|[39m     [34mexpect[39m(fx[33m.[39mpatch[33m.[39mrun)[33m.[39mnot[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m251|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m37 passed[39m[22m[90m (38)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m374 passed[39m[22m[90m (376)[39m
+[2m   Start at [22m 13:11:01
+[2m   Duration [22m 6.50s[2m (import 77%, tests 16%, transform 6%, worker 1%)[22m
+
+[2m     Import [22m [33m146 modules were evaluated 319 times[39m[2m · 6.31s total, 77% of tracked time[22m
+[2m            [22m [2m~722ms faster with [22m[33misolate: false[39m[2m — shared modules are evaluated once per worker instead of once per file[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-isolation[22m
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /home/mor/Desktop/multi/.claude/worktrees/stage01-review-fixes/apps/vscode-extension
+

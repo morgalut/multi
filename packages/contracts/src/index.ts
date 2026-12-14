@@ -23,3 +23,4 @@ export * from './orchestrator.js';
 export * from "./context.js";
 
 export * from "./project-context.js";
+export * from "./direct-edit.js";

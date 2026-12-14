@@ -7,6 +7,7 @@ import { PROTOCOLS_DIR } from "./fixtures.js";
 const SCHEMAS_DIR = `${PROTOCOLS_DIR}schemas/`;
 const EXPECTED_FILES = [
   "context-v9-methods.schema.json",
+  "direct-edit-v14-methods.schema.json",
   "event.schema.json",
   "harness-native-v1-methods.schema.json",
   "harness-v10-methods.schema.json",
