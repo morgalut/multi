@@ -17,6 +17,7 @@ const SCHEME = "agentstudio-orchestration";
 const digest = (value: unknown) => createHash("sha256").update(canonicalJson(value)).digest("hex");
 const Config = OrchestratorRuntimeMethods["orchestrator.create"].params.omit({ sessionId: true, expectedModelDigests: true });
 export const ORCHESTRATION_COMMANDS = {
+  autonomous: "agentStudio.orchestrator.autonomous",
   create: "agentStudio.orchestrator.create", inspect: "agentStudio.orchestrator.inspect", approvePlan: "agentStudio.orchestrator.approvePlan",
   start: "agentStudio.orchestrator.start", pause: "agentStudio.orchestrator.pause", resume: "agentStudio.orchestrator.resume", cancel: "agentStudio.orchestrator.cancel",
   status: "agentStudio.orchestrator.status", approveEdits: "agentStudio.orchestrator.approveEdits", integrate: "agentStudio.orchestrator.integrate",
@@ -88,7 +89,7 @@ export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode
       if (name === "create") await this.create(guidedModels,collaborate,seed);
       else if (name === "selectRun") { this.current = undefined; await this.refresh(); }
       else if (name === "inspect") await this.inspect();
-      else if (name === "approvePlan" || name === "approveEdits") await this.approve(name === "approvePlan" ? "plan" : "edits");
+      else if (name === "autonomous" || name === "approvePlan" || name === "approveEdits") await this.approve(name === "approveEdits" ? "edits" : "plan",name === "autonomous");
       else if (name === "start" || name === "resume") await this.start(name);
       else if (name === "integrate") await this.integrate();
       else if (name === "reviewerGate") await this.reviewerGate();
@@ -146,16 +147,23 @@ export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode
     if (this.documents.size >= 128 && !this.documents.has(uri.toString())) throw new Error("Orchestration preview limit reached. Restart to release retained previews.");
     this.documents.set(uri.toString(), text); const document = await vscode.workspace.openTextDocument(uri); await vscode.window.showTextDocument(document, { preview: false });
   }
-  private async approve(phase: "plan" | "edits"): Promise<void> {
+  private async approve(phase: "plan" | "edits", autonomous=false): Promise<void> {
     const c = this.checkedContext(); requireOrchestrator(c.session); const run = await this.choose(c); if (!run) return;
+    const editors=c.editorDigest();
     const assessed = await c.request("orchestrator.assess", { sessionId: c.session.id, runId: run.plan.id, phase }); c.assertCurrent();
     assertOrchestrationApproval(c.session, run, assessed.request, assessed.requestDigest, phase);
     if (phase === "edits" && (digest(run.edits) !== run.editsDigest || canonicalJson(assessed.run) !== canonicalJson(run))) throw new Error("Merged edits or retained evidence changed. Inspect the current run again.");
-    const detail = `${phase === "plan" ? "Exact immutable plan" : "Exact merged scratch edits"}:\n${JSON.stringify(phase === "plan" ? run.plan : { planDigest: run.planDigest, editsDigest: run.editsDigest, edits: run.edits, tasks: run.tasks, ledger: run.ledger }, null, 2)}\n\nRequest digest: ${assessed.requestDigest}\nExpires: ${new Date(assessed.request.expiresAt).toISOString()}\n\nApproval is manual even in Auto. Original source application remains a separate exact native approval.`;
+    const autonomy=autonomous?`Autonomous approved-plan execution is enabled for THIS run only. Approval also starts its scheduled workers automatically. They continue through the approved dependencies and bounded retries, within the displayed call/token/cost/time limits. No extra tasks, tools, commands or cloud fallback are authorized. Stop at failure, cancellation, limit, or the merged-edit approval gate. A judge verdict is not proof of successful execution. Original Apply remains separate.\n\n`:"";
+    const detail = `${autonomy}${phase === "plan" ? "Exact immutable plan" : "Exact merged scratch edits"}:\n${JSON.stringify(phase === "plan" ? run.plan : { planDigest: run.planDigest, editsDigest: run.editsDigest, edits: run.edits, tasks: run.tasks, ledger: run.ledger }, null, 2)}\n\nRequest digest: ${assessed.requestDigest}\nExpires: ${new Date(assessed.request.expiresAt).toISOString()}\n\nApproval is manual even in Auto. Original source application remains a separate exact native approval.`;
     const result = await confirmWorkflowAction(c, detail, text => this.ui.confirm(phase === "plan" ? "Approve exact orchestration plan?" : "Approve exact merged scratch batch?", text, phase === "plan" ? "Approve Plan" : "Approve Merged Edits"), () => c.request("orchestrator.decide", { sessionId: c.session.id, request: assessed.request, shownDigest: assessed.requestDigest, decision: "approve" }), async () => { const denied = await c.request("orchestrator.decide", { sessionId: c.session.id, request: assessed.request, shownDigest: assessed.requestDigest, decision: "deny" }); c.assertCurrent(); this.adopt(denied.run); });
     if (result) {
       this.adopt(result.run);
       if (!result.accepted) { this.ui.warn("Orchestration approval was not accepted. Inspect the retained run state before another action."); return; }
+      if(autonomous){
+        c.assertCurrent();
+        if(result.run.plan.id!==run.plan.id||result.run.planDigest!==run.planDigest||result.run.state!=="approved"||c.editorDigest()!==editors)throw Error("Approved run or source editors changed; autonomous start refused. Inspect retained status.");
+        await this.startRun(c,result.run);return;
+      }
       this.ui.info(phase === "plan" ? "Exact plan approved; start explicitly." : "Merged scratch batch approved; integrate explicitly.");
     }
   }
@@ -173,8 +181,14 @@ export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode
   }
   private async start(method: "start" | "resume"): Promise<void> {
     const c = this.checkedContext(); requireOrchestrator(c.session); const run = await this.choose(c); if (!run) return; c.editorDigest();
+    await this.startRun(c,run,method);
+  }
+  private async startRun(c:WorkflowContext,run:OrchestratorRun,method:"start"|"resume"="start"):Promise<void>{
+    c.assertCurrent();
     const next = await c.request(`orchestrator.${method}`, { sessionId: c.session.id, runId: run.plan.id, planDigest: run.planDigest }); c.assertCurrent();
-    const finished = this.adopt(await this.wait(c, next)); this.ui.info(`Orchestration ${finished.state}. Inspect task routing, reservations and judge evidence before approving merged edits.`);
+    const finished = this.adopt(await this.wait(c, next));
+    const message=`Orchestration ${finished.state}. ${finished.tasks.filter(t=>t.state==='succeeded').length}/${finished.plan.tasks.length} scheduled tasks succeeded; ${finished.ledger.calls}/${finished.plan.policy.maxCalls} calls. Project execution is not proven: workers have no command tools. Inspect retained task timestamps, model identities, reservations and judge evidence in Tasks → Multi-model: inspect. ${finished.state==='waiting_approval'?'Waiting for exact merged-edit approval; integration, revision-bound tests, standalone review and original Apply remain separate.':finished.error?`${finished.error.code}: ${finished.error.message}`:'No further work was dispatched.'}`;
+    if(['failed','cancelled','interrupted'].includes(finished.state))this.ui.warn(message);else this.ui.info(message);
   }
   private async control(method: "pause" | "cancel" | "status"): Promise<void> {
     const c = this.checkedContext(); const run = await this.choose(c); if (!run) return;

@@ -71,7 +71,7 @@ export function registerPhase1(): void {
       const ext = vscode.extensions.getExtension(EXT_ID);
       const contributed = ((ext?.packageJSON as { contributes: { commands: Array<{ command: string }> } }).contributes.commands ?? []).map((c) => c.command);
       // Reviewed command surface, including explicit read-only session-history recovery.
-      assert.equal(contributed.length, 86);
+      assert.equal(contributed.length, 87);
       assert.ok(contributed.includes('agentStudio.patch.addFileComment'));
       assert.ok(contributed.includes('agentStudio.patch.fixComments'));
       assert.ok(contributed.includes("agentStudio.modelSettings"), "model settings gear command contributed");

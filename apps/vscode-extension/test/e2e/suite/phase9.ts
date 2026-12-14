@@ -27,11 +27,15 @@ export function registerPhase9(): void {
       assert.equal(run.state, "proposed"); assert.equal(run.plan.tasks.length, 3); unchanged();
       await command("orchestrator.start");
       assert.equal(api.orchestrationState().run?.ledger.calls, 0);
-      await command("orchestrator.approvePlan", ["Approve Plan"]);
-      assert.equal(api.orchestrationState().run?.state, "approved"); unchanged();
+      await command("orchestrator.autonomous", ["Cancel"]);
+      assert.equal(api.orchestrationState().run?.ledger.calls, 0); unchanged();
+      // Denial cancels the proposed plan. Capture a fresh exact plan for the enabled run.
+      await command("orchestrator.create", [config(), "Capture Plan"]);
+      runId=api.orchestrationState().run!.plan.id;
+      assert.equal(api.orchestrationState().run?.state, "proposed"); unchanged();
     });
     test("two scoped model fixtures overlap in time, merge deterministically and retain unknown costs", async () => {
-      await command("orchestrator.start");
+      await command("orchestrator.autonomous", ["Approve Plan"]);
       const run = api.orchestrationState().run!;
       assert.equal(run.state, "waiting_approval", api.modelUiMessages().join("\n"));
       assert.ok(run.tasks.every(t => t.state === "succeeded")); assert.equal(run.edits.length, 2);
