@@ -154,6 +154,12 @@ function orchestrationResponse(request: ChatRequest): string | undefined {
   return text;
 }
 
+function allocationResponse(request:ChatRequest):string|undefined{
+ if(!request.messages.some(m=>m.role==='system'&&m.content==='agentstudio.agent-allocation.v1'))return;
+ const packet=JSON.parse(request.messages.filter(m=>m.role==='user').at(-1)!.content) as {scope:string[];maxAgents:number;instruction:string};
+ const readers=packet.maxAgents>=4&&/hard|complex/i.test(packet.instruction)?['analysis_a','analysis_b']:packet.maxAgents>=3?['analysis']:[];
+ return JSON.stringify({summary:'Authored bounded allocation fixture; no quality or optimal-count claim.',agents:[...readers.map(id=>({id,role:'reader',dependsOn:[],readPaths:packet.scope,writePaths:[],instruction:'Inspect the declared source evidence.'})),{id:'implementation',role:'writer',dependsOn:readers,readPaths:packet.scope,writePaths:packet.scope,instruction:'Implement the scoped task.'},{id:'judge',role:'judge',dependsOn:['implementation'],readPaths:packet.scope,writePaths:[],instruction:'Independently judge the complete merged scope.'}]});
+}
 function workflowResponse(request: ChatRequest): string | undefined {
   const marker = request.messages.find(m => m.role === "system" && (m.content === "agentstudio.workflow.v1:plan" || m.content === "agentstudio.workflow.v1:code"))?.content;
   if (!marker) return undefined;
@@ -238,7 +244,7 @@ export function createFakeAdapter(opts: FakeAdapterOptions = {}): ProviderAdapte
           if(!path)throw new DomainError('INVALID_MESSAGE','No candidate in project-scope test fixture.');
           return JSON.stringify({paths:[path]});
         })() : undefined;
-        const response = projectScope ?? orchestration ?? reviewerResponse(request) ?? workflowResponse(request);
+        const response = allocationResponse(request) ?? projectScope ?? orchestration ?? reviewerResponse(request) ?? workflowResponse(request);
         if (response !== undefined) {
           // Fixed fixture delay makes concurrent provider calls observable; no production speed claim.
           if (orchestration !== undefined) await sleep(25, signal);

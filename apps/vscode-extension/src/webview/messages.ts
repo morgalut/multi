@@ -6,7 +6,7 @@
 import { z } from "zod";
 import { SafetyRunState, BillingClass, DataPolicy, ExecutionPolicy, FinishReason, Mode, ProviderKind, SessionStatus, Usage } from "@agent-studio/contracts";
 
-export const ProjectAction = z.enum(["attachContext","codeTask","multiModelTask","taskControls","runCommand","processes","cancelProcess","editFiles","editSelectedFiles","editHistory"]);
+export const ProjectAction = z.enum(["taskContext","smartTask","createAgent","agents","attachContext","codeTask","multiModelTask","taskControls","runCommand","processes","cancelProcess","editFiles","editSelectedFiles","editHistory"]);
 export const EditAction = z.enum(['review','verify','apply','rollback','cancel','refresh','fixComments','resolveComments']);
 export const EditAnchor = z.strictObject({requestId:z.string().uuid(),sessionId:z.string().uuid(),planRevisionId:z.string().uuid().nullable(),planDigest:z.string().regex(/^[a-f0-9]{64}$/).nullable(),taskId:z.string().uuid().nullable(),patchRevisionId:z.string().uuid().nullable()});
 export type EditAnchor=z.infer<typeof EditAnchor>;
@@ -90,6 +90,7 @@ export const ActivityItem = z.strictObject({
 export type ActivityItem = z.infer<typeof ActivityItem>;
 
 export const ViewState = z.strictObject({
+  agent: z.strictObject({processing:z.boolean(),acceptingContext:z.boolean(),stage:z.string().max(512),contextVersion:z.number().int().min(0).max(8),contextVersionUsed:z.number().int().min(0).max(8)}).nullable().optional(),
   taskEstimate:z.string().max(4096).optional(),
   edit: EditView.nullable().optional(),
   editBusy:z.boolean().optional(),

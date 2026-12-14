@@ -45,14 +45,15 @@ export class PatchEditor implements vscode.Disposable {
   }
   threadMetadata(): readonly PatchThreadMetadata[] { return this.threadInfo; }
   /** Trusted workflow handoff reuses this review UI and its existing apply/verification guards. */
-  async openRevision(revisionId: string, showDiff: boolean|"first" = true): Promise<void> {
+  async openRevision(revisionId: string, showDiff: boolean|"first"|"all" = "all"): Promise<void> {
     if (this.busy || this.draft && !this.draft.document.isClosed) throw new Error("Close or submit the current patch draft before opening workflow results.");
     this.busy = true;
     try {
       const c = this.checkedContext();
       this.selected = await c.request("patch.get", { sessionId: c.session.id, revisionId });
       c.assertCurrent(); this.selectedContext = c;
-      if (showDiff) await this.review(showDiff === "first" ? this.selected.revision.files[0]?.path : undefined);
+      if(showDiff==="all")await this.reviewAll();
+      else if (showDiff) await this.review(showDiff === "first" ? this.selected.revision.files[0]?.path : undefined);
     } finally { this.busy = false; }
   }
   async revisions() { const c = this.context(); return c.request("patch.list", { sessionId: c.session.id }); }
@@ -167,6 +168,7 @@ export class PatchEditor implements vscode.Disposable {
     this.selectedContext = c; this.draft = captured.draft;
     await this.refreshThreads();
     if (captured.draft) this.ui.warn("The draft changed while capture was pending. The older immutable revision was captured; your newer untitled draft is retained for another submission.");
+    await this.reviewAll();
     this.ui.info(`Captured immutable revision ${this.selected.revision.revision}. Review the diff and run required verification before applying.`);
   }
   private previewUri(ref: Preview): vscode.Uri {
@@ -182,6 +184,10 @@ export class PatchEditor implements vscode.Disposable {
       this.previews.set(uri.toString(), { ref, text });
     }
     return uri;
+  }
+  private async reviewAll():Promise<void>{
+    const view=this.selected;if(!view)throw Error('No selected revision to review.');
+    for(const file of view.revision.files){if(this.selected?.revision.id!==view.revision.id)throw Error('Selected revision changed while opening file diffs.');await this.review(file.path);}
   }
   private async review(selectedPath?:string): Promise<void> {
     const view = await this.pickRevision(); if (!view) return;

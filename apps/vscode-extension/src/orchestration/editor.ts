@@ -6,7 +6,7 @@ import type {ModelRef} from "@agent-studio/contracts";
 import * as vscode from "vscode";
 import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import { canonicalJson, OrchestratorRuntimeMethods, type OrchestratorRun, type OrchestratorTaskResult, type ReviewerRecord } from "@agent-studio/contracts";
+import { canonicalJson, OrchestratorRuntimeMethods, type OrchestratorRun, type OrchestratorTaskResult, type ReviewerRecord,type AgentAllocation } from "@agent-studio/contracts";
 import type { ClientResult } from "../rpc-client.js";
 import type { WorkflowContext } from "../workflow/editor.js";
 import type { ModelUi } from "../model-commands.js";
@@ -29,14 +29,24 @@ function sampleConfig(selected?:ModelRef,dataPolicy:"local_only"|"cloud_allowed"
   const task = (id: string, path: string, modelId: string) => ({ id, role: "writer", dependsOn: [], readPaths: [path], writePaths: [path], instruction: `Propose a bounded correction to ${path}.`, priority: 0, maxOutputTokens: 2048, maxContextBytes: 16384, models: [selected??{ connectionId, modelId }] });
   return JSON.stringify({ instruction: "Propose independent scoped corrections, then independently judge the integrated result.", scope: ["src/a.ts", "src/b.ts"], tasks: [task("writer_a", "src/a.ts", "fake-orchestrator-a"), task("writer_b", "src/b.ts", "fake-orchestrator-b"), { id: "judge", role: "judge", dependsOn: ["writer_a", "writer_b"], readPaths: ["src/a.ts", "src/b.ts"], writePaths: [], instruction: "Judge the merged changes against the declared instructions; return an independent verdict.", priority: 0, maxOutputTokens: 2048, maxContextBytes: 32768, models: [selected??{ connectionId, modelId: "fake-orchestrator-judge" }] }], policy: { maxConcurrency: 2, maxPerProvider: 2, maxPerResource: 2, maxCalls: 6, maxTokens: 200000, maxCostMicroUsd: 600000, unknownCost: "reserve", unknownCostReserveMicroUsd: 100000, timeoutMs: 30000, maxAttempts: 1, dataPolicy } }, null, 2);
 }
-export function collaborationConfig(selected?:ModelRef, dataPolicy:"local_only"|"cloud_allowed"="local_only", seed?:{instruction:string;scope:string[]}):string {
+export function collaborationConfig(selected?:ModelRef, dataPolicy:"local_only"|"cloud_allowed"="local_only", seed?:{instruction:string;scope:string[];allocation?:AgentAllocation;maxAgents?:number;templates?:{id:string;role:"reader"|"writer"|"judge";instruction:string}[]}):string {
   const config=JSON.parse(sampleConfig(selected,dataPolicy));
   const scope=seed?.scope.length?seed.scope:["src/example.ts"];
   const task=(id:string,role:string,dependsOn:string[],instruction:string)=>({id,role,dependsOn,readPaths:scope,writePaths:role==="writer"?scope:[],instruction,priority:0,maxOutputTokens:4096,maxContextBytes:16384,models:[selected??{connectionId:"fa4e0000-0000-4000-8000-000000000001",modelId:"configure-real-model"}]});
   config.instruction=seed?.instruction??"Solve one shared coding task using two model analyses, one implementation and an independent judge. Replace this instruction and file scope before capture.";
   config.scope=scope;
   config.tasks=[task("analysis_a","reader",[],"Analyze the shared task and propose an implementation approach; do not emit edits."),task("analysis_b","reader",[],"Independently analyze the same task, risks and tests; do not emit edits."),task("implementation","writer",["analysis_a","analysis_b"],"Implement the shared task using the two analyses; return scoped proposed edits."),task("judge","judge",["implementation"],"Judge the merged implementation against the shared task and both analyses; return accept or reject.")];
-  config.policy.maxCalls=4;config.policy.maxPerResource=1;
+  if(seed?.templates?.length){
+    if(seed.templates.length>6||seed.templates.filter(t=>t.role==='judge').length>1)throw Error('Choose up to six templates and one judge.');
+    config.tasks=seed.templates.map(t=>task('agent_'+t.id.slice(0,16)+'_'+digest(t.id).slice(0,8),t.role,[],t.instruction));
+    if(!config.tasks.some((t:{role:string})=>t.role==='writer'))config.tasks.push(task('implementation','writer',[],config.instruction));
+    if(!config.tasks.some((t:{role:string})=>t.role==='judge'))config.tasks.push(task('judge','judge',[],'Independently inspect the merged candidate against the user task; do not claim execution evidence from a model verdict.'));
+    const readers=config.tasks.filter((t:{role:string})=>t.role==='reader').map((t:{id:string})=>t.id),writers=config.tasks.filter((t:{role:string})=>t.role==='writer').map((t:{id:string})=>t.id);
+    for(const t of config.tasks)t.dependsOn=t.role==='writer'?readers:t.role==='judge'?writers:[];
+  }
+  if(seed?.allocation){config.tasks=seed.allocation.agents.map(t=>({...task(t.id,t.role,t.dependsOn,t.instruction),readPaths:t.readPaths,writePaths:t.writePaths}));}
+  config.policy.maxCalls=config.tasks.length;config.policy.maxPerResource=1;
+  if(seed?.allocation){config.policy.maxAttempts=3;config.policy.maxCalls=config.tasks.length*3;config.policy.timeoutMs=120000;config.policy.maxTokens=Math.min(2000000,config.tasks.reduce((sum:number,t:{maxContextBytes:number;maxOutputTokens:number})=>sum+t.maxContextBytes+t.maxOutputTokens,0)*3);config.policy.maxCostMicroUsd=Math.max(config.policy.maxCostMicroUsd,config.policy.maxCalls*config.policy.unknownCostReserveMicroUsd);}
   return JSON.stringify(config,null,2);
 }
 export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode.Disposable {
@@ -48,6 +58,23 @@ export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode
   private readonly provider: vscode.Disposable;
   constructor(private readonly context: () => WorkflowContext, private readonly ui: ModelUi, private readonly openPatch: (revisionId: string) => Promise<void>) {
     this.provider = vscode.workspace.registerTextDocumentContentProvider(SCHEME, { provideTextDocumentContent: uri => { const content = this.documents.get(uri.toString()); if (content === undefined) throw new Error("Open this retained orchestration snapshot again."); return content; } });
+  }
+  async planAgents(instructionSeed?:string,scopeSeed?:string[]):Promise<void>{
+    if(this.processing)throw Error('Finish or pause active orchestration before planning more agents.');
+    const c=this.checkedContext();requireOrchestrator(c.session);const model=await c.request('workflow.model',{sessionId:c.session.id});c.assertCurrent();
+    const instruction=instructionSeed??await this.ui.input({title:'Plan agents for a task',prompt:'Describe the task. The selected planning model will recommend a bounded team, not an unlimited number of agents.',validate:v=>v.trim().length>0&&v.length<=4096?undefined:'Enter 1–4096 characters.'});c.assertCurrent();if(!instruction)return;
+    const scopeText=scopeSeed?JSON.stringify(scopeSeed):await this.ui.input({title:'Agent task file scope',prompt:'Portable project-relative files as a JSON array (1–8). No source bodies are sent to the planner before capture.',validate:value=>{try{const v=Config.shape.scope.parse(JSON.parse(value));return v.length?undefined:'Choose files.';}catch{return 'Enter 1–8 safe scoped project filenames.';}}});c.assertCurrent();if(!scopeText)return;const scope=Config.shape.scope.parse(JSON.parse(scopeText));
+    const maxAgents=await this.ui.pick([2,4,8,12].map(value=>({label:`At most ${value} task agents`,value})),{title:'Agent count limit',placeHolder:'The model proposes the smallest sufficient team within this limit; the judge is included.'});c.assertCurrent();if(!maxAgents)return;
+    const connections=await listModelConnections(c),catalog=await listModelCatalog(c);c.assertCurrent();
+    const estimate=estimateTask([{id:'agent allocation',models:[model.model],maxOutputTokens:4096,maxContextBytes:32768}],connections,catalog,1,false);if(estimate.limited)throw Error(estimate.text);
+    if(!await this.ui.confirm('Ask the planning model to allocate agents?',`${estimate.text}\n\nInstruction: ${JSON.stringify(instruction)}\nScope names: ${JSON.stringify(scope)}\nMaximum ${maxAgents} agents. One bounded planning call receives this instruction, filenames and the saved PLAN context if present. It cannot start workers, commands, downloads or file changes. Review the proposed roles, file scopes, models and full worker cost afterward.`,'Plan agents'))return;c.assertCurrent();
+    const allocation=await c.request('orchestrator.suggest',{sessionId:c.session.id,expectedModelDigest:model.modelDigest,instruction,scope,maxAgents});c.assertCurrent();
+    this.ui.info(`Planner proposed ${allocation.agents.length} agents (limit ${maxAgents}): ${allocation.summary}`);
+    await this.run('create',true,false,{instruction,scope,allocation,maxAgents});
+  }
+  async clearFinished():Promise<void>{
+    if(this.busy||this.current&&['running','paused','approved','proposed'].includes(this.current.state))throw Error('Complete or cancel this task graph before clearing its agents.');
+    this.current=undefined;this.changed.fire(undefined);
   }
   get processing():boolean{return this.busy||this.current?.state==='running';}
   state(): { run: OrchestratorRun | null } { return { run: this.current ?? null }; }
@@ -81,7 +108,7 @@ export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode
     } };
   }
   private adopt(run: OrchestratorRun): OrchestratorRun { this.current = run; this.changed.fire(undefined); return run; }
-  async run(name: keyof typeof ORCHESTRATION_COMMANDS,guidedModels=false,collaborate=false,seed?:{instruction:string;scope:string[]}): Promise<void> {
+  async run(name: keyof typeof ORCHESTRATION_COMMANDS,guidedModels=false,collaborate=false,seed?:{instruction:string;scope:string[];allocation?:AgentAllocation;maxAgents?:number;templates?:{id:string;role:"reader"|"writer"|"judge";instruction:string}[]}): Promise<void> {
     if (["pause", "cancel", "status"].includes(name)) { await this.control(name as "pause" | "cancel" | "status"); return; }
     if (this.busy) throw new Error("Another orchestration action is in progress. Pause, cancel or inspect its status.");
     this.busy = true;
@@ -115,13 +142,14 @@ export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode
     const run = await c.request("orchestrator.get", { sessionId: c.session.id, runId: id }); c.assertCurrent(); return this.adopt(run);
   }
   async refresh(): Promise<void> { await this.choose(); }
-  private async create(guidedModels=false,collaborate=false,seed?:{instruction:string;scope:string[]}): Promise<void> {
+  private async create(guidedModels=false,collaborate=false,seed?:{instruction:string;scope:string[];allocation?:AgentAllocation;maxAgents?:number;templates?:{id:string;role:"reader"|"writer"|"judge";instruction:string}[]}): Promise<void> {
     const c = this.checkedContext(); requireOrchestrator(c.session);
     const connections=await listModelConnections(c),available=await listModelCatalog(c);c.assertCurrent();
     const first=stageModelChoices("coding",available,connections)[0]?.value;
     if(!first&&(guidedModels||!connections.some(c=>c.kind==="fake")))throw new Error("Configure real models in Model Settings before assigning task stages.");
-    await promptOrchestrationConfig(c, () => this.ui.input({ title: "Configure bounded orchestration", prompt: "Review JSON task scopes, dependencies, explicit configured model references and budgets. All workers produce isolated text proposals; no tools or source writes.", value: collaborate ? collaborationConfig(first?.model,first?.connection.dataPolicy??"local_only",seed) : sampleConfig(first?.model,first?.connection.dataPolicy??"local_only"), validate: value => { try { Config.parse(JSON.parse(value)); return undefined; } catch { return "Enter a valid bounded orchestration configuration; inspect task scopes, model references and limits."; } } }), async (value, pinned) => {
+    await promptOrchestrationConfig(c, () => this.ui.input({ title: "Configure bounded orchestration", prompt: "Review JSON task scopes, dependencies, explicit configured model references and budgets. Together runs proposal workers; configured processes run only through separately approved writer verification grants. No source writes.", value: collaborate||seed?.templates?.length||seed?.allocation ? collaborationConfig(first?.model,first?.connection.dataPolicy??"local_only",seed) : sampleConfig(first?.model,first?.connection.dataPolicy??"local_only"), validate: value => { try { Config.parse(JSON.parse(value)); return undefined; } catch { return "Enter a valid bounded orchestration configuration; inspect task scopes, model references and limits."; } } }), async (value, pinned) => {
       const config = Config.parse(JSON.parse(value));
+      if(seed?.maxAgents&&config.tasks.length>seed.maxAgents)throw Error('The edited task graph exceeds the agent-count limit. Reduce it or start a new plan with a higher limit.');
       if(guidedModels&&!await assignTaskModels(config.tasks,available,connections,this.ui,pinned.assertCurrent))return undefined;
       if(collaborate){const readers=config.tasks.filter(task=>task.role==="reader");if(readers.length<2||new Set(readers.map(task=>`${task.models[0]?.connectionId}:${task.models[0]?.modelId}`)).size<2)throw new Error("Choose at least two distinct analysis models for collaboration on the same task.");}
       const preview=estimateTask(config.tasks,connections,available,config.policy.maxCalls,true);
@@ -135,6 +163,7 @@ export class OrchestrationEditor implements vscode.TreeDataProvider<Row>, vscode
       if (targets.length !== models.length) throw new Error("Configured model target count changed.");
       const estimate=estimateTask(config.tasks,connections,available,config.policy.maxCalls,true);
       if(estimate.limited)throw Error(`Reduce the task scopes/output budgets or choose models with sufficient limits before capture.\n${estimate.text}`);
+      if(estimate.costMicroUsd!==null&&estimate.costMicroUsd>config.policy.maxCostMicroUsd)throw Error('The estimated worker cost exceeds the reviewed run budget. Reduce the work or explicitly revise the budget before capture.');
       const detail = `Pre-dispatch model/cost estimate:\n${estimate.text}\n\nConfiguration:\n${JSON.stringify(config, null, 2)}\n\nResolved model/egress identities:\n${targets.map((t, i) => `${i + 1}: ${t.model.connectionId}/${t.model.modelId}; ${t.model.providerKind}; billing ${t.model.billing}; egress ${t.model.dataPolicy}; digest ${t.modelDigest}; resource ${t.resourceKey}`).join("\n")}\n\nCapture immutable scoped source and propose this plan. Exact plan execution, merged edits and original application each require separate approval.`;
       const result = await confirmWorkflowAction(pinned, detail, text => this.ui.confirm("Capture this scoped orchestration plan?", text, "Capture Plan"), () => pinned.request("orchestrator.create", { sessionId: pinned.session.id, ...config, expectedModelDigests: targets.map(t => t.modelDigest) }));
       if (result) { this.adopt(result); this.ui.info("Orchestration proposed. Inspect and approve its exact plan before starting."); }

@@ -12,19 +12,19 @@ const peer = { name: "test-ext", build: "0" };
 const ack = (version: number) => ({ type: "hello_ack", protocol: PROTOCOL_NAME, version, peer: { name: "rt", build: "1" } });
 
 describe("initiator handshake", () => {
-  it("offers v10 first and accepts v1 when the worker only supports v1", async () => {
+  it("offers v16 first and accepts v1 when the worker only supports v1", async () => {
     const t = new FakeTransport();
     const p = performHandshake(t, { peer });
-    expect(t.sent).toEqual([{ type: "hello", protocol: PROTOCOL_NAME, versions: [15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], peer }]);
+    expect(t.sent).toEqual([{ type: "hello", protocol: PROTOCOL_NAME, versions: [16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1], peer }]);
     t.deliver(ack(1));
     await expect(p).resolves.toMatchObject({ type: "hello_ack", version: 1 });
     expect(t.closed).toBe(false);
   });
 
-  it("offers v10 first while preserving older native and non-native version choices", () => {
-    expect(DEFAULT_OFFERED_VERSIONS).toEqual([15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
-    expect(offeredVersions(true)).toEqual([15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
-    expect(offeredVersions(false)).toEqual([15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 1]);
+  it("offers v16 first while preserving older native and non-native version choices", () => {
+    expect(DEFAULT_OFFERED_VERSIONS).toEqual([16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]);
+    expect(offeredVersions(true)).toEqual([16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
+    expect(offeredVersions(false)).toEqual([16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 1]);
   });
 
   it.each([
@@ -124,7 +124,7 @@ describe("against the real runtime protocol server (in-process)", () => {
     rt = inProcessRuntime(tmp.db);
     const a = await performHandshake(rt.transport, { peer });
     // The newest version both sides support: 2 before the Stage 03 runtime merges, 3 after.
-    expect(a.version).toBe(15);
+    expect(a.version).toBe(16);
     const rpc = new RpcClient(rt.transport, { protocolVersion: a.version });
     const s = await rpc.request("session.create", { workspaceId: "ws", mode: "PLAN", policy: "MANUAL" });
     expect(s.policyVersion).toBe(0);

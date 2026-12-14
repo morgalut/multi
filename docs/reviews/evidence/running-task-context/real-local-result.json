@@ -1,0 +1,137 @@
+{
+  "test": "running task context with real local inference and native test",
+  "model": "qwen3:4b",
+  "cloudCalls": 0,
+  "checks": [
+    "protocol v16 ready",
+    "real local model without fallback or API key",
+    "agent starts asynchronously",
+    "context accepted during execution",
+    "finite task completed",
+    "actual native command verified context-aware candidate",
+    "completed model request included context v1",
+    "native stdout records successful assertion",
+    "original source remains untouched",
+    "only real local coding inference recorded"
+  ],
+  "startedAt": "2026-12-14T20:51:52.819Z",
+  "proof": {
+    "version": 1,
+    "grantId": "e3ea50b9-84a0-4c8d-9fca-0c5285b7c27b",
+    "sessionId": "02204758-9ee9-454c-bf70-8a45dcf3886e",
+    "workspaceId": "193f67cb36d0b039b1f47bf58296e4530d78b58de49211e78b29d77c6ebdeb2b",
+    "templateDigest": "ac460259d242053ae4df29704b8d8e2e1c0404b7cabe1b40d350e21d3b07538d",
+    "modelDigest": "54fd8d11c1791681b4416b1bb8c9d7a71db324197f1df65b69d231eac5f4220e",
+    "state": "verified",
+    "reason": "The fixed user-approved command passed for these exact scratch revision bytes. Review the diff; original Apply still requires exact approval.",
+    "startedAt": "2026-12-14T20:51:53.658Z",
+    "finishedAt": "2026-12-14T20:51:57.978Z",
+    "attempts": [
+      {
+        "taskId": "35578573-24be-4ec0-9922-92a0f6702a89",
+        "revisionId": "d74dc43b-0827-432e-bbc1-c386e8a0e3b0",
+        "patchDigest": "4dc2f854e3a42f4b607c265dea76b01a7568552c194601972439715d8367a4f6",
+        "error": "Verification exited 1.",
+        "contextVersion": 0,
+        "command": {
+          "state": "finished",
+          "stdout": "Unexpected program output\n",
+          "stderr": "",
+          "exitCode": 1,
+          "cancelled": false,
+          "timedOut": false,
+          "outputExceeded": false,
+          "error": null
+        },
+        "usage": {
+          "inputTokens": 1761,
+          "outputTokens": 51,
+          "costMicroUsd": null,
+          "billing": "local"
+        }
+      },
+      {
+        "taskId": "cfb824a3-6ab1-414f-9213-d6d32df5a27e",
+        "revisionId": "b56ba893-9d74-4ac3-8133-b6535ede38c3",
+        "patchDigest": "d8731f4aaef9e6fe2176e3857a50c749394bcdb0860f1633c9807010df3b4f92",
+        "error": null,
+        "contextVersion": 1,
+        "command": {
+          "state": "finished",
+          "stdout": "context verified\n",
+          "stderr": "",
+          "exitCode": 0,
+          "cancelled": false,
+          "timedOut": false,
+          "outputExceeded": false,
+          "error": null
+        },
+        "usage": {
+          "inputTokens": 2038,
+          "outputTokens": 52,
+          "costMicroUsd": null,
+          "billing": "local"
+        }
+      }
+    ],
+    "revision": {
+      "revision": {
+        "id": "b56ba893-9d74-4ac3-8133-b6535ede38c3",
+        "patchId": "e3ea50b9-84a0-4c8d-9fca-0c5285b7c27b",
+        "sessionId": "02204758-9ee9-454c-bf70-8a45dcf3886e",
+        "revision": 2,
+        "workspaceId": "193f67cb36d0b039b1f47bf58296e4530d78b58de49211e78b29d77c6ebdeb2b",
+        "baseCommit": "b488134a4b2b924be5a9398e44887d54451ac25e",
+        "baseManifestHash": "2eb303101add4c369b03926686de9cfc07a2fd1ebce0277360182f65962465c0",
+        "files": [
+          {
+            "path": "main.sh",
+            "beforeHash": null,
+            "afterHash": "1eb24eede1c2138de43de4624629f393b97d487aabfc36cb1b5cc751ca383f30",
+            "beforeExecutable": null,
+            "afterExecutable": false,
+            "beforeMode": null,
+            "afterMode": 420
+          }
+        ],
+        "scope": [
+          "main.sh"
+        ],
+        "requiredTests": [
+          "c6fea3a2-ce89-490c-841b-3f0401ca1d17"
+        ]
+      },
+      "patchDigest": "d8731f4aaef9e6fe2176e3857a50c749394bcdb0860f1633c9807010df3b4f92",
+      "state": "review_pending",
+      "tests": [
+        {
+          "actionId": "c6fea3a2-ce89-490c-841b-3f0401ca1d17",
+          "state": "passed",
+          "exitCode": 0,
+          "requestDigest": "f8e0a64a0ba81b55fe1e6c03f3d4d1afc97e1b78f04ef28c69cfb514bae2569a"
+        }
+      ]
+    },
+    "originalApplied": false,
+    "contextUpdates": [
+      {
+        "id": "92e7b6c7-d3d2-4895-8ba0-fe45f74125f2",
+        "version": 1,
+        "body": "Updated requirement: main.sh must instead print exactly Context integrated followed by a newline. Use exactly two lines: #!/bin/sh then printf 'Context integrated\\n'. Follow this latest requirement. /no_think",
+        "createdAt": "2026-12-14T20:51:53.660Z"
+      }
+    ],
+    "contextVersionUsed": 1
+  },
+  "messages": [
+    "info: Connection \"Live task context\" added: 5 model(s) found. Billing local, data local_only, cost unknown.",
+    "info: Selected qwen3:4b. Ollama loads it when you send the next chat message; this action starts no inference.",
+    "info: Agent created. Edit and save this JSON to change its prompt, skill, supported tools or fixed process argv. Configuration never grants execution permission.",
+    "info: Agent is running in the background. Open Agents to check status, wait, cancel, inspect proof or review its final diff.",
+    "info: Context v1 queued and retained in the session log. An in-flight request is unchanged; the next model request will include it. It cannot expand file scope, commands or limits.",
+    "info: Context v1 was included in the completed model request for cfb824a3-6ab1-414f-9213-d6d32df5a27e.",
+    "info: Agent verified: The fixed user-approved command passed for these exact scratch revision bytes. Review the diff; original Apply still requires exact approval."
+  ],
+  "status": "passed",
+  "finishedAt": "2026-12-14T20:51:58.018Z"
+}

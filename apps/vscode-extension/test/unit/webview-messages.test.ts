@@ -4,6 +4,7 @@ import { ExtensionToWebview, isRunPinnedToOlderPolicy, MAX_CHAT_TEXT, ViewState,
 describe("webview -> extension messages", () => {
   it.each([
     [{ type: "ready" }],
+    [{type:"projectAction",action:"taskContext"}],
     [{ type: "send", text: "hello" }],
     [{ type: "cancel" }],
     [{ type: "setMode", mode: "ORCHESTRATOR" }],

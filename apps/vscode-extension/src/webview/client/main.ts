@@ -78,10 +78,11 @@ const chooseProjectButton=actionButton("▣ Choose project",{type:"selectProject
 chooseProjectButton.title="Choose a local folder for this window. Finish or cancel active work first.";
 const projectName=el("div","project-name","No project selected");
 const projectActions=new Map<string,HTMLButtonElement>();
-for(const [label,action] of [["＋ Context","attachContext"],["⌘ Code task","codeTask"],["◇ Multi-model task","multiModelTask"],["Tasks","taskControls"],["›_ Run command","runCommand"],["Processes","processes"],["Choose files","editSelectedFiles"],["Edit history","editHistory"]] as const){
+for(const [label,action] of [["Task context","taskContext"],["Smart task","smartTask"],["＋ Agent","createAgent"],["Agents","agents"],["＋ Context","attachContext"],["⌘ Code task","codeTask"],["◇ Multi-model task","multiModelTask"],["Tasks","taskControls"],["›_ Run command","runCommand"],["Processes","processes"],["Choose files","editSelectedFiles"],["Edit history","editHistory"]] as const){
  const button=actionButton(label,{type:"projectAction",action});button.classList.add("project-action",`action-${action}`);projectActions.set(action,button);projectBar.append(button);
 }
 const projectHeader=el("div","project-header");projectHeader.append(chooseProjectButton,projectName);
+const agentStatus=el('div','notice');agentStatus.hidden=true;agentStatus.setAttribute('role','status');
 const contextTag=el("div","context-tag");contextTag.hidden=true;
 const contextLabel=el("span");const removeContext=actionButton("Remove",{type:"clearContext"});contextTag.append(contextLabel,removeContext);
 const processPanel=el("details","process-panel");processPanel.hidden=true;processPanel.open=true;
@@ -148,7 +149,7 @@ policyBar.prepend(changeModelButton);
 const costPreview=el('details','task-cost-preview'),costTitle=el('summary',undefined,'Coding task cost & model limits'),costText=el('pre','notice');costText.style.whiteSpace='pre-wrap';costPreview.append(costTitle,costText);
 composer.append(contextTag, policyBar, model, composeModes, costPreview, composerBox, composerHint);
 conversation.append(welcome, historyNotice, transcript, editView.node, processPanel, activity.node);
-app.append(header, projectHeader, modeBar, projectBar, banner, conversation, jumpButton, composer);
+app.append(header, projectHeader, modeBar, projectBar, agentStatus, banner, conversation, jumpButton, composer);
 function resizeInput(): void { input.style.height = "auto"; input.style.height = `${Math.min(input.scrollHeight, 180)}px`; }
 input.addEventListener("input", resizeInput);
 let canSend = false;
@@ -274,7 +275,9 @@ function render(state: ViewState): void {
   projectName.textContent=state.project?.name??"No project selected";
   projectName.title=state.project?.root??"Choose a local project folder";
   chooseProjectButton.textContent=state.project?"▣ Change project":"▣ Choose project";
-  for(const [action,button] of projectActions)button.disabled=state.runtime.status!=="ready"||!state.project||(state.activeRun!==null&&!["taskControls","processes"].includes(action));
+  for(const [action,button] of projectActions)button.disabled=state.runtime.status!=="ready"||!state.project||(state.activeRun!==null&&!["taskControls","processes","agents","taskContext"].includes(action));
+  const taskContext=projectActions.get('taskContext')!;taskContext.disabled=taskContext.disabled||!state.agent?.acceptingContext;taskContext.title='Add a clarification or file excerpt to the running background agent. It is retained for the next model step.';
+  agentStatus.hidden=!state.agent;agentStatus.textContent=state.agent?`${state.agent.stage} · Context: v${state.agent.contextVersionUsed} included${state.agent.contextVersion>state.agent.contextVersionUsed?`; v${state.agent.contextVersion} queued`:''}`:'';
   costPreview.hidden=!state.taskEstimate||!['CODE','ORCHESTRATOR'].includes(state.session?.mode??'');costText.textContent=state.taskEstimate??'';
   contextTag.hidden=!state.contextAttachment;
   contextLabel.textContent=state.contextAttachment?`${state.contextAttachment.valid===false?"Stale context — preview again · ":""}${state.contextAttachment.paths.length} file(s) · ${state.contextAttachment.model} · next chat message`:"";

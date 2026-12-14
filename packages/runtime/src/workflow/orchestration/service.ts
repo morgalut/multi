@@ -1,13 +1,15 @@
 /** Bounded text-only orchestration; exact human decisions precede native scratch materialization. */
 import { createHash } from "node:crypto";
-import { canonicalJson, OrchestratorRun, OrchestratorPlan, OrchestratorRuntimeMethods, type OrchestratorRuntimeMethod, type OrchestratorApprovalRequest, type Session, type EventPayload, type PatchView } from "@agent-studio/contracts";
+import { canonicalJson, AgentAllocation,AgentOrchestratorRuntimeMethods, OrchestratorRun, OrchestratorPlan, OrchestratorRuntimeMethods,  type OrchestratorApprovalRequest, type Session, type EventPayload, type PatchView } from "@agent-studio/contracts";
 import type { ScopedReadPort } from "../../context/read-cache.js";
 import type { RuntimeService } from "../../application/runtime-service.js";
 import type { ReviewService } from "../../review/review-service.js";
 import type { UnitOfWork, Clock, IdGenerator } from "../../ports/index.js";
 import { DomainError, isDomainError } from "../../domain/errors.js";
-import { OrchestratorScheduler, initialSchedulerSnapshot, validateOrchestratorPlan } from "./scheduler.js";
+import { OrchestratorScheduler, initialSchedulerSnapshot, validateOrchestratorPlan,validateTaskTopology } from "./scheduler.js";
 import type { SchedulerSnapshot } from "./ports.js";
+const Methods={...OrchestratorRuntimeMethods,...AgentOrchestratorRuntimeMethods};
+type Method=keyof typeof Methods;
 const hash = (value: unknown) => createHash("sha256").update(canonicalJson(value)).digest("hex");
 const textHash = (value: string) => createHash("sha256").update(value).digest("hex");
 export interface OrchestratorServiceDeps { reads?: ScopedReadPort; service: RuntimeService; review: Pick<ReviewService, "handle" | "withExclusive">; uow: UnitOfWork; ids: IdGenerator; clock: Clock }
@@ -74,17 +76,25 @@ export class OrchestratorService {
   }
   async handle(method: string, raw: unknown): Promise<unknown> {
     if (this.disposed) throw new DomainError("CANCELLED", "orchestration stopped");
-    if (!Object.hasOwn(OrchestratorRuntimeMethods, method)) throw new DomainError("INVALID_MESSAGE", "unknown orchestration method");
-    const key = method as OrchestratorRuntimeMethod, parsed = OrchestratorRuntimeMethods[key].params.safeParse(raw);
+    if (!Object.hasOwn(Methods, method)) throw new DomainError("INVALID_MESSAGE", "unknown orchestration method");
+    const key = method as Method, parsed = Methods[key].params.safeParse(raw);
     if (!parsed.success) throw new DomainError("INVALID_MESSAGE", "invalid orchestration parameters");
     const readOnly = ["orchestrator.models", "orchestrator.get", "orchestrator.list"].includes(method);
     if (this.busy && !readOnly) throw new DomainError("CONFLICT", "another orchestration control is pending");
     const own = !this.busy && !readOnly; if (own) this.busy = true;
     const operation = this.execute(key, parsed.data); this.controls.add(operation);
-    try { return OrchestratorRuntimeMethods[key].result.parse(await operation); } finally { this.controls.delete(operation); if (own) this.busy = false; }
+    try { return Methods[key].result.parse(await operation); } finally { this.controls.delete(operation); if (own) this.busy = false; }
   }
-  private async execute(method: OrchestratorRuntimeMethod, raw: unknown): Promise<unknown> {
-    const common = OrchestratorRuntimeMethods[method].params.parse(raw), pin = this.session(common.sessionId);
+  private async execute(method: Method, raw: unknown): Promise<unknown> {
+    const common = Methods[method].params.parse(raw), pin = this.session(common.sessionId);
+    if(method==='orchestrator.suggest'){
+      this.session(pin.id,'ORCHESTRATOR');const input=AgentOrchestratorRuntimeMethods[method].params.parse(raw);
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+      try{const result=await this.deps.service.workflowInfer({sessionId:pin.id,modelDigest:input.expectedModelDigest,planRevisionId:null,taskId:null,phase:'plan',agentAllocation:true,packet:{instruction:input.instruction,scope:input.scope,maxAgents:input.maxAgents},maxOutputTokens:4096,maxContextBytes:32768},controller.signal);this.pin(pin);
+       const allocation=AgentAllocation.parse(JSON.parse(result.text));if(allocation.agents.length>input.maxAgents)throw new DomainError('BUDGET_EXCEEDED','Planner exceeded the selected agent count. Nothing was started.');validateTaskTopology(allocation.agents,input.scope);
+       this.deps.service.recordEvent(pin.id,{kind:'log',level:'info',message:`Orchestrator proposed ${allocation.agents.length} agents within limit ${input.maxAgents}; no worker, process or source change started. Exact role/scope/model/cost review remains required.`});return allocation;
+      }finally{clearTimeout(timer);}
+    }
     switch (method) {
       case "orchestrator.models": { const p = OrchestratorRuntimeMethods[method].params.parse(raw); return this.deps.service.orchestratorModels(pin.id, p.models); }
       case "orchestrator.create": return this.create(this.session(pin.id, "ORCHESTRATOR"), OrchestratorRuntimeMethods[method].params.parse(raw));

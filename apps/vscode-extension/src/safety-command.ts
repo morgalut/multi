@@ -80,9 +80,9 @@ export function requireCommandSession(session: Session | null): Session {
   return session;
 }
 
-function displayJson(value: string | readonly string[]): string {
+export function displayApprovalJson(value: unknown, spaces?:number): string {
   // Escape invisible and bidirectional characters so the approval text shows the exact token values.
-  return JSON.stringify(value).replace(/[^\x20-\x7e]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  return JSON.stringify(value,null,spaces).replace(/[^\x20-\x7e\n]/g, (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`);
 }
 
 export async function runIsolatedCommand(context: SafetyCommandContext, ui: SafetyCommandUi): Promise<void> {
@@ -109,9 +109,9 @@ export async function runIsolatedCommand(context: SafetyCommandContext, ui: Safe
   if (assessment.requestDigest !== shownDigest) throw new Error("The native broker reported a different command digest. Execution was blocked.");
   context.assertCurrent();
   const decision = await ui.confirm([
-    `Exact argv: ${displayJson(request.argv)}`,
-    `Working directory: ${displayJson(request.cwd)} (scratch workspace root)`,
-    `Original workspace: ${displayJson(context.workspaceRoot)} (outside the sandbox)`,
+    `Exact argv: ${displayApprovalJson(request.argv)}`,
+    `Working directory: ${displayApprovalJson(request.cwd)} (scratch workspace root)`,
+    `Original workspace: ${displayApprovalJson(context.workspaceRoot)} (outside the sandbox)`,
     `Base commit: ${prepared.baseCommit}\nScratch snapshot: ${request.snapshotDigest}`,
     `Sandbox capability status: ${prepared.reason || "No additional sandbox degradation reported."}`,
     `Network: denied. Time limit: ${request.timeoutMs / 1000} s. Combined output limit: ${request.maxOutputBytes} bytes.`,

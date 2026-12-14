@@ -82,6 +82,144 @@ pub(super) fn dispatch(state: &Arc<State>, method: &str, params: Value) -> Resul
     let auth = authority.as_mut().ok_or_else(unavailable)?;
     let context = auth.patch_context();
     match method {
+        "patch.autonomy.challenge" => {
+            #[derive(Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct P {}
+            let _: P = parse_params(params)?;
+            auth.require_patch_writer()?;
+            if !state.strict {
+                return Err(unavailable());
+            }
+            Ok(json!({"brokerNonce":auth.autonomy_nonce()}))
+        }
+        "patch.autonomy.decide" => {
+            #[derive(Deserialize)]
+            #[serde(deny_unknown_fields, rename_all = "camelCase")]
+            struct P {
+                grant: crate::authorization::autonomy::AutonomyGrant,
+                shown_digest: String,
+                decision: UserDecision,
+            }
+            let p: P = parse_params(params)?;
+            auth.require_patch_writer()?;
+            if !state.strict {
+                return Err(unavailable());
+            }
+            record(
+                state,
+                "autonomy.grant_decision_requested",
+                json!({"grant":p.grant,"shownDigest":p.shown_digest,"decision":p.decision}),
+            )?;
+            let accepted = auth.decide_autonomy(&p.grant, &p.shown_digest, p.decision, now_ms())?;
+            record(
+                state,
+                "autonomy.grant_decided",
+                json!({"grantId":p.grant.id,"accepted":accepted}),
+            )?;
+            Ok(json!({"accepted":accepted}))
+        }
+        "patch.autonomy.check" => {
+            #[derive(Deserialize)]
+            #[serde(deny_unknown_fields, rename_all = "camelCase")]
+            struct P {
+                grant_id: String,
+            }
+            let p: P = parse_params(params)?;
+            auth.require_patch_writer()?;
+            auth.check_autonomy(&p.grant_id, now_ms())?;
+            Ok(json!({"active":true}))
+        }
+        "patch.autonomy.reserve" => {
+            #[derive(Deserialize)]
+            #[serde(deny_unknown_fields, rename_all = "camelCase")]
+            struct P {
+                grant_id: String,
+                scope: Vec<String>,
+                model_id: String,
+                max_output_tokens: u64,
+                max_context_bytes: u64,
+            }
+            let p: P = parse_params(params)?;
+            auth.require_patch_writer()?;
+            record(
+                state,
+                "autonomy.edit_reserving",
+                json!({"grantId":p.grant_id,"scope":p.scope,"modelId":p.model_id,"maxOutputTokens":p.max_output_tokens,"maxContextBytes":p.max_context_bytes}),
+            )?;
+            auth.reserve_autonomy_edit(
+                &p.grant_id,
+                &p.scope,
+                &p.model_id,
+                p.max_output_tokens,
+                p.max_context_bytes,
+                now_ms(),
+            )?;
+            Ok(json!({"reserved":true,"expiresAt":auth.autonomy_deadline(&p.grant_id)?}))
+        }
+        "patch.autonomy.revoke" => {
+            #[derive(Deserialize)]
+            #[serde(deny_unknown_fields, rename_all = "camelCase")]
+            struct P {
+                grant_id: String,
+            }
+            let p: P = parse_params(params)?;
+            record(
+                state,
+                "autonomy.grant_revoking",
+                json!({"grantId":p.grant_id}),
+            )?;
+            auth.revoke_autonomy(&p.grant_id)?;
+            Ok(json!({"revoked":true}))
+        }
+        "patch.autonomy.authorize" => {
+            #[derive(Deserialize)]
+            #[serde(deny_unknown_fields, rename_all = "camelCase")]
+            struct P {
+                grant_id: String,
+                revision_id: String,
+                request: ActionRequest,
+            }
+            let p: P = parse_params(params)?;
+            auth.require_patch_writer()?;
+            let revision = store.revision(&p.revision_id)?;
+            store.latest(&revision)?;
+            let snapshot = state.snapshot.as_ref().ok_or_else(unavailable)?;
+            if !state.strict
+                || !revision.required_tests.contains(&p.request.id)
+                || p.request.agent_id != format!("patch-test:{}", revision.digest()?)
+                || store.expected_scratch_digest(snapshot, &revision)?
+                    != PatchStore::scratch_digest(snapshot)?
+            {
+                return Err(RpcError::new(
+                    ErrorCode::StaleBase,
+                    "autonomous command does not bind current candidate",
+                ));
+            }
+            record(
+                state,
+                "autonomy.test_authorizing",
+                json!({"grantId":p.grant_id,"revisionId":p.revision_id,"requestDigest":p.request.digest()?}),
+            )?;
+            let paths = revision
+                .files
+                .iter()
+                .map(|f| f.path.clone())
+                .collect::<Vec<_>>();
+            let receipt = auth.authorize_autonomy(
+                &p.grant_id,
+                &p.request,
+                &revision.patch_id,
+                &paths,
+                now_ms(),
+            )?;
+            record(
+                state,
+                "autonomy.test_authorized",
+                json!({"grantId":p.grant_id,"revisionId":p.revision_id,"requestDigest":receipt.request_digest}),
+            )?;
+            Ok(json!({"receipt":receipt}))
+        }
         "patch.workspace" => {
             #[derive(Deserialize)]
             #[serde(deny_unknown_fields)]

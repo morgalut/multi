@@ -37,7 +37,7 @@ function fixture(opts: { mode?: string; version?: number; picked?: string[] | un
   let selected: string | null = null, selectOverride: string | null = null;
   const patch = {
     addFileComment:vi.fn<(id:string,path:string)=>Promise<void>>().mockResolvedValue(undefined),
-    openRevision: vi.fn<(id: string, showDiff?: boolean|"first") => Promise<void>>(async id => { selected = selectOverride ?? id; }),
+    openRevision: vi.fn<(id: string, showDiff?: boolean|"first"|"all") => Promise<void>>(async id => { selected = selectOverride ?? id; }),
     state: vi.fn(() => ({ draft: null, selected: selected ? patchView(selected) as never : null })),
     run: vi.fn(async (name: string) => {
       if (name === "runTest") patchState.tests = patchState.tests.map(() => fx.testOutcome);
@@ -70,7 +70,7 @@ describe("ChatEditController request", () => {
     expect(sent[0]![1]).toMatchObject({ sessionId: SID, instruction: "Rename greet to welcome", scope: ["src/a.ts"], verification: "required", budget: { ...EDIT_BUDGET }, expectedModelDigest: "f".repeat(64) });
     expect(sent[0]![1]["requestId"]).toMatch(/^[0-9a-f-]{36}$/);
     expect(new Set(fx.request.mock.calls.map(([m]) => m))).toEqual(new Set(["workflow.edit.request", "workflow.edit.get"]));
-    expect(fx.patch.openRevision).toHaveBeenCalledWith(REV, "first");
+    expect(fx.patch.openRevision).toHaveBeenCalledWith(REV, "all");
     expect(fx.patch.run).not.toHaveBeenCalled();
     expect(fx.controller.view()).toMatchObject({ requestId: sent[0]![1]["requestId"], planRevisionId: PLAN, taskId: TASK, patchRevisionId: REV, state: "review_pending", verification: "pending", testsRequired: true, uncertain: false, busy: false, editCount: 1 });
   });

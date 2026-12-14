@@ -51,7 +51,7 @@ import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worke
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 
 export const MODEL_LABEL = "Configure a real API or local model using ⚙";
-export const EXTENSION_BUILD = "0.1.11";
+export const EXTENSION_BUILD = "0.1.12";
 
 export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
 import { StructuredLog } from "./structured-log.js";
@@ -66,6 +66,7 @@ export class AgentStudio implements vscode.Disposable {
   private processView: ViewState["process"] = null;
   private processScope: {sessionId:string;connection:WorkerConnection;workspaceRoot:string} | undefined;
   private projectAttachment: {params: import("./rpc-client.js").ClientParams<"context.chat">;context: WorkflowContext} | undefined;
+  private agentViewProvider:(()=>ViewState['agent'])|undefined;
   private editViewProvider: {view():import('./webview/messages.js').EditView|null;readonly busy:boolean}|undefined;
   private generation = 0;
   private starting: Promise<void> | undefined;
@@ -175,6 +176,7 @@ export class AgentStudio implements vscode.Disposable {
     if(this.projectAttachment)try{this.projectAttachment.context.assertCurrent();}catch{attachmentValid=false;}
     state.contextAttachment = this.projectAttachment ? {digest:this.projectAttachment.params.expectedPackDigest,paths:this.projectAttachment.params.requiredPaths,model:this.projectAttachment.context.model?.modelId??"selected model",valid:attachmentValid} : null;
     if(binding)state.taskEstimate=this.editEstimate(binding).text;
+    state.agent=this.agentViewProvider?.()??null;
     state.edit=this.editViewProvider?.view()??null;
     const reviewBusy=this.projectWorkBusy();
     state.editBusy=(this.editViewProvider?.busy??false)||reviewBusy;
@@ -284,6 +286,7 @@ export class AgentStudio implements vscode.Disposable {
     {id:'Code generation',models:[model],maxContextBytes:32768,maxOutputTokens:4096},
   ],this.connectionsCache,this.modelsCache,3);}
   correctionEstimate():string{const model=this.binding;if(!model)throw Error('Select a real model before correcting comments.');return estimateTask([{id:'Correction plan',models:[model],maxContextBytes:32768,maxOutputTokens:4096},{id:'Comment fixes',models:[model],maxContextBytes:32768,maxOutputTokens:4096}],this.connectionsCache,this.modelsCache,2).text;}
+  setAgentViewProvider(provider:()=>ViewState['agent']):void{this.agentViewProvider=provider;}
   setProjectWorkGuard(busy:()=>boolean):void{this.projectWorkBusy=busy;}
   async changeProject():Promise<void>{
     await changeProject(()=>({sessionId:this.session?.id??null,workspaceId:this.workspaceId,busy:!!this.controller?.activeRun||!!this.editViewProvider?.busy||this.isolatedCommandActive||!!this.processView?.uncertain||this.projectWorkBusy()}),async()=>{

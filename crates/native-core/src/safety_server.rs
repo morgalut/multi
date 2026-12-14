@@ -794,9 +794,20 @@ fn start(state: &Arc<State>, params: Value) -> Result<Value, RpcError> {
         .verify_original_unchanged()
         .map_err(workspace_rpc)?;
     let mut auth = state.auth.lock().map_err(internal)?;
+    let now = now_ms();
+    let previous = state
+        .execution
+        .lock()
+        .map_err(internal)?
+        .last_action
+        .clone();
+    let autonomous_continuation = auth
+        .as_ref()
+        .ok_or_else(|| state.initialization_error())?
+        .can_continue_autonomy(&p.request, previous.as_deref(), now);
     auth.as_mut()
         .ok_or_else(|| state.initialization_error())?
-        .consume(&p.request, &p.token, now_ms())?;
+        .consume(&p.request, &p.token, now)?;
     drop(auth);
     let digest = p.request.digest()?;
     state
@@ -813,11 +824,20 @@ fn start(state: &Arc<State>, params: Value) -> Result<Value, RpcError> {
             "requestDigest":digest,
         }))?;
     let mut execution = state.execution.lock().map_err(internal)?;
-    if execution.active || execution.complete.is_some() {
+    if execution.active || (execution.complete.is_some() && !autonomous_continuation) {
         return Err(RpcError::new(
             ErrorCode::Conflict,
             "this broker already accepted its single command",
         ));
+    }
+    if autonomous_continuation {
+        state.journal.lock().map_err(internal)?.as_mut().ok_or_else(unsupported_journal)?.append(json!({"event":"autonomy.execution_continuing","grantId":p.request.task_id,"previousActionId":execution.last_action,"actionId":p.request.id,"requestDigest":digest}))?;
+        if let Some(thread) = execution.thread.take() {
+            thread.join().map_err(|_| {
+                RpcError::new(ErrorCode::Internal, "prior native worker join failed")
+            })?;
+        }
+        execution.complete = None;
     }
     execution.last_action = Some(p.request.id.clone());
     execution.request_digest = Some(digest.clone());

@@ -32,3 +32,5 @@ export * from "./plan-document.js";
 export * from "./workflow-output-v3.js";
 
 export * from "./model-cost.js";
+
+export * from "./autonomy.js";

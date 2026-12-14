@@ -7,6 +7,7 @@ use sha2::{Digest, Sha256};
 
 use crate::protocol::{ErrorCode, RpcError};
 
+pub mod autonomy;
 pub mod harness_launch;
 pub mod mcp;
 pub mod mcp_launch;
@@ -223,6 +224,8 @@ pub struct Authorization {
     authority: Authority,
     records: HashMap<String, Record>,
     tools: HashMap<(String, String), mcp::ToolPolicy>,
+    autonomy: HashMap<String, autonomy::GrantRecord>,
+    autonomy_nonce: String,
 }
 
 impl Authorization {
@@ -235,10 +238,15 @@ impl Authorization {
         {
             return Err(invalid("invalid trusted authority"));
         }
+        let mut nonce = [0u8; 32];
+        getrandom::fill(&mut nonce)
+            .map_err(|_| RpcError::new(ErrorCode::Internal, "broker nonce unavailable"))?;
         Ok(Self {
             authority,
             records: HashMap::new(),
             tools: HashMap::new(),
+            autonomy: HashMap::new(),
+            autonomy_nonce: nonce.iter().map(|b| format!("{b:02x}")).collect(),
         })
     }
 

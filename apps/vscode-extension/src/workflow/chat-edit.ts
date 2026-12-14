@@ -242,10 +242,10 @@ export class ChatEditController {
   private async showReady(c: WorkflowContext, task: WorkflowTask): Promise<void> {
     if (task.state !== "review_pending" || !task.patchRevisionId) return;
     c.assertCurrent();
-    try { await this.open(task.patchRevisionId, "first"); } catch (error) { this.patchView({ error: `Diff ready but could not be opened: ${message(error)}` }); }
+    try { await this.open(task.patchRevisionId, "all"); } catch (error) { this.patchView({ error: `Diff ready but could not be opened: ${message(error)}` }); }
   }
   /** Opens the real immutable native diff for exactly this revision and refuses any other native selection. */
-  private async open(revisionId: string, showDiff: boolean|"first" = true): Promise<PatchView> {
+  private async open(revisionId: string, showDiff: boolean|"all" = true): Promise<PatchView> {
     await this.deps.patch.openRevision(revisionId, showDiff);
     return this.selected(revisionId);
   }

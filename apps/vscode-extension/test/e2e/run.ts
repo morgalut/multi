@@ -49,7 +49,9 @@ async function main(): Promise<void> {
   createCleanGitWorkspace(projectWorkspace,{"src/example.ts":"export const projectMarker = 'violet-bridge';\n"});
   const editWorkspace=join(tmp,"edit-workspace");
   createCleanGitWorkspace(editWorkspace);
-  const folderFor = (phase: string) => (phase === "13" ? editWorkspace : phase === "12" ? projectWorkspace : phase === "11" ? harnessWorkspace : phase === "10" ? contextWorkspace : phase === "9" ? orchestrationWorkspace : phase === "8" ? reviewerWorkspace : phase === "7" ? workflowWorkspace : phase === "6" ? patchWorkspace : phase === "5" ? mcpWorkspace : phase === "3" ? gitWorkspace : phase === "4" ? modelWorkspace : workspace);
+  const agentWorkspace=join(tmp,"agent-workspace");
+  createCleanGitWorkspace(agentWorkspace,{"src/hello.txt":"original content\n","tests/check.sh":"#!/bin/sh\ngrep -F 'Untrusted test/validation feedback' /work/src/hello.txt >/dev/null || { echo 'Missing repair marker'; exit 1; }\nprintf 'repair verified\\n'\n"});
+  const folderFor = (phase: string) => (phase === "14" ? agentWorkspace : phase === "13" ? editWorkspace : phase === "12" ? projectWorkspace : phase === "11" ? harnessWorkspace : phase === "10" ? contextWorkspace : phase === "9" ? orchestrationWorkspace : phase === "8" ? reviewerWorkspace : phase === "7" ? workflowWorkspace : phase === "6" ? patchWorkspace : phase === "5" ? mcpWorkspace : phase === "3" ? gitWorkspace : phase === "4" ? modelWorkspace : workspace);
   // Workspace trust is disabled in this throwaway profile only, so the test workspace is trusted.
   writeFileSync(
     join(userData, "User", "settings.json"),
@@ -87,7 +89,7 @@ async function main(): Promise<void> {
     ...extra,
   ];
   let failed = false;
-  const allPhases = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"];
+  const allPhases = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"];
   const phases = process.env["AS_E2E_PHASES"]?.split(",") ?? allPhases;
   if (!phases.length || new Set(phases).size !== phases.length || phases.some(p => !allPhases.includes(p)) || phases.includes("2") && (!phases.includes("1") || phases.indexOf("1") > phases.indexOf("2"))) throw new Error("AS_E2E_PHASES must be distinct known phases; phase2 requires phase1 first.");
   for (const phase of phases) {

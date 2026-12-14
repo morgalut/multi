@@ -1,0 +1,127 @@
+{
+  "test": "running task context with real local inference and native test",
+  "model": "qwen3:4b",
+  "cloudCalls": 0,
+  "checks": [
+    "protocol v16 ready",
+    "real local model without fallback or API key",
+    "agent starts asynchronously",
+    "context accepted during execution",
+    "finite task completed"
+  ],
+  "startedAt": "2026-12-14T20:41:20.987Z",
+  "proof": {
+    "version": 1,
+    "grantId": "e0a7c37a-2f60-495e-8289-73e226918bb2",
+    "sessionId": "1c69c512-3d97-4e2b-b88b-5bcaeba9ff93",
+    "workspaceId": "e3ef4c2ceffe636e2d6dd5274ac9148f1985bb5d6c898b1c1a7814c140f67e7a",
+    "templateDigest": "ac460259d242053ae4df29704b8d8e2e1c0404b7cabe1b40d350e21d3b07538d",
+    "modelDigest": "a40aa5c47211e53bfb974debc5b38e2204da5fc7358d818fb2d2c3dae83f677e",
+    "state": "failed",
+    "reason": "Approved edit/test attempt limit exhausted. No extra inference was dispatched. Newer context remains queued and was not included in a completed model request.",
+    "startedAt": "2026-12-14T20:41:21.801Z",
+    "finishedAt": "2026-12-14T20:41:41.427Z",
+    "attempts": [
+      {
+        "taskId": "452993bb-1ad0-432e-83e9-04457087a41b",
+        "revisionId": "07594634-1cec-4a94-9e54-c86aa33fcf99",
+        "patchDigest": "c02ff435d35cbef750d1c553ff1651978a9a6954f3e016f31ad9ea24460cd5ba",
+        "error": "Verification exited 1.",
+        "contextVersion": 0,
+        "command": {
+          "state": "finished",
+          "stdout": "Unexpected program output\n",
+          "stderr": "",
+          "exitCode": 1,
+          "cancelled": false,
+          "timedOut": false,
+          "outputExceeded": false,
+          "error": null
+        },
+        "usage": {
+          "inputTokens": 1665,
+          "outputTokens": 51,
+          "costMicroUsd": null,
+          "billing": "local"
+        }
+      },
+      {
+        "taskId": "45297542-9467-401f-8802-d14ab3dbc41f",
+        "revisionId": null,
+        "patchDigest": null,
+        "error": "The model edit output failed its contract at edits, done, root. No original files changed.",
+        "contextVersion": 1,
+        "command": null,
+        "usage": null
+      },
+      {
+        "taskId": "cd8eeed4-f600-412d-b9fb-3f60888a5fee",
+        "revisionId": null,
+        "patchDigest": null,
+        "error": "The model edit output failed its contract at edits, done, root. No original files changed.",
+        "contextVersion": 1,
+        "command": null,
+        "usage": null
+      }
+    ],
+    "revision": {
+      "revision": {
+        "id": "07594634-1cec-4a94-9e54-c86aa33fcf99",
+        "patchId": "e0a7c37a-2f60-495e-8289-73e226918bb2",
+        "sessionId": "1c69c512-3d97-4e2b-b88b-5bcaeba9ff93",
+        "revision": 1,
+        "workspaceId": "e3ef4c2ceffe636e2d6dd5274ac9148f1985bb5d6c898b1c1a7814c140f67e7a",
+        "baseCommit": "13bfd166cbdb9e51878704b75763a541aa4f0c83",
+        "baseManifestHash": "2eb303101add4c369b03926686de9cfc07a2fd1ebce0277360182f65962465c0",
+        "files": [
+          {
+            "path": "main.sh",
+            "beforeHash": null,
+            "afterHash": "7452de747b550fb67d5857dc33f771512955211beda39e6170e2cdc51a4afff8",
+            "beforeExecutable": null,
+            "afterExecutable": false,
+            "beforeMode": null,
+            "afterMode": 420
+          }
+        ],
+        "scope": [
+          "main.sh"
+        ],
+        "requiredTests": [
+          "67327313-86b6-454a-b5cd-52df6913830b"
+        ]
+      },
+      "patchDigest": "c02ff435d35cbef750d1c553ff1651978a9a6954f3e016f31ad9ea24460cd5ba",
+      "state": "review_pending",
+      "tests": [
+        {
+          "actionId": "67327313-86b6-454a-b5cd-52df6913830b",
+          "state": "failed",
+          "exitCode": 1,
+          "requestDigest": "166353c29968ee80b9849c76688e5261c39a751585dc0670e5a5ac94d28a709e"
+        }
+      ]
+    },
+    "originalApplied": false,
+    "contextUpdates": [
+      {
+        "id": "43e20da7-39da-42d7-b4a1-d94e950cba0b",
+        "version": 1,
+        "body": "Updated requirement: main.sh must instead print exactly Context integrated followed by a newline. Use exactly two lines: #!/bin/sh then printf 'Context integrated\\n'. Follow this latest requirement. /no_think",
+        "createdAt": "2026-12-14T20:41:21.802Z"
+      }
+    ],
+    "contextVersionUsed": 0
+  },
+  "messages": [
+    "info: Connection \"Live task context\" added: 5 model(s) found. Billing local, data local_only, cost unknown.",
+    "info: Selected qwen3:4b. Ollama loads it when you send the next chat message; this action starts no inference.",
+    "info: Agent created. Edit and save this JSON to change its prompt, skill, supported tools or fixed process argv. Configuration never grants execution permission.",
+    "info: Agent is running in the background. Open Agents to check status, wait, cancel, inspect proof or review its final diff.",
+    "info: Context v1 queued and retained in the session log. An in-flight request is unchanged; the next model request will include it. It cannot expand file scope, commands or limits.",
+    "warn: Agent failed: Approved edit/test attempt limit exhausted. No extra inference was dispatched. Newer context remains queued and was not included in a completed model request."
+  ],
+  "status": "failed",
+  "error": "actual native command verified context-aware candidate",
+  "finishedAt": "2026-12-14T20:41:41.479Z"
+}
