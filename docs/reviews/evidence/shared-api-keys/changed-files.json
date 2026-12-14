@@ -1,0 +1,346 @@
+{
+  "baseCommit": "f198151cf19b273a33ce22eb9fa84b042653d571",
+  "note": "Manifest excludes itself; final documentation/evidence added after frozen-source checks.",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "08e735f00359ad2f8f4a347b61605228fedfd87ed28dce2362ac3b1f06b98405",
+      "bytes": 15185
+    },
+    {
+      "path": "apps/vscode-extension/package.json",
+      "sha256": "3a2b9a08c63c8b197e07ecfc3c4e6c5d8237575992238f6a75d52569d8dd2d4f",
+      "bytes": 15817
+    },
+    {
+      "path": "apps/vscode-extension/src/extension.ts",
+      "sha256": "1e3b94d3eb04ba7b7db96b13e3cbdef888a38c10b315dd8c0fba6c948c7f4bf7",
+      "bytes": 28996
+    },
+    {
+      "path": "apps/vscode-extension/src/model-commands.ts",
+      "sha256": "68a503e0d6a265cfedafd00ddeb76fc10e2575a59fd80b82a86a6c21fdd8d2b2",
+      "bytes": 26109
+    },
+    {
+      "path": "apps/vscode-extension/src/model-settings.ts",
+      "sha256": "c617f1628e9f0068001721728a85d33c567882cefd7e7d68ed1a29eadc17a4b0",
+      "bytes": 17538
+    },
+    {
+      "path": "apps/vscode-extension/src/shared-models.ts",
+      "sha256": "562fe2a39bf42fafe5890ec96a4f4710dc2a1e7fa681275b6488f33baf1ef88c",
+      "bytes": 5258
+    },
+    {
+      "path": "apps/vscode-extension/src/studio.ts",
+      "sha256": "45b81513f4c05bef30e397cd0278dbc4e276878ad490b8ce80f1e843f99cf174",
+      "bytes": 34574
+    },
+    {
+      "path": "apps/vscode-extension/test/live/shared-keys-live.mjs",
+      "sha256": "8a5a1c5a4abbf38b0e03fdfca320b0bf20277c6a63d1e7f2138e32d56ab57370",
+      "bytes": 9800
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/history-recovery.test.ts",
+      "sha256": "8a8c91d6d73200795762441589933d315642c86cc730e04bb16e665b5b886f13",
+      "bytes": 6860
+    },
+    {
+      "path": "apps/vscode-extension/test/unit/shared-models.test.ts",
+      "sha256": "38eb84896ae30ef8e368e3e7aabcaf0feeba4f0f314f2e6a8689196c9a0774f6",
+      "bytes": 7223
+    },
+    {
+      "path": "docs/INSTALL.md",
+      "sha256": "4fde3bae856f904b5b1ef18a4199ef48bc6fdbe6fc5e8bbaa15a1b58dbd72385",
+      "bytes": 8163
+    },
+    {
+      "path": "docs/STATUS.md",
+      "sha256": "c0060f5983efd5256018cc45f303c52ff407d8e657f8bfd2bab2f86c307f886b",
+      "bytes": 104862
+    },
+    {
+      "path": "docs/adr/0029-shared-api-connections.md",
+      "sha256": "87485b57a55aa4b10c1217d413b46a116323906773c4643877ff7ea807984d89",
+      "bytes": 3331
+    },
+    {
+      "path": "docs/reviews/SHARED-API-KEYS-COMPLETION.md",
+      "sha256": "ad1c81c43e977404a141cc0dc366bb5047d335351f5c0588d549d232d7a33b57",
+      "bytes": 9020
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/budget-regressions.log",
+      "sha256": "a9eff433dac8d7f94fb359b037347d174ff90e62df0eb405589be3cad22e54d8",
+      "bytes": 1367
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889",
+      "bytes": 37
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/ci-regressions.log",
+      "sha256": "65b79d37a5aaa4d3e2c0e14b9a7e92c496c1f253a879f94ff380ab6733b5b69e",
+      "bytes": 2534
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/contracts-unit.log",
+      "sha256": "e4a90ada77334545f50808061a42c5a5e417ce6126d3bc8e5ce4aa98026351a0",
+      "bytes": 2067
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/evidence.json",
+      "sha256": "c7cd0b8f8723ed505de716b198bd4efa3de620896c24c04fe8ce9b01cabad11c",
+      "bytes": 15139
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/extension-unit.log",
+      "sha256": "f8e9d9ba387987d54b5171df1df9ecfdf0c35b6db26a5c805bfe74e067ab114d",
+      "bytes": 7855
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/index.html",
+      "sha256": "3a4e8cb9e77d4a25fa227d4f8b83e91c13a8f28fafac16ab134c53711642a4c3",
+      "bytes": 59192
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/install-regressions.log",
+      "sha256": "d15b1eba0260fd980d9535ca9aa7934984b65d7cff939310d2694f8c868cda0a",
+      "bytes": 2330
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/lint.log",
+      "sha256": "050c69da23536758722729aeda55a8d0fb9d557495ef6d33d70873a3b64a71c1",
+      "bytes": 11
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c",
+      "bytes": 8
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/real-code-regressions.log",
+      "sha256": "0db0801daea82921038518a37de69cee3f7caca7470226fb7d9dfe3d2774908a",
+      "bytes": 1788
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/release-regressions.log",
+      "sha256": "8fa4cb5704b20d39853e361194760f2752d1cf026f125196da64c006eaae01db",
+      "bytes": 1561
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/report-regressions.log",
+      "sha256": "db5ad4e286a98f594325e0e1218097f79dbf4ec44c0978c79b7603d75571d578",
+      "bytes": 1269
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/runtime-unit.log",
+      "sha256": "699b94e9efd7ca09012741fcbfa4706626097afa73d303ee808be59cf3c80e0b",
+      "bytes": 18692
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/rust-clippy.log",
+      "sha256": "736e2582f563605dd272e5fb977840b0c0767377d27b6940c440caf75eec7157",
+      "bytes": 72
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/rust-format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/rust-unit.log",
+      "sha256": "953347667bb002414f9317dd5544d4790e956a5a324fb054e1ea92b684b903ec",
+      "bytes": 15375
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf",
+      "bytes": 37
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/summary.txt",
+      "sha256": "2e177c89c12b25c477bbfef69fdb7776fb8c111b760b79a314638bcfa968ea57",
+      "bytes": 50327
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/typecheck.log",
+      "sha256": "e7c14c6dcd6f175302a82d1335b905b6755a1d4e558e154fe799e13e5774cd04",
+      "bytes": 212
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/checks/workspace-build.log",
+      "sha256": "4707ebf16147b05b9788758bf00bd608d22dc7a31fb6621f03b4ad606b1843e2",
+      "bytes": 110
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/desktop/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889",
+      "bytes": 37
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/desktop/desktop-build.log",
+      "sha256": "4beacbeb82a42205f489006fdce24e72cb2ec0fafb20ecdb486bb4d4698fbadc",
+      "bytes": 124
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/desktop/desktop-e2e.log",
+      "sha256": "194433137b894f36711034cc1946a41a2d3b8a4cd564f1c37cb342b8591c5096",
+      "bytes": 285336
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/desktop/evidence.json",
+      "sha256": "56e57d19bbc99fc107f9f768da6f2c9973f2d459ae55ba9577591703a92e00e5",
+      "bytes": 7647
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/desktop/extension-integration.log",
+      "sha256": "d015b1d9340bc83fc4980d6dc85aa0683363269dabd9d699c81f63eab6deb014",
+      "bytes": 1554
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/desktop/index.html",
+      "sha256": "92bdda40a2df0ece09ef457205e2aae36245764a40ff8e7178cf32066cbdf81e",
+      "bytes": 29763
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/desktop/install-uninstall.log",
+      "sha256": "15f909b353a28d2f91f219612be3e4d5b96d3cda39e99eff0d017d632a3656fb",
+      "bytes": 1411
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/desktop/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c",
+      "bytes": 8
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/desktop/runtime-integration.log",
+      "sha256": "b7c06c92ecf85c4768b49ec20332d3b3a177a828ca0875dd196ba653b718dbbb",
+      "bytes": 3700
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/desktop/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf",
+      "bytes": 37
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/desktop/summary.txt",
+      "sha256": "3de27d0e0fd6607938aba39babf55754688cb4c6728c4ab7fab05c9dda3b7f9d",
+      "bytes": 24726
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/normal-editor-live.json",
+      "sha256": "bfd5ce8b904d43ea005c607101b6780d00710bcae43cd9cd5adc42d5defde84e",
+      "bytes": 1904
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/project-integrity.json",
+      "sha256": "b493db70370f21373304a2ef87818a5e239211c3c43c79bd043dc72a2d729c08",
+      "bytes": 269
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/release/cargo-version.log",
+      "sha256": "ebd7bb0145f6e359952d668b58f92ead8ac3544ae7f40bb44a417c951f6c4889",
+      "bytes": 37
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/release/evidence.json",
+      "sha256": "42f7d3997eb4238297ae9a236b70f91654241bc1d6a7edc3d3937e431a8477e4",
+      "bytes": 5782
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/release/index.html",
+      "sha256": "c59cbf2d8e28f12f67286665cb8f0e906852cf00586a5ba205b194dce17b9346",
+      "bytes": 8323
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/release/pnpm-version.log",
+      "sha256": "b30e6805ced08961cd93a3ece7eff30ea35491cbb4b1b12585d9d0356a18a15c",
+      "bytes": 8
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/release/release-first.log",
+      "sha256": "0cf15c5b8979c6fb2e6b3c14f6d80ce0bf8cf2c3d36695e69d6aa6dca3dcd919",
+      "bytes": 1225
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/release/release-repeat.log",
+      "sha256": "0cf15c5b8979c6fb2e6b3c14f6d80ce0bf8cf2c3d36695e69d6aa6dca3dcd919",
+      "bytes": 1225
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/release/release-verify.log",
+      "sha256": "4d504d444617cd803495fcf3d11f56b13c67118e9333da9bb79e3e9267250af8",
+      "bytes": 114
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/release/rustc-version.log",
+      "sha256": "4df38f0787bb5f9394510b32099dc8eb20b95c34ba517335aca0a1e9afd65eaf",
+      "bytes": 37
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/release/summary.txt",
+      "sha256": "514eeccfe8fdfaff2624c4b15e02ab655a6b8e93eb43957a06c3d602e01c1363",
+      "bytes": 5015
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/retained-live-failures.json",
+      "sha256": "65b4006e6f591f43ff55b28c3b0b4bb0617b5d6d2f4c37e88984409a56a674f7",
+      "bytes": 1424
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/retained-unit-failure.json",
+      "sha256": "fc2eba9fa51d84ed789cebb21b71674be778e90ed5079c94fc06920dc29f0ab6",
+      "bytes": 296
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/retained-unit-failure.log",
+      "sha256": "92633dbe06826b7ba912bc963029362c8c59cc6f458b61fb2387785829e53d24",
+      "bytes": 12741
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/secret-scan.json",
+      "sha256": "7f31aa5f54c4d715794f50f5dd97a3b7019a8303f694b747d31542caa9c2b250",
+      "bytes": 161
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/shared-after.log",
+      "sha256": "7b8c769744314efbcf9dcfeb1126e006d95b1906be089f3fc77555ae0433397a",
+      "bytes": 244
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/shared-before.log",
+      "sha256": "5a4118db5aedab2d13014a4f7084aa21582fcb76e7d4e21d7d13d70bd48f021f",
+      "bytes": 1071
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/shared-fixture-after.log",
+      "sha256": "1fbd03f3965201899a1bc8f53cd74dd7fb8e53de16b8602f22fbea5db281b93b",
+      "bytes": 246
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/shared-owner-install.log",
+      "sha256": "80b81c652aef8e207b599de32e003db3d27be03dd97a4f8f0c4ff272a7716d49",
+      "bytes": 1696
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/shared-owner-repeat.log",
+      "sha256": "b873120094151bbd13fc392407a2a8e810140059a3aeba920b8d9ec7aa6cd5d1",
+      "bytes": 206
+    },
+    {
+      "path": "docs/reviews/evidence/shared-api-keys/shared-regressions.log",
+      "sha256": "a0902f01f0ddb2b90b76009d709436c9248435668c43c827bd712c6f132b5c9a",
+      "bytes": 247
+    },
+    {
+      "path": "packages/runtime/src/worker/main.ts",
+      "sha256": "d38265c5fc545d1dc7cd607947a61df31badf0872a92bd7790254c02b5307202",
+      "bytes": 7574
+    }
+  ]
+}

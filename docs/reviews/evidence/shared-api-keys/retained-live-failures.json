@@ -1,0 +1,51 @@
+[
+  {
+    "localEvidence": "/tmp/agentstudio-shared-keys-live-MJ78zP",
+    "classification": "VS Code extension-test runner uses in-memory application storage between launches; replaced with normal editor launches",
+    "result": null
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-profile-live-onetFN",
+    "classification": "workbench target readiness race",
+    "result": {
+      "checks": [],
+      "requests": [],
+      "cloudCalls": 0,
+      "status": "failed",
+      "error": "workbench target"
+    }
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-profile-live-4lBERJ",
+    "classification": "native keyboard events lacked key codes",
+    "result": {
+      "checks": [],
+      "requests": [],
+      "cloudCalls": 0,
+      "status": "failed",
+      "error": "Deadline: input Provider kind"
+    }
+  },
+  {
+    "localEvidence": "/tmp/agentstudio-profile-live-3OcEL9",
+    "classification": "browser was closed abruptly before a normal VS Code shutdown; harness now uses Quit",
+    "result": {
+      "checks": [
+        "A saves key through real settings and authenticates HTTP"
+      ],
+      "requests": [
+        {
+          "stage": "a-create",
+          "path": "/v1/models",
+          "method": "GET",
+          "credentialVersion": 1,
+          "bodyBytes": 0
+        }
+      ],
+      "cloudCalls": 0,
+      "status": "failed",
+      "error": "Deadline: B uses saved key",
+      "uiDiagnostic": null
+    }
+  }
+]

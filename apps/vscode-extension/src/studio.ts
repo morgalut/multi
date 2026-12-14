@@ -1,3 +1,5 @@
+import {SharedModels,SHARED_CONNECTION_PREFIX,refreshStableSettings} from './shared-models.js';
+import {CREDENTIAL_PREFIX} from './credentials.js';
 import { listModelConnections, listModelCatalog } from "./model-catalog.js";
 import type { HarnessContext } from "./harness-controls.js";
 /**
@@ -44,7 +46,7 @@ import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worke
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 
 export const MODEL_LABEL = "Configure a real API or local model using ⚙";
-export const EXTENSION_BUILD = "0.1.8";
+export const EXTENSION_BUILD = "0.1.9";
 
 export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
 import { StructuredLog } from "./structured-log.js";
@@ -67,6 +69,9 @@ export class AgentStudio implements vscode.Disposable {
   private modelsCache: ModelInfo[] = [];
   private lastProvide: ProvideOutcome[] = [];
   readonly vault: CredentialVault;
+  private readonly sharedModels:SharedModels;
+  private sharedRefresh:Promise<void>|undefined;
+  private sharedRevision=0;
   readonly mcpSecrets: McpSecrets;
   private mcpControls: McpControls | undefined;
   private readonly changed = new vscode.EventEmitter<void>();
@@ -77,9 +82,13 @@ export class AgentStudio implements vscode.Disposable {
     private readonly context: vscode.ExtensionContext,
     readonly log: StructuredLog,
   ) {
+    this.sharedModels=new SharedModels(context.secrets);
     this.mcpSecrets = new McpSecrets(context.secrets, log.redactor);
     this.vault = new CredentialVault(context.secrets, log.redactor, (level, m) => log.log(level, m));
     this.disposables.push(
+      context.secrets.onDidChange(event=>{
+        if(event.key.startsWith(SHARED_CONNECTION_PREFIX)||event.key.startsWith(CREDENTIAL_PREFIX)){this.sharedRevision++;if(this.status==='ready')void this.refreshSharedModels().catch(()=>this.log.log('warn','Shared model settings could not refresh. Retry from Model settings.'));}
+      }),
       { dispose: log.onDiagnostic(() => this.changed.fire()) },
       vscode.workspace.onDidGrantWorkspaceTrust(() => {
         if (this.status === "restricted") void this.start();
@@ -242,6 +251,7 @@ export class AgentStudio implements vscode.Disposable {
   refreshView():void {this.changed.fire();}
   async send(text: string): Promise<{ runId: string }> {
     this.require();
+    await this.refreshSharedModels();
     const attached = this.projectAttachment;
     if(!attached)return this.require().send(text);
     this.projectAttachment=undefined;this.changed.fire();
@@ -374,7 +384,7 @@ export class AgentStudio implements vscode.Disposable {
   /** Dependencies for the model flows in model-commands.ts, bound to the running worker. */
   modelDeps(ui: ModelUi): ModelFlowDeps {
     const rpc = this.requireModels();
-    return { rpc, vault: this.vault, ui, newId: randomUUID, log: (level, m) => this.log.log(level, m) };
+    return { rpc:this.sharedModels.wrap(rpc), vault: this.vault, ui, newId: randomUUID, log: (level, m) => this.log.log(level, m) };
   }
 
   async setModel(model: ModelRef, fallback: ModelRef | null): Promise<ModelBinding> {
@@ -401,13 +411,22 @@ export class AgentStudio implements vscode.Disposable {
   }
 
   /** After a v3 handshake: load connections, hand stored keys to the worker, load cached models. Never fatal. */
-  private async syncModels(conn: WorkerConnection): Promise<void> {
+  async refreshSharedModels():Promise<void>{
+    if(this.sharedRefresh)return this.sharedRefresh;
+    this.requireModels();const conn=this.connection!;
+    const job=refreshStableSettings(()=>this.syncModels(conn,true),()=>this.sharedRevision);this.sharedRefresh=job;
+    try{await job;}finally{if(this.sharedRefresh===job)this.sharedRefresh=undefined;}
+  }
+  private async syncModels(conn: WorkerConnection,strict=false): Promise<void> {
     if (conn.ack.version < MODEL_PROTOCOL_VERSION) return;
     try {
+      await this.sharedModels.reconcile(conn.rpc,this.vault);
+      if(this.connection!==conn)return;
       const connections = await listModelConnections(conn.rpc);
       this.connectionsCache = connections;
       this.lastProvide = await this.vault.provideAll(conn.rpc, connections);
       this.modelsCache = await listModelCatalog(conn.rpc);
+      this.changed.fire();
       this.log.write("models_synced", {
         connections: connections.length,
         models: this.modelsCache.length,
@@ -415,6 +434,7 @@ export class AgentStudio implements vscode.Disposable {
       });
     } catch (e) {
       this.log.log("warn", `model connections unavailable: ${e instanceof RpcRequestError ? e.code : "INTERNAL"}`);
+      if(strict)throw Error("Shared model settings are unavailable. Refresh Model settings before sending.",{cause:e});
     }
   }
 

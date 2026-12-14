@@ -352,7 +352,7 @@ export async function addModelConnection(deps: ModelFlowDeps, selectedKind?: Use
     title, password: true,
     prompt: keyOptional
       ? "API key (stored in VS Code secret storage). Leave empty for a local endpoint that needs no key."
-      : "API key (stored in VS Code secret storage; never written to logs or the session database).",
+      : "API key (saved securely for all projects in this VS Code profile; never stored in project files or logs).",
     validate: (v) => (v.length === 0 && keyOptional ? undefined : validateSecret(v)),
   });
   if (secret === undefined) return undefined;
@@ -402,7 +402,7 @@ export async function removeModelConnection(deps: ModelFlowDeps): Promise<ModelC
   }
   const pick = await deps.ui.pick(connections.map((c) => ({ label: c.label, description: `${KIND_NAMES[c.kind]} · ${c.baseUrl ?? ""}`, detail: connectionSummary(c), value: c })), { title: "Remove model connection", placeHolder: "Connection to remove" });
   if (!pick) return undefined;
-  const ok = await deps.ui.confirm(`Remove model connection "${pick.label}"?`, "Its stored API key is deleted from VS Code secret storage. Sessions bound to it fail with a visible error until another model is selected.", "Remove");
+  const ok = await deps.ui.confirm(`Remove model connection "${pick.label}"?`, "Saved API connections and keys are removed across projects. A project-local keyless connection is removed only here. Bound sessions need another model.", "Remove");
   if (!ok) return undefined;
   try {
     await deps.rpc.request("models.credentials.clear", { connectionId: pick.id });

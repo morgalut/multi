@@ -1,0 +1,6 @@
+{
+  "stage": "extension-unit",
+  "exitStatus": 1,
+  "reason": "Six history-recovery tests had a SecretStorage stub missing the required onDidChange event. Stub updated to the real SDK interface; outcomes/assertions unchanged.",
+  "originalEvidence": "/tmp/agent-studio-ci-u2WDJZ/evidence.json"
+}

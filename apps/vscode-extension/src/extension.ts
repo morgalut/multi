@@ -176,7 +176,7 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
   const patchEditor = new PatchEditor(() => s.patchContext(), modelUi);
   const workflowOutput = vscode.window.createOutputChannel("Agent Studio Workflow");
   const workflowEditor = new WorkflowEditor(() => s.workflowContext(), modelUi, revisionId => patchEditor.openRevision(revisionId), workflowOutput, () => s.events);
-  const editController=new ChatEditController({context:()=>workflowEditor.editContext(),currentSessionId:()=>s.session?.id,chooseFiles:(instruction,manual,report)=>manual?selectProjectFiles(()=>s.workflowContext(),modelUi,!!scriptedModels,true):automaticEditFiles(()=>workflowEditor.editContext(),instruction,report,fields=>s.log.write('project_edit_scope_narrowed',{sessionId:s.session?.id??null,...fields})),patch:patchEditor,ui:modelUi,changed:()=>s.refreshView(),redact:text=>s.log.redact(text)});
+  const editController=new ChatEditController({context:async()=>{await s.refreshSharedModels();return workflowEditor.editContext();},currentSessionId:()=>s.session?.id,chooseFiles:(instruction,manual,report)=>manual?selectProjectFiles(()=>s.workflowContext(),modelUi,!!scriptedModels,true):automaticEditFiles(()=>workflowEditor.editContext(),instruction,report,fields=>s.log.write('project_edit_scope_narrowed',{sessionId:s.session?.id??null,...fields})),patch:patchEditor,ui:modelUi,changed:()=>s.refreshView(),redact:text=>s.log.redact(text)});
   s.setEditViewProvider(editController);
   const reviewer = new ReviewerEditor(() => s.reviewerContext(), modelUi, plan => workflowEditor.adoptPlan(plan), () => patchEditor.state().selected?.revision.id ?? null);
   const contextEditor = new ContextEditor(() => s.contextContext(), modelUi,(params,scope)=>s.attachProjectContext(params,scope),()=>selectProjectFiles(()=>s.contextContext(),modelUi,!!scriptedModels));
@@ -230,6 +230,7 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
 
   /** Runs a model flow, then re-reads connections/models so the status bar and sidebar stay current. */
   const modelOp = <T>(op: () => Promise<T>) => runOp(s, async () => {
+    try{await s.refreshSharedModels();}catch{modelUi.warn("Shared API settings could not fully refresh. You can remove a connection or retry here; model requests remain blocked until synchronization succeeds.");}
     try {
       return await op();
     } finally {

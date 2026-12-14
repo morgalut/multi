@@ -22,7 +22,7 @@ function fixture(){
   const stop=vi.fn(async()=>{rpc.close();return {code:0,signal:null};});
   const conn={rpc,pid:12345,ack:{version:1,peer:{name:"fixture",build:"fixture"}},exited:new Promise(()=>{}),stop} as unknown as WorkerConnection;
   vi.mocked(launchWorker).mockResolvedValue(conn);
-  const context={globalStorageUri:{fsPath:"/tmp/fixture",scheme:"test"},extensionUri:{fsPath:"/fixture",scheme:"test"},secrets:{get:async()=>undefined,store:async()=>{},delete:async()=>{}}} as unknown as vscode.ExtensionContext;
+  const context={globalStorageUri:{fsPath:"/tmp/fixture",scheme:"test"},extensionUri:{fsPath:"/fixture",scheme:"test"},secrets:{keys:async()=>[],onDidChange:()=>({dispose:()=>{}}),get:async()=>undefined,store:async()=>{},delete:async()=>{}}} as unknown as vscode.ExtensionContext;
   const studio=new AgentStudio(context,new StructuredLog({appendLine:()=>{}}));
   return{studio,rpc,stop,events,append,transport,setGrowing:(value:boolean)=>{growing=value;},holdNext:()=>{hold=true;},release:()=>{hold=false;pending?.();}};
 }

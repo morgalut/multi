@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: stable version comparison is numeric across patch, minor and major
+ok 1 - stable version comparison is numeric across patch, minor and major
+  ---
+  duration_ms: 1.250808
+  type: 'test'
+  ...
+# Subtest: unsupported or malformed versions fail closed
+ok 2 - unsupported or malformed versions fail closed
+  ---
+  duration_ms: 0.296231
+  type: 'test'
+  ...
+# Subtest: installed extension lookup is exact, bounded and rejects ambiguous versions
+ok 3 - installed extension lookup is exact, bounded and rejects ambiguous versions
+  ---
+  duration_ms: 0.316039
+  type: 'test'
+  ...
+# Subtest: first installation and a newer candidate validate, recheck, install once and verify
+ok 4 - first installation and a newer candidate validate, recheck, install once and verify
+  ---
+  duration_ms: 1.041541
+  type: 'test'
+  ...
+# Subtest: equal or newer installed versions perform no installation or downgrade
+ok 5 - equal or newer installed versions perform no installation or downgrade
+  ---
+  duration_ms: 0.251907
+  type: 'test'
+  ...
+# Subtest: a concurrent install is rechecked before any mutation
+ok 6 - a concurrent install is rechecked before any mutation
+  ---
+  duration_ms: 0.402692
+  type: 'test'
+  ...
+# Subtest: invalid archives and failed installs never retry or claim success
+ok 7 - invalid archives and failed installs never retry or claim success
+  ---
+  duration_ms: 0.394818
+  type: 'test'
+  ...
+# Subtest: wrong post-install version or changed product bytes cannot pass verification
+ok 8 - wrong post-install version or changed product bytes cannot pass verification
+  ---
+  duration_ms: 0.213715
+  type: 'test'
+  ...
+# Subtest: extension handshake build matches its release version
+ok 9 - extension handshake build matches its release version
+  ---
+  duration_ms: 0.434252
+  type: 'test'
+  ...
+# Subtest: runtime handshake build matches the extension release
+ok 10 - runtime handshake build matches the extension release
+  ---
+  duration_ms: 0.481131
+  type: 'test'
+  ...
+# Subtest: installation requires explicit consent and rechecks versions after waiting
+ok 11 - installation requires explicit consent and rechecks versions after waiting
+  ---
+  duration_ms: 0.303114
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15.448144
