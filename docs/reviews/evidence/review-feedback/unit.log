@@ -1,0 +1,8 @@
+
+ RUN  v5.1.2 /tmp/agentstudio-main-fresh-W1nx3q/repo/apps/vscode-extension
+
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  01:23:38
+   Duration  385ms (import 43%, tests 28%, transform 27%, worker 2%)

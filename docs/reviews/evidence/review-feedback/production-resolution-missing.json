@@ -1,0 +1,585 @@
+{
+  "status": "failed",
+  "normalEditor": true,
+  "reviewFeedback": true,
+  "realModel": "qwen3:4b",
+  "cloudCalls": 0,
+  "workspace": "/tmp/agentstudio-binary-live-tnLGBS/project",
+  "checks": [
+    "extension runs in Production, not Test mode",
+    "real model creates a reviewable source file beside tracked PNGs",
+    "new original source is absent before Apply",
+    "Fix review comments is enabled after diff preparation",
+    "Fix review comments offers entry; cancellation starts no inference",
+    "saved feedback reaches real model and returns a revised diff",
+    "correction never creates original source before Apply",
+    "native verification passed",
+    "approved shell script actually executes in native scratch",
+    "verification leaves original source absent"
+  ],
+  "assetsBefore": {
+    "home.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789",
+    "document.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789",
+    "sign-in.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789"
+  },
+  "startedAt": "2026-12-14T23:31:38.900Z",
+  "prompt": "Create hello.sh with exactly this POSIX shell source (not the output of running it):\n#!/bin/sh\nprintf 'Hello world\\n'\nCreate only hello.sh. Keep all PNG images and other existing files unchanged. No dependencies or README changes.",
+  "review": "Edits ready for review\n\nCreate hello.sh with exactly this POSIX shell source (not the output of running it):\n#!/bin/sh\nprintf 'Hello world\\n'\nCreate only hello.sh. Keep all PNG images and other existing files unchanged. No dependencies or README changes.\n\nModel: ollama/qwen3:4b · 1 proposed file edit(s)\nFile selection (up to 2 calls): ollama/qwen3:4b; input allowance 32768, output 2048; context unknown, output limit unknown; $0 API charges (local compute uses your hardware).\nCode generation: ollama/qwen3:4b; input allowance 32768, output 4096; context unknown, output limit unknown; $0 API charges (local compute uses your hardware).\nAt most 3 model calls; conservative budget estimate: $0.000000. Input allowance counts one token per context byte; this is a reservation estimate, not an exact tokenization or provider invoice. Includes no hosting/electricity, taxes or third-party tools. Splitting work does not increase a model’s individual limits.\nA two-model workflow can use OpenAI, Gemini, Claude or local models explicitly selected per stage. Cloud egress and exact execution approvals remain required.\nhello.shComment\nVerification command: Pending · required before Apply\n\nChanges remain in private scratch; project files unchanged until you approve Apply.\n\nView diff\nRun verification\nVerify & apply\nCancel edits\nRefresh status\nFix review comments\nResolve reviewed comment",
+  "assetsAfter": {
+    "home.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789",
+    "document.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789",
+    "sign-in.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789"
+  },
+  "feedback": "In hello.sh change only the printf greeting from Hello world to Hello reviewed. Keep the shebang on its own first line and printf on a separate second line, preserving its backslash-n escape. Keep the file path and all PNG images unchanged.",
+  "error": "Deadline: approval Cancel",
+  "chat": "Agent Studio\nNew session\nHistory\nOpen plan\n⚙ Settings\n▣ Change project\nproject\nPLAN\nCODE\nORCHESTRATOR\nREVIEWER\nProject Git\nTask context\nSmart task\n＋ Agent\nAgents\n＋ Context\n⌘ Code task\n◇ Multi-model task\nTasks\n›_ Run command\nProcesses\nChoose files\nEdit history\nWhat would you like to build?\n\nPlan a change, explore your code, or review your work.\n\nExplore this project\nPlan a change\nHello world\nModel default → qwen3:4b (ollama, local, local_only). Applies to the next run.\nMode PLAN → CODE (policy v1)\nContext prepared for model request: workflow.plan → qwen3:4b (local_only); 1524/32768 UTF-8 bytes; output reserve 2048 tokens; model capacity unknown.\nRetained whole: activePath, candidates, files, instruction. Files: 0. No context was silently truncated.\nContext fingerprint 612a321c300e; request 37123726-fb6e-4067-baf2-9e9d14a8231e. See the model outcome for execution status.\nContext prepared for model request: workflow.code → qwen3:4b (local_only); 5000/32768 UTF-8 bytes; output reserve 4096 tokens; model capacity unknown.\nRetained whole: feedback, files, plan, round. Files: 1. No context was silently truncated.\nhello.sh:1–1 [e3b0c44298fc]\nContext fingerprint e514b56989e8; request 595bf245-8c9c-45a7-980f-7519c8de372b. See the model outcome for execution status.\nContext prepared for model request: workflow.plan → qwen3:4b (local_only); 1463/32768 UTF-8 bytes; output reserve 4096 tokens; model capacity unknown.\nRetained whole: acceptance, feedback, files, instruction, scope. Files: 1. No context was silently truncated.\nhello.sh:1–2 [60fbdade69fc]\nContext fingerprint 893c90fb2913; request e564fd5d-4d4b-4dfa-b56c-c219541ac5d1. See the model outcome for execution status.\nContext prepared for model request: workflow.code → qwen3:4b (local_only); 5272/32768 UTF-8 bytes; output reserve 4096 tokens; model capacity unknown.\nRetained whole: feedback, files, plan, round. Files: 1. No context was silently truncated.\nhello.sh:1–2 [60fbdade69fc]\nContext fingerprint 34d8cdc0632c; request 59b088bd-a0f0-4e79-9287-d52b2465e09b. See the model outcome for execution status.\nEdits ready for review\n\nCorrect this exact patch according to its unresolved human file/line comments. Keep all retained feedback. Never resolve a user comment automatically. Show the corrected files for another diff review.\n\nModel: ollama/qwen3:4b · 1 proposed file edit(s)\nhello.shComment\nVerification command: Passed · required before Apply\n\nChanges remain in private scratch; project files unchanged until you approve Apply.\n\nView diff\nRun verification\nApply to project files\nCancel edits\nRefresh status\nFix review comments\nResolve reviewed comment\nActivity · 26 entries\nReady. Outcomes and failures remain available below.\nAll\nIssues\nApprovals\nContext\nShow Logs\ninfoNext model: qwen3:4b1:31:43 AM\ninfoMode: PLAN → CODE1:31:43 AM\ninfoRuntime activity1:31:44 AM\ninfoContext ready for request1:31:44 AM\ninfoModel result: qwen3:4b1:31:44 AM\ninfoRuntime activity1:31:44 AM\ninfoWorkflow: proposed1:31:44 AM\ninfoRuntime activity1:31:44 AM\ninfoContext ready for request1:31:44 AM\ninfoModel result: qwen3:4b1:31:44 AM\ninfoRuntime activity1:31:44 AM\ninfoRuntime activity1:31:44 AM\ninfoPatch review: captured1:31:44 AM\ninfoWorkflow: review_pending1:31:44 AM\ninfoPatch review: comment_added1:31:45 AM\ninfoContext ready for request1:31:46 AM\ninfoModel result: qwen3:4b1:31:46 AM\nsuccessplan decision: approve1:31:47 AM\ninfoContext ready for request1:31:47 AM\ninfoModel result: qwen3:4b1:31:47 AM\ninfoRuntime activity1:31:47 AM\ninfoPatch review: captured1:31:47 AM\ninfoWorkflow: review_pending1:31:47 AM\ninfoRuntime activity1:31:48 AM\ninfoPatch review: reconciled1:31:48 AM\nwarningapproval required: resolve blocking/outdated comments before patch approval1:31:48 AM\n26 shown. This is a bounded metadata view; saved events remain in session history.\n▾ qwen3:4b (PNG live acceptance)\nManual\nModel: qwen3:4b (PNG live acceptance) · local · local_only · no fallback\nChat\nEdit files\nCoding task cost & model limits\nSend\nDescribe the change · files are found automatically · review before Apply",
+  "dialog": ".quick-input-list .quick-input-list-entry { border-top-color:  var(--vscode-pickerGroup-border); }\n.quick-input-list .quick-input-list-separator { color:  var(--vscode-pickerGroup-foreground); }\n.quick-input-list .quick-input-list-separator-as-item { color: var(--vscode-descriptionForeground); }\n.quick-input-list .monaco-keybinding > .monaco-keybinding-key {\nbackground-color: var(--vscode-keybindingLabel-background);\nborder-color: var(--vscode-keybindingLabel-border);\nborder-bottom-color: var(--vscode-keybindingLabel-bottomBorder);\nbox-shadow: inset 0 -1px 0 var(--vscode-widget-shadow);\ncolor: var(--vscode-keybindingLabel-foreground);\n}Patch verification command0 Results0 SelectedEnter your project test argv. A zero exit status records this command result; choose checks covering the requested change. (Press 'Enter' to confirm or 'Escape' to cancel)OK.monaco-list.list_id_5 .monaco-list-rows { background: var(--vscode-quickInput-background); }\n.monaco-list.list_id_5:focus .monaco-list-row.focused { background-color: var(--vscode-quickInputList-focusBackground); }\n.monaco-list.list_id_5:focus .monaco-list-row.focused:is(:hover, .hovered) { background-color: var(--vscode-quickInputList-focusBackground); }\n.monaco-list.list_id_5:focus .monaco-list-row.focused { color: var(--vscode-quickInputList-focusForeground); }\n.monaco-list.list_id_5:focus .monaco-list-row.selected { background-color: var(--vscode-list-activeSelectionBackground); }\n.monaco-list.list_id_5:focus .monaco-list-row.selected:is(:hover, .hovered) { background-color: var(--vscode-list-activeSelectionBackground); }\n.monaco-list.list_id_5:focus .monaco-list-row.selected { color: var(--vscode-list-activeSelectionForeground); }\n.monaco-list.list_id_5:focus .monaco-list-row.selected .codicon { color: var(--vscode-list-activeSelectionIconForeground); }\n\n\t\t\t\t.monaco-drag-image.list_id_5,\n\t\t\t\t.monaco-list.list_id_5:focus .monaco-list-row.selected.focused { background-color: var(--vscode-list-activeSelectionBackground); }\n\t\t\t\n\n\t\t\t\t.monaco-drag-image.list_id_5,\n\t\t\t\t.monaco-list.list_id_5:focus .monaco-list-row.selected.focused { color: var(--vscode-list-activeSelectionForeground); }\n\t\t\t\n.monaco-list.list_id_5 .monaco-list-row.focused { color:  var(--vscode-quickInputList-focusForeground); }\n.monaco-list.list_id_5 .monaco-list-row.focused:is(:hover, .hovered) { color:  var(--vscode-quickInputList-focusForeground); }\n.monaco-list.list_id_5 .monaco-list-row.focused .codicon { color:  var(--vscode-quickInputList-focusIconForeground); }\n.monaco-list.list_id_5 .monaco-list-row.focused { background-color:  var(--vscode-quickInputList-focusBackground); }\n.monaco-list.list_id_5 .monaco-list-row.focused:is(:hover, .hovered) { background-color:  var(--vscode-quickInputList-focusBackground); }\n.monaco-list.list_id_5 .monaco-list-row.selected { background-color:  var(--vscode-quickInputList-focusBackground); }\n.monaco-list.list_id_5 .monaco-list-row.selected:is(:hover, .hovered) { background-color:  var(--vscode-quickInputList-focusBackground); }\n.monaco-list.list_id_5 .monaco-list-row.selected { color: var(--vscode-quickInputList-focusForeground); }\n.monaco-list.list_id_5:not(.drop-target):not(.dragging) .monaco-list-row:is(:hover, .hovered):not(.selected):not(.focused) { background-color: var(--vscode-list-hoverBackground); }\n.monaco-list.list_id_5:not(.drop-target):not(.dragging) .monaco-list-row:is(:hover, .hovered):not(.selected):not(.focused) { color:  var(--vscode-list-hoverForeground); }\n.monaco-list.list_id_5:focus .monaco-list-row.focused.selected { outline: 1px solid var(--vscode-list-focusAndSelectionOutline, var(--vscode-contrastActiveBorder, var(--vscode-contrastActiveBorder))); outline-offset: -1px;}\n\n\t\t\t\t.monaco-drag-image.list_id_5,\n\t\t\t\t.monaco-list.list_id_5:focus .monaco-list-row.focused,\n\t\t\t\t.context-menu-visible .monaco-list.list_id_5.last-focused .monaco-list-row.focused { outline: 1px solid var(--vscode-contrastActiveBorder); outline-offset: -1px; }\n\t\t\t\n.monaco-list.list_id_5 .monaco-list-row.focused.selected { outline: 1px dotted var(--vscode-contrastActiveBorder, var(--vscode-contrastActiveBorder)); outline-offset: -1px; }\n.monaco-list.list_id_5 .monaco-list-row.selected { outline: 1px dotted var(--vscode-contrastActiveBorder); outline-offset: -1px; }\n.monaco-list.list_id_5 .monaco-list-row.focused { outline: 1px dotted var(--vscode-contrastActiveBorder); outline-offset: -1px; }\n.monaco-list.list_id_5 .monaco-list-row:is(:hover, .hovered) { outline: 1px dashed var(--vscode-contrastActiveBorder); outline-offset: -1px; }\n\n\t\t\t\t.monaco-list.list_id_5.drop-target,\n\t\t\t\t.monaco-list.list_id_5 .monaco-list-rows.drop-target,\n\t\t\t\t.monaco-list.list_id_5 .monaco-list-row.drop-target { background-color: var(--vscode-list-dropBackground) !important; color: inherit !important; }\n\t\t\t\n\n\t\t\t.monaco-list.list_id_5 .monaco-list-rows.drop-target-before .monaco-list-row:first-child::before,\n\t\t\t.monaco-list.list_id_5 .monaco-list-row.drop-target-before::before {\n\t\t\t\tcontent: \"\"; position: absolute; top: 0px; left: 0px; width: 100%; height: 1px;\n\t\t\t\tbackground-color: var(--vscode-list-dropBetweenBackground);\n\t\t\t}\n\n\t\t\t.monaco-list.list_id_5 .monaco-list-rows.drop-target-after .monaco-list-row:last-child::after,\n\t\t\t.monaco-list.list_id_5 .monaco-list-row.drop-target-after::after {\n\t\t\t\tcontent: \"\"; position: absolute; bottom: 0px; left: 0px; width: 100%; height: 1px;\n\t\t\t\tbackground-color: var(--vscode-list-dropBetweenBackground);\n\t\t\t}\n\n\t\t\t\t.monaco-table > .monaco-split-view2,\n\t\t\t\t.monaco-table > .monaco-split-view2 .monaco-sash.vertical::before,\n\t\t\t\t.monaco-enable-motion .monaco-table:hover > .monaco-split-view2,\n\t\t\t\t.monaco-enable-motion .monaco-table:hover > .monaco-split-view2 .monaco-sash.vertical::before {\n\t\t\t\t\tborder-color: var(--vscode-tree-tableColumnsBorder);\n\t\t\t\t}\n\n\t\t\t\t.monaco-enable-motion .monaco-table > .monaco-split-view2,\n\t\t\t\t.monaco-enable-motion .monaco-table > .monaco-split-view2 .monaco-sash.vertical::before {\n\t\t\t\t\tborder-color: transparent;\n\t\t\t\t}\n\t\t\t\n\n\t\t\t\t.monaco-table .monaco-list-row[data-parity=odd]:not(.focused):not(.selected):not(:hover) .monaco-table-tr,\n\t\t\t\t.monaco-table .monaco-list:not(:focus) .monaco-list-row[data-parity=odd].focused:not(.selected):not(:hover) .monaco-table-tr,\n\t\t\t\t.monaco-table .monaco-list:not(.focused) .monaco-list-row[data-parity=odd].focused:not(.selected):not(:hover) .monaco-table-tr {\n\t\t\t\t\tbackground-color: var(--vscode-tree-tableOddRowsBackground);\n\t\t\t\t}\n\t\t\t.monaco-list.list_id_5:hover .monaco-tl-indent > .indent-guide, .monaco-list.list_id_5.always .monaco-tl-indent > .indent-guide  { opacity: 1; border-color: var(--vscode-tree-inactiveIndentGuidesStroke); }\n.monaco-list.list_id_5 .monaco-tl-indent > .indent-guide.active { opacity: 1; border-color: var(--vscode-tree-indentGuidesStroke); }\n.monaco-list.list_id_5 .monaco-scrollable-element .monaco-tree-sticky-container { background-color: var(--vscode-quickInput-background); }\n.monaco-list.list_id_5 .monaco-scrollable-element .monaco-tree-sticky-container .monaco-tree-sticky-row { background-color: var(--vscode-quickInput-background); }\n.monaco-list.list_id_5 .monaco-scrollable-element .monaco-tree-sticky-container .monaco-tree-sticky-container-shadow { box-shadow: var(--vscode-scrollbar-shadow) 0 6px 6px -6px inset; height: 3px; }\n.monaco-list.list_id_5.sticky-scroll-focused .monaco-scrollable-element .monaco-tree-sticky-container:focus .monaco-list-row.focused { color: var(--vscode-quickInputList-focusForeground); }\n.monaco-list.list_id_5:not(.sticky-scroll-focused) .monaco-scrollable-element .monaco-tree-sticky-container .monaco-list-row.focused { color: inherit; }\n.monaco-list.list_id_5.sticky-scroll-focused .monaco-scrollable-element .monaco-tree-sticky-container:focus .monaco-list-row.focused.selected { outline: 1px solid var(--vscode-list-focusAndSelectionOutline, var(--vscode-contrastActiveBorder, var(--vscode-contrastActiveBorder))); outline-offset: -1px;}\n.monaco-list.list_id_5:not(.sticky-scroll-focused) .monaco-scrollable-element .monaco-tree-sticky-container .monaco-list-row.focused.selected { outline: inherit;}\n.monaco-list.list_id_5.sticky-scroll-focused .monaco-scrollable-element .monaco-tree-sticky-container:focus .monaco-list-row.focused { outline: 1px solid var(--vscode-contrastActiveBorder); outline-offset: -1px; }\n.monaco-list.list_id_5:not(.sticky-scroll-focused) .monaco-scrollable-element .monaco-tree-sticky-container .monaco-list-row.focused { outline: inherit; }\n.context-menu-visible .monaco-list.list_id_5.last-focused.sticky-scroll-focused .monaco-scrollable-element .monaco-tree-sticky-container .monaco-list-row.passive-focused { outline: 1px solid var(--vscode-contrastActiveBorder); outline-offset: -1px; }\n.context-menu-visible .monaco-list.list_id_5.last-focused.sticky-scroll-focused .monaco-list-rows .monaco-list-row.focused { outline: inherit; }\n.context-menu-visible .monaco-list.list_id_5.last-focused:not(.sticky-scroll-focused) .monaco-tree-sticky-container .monaco-list-rows .monaco-list-row.focused { outline: inherit; }.monaco-list.list_id_6 .monaco-list-rows { background: var(--vscode-quickInput-background); }\n.monaco-list.list_id_6:focus .monaco-list-row.focused { background-color: var(--vscode-quickInputList-focusBackground); }\n.monaco-list.list_id_6:focus .monaco-list-row.focused:is(:hover, .hovered) { background-color: var(--vscode-quickInputList-focusBackground); }\n.monaco-list.list_id_6:focus .monaco-list-row.focused { color: var(--vscode-quickInputList-focusForeground); }\n.monaco-list.list_id_6:focus .monaco-list-row.selected { background-color: var(--vscode-list-activeSelectionBackground); }\n.monaco-list.list_id_6:focus .monaco-list-row.selected:is(:hover, .hovered) { background-color: var(--vscode-list-activeSelectionBackground); }\n.monaco-list.list_id_6:focus .monaco-list-row.selected { color: var(--vscode-list-activeSelectionForeground); }\n.monaco-list.list_id_6:focus .monaco-list-row.selected .codicon { color: var(--vscode-list-activeSelectionIconForeground); }\n\n\t\t\t\t.monaco-drag-image.list_id_6,\n\t\t\t\t.monaco-list.list_id_6:focus .monaco-list-row.selected.focused { background-color: var(--vscode-list-activeSelectionBackground); }\n\t\t\t\n\n\t\t\t\t.monaco-drag-image.list_id_6,\n\t\t\t\t.monaco-list.list_id_6:focus .monaco-list-row.selected.focused { color: var(--vscode-list-activeSelectionForeground); }\n\t\t\t\n.monaco-list.list_id_6 .monaco-list-row.focused { color:  var(--vscode-quickInputList-focusForeground); }\n.monaco-list.list_id_6 .monaco-list-row.focused:is(:hover, .hovered) { color:  var(--vscode-quickInputList-focusForeground); }\n.monaco-list.list_id_6 .monaco-list-row.focused .codicon { color:  var(--vscode-quickInputList-focusIconForeground); }\n.monaco-list.list_id_6 .monaco-list-row.focused { background-color:  var(--vscode-quickInputList-focusBackground); }\n.monaco-list.list_id_6 .monaco-list-row.focused:is(:hover, .hovered) { background-color:  var(--vscode-quickInputList-focusBackground); }\n.monaco-list.list_id_6 .monaco-list-row.selected { background-color:  var(--vscode-quickInputList-focusBackground); }\n.monaco-list.list_id_6 .monaco-list-row.selected:is(:hover, .hovered) { background-color:  var(--vscode-quickInputList-focusBackground); }\n.monaco-list.list_id_6 .monaco-list-row.selected { color: var(--vscode-quickInputList-focusForeground); }\n.monaco-list.list_id_6:not(.drop-target):not(.dragging) .monaco-list-row:is(:hover, .hovered):not(.selected):not(.focused) { background-color: var(--vscode-list-hoverBackground); }\n.monaco-list.list_id_6:not(.drop-target):not(.dragging) .monaco-list-row:is(:hover, .hovered):not(.selected):not(.focused) { color:  var(--vscode-list-hoverForeground); }\n.monaco-list.list_id_6:focus .monaco-list-row.focused.selected { outline: 1px solid var(--vscode-list-focusAndSelectionOutline, var(--vscode-contrastActiveBorder, var(--vscode-contrastActiveBorder))); outline-offset: -1px;}\n\n\t\t\t\t.monaco-drag-image.list_id_6,\n\t\t\t\t.monaco-list.list_id_6:focus .monaco-list-row.focused,\n\t\t\t\t.context-menu-visible .monaco-list.list_id_6.last-focused .monaco-list-row.focused { outline: 1px solid var(--vscode-contrastActiveBorder); outline-offset: -1px; }\n\t\t\t\n.monaco-list.list_id_6 .monaco-list-row.focused.selected { outline: 1px dotted var(--vscode-contrastActiveBorder, var(--vscode-contrastActiveBorder)); outline-offset: -1px; }\n.monaco-list.list_id_6 .monaco-list-row.selected { outline: 1px dotted var(--vscode-contrastActiveBorder); outline-offset: -1px; }\n.monaco-list.list_id_6 .monaco-list-row.focused { outline: 1px dotted var(--vscode-contrastActiveBorder); outline-offset: -1px; }\n.monaco-list.list_id_6 .monaco-list-row:is(:hover, .hovered) { outline: 1px dashed var(--vscode-contrastActiveBorder); outline-offset: -1px; }\n\n\t\t\t\t.monaco-list.list_id_6.drop-target,\n\t\t\t\t.monaco-list.list_id_6 .monaco-list-rows.drop-target,\n\t\t\t\t.monaco-list.list_id_6 .monaco-list-row.drop-target { background-color: var(--vscode-list-dropBackground) !important; color: inherit !important; }\n\t\t\t\n\n\t\t\t.monaco-list.list_id_6 .monaco-list-rows.drop-target-before .monaco-list-row:first-child::before,\n\t\t\t.monaco-list.list_id_6 .monaco-list-row.drop-target-before::before {\n\t\t\t\tcontent: \"\"; position: absolute; top: 0px; left: 0px; width: 100%; height: 1px;\n\t\t\t\tbackground-color: var(--vscode-list-dropBetweenBackground);\n\t\t\t}\n\n\t\t\t.monaco-list.list_id_6 .monaco-list-rows.drop-target-after .monaco-list-row:last-child::after,\n\t\t\t.monaco-list.list_id_6 .monaco-list-row.drop-target-after::after {\n\t\t\t\tcontent: \"\"; position: absolute; bottom: 0px; left: 0px; width: 100%; height: 1px;\n\t\t\t\tbackground-color: var(--vscode-list-dropBetweenBackground);\n\t\t\t}\n\n\t\t\t\t.monaco-table > .monaco-split-view2,\n\t\t\t\t.monaco-table > .monaco-split-view2 .monaco-sash.vertical::before,\n\t\t\t\t.monaco-enable-motion .monaco-table:hover > .monaco-split-view2,\n\t\t\t\t.monaco-enable-motion .monaco-table:hover > .monaco-split-view2 .monaco-sash.vertical::before {\n\t\t\t\t\tborder-color: var(--vscode-tree-tableColumnsBorder);\n\t\t\t\t}\n\n\t\t\t\t.monaco-enable-motion .monaco-table > .monaco-split-view2,\n\t\t\t\t.monaco-enable-motion .monaco-table > .monaco-split-view2 .monaco-sash.vertical::before {\n\t\t\t\t\tborder-color: transparent;\n\t\t\t\t}\n\t\t\t\n\n\t\t\t\t.monaco-table .monaco-list-row[data-parity=odd]:not(.focused):not(.selected):not(:hover) .monaco-table-tr,\n\t\t\t\t.monaco-table .monaco-list:not(:focus) .monaco-list-row[data-parity=odd].focused:not(.selected):not(:hover) .monaco-table-tr,\n\t\t\t\t.monaco-table .monaco-list:not(.focused) .monaco-list-row[data-parity=odd].focused:not(.selected):not(:hover) .monaco-table-tr {\n\t\t\t\t\tbackground-color: var(--vscode-tree-tableOddRowsBackground);\n\t\t\t\t}\n\t\t\t.monaco-list.list_id_6:hover .monaco-tl-indent > .indent-guide, .monaco-list.list_id_6.always .monaco-tl-indent > .indent-guide  { opacity: 1; border-color: var(--vscode-tree-inactiveIndentGuidesStroke); }\n.monaco-list.list_id_6 .monaco-tl-indent > .indent-guide.active { opacity: 1; border-color: var(--vscode-tree-indentGuidesStroke); }\n.monaco-list.list_id_6 .monaco-scrollable-element .monaco-tree-sticky-container { background-color: var(--vscode-quickInput-background); }\n.monaco-list.list_id_6 .monaco-scrollable-element .monaco-tree-sticky-container .monaco-tree-sticky-row { background-color: var(--vscode-quickInput-background); }\n.monaco-list.list_id_6 .monaco-scrollable-element .monaco-tree-sticky-container .monaco-tree-sticky-container-shadow { box-shadow: var(--vscode-scrollbar-shadow) 0 6px 6px -6px inset; height: 3px; }\n.monaco-list.list_id_6.sticky-scroll-focused .monaco-scrollable-element .monaco-tree-sticky-container:focus .monaco-list-row.focused { color: var(--vscode-quickInputList-focusForeground); }\n.monaco-list.list_id_6:not(.sticky-scroll-focused) .monaco-scrollable-element .monaco-tree-sticky-container .monaco-list-row.focused { color: inherit; }\n.monaco-list.list_id_6.sticky-scroll-focused .monaco-scrollable-element .monaco-tree-sticky-container:focus .monaco-list-row.focused.selected { outline: 1px solid var(--vscode-list-focusAndSelectionOutline, var(--vscode-contrastActiveBorder, var(--vscode-contrastActiveBorder))); outline-offset: -1px;}\n.monaco-list.list_id_6:not(.sticky-scroll-focused) .monaco-scrollable-element .monaco-tree-sticky-container .monaco-list-row.focused.selected { outline: inherit;}\n.monaco-list.list_id_6.sticky-scroll-focused .monaco-scrollable-element .monaco-tree-sticky-container:focus .monaco-list-row.focused { outline: 1px solid var(--vscode-contrastActiveBorder); outline-offset: -1px; }\n.monaco-list.list_id_6:not(.sticky-scroll-focused) .monaco-scrollable-element .monaco-tree-sticky-container .monaco-list-row.focused { outline: inherit; }\n.context-menu-visible .monaco-list.list_id_6.last-focused.sticky-scroll-focused .monaco-scrollable-element .monaco-tree-sticky-container .monaco-list-row.passive-focused { outline: 1px solid var(--vscode-contrastActiveBorder); outline-offset: -1px; }\n.context-menu-visible .monaco-list.list_id_6.last-focused.sticky-scroll-focused .monaco-list-rows .monaco-list-row.focused { outline: inherit; }\n.context-menu-visible .monaco-list.list_id_6.last-focused:not(.sticky-scroll-focused) .monaco-tree-sticky-container .monaco-list-rows .monaco-list-row.focused { outline: inherit; }",
+  "events": [
+    {
+      "ts": "2026-12-14T23:31:41.551Z",
+      "type": "activated",
+      "extensionMode": "Production",
+      "vscode": "1.147.0",
+      "trusted": true
+    },
+    {
+      "ts": "2026-12-14T23:31:41.800Z",
+      "type": "worker",
+      "line": {
+        "ts": "2026-12-14T23:31:41.800Z",
+        "level": "info",
+        "component": "runtime-worker",
+        "message": "database ready: sqlite 3.53.4, schema v9, journal wal"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:31:41.801Z",
+      "type": "worker",
+      "line": {
+        "ts": "2026-12-14T23:31:41.800Z",
+        "level": "info",
+        "component": "runtime-worker",
+        "message": "model gateway: real API/local models only; native command capabilities are checked per operation"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:31:41.803Z",
+      "type": "runtime_ready",
+      "pid": 3828239,
+      "protocolVersion": 16,
+      "peer": {
+        "name": "agent-studio-runtime",
+        "build": "0.1.16"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:31:41.803Z",
+      "type": "worker",
+      "line": {
+        "ts": "2026-12-14T23:31:41.802Z",
+        "level": "info",
+        "component": "runtime-worker",
+        "message": "handshake complete: v16 with agent-studio-vscode"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:31:41.809Z",
+      "type": "models_synced",
+      "connections": 0,
+      "models": 0,
+      "credentials": []
+    },
+    {
+      "ts": "2026-12-14T23:31:41.814Z",
+      "type": "log",
+      "level": "info",
+      "message": "created session a0c1890c-022f-4d2d-ba6a-11b65cf9d17f"
+    },
+    {
+      "ts": "2026-12-14T23:31:41.816Z",
+      "type": "event",
+      "source": "replay",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 1,
+      "kind": "session.created",
+      "eventId": "ac205e21-4e8a-4600-b173-6c5d360f79c4",
+      "traceId": "6353e927-f885-4d15-a278-a9d59b8dab64"
+    },
+    {
+      "ts": "2026-12-14T23:31:42.726Z",
+      "type": "models_synced",
+      "connections": 0,
+      "models": 0,
+      "credentials": []
+    },
+    {
+      "ts": "2026-12-14T23:31:43.452Z",
+      "type": "log",
+      "level": "info",
+      "message": "model connection added: f61584de-8622-4c6a-a4e1-3df09cc43890 (ollama, local, local_only, hosts 127.0.0.1)"
+    },
+    {
+      "ts": "2026-12-14T23:31:43.596Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 2,
+      "kind": "session.model_changed",
+      "eventId": "96ee14ed-e001-4b27-a4c4-612536d54396",
+      "traceId": "5dbd7ed2-7434-449c-9bd4-d62f2351da29",
+      "to": {
+        "connectionId": "f61584de-8622-4c6a-a4e1-3df09cc43890",
+        "modelId": "qwen3:4b",
+        "providerKind": "ollama",
+        "billing": "local",
+        "dataPolicy": "local_only"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:31:43.925Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 3,
+      "kind": "session.mode_changed",
+      "eventId": "2470d76d-6e57-4f88-8d52-c49eb5ec14c4",
+      "traceId": "6fa5668a-21a9-460e-8a13-b62e1ecd7dcb",
+      "from": "PLAN",
+      "to": "CODE",
+      "policyVersion": 1
+    },
+    {
+      "ts": "2026-12-14T23:31:44.028Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "f61584de-8622-4c6a-a4e1-3df09cc43890",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:31:44.051Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 4,
+      "kind": "log",
+      "eventId": "887e8c91-c33a-4f9a-b263-04d2de727f3f",
+      "traceId": "fb8b8476-9404-481a-b7b6-6d7cfd137a37",
+      "level": "info",
+      "message": "Finding files for the user's project edit request: 4 bounded path names, no source bodies; original files unchanged."
+    },
+    {
+      "ts": "2026-12-14T23:31:44.053Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 5,
+      "kind": "context.dispatch_prepared",
+      "eventId": "9ca9365a-e927-46e9-89bc-b5f36e0618c7",
+      "traceId": "37123726-fb6e-4067-baf2-9e9d14a8231e"
+    },
+    {
+      "ts": "2026-12-14T23:31:44.281Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 6,
+      "kind": "workflow.model_result",
+      "eventId": "313dcf64-d2b2-4aab-9429-7cdea10668fb",
+      "traceId": "37123726-fb6e-4067-baf2-9e9d14a8231e",
+      "runId": "37123726-fb6e-4067-baf2-9e9d14a8231e"
+    },
+    {
+      "ts": "2026-12-14T23:31:44.281Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 7,
+      "kind": "log",
+      "eventId": "1143f81b-8b44-4784-a636-ed4251726b64",
+      "traceId": "fef31cd3-5686-4087-890c-ce6d0127a646",
+      "level": "info",
+      "message": "Project edit scope proposed: 1 file(s), digest dabb6674734a3a43b1dc53775815166cfba682e5ab8be65f647a60c3c0eb6256. Native capture validates each path; no source apply authorized."
+    },
+    {
+      "ts": "2026-12-14T23:31:44.418Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 8,
+      "kind": "workflow.changed",
+      "eventId": "d09d2d37-13aa-4010-853c-8a16f428ab3b",
+      "traceId": "1731da16-e44e-47a4-9a4c-0ead99175bba"
+    },
+    {
+      "ts": "2026-12-14T23:31:44.420Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 9,
+      "kind": "workflow.changed",
+      "eventId": "6433138f-effa-401d-a042-3713067dec21",
+      "traceId": "38fd773a-8b6b-4561-af6e-045eb522e66a"
+    },
+    {
+      "ts": "2026-12-14T23:31:44.420Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 10,
+      "kind": "log",
+      "eventId": "0ccae25e-e674-4559-8281-71adb747f261",
+      "traceId": "ef3903f3-9a57-42f2-b6b9-7a4543af04c7",
+      "level": "info",
+      "message": "Direct edit request f5e4f146-1b19-469b-9c50-bc586a12453a: user-authored plan 3684e500608f2c3f3d6bf0d742d5d6bc520988446de0e80065b2ff30b2a5f99c, scope 1bf0cf1520582234dd496955a09828a68ebc81b346826f1045c1e7b9e22b59fd, model ddfe5a949c3420d8b07ef039f8b941be911939621e7f0ab26c556a44c2f28fc7, request 4de00580ce004cb9b493eaf0e04b0c3614ffa566de089af5597d494fc95a116c, verification required. Grant: bounded private generation and scratch staging only; original files unchanged; applying needs exact diff approval and the required test."
+    },
+    {
+      "ts": "2026-12-14T23:31:44.422Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 11,
+      "kind": "context.dispatch_prepared",
+      "eventId": "18d9dec3-2491-4408-92e4-c0d71b9ce040",
+      "traceId": "595bf245-8c9c-45a7-980f-7519c8de372b"
+    },
+    {
+      "ts": "2026-12-14T23:31:44.676Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "f61584de-8622-4c6a-a4e1-3df09cc43890",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:31:44.799Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 12,
+      "kind": "workflow.model_result",
+      "eventId": "6471c650-8144-4dc8-b089-52280d6e5bc4",
+      "traceId": "595bf245-8c9c-45a7-980f-7519c8de372b",
+      "runId": "595bf245-8c9c-45a7-980f-7519c8de372b"
+    },
+    {
+      "ts": "2026-12-14T23:31:44.800Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 13,
+      "kind": "log",
+      "eventId": "c3ff3f56-1fc7-44cf-8914-c95cdbd8af1f",
+      "traceId": "77969ce5-5c85-4298-9f16-877c09c1a8b2",
+      "level": "info",
+      "message": "Syntax parsing: 0 checked, 1 skipped. This does not prove runtime behavior."
+    },
+    {
+      "ts": "2026-12-14T23:31:44.800Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 14,
+      "kind": "workflow.changed",
+      "eventId": "e843f893-caca-4df3-8ed5-535a2cf339ff",
+      "traceId": "1d691ece-b835-4871-af65-d9aca004403b"
+    },
+    {
+      "ts": "2026-12-14T23:31:44.800Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 15,
+      "kind": "log",
+      "eventId": "e1c38308-7666-4de7-895f-6d03f928a615",
+      "traceId": "68e8f004-6574-45b3-b6a6-f91ccb3cdc3f",
+      "level": "info",
+      "message": "Direct edit request f5e4f146-1b19-469b-9c50-bc586a12453a: staging edits 71de34f7de309318f00352220d2fdb5a7d93e26056fd7ba9aa8aafd08e469812 (1 files) to private scratch with no separate batch approval, as granted by the user's request; originals unchanged."
+    },
+    {
+      "ts": "2026-12-14T23:31:44.930Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "f61584de-8622-4c6a-a4e1-3df09cc43890",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:31:44.973Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 16,
+      "kind": "patch.review_changed",
+      "eventId": "67e94642-6fa7-4590-9b4d-01e363182848",
+      "traceId": "69fd3d44-c6c6-462f-8341-d5034918a9a2"
+    },
+    {
+      "ts": "2026-12-14T23:31:44.973Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 17,
+      "kind": "workflow.changed",
+      "eventId": "9a5938fd-4b58-47d9-a14c-7f93592d4cce",
+      "traceId": "95f78bd3-3252-43ee-beaa-330f33cba239"
+    },
+    {
+      "ts": "2026-12-14T23:31:45.184Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "f61584de-8622-4c6a-a4e1-3df09cc43890",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:31:45.341Z",
+      "type": "edit_action",
+      "action": "fixComments",
+      "requestId": "f5e4f146-1b19-469b-9c50-bc586a12453a",
+      "revisionId": "1691dbb5-4237-4a25-8466-a57a5521b47c",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f"
+    },
+    {
+      "ts": "2026-12-14T23:31:45.614Z",
+      "type": "edit_action",
+      "action": "fixComments",
+      "requestId": "f5e4f146-1b19-469b-9c50-bc586a12453a",
+      "revisionId": "1691dbb5-4237-4a25-8466-a57a5521b47c",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f"
+    },
+    {
+      "ts": "2026-12-14T23:31:45.884Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 18,
+      "kind": "patch.review_changed",
+      "eventId": "901adb4e-6585-4354-bb73-cc035b91d81c",
+      "traceId": "b563374d-86bc-4d1b-8adb-cfe2015d61fa"
+    },
+    {
+      "ts": "2026-12-14T23:31:46.089Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 19,
+      "kind": "context.dispatch_prepared",
+      "eventId": "9f09772e-1281-4166-a218-ee90732df4f1",
+      "traceId": "e564fd5d-4d4b-4dfa-b56c-c219541ac5d1"
+    },
+    {
+      "ts": "2026-12-14T23:31:46.864Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 20,
+      "kind": "workflow.model_result",
+      "eventId": "b0fe0fcd-2640-46ab-bb6a-9c2dfa1c5298",
+      "traceId": "e564fd5d-4d4b-4dfa-b56c-c219541ac5d1",
+      "runId": "e564fd5d-4d4b-4dfa-b56c-c219541ac5d1"
+    },
+    {
+      "ts": "2026-12-14T23:31:46.865Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 21,
+      "kind": "workflow.changed",
+      "eventId": "0a83fbd1-49cc-492e-94bb-e10c993b9e8f",
+      "traceId": "cf9155a6-89d0-4f0b-89d6-cfa1db5469cf"
+    },
+    {
+      "ts": "2026-12-14T23:31:47.051Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 22,
+      "kind": "workflow.decision",
+      "eventId": "68bd5486-068b-4ecd-91a1-1776263b3277",
+      "traceId": "25ff0fc7-e4f4-4b4a-b751-0507c761bd3c"
+    },
+    {
+      "ts": "2026-12-14T23:31:47.099Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 23,
+      "kind": "workflow.changed",
+      "eventId": "e49bc9bc-1909-4e52-950c-5a16aa037e33",
+      "traceId": "12dbba64-a78a-41ed-a232-c7bd54073c98"
+    },
+    {
+      "ts": "2026-12-14T23:31:47.100Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 24,
+      "kind": "context.dispatch_prepared",
+      "eventId": "2b853074-0f7b-4be1-a63a-f0ef4d29ec6b",
+      "traceId": "59b088bd-a0f0-4e79-9287-d52b2465e09b"
+    },
+    {
+      "ts": "2026-12-14T23:31:47.505Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 25,
+      "kind": "workflow.model_result",
+      "eventId": "96e249fc-bfcf-451b-af8f-958344312733",
+      "traceId": "59b088bd-a0f0-4e79-9287-d52b2465e09b",
+      "runId": "59b088bd-a0f0-4e79-9287-d52b2465e09b"
+    },
+    {
+      "ts": "2026-12-14T23:31:47.506Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 26,
+      "kind": "log",
+      "eventId": "0157377c-c143-4280-998a-d3c53faaf823",
+      "traceId": "ab51016a-5511-48f7-ab79-3b0acf343ddd",
+      "level": "info",
+      "message": "Syntax parsing: 0 checked, 1 skipped. This does not prove runtime behavior."
+    },
+    {
+      "ts": "2026-12-14T23:31:47.506Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 27,
+      "kind": "workflow.changed",
+      "eventId": "425adba6-d522-405d-b716-71fc35549e00",
+      "traceId": "b0690e08-3cef-4d6a-8ef8-45897541a6c3"
+    },
+    {
+      "ts": "2026-12-14T23:31:47.710Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 28,
+      "kind": "workflow.decision",
+      "eventId": "88ea1cfb-7c88-4f98-a4c0-9666a88db027",
+      "traceId": "c195f6cc-2fb7-4373-b61a-26c2f1da7799"
+    },
+    {
+      "ts": "2026-12-14T23:31:47.888Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 29,
+      "kind": "patch.review_changed",
+      "eventId": "64c11539-0768-4cb3-9cca-8898a9f99cf9",
+      "traceId": "7bf4a473-9b56-4b1f-a4d9-8f60fa122249"
+    },
+    {
+      "ts": "2026-12-14T23:31:47.888Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 30,
+      "kind": "workflow.changed",
+      "eventId": "d3be21c3-3d22-4628-921e-2be8f3255330",
+      "traceId": "4fbabd7c-611f-44f0-80e1-57e00918c443"
+    },
+    {
+      "ts": "2026-12-14T23:31:48.113Z",
+      "type": "edit_action",
+      "action": "verify",
+      "requestId": "9d2657a9-2427-4d30-84e1-b511cfe4899a",
+      "revisionId": "56cb3af3-d054-4a4b-b6e1-ed2a735a140c",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f"
+    },
+    {
+      "ts": "2026-12-14T23:31:48.115Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "f61584de-8622-4c6a-a4e1-3df09cc43890",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:31:48.117Z",
+      "type": "patch_action",
+      "action": "runTest",
+      "revisionId": "56cb3af3-d054-4a4b-b6e1-ed2a735a140c",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f"
+    },
+    {
+      "ts": "2026-12-14T23:31:48.351Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 31,
+      "kind": "log",
+      "eventId": "e53e7db4-6a91-4508-aefd-d37442d1130e",
+      "traceId": "29b17116-1acb-4a8a-a51b-6d2c9d881078",
+      "level": "info",
+      "message": "Verification candidate prepared for immutable revision 56cb3af3-d054-4a4b-b6e1-ed2a735a140c in private scratch. Command execution still requires exact approval; original source is unchanged."
+    },
+    {
+      "ts": "2026-12-14T23:31:48.752Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f",
+      "seq": 32,
+      "kind": "patch.review_changed",
+      "eventId": "05e59063-359a-4544-9791-918921c78f2d",
+      "traceId": "2bd13765-b462-41b6-988d-d7db0ff6f70e"
+    },
+    {
+      "ts": "2026-12-14T23:31:48.829Z",
+      "type": "edit_action",
+      "action": "apply",
+      "requestId": "9d2657a9-2427-4d30-84e1-b511cfe4899a",
+      "revisionId": "56cb3af3-d054-4a4b-b6e1-ed2a735a140c",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f"
+    },
+    {
+      "ts": "2026-12-14T23:31:48.831Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "f61584de-8622-4c6a-a4e1-3df09cc43890",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:31:48.833Z",
+      "type": "patch_action",
+      "action": "apply",
+      "revisionId": "56cb3af3-d054-4a4b-b6e1-ed2a735a140c",
+      "sessionId": "a0c1890c-022f-4d2d-ba6a-11b65cf9d17f"
+    },
+    {
+      "ts": "2026-12-14T23:31:48.835Z",
+      "type": "log",
+      "level": "warn",
+      "message": "approval required: resolve blocking/outdated comments before patch approval"
+    }
+  ],
+  "finishedAt": "2026-12-14T23:32:09.042Z"
+}

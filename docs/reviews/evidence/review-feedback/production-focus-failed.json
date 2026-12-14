@@ -1,0 +1,364 @@
+{
+  "status": "failed",
+  "normalEditor": true,
+  "reviewFeedback": true,
+  "realModel": "qwen3:4b",
+  "cloudCalls": 0,
+  "workspace": "/tmp/agentstudio-binary-live-5yFYJ6/project",
+  "checks": [
+    "extension runs in Production, not Test mode",
+    "real model creates a reviewable source file beside tracked PNGs",
+    "new original source is absent before Apply",
+    "Fix review comments is enabled after diff preparation",
+    "Fix review comments offers entry; cancellation starts no inference"
+  ],
+  "assetsBefore": {
+    "home.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789",
+    "document.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789",
+    "sign-in.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789"
+  },
+  "startedAt": "2026-12-14T23:30:11.410Z",
+  "prompt": "Create hello.sh with exactly this POSIX shell source (not the output of running it):\n#!/bin/sh\nprintf 'Hello world\\n'\nCreate only hello.sh. Keep all PNG images and other existing files unchanged. No dependencies or README changes.",
+  "review": "Edits ready for review\n\nCreate hello.sh with exactly this POSIX shell source (not the output of running it):\n#!/bin/sh\nprintf 'Hello world\\n'\nCreate only hello.sh. Keep all PNG images and other existing files unchanged. No dependencies or README changes.\n\nModel: ollama/qwen3:4b · 1 proposed file edit(s)\nFile selection (up to 2 calls): ollama/qwen3:4b; input allowance 32768, output 2048; context unknown, output limit unknown; $0 API charges (local compute uses your hardware).\nCode generation: ollama/qwen3:4b; input allowance 32768, output 4096; context unknown, output limit unknown; $0 API charges (local compute uses your hardware).\nAt most 3 model calls; conservative budget estimate: $0.000000. Input allowance counts one token per context byte; this is a reservation estimate, not an exact tokenization or provider invoice. Includes no hosting/electricity, taxes or third-party tools. Splitting work does not increase a model’s individual limits.\nA two-model workflow can use OpenAI, Gemini, Claude or local models explicitly selected per stage. Cloud egress and exact execution approvals remain required.\nhello.shComment\nVerification command: Pending · required before Apply\n\nChanges remain in private scratch; project files unchanged until you approve Apply.\n\nView diff\nRun verification\nVerify & apply\nCancel edits\nRefresh status\nFix review comments\nResolve reviewed comment",
+  "assetsAfter": {
+    "home.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789",
+    "document.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789",
+    "sign-in.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789"
+  },
+  "feedback": "Replace hello.sh with exactly this POSIX shell source (not its output):\n#!/bin/sh\nprintf 'Hello reviewed\\n'\nKeep the file path and preserve all existing PNGs.",
+  "error": "Deadline: input Blocking feedback",
+  "chat": "Agent Studio\nNew session\nHistory\nOpen plan\n⚙ Settings\n▣ Change project\nproject\nPLAN\nCODE\nORCHESTRATOR\nREVIEWER\nProject Git\nTask context\nSmart task\n＋ Agent\nAgents\n＋ Context\n⌘ Code task\n◇ Multi-model task\nTasks\n›_ Run command\nProcesses\nChoose files\nEdit history\nWhat would you like to build?\n\nPlan a change, explore your code, or review your work.\n\nExplore this project\nPlan a change\nHello world\nModel default → qwen3:4b (ollama, local, local_only). Applies to the next run.\nMode PLAN → CODE (policy v1)\nContext prepared for model request: workflow.plan → qwen3:4b (local_only); 1524/32768 UTF-8 bytes; output reserve 2048 tokens; model capacity unknown.\nRetained whole: activePath, candidates, files, instruction. Files: 0. No context was silently truncated.\nContext fingerprint 612a321c300e; request 89887c6f-6b8e-40f8-96fa-482d7faf0e7b. See the model outcome for execution status.\nContext prepared for model request: workflow.code → qwen3:4b (local_only); 5000/32768 UTF-8 bytes; output reserve 4096 tokens; model capacity unknown.\nRetained whole: feedback, files, plan, round. Files: 1. No context was silently truncated.\nhello.sh:1–1 [e3b0c44298fc]\nContext fingerprint 74dd651d6674; request e6c10923-98db-4c3e-8faa-0b0480933efa. See the model outcome for execution status.\nEdits ready for review\nReview the proposed changes before verification and Apply\n20s\n\nCreate hello.sh with exactly this POSIX shell source (not the output of running it):\n#!/bin/sh\nprintf 'Hello world\\n'\nCreate only hello.sh. Keep all PNG images and other existing files unchanged. No dependencies or README changes.\n\nModel: ollama/qwen3:4b · 1 proposed file edit(s)\nFile selection (up to 2 calls): ollama/qwen3:4b; input allowance 32768, output 2048; context unknown, output limit unknown; $0 API charges (local compute uses your hardware).\nCode generation: ollama/qwen3:4b; input allowance 32768, output 4096; context unknown, output limit unknown; $0 API charges (local compute uses your hardware).\nAt most 3 model calls; conservative budget estimate: $0.000000. Input allowance counts one token per context byte; this is a reservation estimate, not an exact tokenization or provider invoice. Includes no hosting/electricity, taxes or third-party tools. Splitting work does not increase a model’s individual limits.\nA two-model workflow can use OpenAI, Gemini, Claude or local models explicitly selected per stage. Cloud egress and exact execution approvals remain required.\nhello.shComment\nVerification command: Pending · required before Apply\n\nChanges remain in private scratch; project files unchanged until you approve Apply.\n\nView diff\nRun verification\nVerify & apply\nCancel edits\nRefresh status\nFix review comments\nResolve reviewed comment\nActivity · 14 entries\n▾ qwen3:4b (PNG live acceptance)\nManual\nModel: qwen3:4b (PNG live acceptance) · local · local_only · no fallback\nChat\nEdit files\nCoding task cost & model limits\nSend\nFinding project files and preparing changes…",
+  "dialog": "File review comment\nDescribe the requested correction to hello.sh. This comments on the whole file. (Press 'Enter' to confirm or 'Escape' to cancel)",
+  "events": [
+    {
+      "ts": "2026-12-14T23:30:13.914Z",
+      "type": "activated",
+      "extensionMode": "Production",
+      "vscode": "1.147.0",
+      "trusted": true
+    },
+    {
+      "ts": "2026-12-14T23:30:14.192Z",
+      "type": "worker",
+      "line": {
+        "ts": "2026-12-14T23:30:14.192Z",
+        "level": "info",
+        "component": "runtime-worker",
+        "message": "database ready: sqlite 3.53.4, schema v9, journal wal"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:30:14.193Z",
+      "type": "worker",
+      "line": {
+        "ts": "2026-12-14T23:30:14.193Z",
+        "level": "info",
+        "component": "runtime-worker",
+        "message": "model gateway: real API/local models only; native command capabilities are checked per operation"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:30:14.195Z",
+      "type": "runtime_ready",
+      "pid": 3821128,
+      "protocolVersion": 16,
+      "peer": {
+        "name": "agent-studio-runtime",
+        "build": "0.1.16"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:30:14.195Z",
+      "type": "worker",
+      "line": {
+        "ts": "2026-12-14T23:30:14.194Z",
+        "level": "info",
+        "component": "runtime-worker",
+        "message": "handshake complete: v16 with agent-studio-vscode"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:30:14.217Z",
+      "type": "models_synced",
+      "connections": 0,
+      "models": 0,
+      "credentials": []
+    },
+    {
+      "ts": "2026-12-14T23:30:14.222Z",
+      "type": "log",
+      "level": "info",
+      "message": "created session d9c93af4-ad8b-4a27-b613-b9c594880a23"
+    },
+    {
+      "ts": "2026-12-14T23:30:14.224Z",
+      "type": "event",
+      "source": "replay",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 1,
+      "kind": "session.created",
+      "eventId": "6c581a50-27d6-4f0e-96d2-bc99b0cb64a4",
+      "traceId": "e029cf64-b2ba-44fb-a460-1eeef903efa7"
+    },
+    {
+      "ts": "2026-12-14T23:30:15.143Z",
+      "type": "models_synced",
+      "connections": 0,
+      "models": 0,
+      "credentials": []
+    },
+    {
+      "ts": "2026-12-14T23:30:15.848Z",
+      "type": "log",
+      "level": "info",
+      "message": "model connection added: dddf8526-c65b-49e3-9572-59637dbf2268 (ollama, local, local_only, hosts 127.0.0.1)"
+    },
+    {
+      "ts": "2026-12-14T23:30:15.992Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 2,
+      "kind": "session.model_changed",
+      "eventId": "d7515d58-4549-45fd-84d4-800218dbbb80",
+      "traceId": "5e5fc266-30ac-45aa-b7b1-c369027fdc21",
+      "to": {
+        "connectionId": "dddf8526-c65b-49e3-9572-59637dbf2268",
+        "modelId": "qwen3:4b",
+        "providerKind": "ollama",
+        "billing": "local",
+        "dataPolicy": "local_only"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:30:16.310Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 3,
+      "kind": "session.mode_changed",
+      "eventId": "e49f66ee-bc9f-48dd-96f5-7da2e9433737",
+      "traceId": "e5bad26f-4d3d-4d05-9e99-11bee06c04d1",
+      "from": "PLAN",
+      "to": "CODE",
+      "policyVersion": 1
+    },
+    {
+      "ts": "2026-12-14T23:30:16.412Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "dddf8526-c65b-49e3-9572-59637dbf2268",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:30:16.434Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 4,
+      "kind": "log",
+      "eventId": "92876ae8-8e62-4abc-9030-01f633fb6c90",
+      "traceId": "a5fb5994-ab34-4e57-b2f7-e405f43a7113",
+      "level": "info",
+      "message": "Finding files for the user's project edit request: 4 bounded path names, no source bodies; original files unchanged."
+    },
+    {
+      "ts": "2026-12-14T23:30:16.436Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 5,
+      "kind": "context.dispatch_prepared",
+      "eventId": "0e6ed640-8459-4180-9b7f-e1592dc24c46",
+      "traceId": "89887c6f-6b8e-40f8-96fa-482d7faf0e7b"
+    },
+    {
+      "ts": "2026-12-14T23:30:16.662Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 6,
+      "kind": "workflow.model_result",
+      "eventId": "c9e8c2c2-cd61-4d4b-9574-97a27a1f7129",
+      "traceId": "89887c6f-6b8e-40f8-96fa-482d7faf0e7b",
+      "runId": "89887c6f-6b8e-40f8-96fa-482d7faf0e7b"
+    },
+    {
+      "ts": "2026-12-14T23:30:16.662Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 7,
+      "kind": "log",
+      "eventId": "c088c116-544d-4d79-9976-b0d38b4eeae3",
+      "traceId": "478a7f1d-e14c-4831-82e1-8744f4e5c4f7",
+      "level": "info",
+      "message": "Project edit scope proposed: 1 file(s), digest dabb6674734a3a43b1dc53775815166cfba682e5ab8be65f647a60c3c0eb6256. Native capture validates each path; no source apply authorized."
+    },
+    {
+      "ts": "2026-12-14T23:30:16.800Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 8,
+      "kind": "workflow.changed",
+      "eventId": "fd13b5d5-a151-4efd-91b1-c21e6b798b5d",
+      "traceId": "6ad148e3-bd6d-40dc-8732-2a2355c3991e"
+    },
+    {
+      "ts": "2026-12-14T23:30:16.802Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 9,
+      "kind": "workflow.changed",
+      "eventId": "37965a6c-fa08-4008-9f26-7862384d46ab",
+      "traceId": "c9803155-25bf-456f-a70b-13c7d5507b3a"
+    },
+    {
+      "ts": "2026-12-14T23:30:16.803Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 10,
+      "kind": "log",
+      "eventId": "35b28fd4-40ca-44dd-b3d5-c4e8630ad5f6",
+      "traceId": "1fb04fc4-e44f-4abc-815b-92546e711e60",
+      "level": "info",
+      "message": "Direct edit request e9ef563c-8e15-404e-a159-e8bbea633b1b: user-authored plan 50eb7de849b6a241ce943145f9cb04375d5b7cda381c74043d889f7414d16b25, scope 1bf0cf1520582234dd496955a09828a68ebc81b346826f1045c1e7b9e22b59fd, model 37a0bc184eb1e1d266786f93577ec3d8aff57c81fb5d68fae3dfe5240325d68b, request 73ab3f3ba74f4b2eb6f85b685b81bbb47804b523f7bad39da746229c6316a4a7, verification required. Grant: bounded private generation and scratch staging only; original files unchanged; applying needs exact diff approval and the required test."
+    },
+    {
+      "ts": "2026-12-14T23:30:16.804Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 11,
+      "kind": "context.dispatch_prepared",
+      "eventId": "13e78555-2531-407b-95a0-2bbb88aa4871",
+      "traceId": "e6c10923-98db-4c3e-8faa-0b0480933efa"
+    },
+    {
+      "ts": "2026-12-14T23:30:17.060Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "dddf8526-c65b-49e3-9572-59637dbf2268",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:30:17.167Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 12,
+      "kind": "workflow.model_result",
+      "eventId": "2a27776b-f7f8-41ce-9d1e-29c5977de572",
+      "traceId": "e6c10923-98db-4c3e-8faa-0b0480933efa",
+      "runId": "e6c10923-98db-4c3e-8faa-0b0480933efa"
+    },
+    {
+      "ts": "2026-12-14T23:30:17.168Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 13,
+      "kind": "log",
+      "eventId": "3f66014f-25a2-4ed8-8f04-45e7c2191361",
+      "traceId": "4baed056-aa1f-41da-bc52-e0bf7cb2ce9e",
+      "level": "info",
+      "message": "Syntax parsing: 0 checked, 1 skipped. This does not prove runtime behavior."
+    },
+    {
+      "ts": "2026-12-14T23:30:17.169Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 14,
+      "kind": "workflow.changed",
+      "eventId": "c6ce0090-ea67-4a9f-a24f-1a99da5330fb",
+      "traceId": "9c4b0200-d1ae-40de-b0eb-1da84d90a092"
+    },
+    {
+      "ts": "2026-12-14T23:30:17.169Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 15,
+      "kind": "log",
+      "eventId": "3da7efe0-d452-4f9e-83bb-d3afebe4d16e",
+      "traceId": "5004e763-ed24-474f-936b-2a7d22e59c0f",
+      "level": "info",
+      "message": "Direct edit request e9ef563c-8e15-404e-a159-e8bbea633b1b: staging edits 71de34f7de309318f00352220d2fdb5a7d93e26056fd7ba9aa8aafd08e469812 (1 files) to private scratch with no separate batch approval, as granted by the user's request; originals unchanged."
+    },
+    {
+      "ts": "2026-12-14T23:30:17.314Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "dddf8526-c65b-49e3-9572-59637dbf2268",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:30:17.341Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 16,
+      "kind": "patch.review_changed",
+      "eventId": "ef04b590-66af-4e58-a1bc-d50587c44359",
+      "traceId": "e63d8cf4-cdad-4775-afce-f953f7751ee1"
+    },
+    {
+      "ts": "2026-12-14T23:30:17.341Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23",
+      "seq": 17,
+      "kind": "workflow.changed",
+      "eventId": "68f04c39-a865-4843-a23b-8024ad287c71",
+      "traceId": "c1b656a9-8ef8-46cf-9052-0df8c4ec4b8a"
+    },
+    {
+      "ts": "2026-12-14T23:30:17.568Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "dddf8526-c65b-49e3-9572-59637dbf2268",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:30:17.724Z",
+      "type": "edit_action",
+      "action": "fixComments",
+      "requestId": "e9ef563c-8e15-404e-a159-e8bbea633b1b",
+      "revisionId": "c10d7beb-25b6-46b3-9f08-d0cd87d12c57",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23"
+    },
+    {
+      "ts": "2026-12-14T23:30:18.089Z",
+      "type": "edit_action",
+      "action": "fixComments",
+      "requestId": "e9ef563c-8e15-404e-a159-e8bbea633b1b",
+      "revisionId": "c10d7beb-25b6-46b3-9f08-d0cd87d12c57",
+      "sessionId": "d9c93af4-ad8b-4a27-b613-b9c594880a23"
+    }
+  ],
+  "finishedAt": "2026-12-14T23:30:38.493Z"
+}

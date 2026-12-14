@@ -1,0 +1,679 @@
+{
+  "status": "passed",
+  "normalEditor": true,
+  "reviewFeedback": true,
+  "realModel": "qwen3:4b",
+  "cloudCalls": 0,
+  "workspace": "/tmp/agentstudio-binary-live-xgrGgx/project",
+  "checks": [
+    "extension runs in Production, not Test mode",
+    "real model creates a reviewable source file beside tracked PNGs",
+    "new original source is absent before Apply",
+    "Fix review comments is enabled after diff preparation",
+    "Fix review comments offers entry; cancellation starts no inference",
+    "saved feedback reaches real model and returns a revised diff",
+    "correction never creates original source before Apply",
+    "native verification passed",
+    "approved shell script actually executes in native scratch",
+    "verification leaves original source absent",
+    "model correction does not silently resolve human feedback",
+    "human explicitly resolves retained feedback before Apply",
+    "cancelling original Apply creates no original file",
+    "applied source prints the requested greeting",
+    "only the requested source file is added"
+  ],
+  "assetsBefore": {
+    "home.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789",
+    "document.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789",
+    "sign-in.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789"
+  },
+  "startedAt": "2026-12-14T23:32:54.497Z",
+  "prompt": "Create hello.sh with exactly this POSIX shell source (not the output of running it):\n#!/bin/sh\nprintf 'Hello world\\n'\nCreate only hello.sh. Keep all PNG images and other existing files unchanged. No dependencies or README changes.",
+  "review": "Edits ready for review\n\nCreate hello.sh with exactly this POSIX shell source (not the output of running it):\n#!/bin/sh\nprintf 'Hello world\\n'\nCreate only hello.sh. Keep all PNG images and other existing files unchanged. No dependencies or README changes.\n\nModel: ollama/qwen3:4b · 1 proposed file edit(s)\nFile selection (up to 2 calls): ollama/qwen3:4b; input allowance 32768, output 2048; context unknown, output limit unknown; $0 API charges (local compute uses your hardware).\nCode generation: ollama/qwen3:4b; input allowance 32768, output 4096; context unknown, output limit unknown; $0 API charges (local compute uses your hardware).\nAt most 3 model calls; conservative budget estimate: $0.000000. Input allowance counts one token per context byte; this is a reservation estimate, not an exact tokenization or provider invoice. Includes no hosting/electricity, taxes or third-party tools. Splitting work does not increase a model’s individual limits.\nA two-model workflow can use OpenAI, Gemini, Claude or local models explicitly selected per stage. Cloud egress and exact execution approvals remain required.\nhello.shComment\nVerification command: Pending · required before Apply\n\nChanges remain in private scratch; project files unchanged until you approve Apply.\n\nView diff\nRun verification\nVerify & apply\nCancel edits\nRefresh status\nFix review comments\nResolve reviewed comment",
+  "assetsAfter": {
+    "home.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789",
+    "document.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789",
+    "sign-in.png": "900f08da9cbe585e4baf0e81af00823cbb0d99637863569c90eae8ed4d46c789"
+  },
+  "feedback": "In hello.sh change only the printf greeting from Hello world to Hello reviewed. Keep the shebang on its own first line and printf on a separate second line, preserving its backslash-n escape. Keep the file path and all PNG images unchanged.",
+  "source": "#!/bin/sh\nprintf 'Hello reviewed\\n'",
+  "sourceSha256": "b63e562bbb0094785b1b53e495e953ea8c6e46b2752d80fba1cee984b690c920",
+  "stdout": "Hello reviewed\n",
+  "events": [
+    {
+      "ts": "2026-12-14T23:32:57.068Z",
+      "type": "activated",
+      "extensionMode": "Production",
+      "vscode": "1.147.0",
+      "trusted": true
+    },
+    {
+      "ts": "2026-12-14T23:32:57.318Z",
+      "type": "worker",
+      "line": {
+        "ts": "2026-12-14T23:32:57.318Z",
+        "level": "info",
+        "component": "runtime-worker",
+        "message": "database ready: sqlite 3.53.4, schema v9, journal wal"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:32:57.318Z",
+      "type": "worker",
+      "line": {
+        "ts": "2026-12-14T23:32:57.318Z",
+        "level": "info",
+        "component": "runtime-worker",
+        "message": "model gateway: real API/local models only; native command capabilities are checked per operation"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:32:57.321Z",
+      "type": "runtime_ready",
+      "pid": 3834546,
+      "protocolVersion": 16,
+      "peer": {
+        "name": "agent-studio-runtime",
+        "build": "0.1.16"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:32:57.321Z",
+      "type": "worker",
+      "line": {
+        "ts": "2026-12-14T23:32:57.320Z",
+        "level": "info",
+        "component": "runtime-worker",
+        "message": "handshake complete: v16 with agent-studio-vscode"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:32:57.333Z",
+      "type": "models_synced",
+      "connections": 0,
+      "models": 0,
+      "credentials": []
+    },
+    {
+      "ts": "2026-12-14T23:32:57.338Z",
+      "type": "log",
+      "level": "info",
+      "message": "created session d5a5c188-4d3d-45f7-b84a-8431d2201801"
+    },
+    {
+      "ts": "2026-12-14T23:32:57.340Z",
+      "type": "event",
+      "source": "replay",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 1,
+      "kind": "session.created",
+      "eventId": "0d654042-3aaf-4947-9e42-7080b24fb88e",
+      "traceId": "b4580785-c3c5-4f57-a3d3-ea831f405b44"
+    },
+    {
+      "ts": "2026-12-14T23:32:58.263Z",
+      "type": "models_synced",
+      "connections": 0,
+      "models": 0,
+      "credentials": []
+    },
+    {
+      "ts": "2026-12-14T23:32:58.985Z",
+      "type": "log",
+      "level": "info",
+      "message": "model connection added: 28571405-7661-4ebc-9dcb-fb18de0a1713 (ollama, local, local_only, hosts 127.0.0.1)"
+    },
+    {
+      "ts": "2026-12-14T23:32:59.127Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 2,
+      "kind": "session.model_changed",
+      "eventId": "4fad3d80-453b-48a1-9639-539b5ae79394",
+      "traceId": "5e7355fc-0dc2-4855-9977-3762e57bbf14",
+      "to": {
+        "connectionId": "28571405-7661-4ebc-9dcb-fb18de0a1713",
+        "modelId": "qwen3:4b",
+        "providerKind": "ollama",
+        "billing": "local",
+        "dataPolicy": "local_only"
+      }
+    },
+    {
+      "ts": "2026-12-14T23:32:59.454Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 3,
+      "kind": "session.mode_changed",
+      "eventId": "aafde087-4b82-40f4-b36f-9c432ea342aa",
+      "traceId": "9f8394d6-c853-4eb2-b236-a992bdfb2a0c",
+      "from": "PLAN",
+      "to": "CODE",
+      "policyVersion": 1
+    },
+    {
+      "ts": "2026-12-14T23:32:59.556Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "28571405-7661-4ebc-9dcb-fb18de0a1713",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:32:59.579Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 4,
+      "kind": "log",
+      "eventId": "9ae2e319-3927-4d3b-b56d-c662d8bc53df",
+      "traceId": "5fb23e6d-8f98-442f-9367-11894785a98c",
+      "level": "info",
+      "message": "Finding files for the user's project edit request: 4 bounded path names, no source bodies; original files unchanged."
+    },
+    {
+      "ts": "2026-12-14T23:32:59.581Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 5,
+      "kind": "context.dispatch_prepared",
+      "eventId": "d85fe625-f175-4035-a4ef-454f7e3b0ae6",
+      "traceId": "01c2ef4a-ec62-47d5-90c6-7502aeee7a52"
+    },
+    {
+      "ts": "2026-12-14T23:32:59.805Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 6,
+      "kind": "workflow.model_result",
+      "eventId": "0f163616-0f43-4d03-bf81-d86aee045619",
+      "traceId": "01c2ef4a-ec62-47d5-90c6-7502aeee7a52",
+      "runId": "01c2ef4a-ec62-47d5-90c6-7502aeee7a52"
+    },
+    {
+      "ts": "2026-12-14T23:32:59.805Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 7,
+      "kind": "log",
+      "eventId": "f0969126-c551-4a86-b72c-7fe4bfbb59fe",
+      "traceId": "779557a4-d1fb-4191-be3a-6e78973e8be6",
+      "level": "info",
+      "message": "Project edit scope proposed: 1 file(s), digest dabb6674734a3a43b1dc53775815166cfba682e5ab8be65f647a60c3c0eb6256. Native capture validates each path; no source apply authorized."
+    },
+    {
+      "ts": "2026-12-14T23:32:59.946Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 8,
+      "kind": "workflow.changed",
+      "eventId": "343e3688-1ca8-46e0-95fd-3de1ea8ccdaf",
+      "traceId": "c44f7246-d3c7-40cc-ab6e-bee1b92ac5d5"
+    },
+    {
+      "ts": "2026-12-14T23:32:59.948Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 9,
+      "kind": "workflow.changed",
+      "eventId": "737d4923-0474-46b0-b1a5-22ebe31c9cae",
+      "traceId": "c163d66b-72d1-41ed-9e35-cfe09e0c2694"
+    },
+    {
+      "ts": "2026-12-14T23:32:59.948Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 10,
+      "kind": "log",
+      "eventId": "306323a2-e127-4ac6-856c-45612d9a2d2a",
+      "traceId": "4c979fb7-a1fd-4131-97e0-69695e6c6c68",
+      "level": "info",
+      "message": "Direct edit request 535f310f-9e1a-4b37-b7c4-52797889297d: user-authored plan ca9df6b6e80eec3a7807a16b6be8fd0f91ac73f5a3851aea3e27309f5dc967e6, scope 1bf0cf1520582234dd496955a09828a68ebc81b346826f1045c1e7b9e22b59fd, model 895593f918b606269dba52e7aa866a6f82fcb32778d3e524bfa351a25a2dd18f, request eda44d4a52267b92024687c889330a5be8a6df5ed4103526d643dd33d7336793, verification required. Grant: bounded private generation and scratch staging only; original files unchanged; applying needs exact diff approval and the required test."
+    },
+    {
+      "ts": "2026-12-14T23:32:59.949Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 11,
+      "kind": "context.dispatch_prepared",
+      "eventId": "571cf979-a0d7-4357-8f02-34494c8edf69",
+      "traceId": "9b088839-f000-4c04-aba4-41d92db03139"
+    },
+    {
+      "ts": "2026-12-14T23:33:00.205Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "28571405-7661-4ebc-9dcb-fb18de0a1713",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:33:00.327Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 12,
+      "kind": "workflow.model_result",
+      "eventId": "e71b70b9-f2c1-4307-bb58-6bf72d0c3f33",
+      "traceId": "9b088839-f000-4c04-aba4-41d92db03139",
+      "runId": "9b088839-f000-4c04-aba4-41d92db03139"
+    },
+    {
+      "ts": "2026-12-14T23:33:00.328Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 13,
+      "kind": "log",
+      "eventId": "ddb33883-4326-4978-be5d-dcf7afd81f4e",
+      "traceId": "6f538010-6414-4903-b416-ff2e326dcae5",
+      "level": "info",
+      "message": "Syntax parsing: 0 checked, 1 skipped. This does not prove runtime behavior."
+    },
+    {
+      "ts": "2026-12-14T23:33:00.328Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 14,
+      "kind": "workflow.changed",
+      "eventId": "089ba620-9bf3-4e5c-893e-fc78b2062bdc",
+      "traceId": "75446575-9826-445e-b124-c07217ed301d"
+    },
+    {
+      "ts": "2026-12-14T23:33:00.328Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 15,
+      "kind": "log",
+      "eventId": "ce32ef7e-cb5c-48ed-aacf-337c8fd34387",
+      "traceId": "4c05b5b0-a105-45c0-b11c-fd5c1fc83a8b",
+      "level": "info",
+      "message": "Direct edit request 535f310f-9e1a-4b37-b7c4-52797889297d: staging edits 71de34f7de309318f00352220d2fdb5a7d93e26056fd7ba9aa8aafd08e469812 (1 files) to private scratch with no separate batch approval, as granted by the user's request; originals unchanged."
+    },
+    {
+      "ts": "2026-12-14T23:33:00.458Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "28571405-7661-4ebc-9dcb-fb18de0a1713",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:33:00.509Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 16,
+      "kind": "patch.review_changed",
+      "eventId": "561cb48c-be08-4546-80cc-4c0ed79c043b",
+      "traceId": "0c3e0a16-800d-4272-9824-0c659a4df884"
+    },
+    {
+      "ts": "2026-12-14T23:33:00.510Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 17,
+      "kind": "workflow.changed",
+      "eventId": "e1bddafe-c628-4f01-9c09-d10b80bbf98b",
+      "traceId": "8e011a15-250a-46e2-8161-d75da7071e9d"
+    },
+    {
+      "ts": "2026-12-14T23:33:00.711Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "28571405-7661-4ebc-9dcb-fb18de0a1713",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:33:00.869Z",
+      "type": "edit_action",
+      "action": "fixComments",
+      "requestId": "535f310f-9e1a-4b37-b7c4-52797889297d",
+      "revisionId": "48e638b9-2be9-4e46-a493-9427d2f4ad90",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801"
+    },
+    {
+      "ts": "2026-12-14T23:33:01.148Z",
+      "type": "edit_action",
+      "action": "fixComments",
+      "requestId": "535f310f-9e1a-4b37-b7c4-52797889297d",
+      "revisionId": "48e638b9-2be9-4e46-a493-9427d2f4ad90",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801"
+    },
+    {
+      "ts": "2026-12-14T23:33:01.418Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 18,
+      "kind": "patch.review_changed",
+      "eventId": "38f30f69-d5f0-4d0b-8d2e-41b7ebb1d455",
+      "traceId": "bd456fd3-7726-4f04-b972-0607c4b2ce55"
+    },
+    {
+      "ts": "2026-12-14T23:33:01.624Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 19,
+      "kind": "context.dispatch_prepared",
+      "eventId": "abe92240-8e5c-484f-8a71-8d5a390ff8f5",
+      "traceId": "b46650a2-2cf6-4ad2-8f4d-5190b75a4c60"
+    },
+    {
+      "ts": "2026-12-14T23:33:02.414Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 20,
+      "kind": "workflow.model_result",
+      "eventId": "0def0a68-4308-49ad-8f59-351d719b84c9",
+      "traceId": "b46650a2-2cf6-4ad2-8f4d-5190b75a4c60",
+      "runId": "b46650a2-2cf6-4ad2-8f4d-5190b75a4c60"
+    },
+    {
+      "ts": "2026-12-14T23:33:02.414Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 21,
+      "kind": "workflow.changed",
+      "eventId": "9bc0dfdf-f835-4339-84bb-75b4c9c88dd4",
+      "traceId": "41359159-10a4-471b-9cb9-0bd957198628"
+    },
+    {
+      "ts": "2026-12-14T23:33:02.599Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 22,
+      "kind": "workflow.decision",
+      "eventId": "bc10dc82-5b4e-4ce4-8bf2-71307a5fa889",
+      "traceId": "6d789a3a-90e7-46dd-814e-9e2dc6d34f6b"
+    },
+    {
+      "ts": "2026-12-14T23:33:02.647Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 23,
+      "kind": "workflow.changed",
+      "eventId": "38fe85cd-d0d1-4091-bb21-9b621aa2574e",
+      "traceId": "9a04814a-5bc1-452e-915d-2373869f77bf"
+    },
+    {
+      "ts": "2026-12-14T23:33:02.647Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 24,
+      "kind": "context.dispatch_prepared",
+      "eventId": "bcd628dd-3034-418e-a20b-ee621196bf04",
+      "traceId": "e7fd1377-8e8f-45c5-9a35-185bc9155a1b"
+    },
+    {
+      "ts": "2026-12-14T23:33:03.053Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 25,
+      "kind": "workflow.model_result",
+      "eventId": "b297412c-64db-412e-a7c1-130018544023",
+      "traceId": "e7fd1377-8e8f-45c5-9a35-185bc9155a1b",
+      "runId": "e7fd1377-8e8f-45c5-9a35-185bc9155a1b"
+    },
+    {
+      "ts": "2026-12-14T23:33:03.053Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 26,
+      "kind": "log",
+      "eventId": "71c3ae70-4fce-4d13-a473-723ee33597d8",
+      "traceId": "d0a732ad-0ef8-4286-af78-8edab6cc9ee6",
+      "level": "info",
+      "message": "Syntax parsing: 0 checked, 1 skipped. This does not prove runtime behavior."
+    },
+    {
+      "ts": "2026-12-14T23:33:03.053Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 27,
+      "kind": "workflow.changed",
+      "eventId": "94f7a8cf-e657-4015-9ab5-6b4cac1571f2",
+      "traceId": "219286e9-42b4-4fbc-bdb3-7e230eb4beeb"
+    },
+    {
+      "ts": "2026-12-14T23:33:03.260Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 28,
+      "kind": "workflow.decision",
+      "eventId": "e076fa5a-d589-490e-bd5c-ae99d6d56a80",
+      "traceId": "ac161e81-26f9-4c90-abb8-8040729d3386"
+    },
+    {
+      "ts": "2026-12-14T23:33:03.440Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 29,
+      "kind": "patch.review_changed",
+      "eventId": "fc75b3c8-a551-4e55-b57c-80e17719c161",
+      "traceId": "a48452ca-27c6-4a5f-a1dc-fa439276826f"
+    },
+    {
+      "ts": "2026-12-14T23:33:03.440Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 30,
+      "kind": "workflow.changed",
+      "eventId": "d86643c3-67a0-40ff-8940-1e25002993fb",
+      "traceId": "c67132f6-3b3c-4318-8798-f5c2fbb5b21d"
+    },
+    {
+      "ts": "2026-12-14T23:33:03.677Z",
+      "type": "edit_action",
+      "action": "verify",
+      "requestId": "316938bb-56e6-4377-a6b7-a040f72fd89f",
+      "revisionId": "855ec64a-1501-40be-a59b-cc5884ec1594",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801"
+    },
+    {
+      "ts": "2026-12-14T23:33:03.679Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "28571405-7661-4ebc-9dcb-fb18de0a1713",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:33:03.681Z",
+      "type": "patch_action",
+      "action": "runTest",
+      "revisionId": "855ec64a-1501-40be-a59b-cc5884ec1594",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801"
+    },
+    {
+      "ts": "2026-12-14T23:33:03.917Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 31,
+      "kind": "log",
+      "eventId": "c84ed734-90cb-4573-a8c8-f35131e922bd",
+      "traceId": "c9433d98-4afd-48c1-a3d8-d5d9dd1ffa76",
+      "level": "info",
+      "message": "Verification candidate prepared for immutable revision 855ec64a-1501-40be-a59b-cc5884ec1594 in private scratch. Command execution still requires exact approval; original source is unchanged."
+    },
+    {
+      "ts": "2026-12-14T23:33:04.320Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 32,
+      "kind": "patch.review_changed",
+      "eventId": "a0132477-e160-4b7a-abfe-4287b862b15e",
+      "traceId": "71f6e6fd-449f-4f7d-a4b4-857bd6357738"
+    },
+    {
+      "ts": "2026-12-14T23:33:04.396Z",
+      "type": "edit_action",
+      "action": "apply",
+      "requestId": "316938bb-56e6-4377-a6b7-a040f72fd89f",
+      "revisionId": "855ec64a-1501-40be-a59b-cc5884ec1594",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801"
+    },
+    {
+      "ts": "2026-12-14T23:33:04.397Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "28571405-7661-4ebc-9dcb-fb18de0a1713",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:33:04.400Z",
+      "type": "patch_action",
+      "action": "apply",
+      "revisionId": "855ec64a-1501-40be-a59b-cc5884ec1594",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801"
+    },
+    {
+      "ts": "2026-12-14T23:33:04.402Z",
+      "type": "log",
+      "level": "warn",
+      "message": "approval required: resolve blocking/outdated comments before patch approval"
+    },
+    {
+      "ts": "2026-12-14T23:33:04.498Z",
+      "type": "edit_action",
+      "action": "resolveComments",
+      "requestId": "316938bb-56e6-4377-a6b7-a040f72fd89f",
+      "revisionId": "855ec64a-1501-40be-a59b-cc5884ec1594",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801"
+    },
+    {
+      "ts": "2026-12-14T23:33:04.499Z",
+      "type": "patch_action",
+      "action": "resolveComment",
+      "revisionId": "855ec64a-1501-40be-a59b-cc5884ec1594",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801"
+    },
+    {
+      "ts": "2026-12-14T23:33:04.781Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 33,
+      "kind": "patch.review_changed",
+      "eventId": "580c1248-3733-4d82-a449-8644443bfc2e",
+      "traceId": "5acde5da-2e25-480a-a80c-14e63a310d18"
+    },
+    {
+      "ts": "2026-12-14T23:33:04.914Z",
+      "type": "edit_action",
+      "action": "apply",
+      "requestId": "316938bb-56e6-4377-a6b7-a040f72fd89f",
+      "revisionId": "855ec64a-1501-40be-a59b-cc5884ec1594",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801"
+    },
+    {
+      "ts": "2026-12-14T23:33:04.916Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "28571405-7661-4ebc-9dcb-fb18de0a1713",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:33:04.919Z",
+      "type": "patch_action",
+      "action": "apply",
+      "revisionId": "855ec64a-1501-40be-a59b-cc5884ec1594",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801"
+    },
+    {
+      "ts": "2026-12-14T23:33:05.169Z",
+      "type": "edit_action",
+      "action": "apply",
+      "requestId": "316938bb-56e6-4377-a6b7-a040f72fd89f",
+      "revisionId": "855ec64a-1501-40be-a59b-cc5884ec1594",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801"
+    },
+    {
+      "ts": "2026-12-14T23:33:05.171Z",
+      "type": "models_synced",
+      "connections": 1,
+      "models": 5,
+      "credentials": [
+        {
+          "connectionId": "28571405-7661-4ebc-9dcb-fb18de0a1713",
+          "status": "no_credential"
+        }
+      ]
+    },
+    {
+      "ts": "2026-12-14T23:33:05.173Z",
+      "type": "patch_action",
+      "action": "apply",
+      "revisionId": "855ec64a-1501-40be-a59b-cc5884ec1594",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801"
+    },
+    {
+      "ts": "2026-12-14T23:33:05.319Z",
+      "type": "event",
+      "source": "live",
+      "sessionId": "d5a5c188-4d3d-45f7-b84a-8431d2201801",
+      "seq": 34,
+      "kind": "patch.review_changed",
+      "eventId": "22398d7c-e99e-4c62-baab-2f7018200311",
+      "traceId": "269f5631-c2df-4dac-b00b-52ad727624bc"
+    }
+  ],
+  "finishedAt": "2026-12-14T23:33:05.530Z"
+}

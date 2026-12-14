@@ -73,5 +73,23 @@ export function registerPhase13(): void {
       assert.equal(api.modelUiRemaining(),0);unchanged();
       await action('cancel');assert.equal(api.viewState().edit?.state,'discarded');unchanged();
     });
+    test("Fix review comments with no feedback opens entry; cancellation sends nothing",async()=>{
+      const connection=api.connections().find(c=>c.kind==='fake'),model=api.models().find(m=>m.connectionId===connection?.id);assert.ok(model);
+      api.scriptModelUi([model.displayName,'No fallback']);await vscode.commands.executeCommand('agentStudio.selectModel');assert.ok(api.binding());
+      api.scriptModelUi([]);await api.postWebviewMessage({type:'edit',text:'Improve the greeting in src/hello.txt.'});
+      const before=api.events().filter(e=>e.payload.kind==='workflow.model_result').length,revision=api.viewState().edit?.patchRevisionId;
+      await action('fixComments');
+      assert.ok(api.modelUiPrompts().some(p=>p.title==='File review comment'));
+      assert.equal(api.events().filter(e=>e.payload.kind==='workflow.model_result').length,before);
+      assert.equal(api.viewState().edit?.patchRevisionId,revision);assert.equal((await api.patchComments()).length,0);unchanged();
+    });
+    test("Fix review comments collects feedback then produces a separate immutable correction",async()=>{
+      const parent=api.viewState().edit?.patchRevisionId;
+      await action('fixComments',['Keep the greeting and add a friendly explanation.','Advisory','Create correction','Approve Plan','Approve Scratch Edits Once']);
+      assert.equal(api.viewState().edit?.state,'review_pending',api.modelUiMessages().join('\n'));assert.notEqual(api.viewState().edit?.patchRevisionId,parent);
+      assert.equal(api.workflowState().plan?.revision.parentRevisionId,parent);
+      const comments=await api.patchComments();assert.ok(comments.some(c=>c.body.includes('friendly explanation')&&c.status!=='resolved'));
+      assert.equal(api.modelUiRemaining(),0);unchanged();
+    });
   });
 }

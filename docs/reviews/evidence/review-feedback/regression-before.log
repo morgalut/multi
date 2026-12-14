@@ -1,0 +1,62 @@
+
+ RUN  v5.1.2 /tmp/agentstudio-main-fresh-W1nx3q/repo/apps/vscode-extension
+
+ ❯ test/unit/review-feedback.test.ts (6 tests | 5 failed) 12ms
+   × offers feedback entry on the displayed revision and reads the saved comment before consent 5ms
+   × cancelling feedback is a no-op without inference or approvals 2ms
+   × refuses changed scope after feedback entry before any inference 2ms
+   × refuses changed editors after feedback entry before any inference 1ms
+   × refuses changed patch after feedback entry before any inference 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/unit/review-feedback.test.ts > offers feedback entry on the displayed revision and reads the saved comment before consent
+Error: Add a file or line review comment before asking the model to fix it.
+ ❯ WorkflowEditor.fixReviewComments src/workflow/editor.ts:131:69
+
+ ❯ test/unit/review-feedback.test.ts:15:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/unit/review-feedback.test.ts > cancelling feedback is a no-op without inference or approvals
+AssertionError: promise rejected "Error: Add a file or line review comment …" instead of resolving
+ ❯ test/unit/review-feedback.test.ts:23:76
+     21| it('cancelling feedback is a no-op without inference or approvals',asy…
+     22|  const f=fixture();f.requestReviewComment.mockImplementation(async()=>…
+     23|  await expect(f.editor.fixReviewComments(revision,digest,'Local estima…
+       |                                                                            ^
+     24|  expect(f.ui.confirm).not.toHaveBeenCalled();expect(f.ui.info).toHaveB…
+     25| });
+
+Caused by: Error: Add a file or line review comment before asking the model to fix it.
+ ❯ WorkflowEditor.fixReviewComments src/workflow/editor.ts:131:69
+ ❯ test/unit/review-feedback.test.ts:23:2
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/unit/review-feedback.test.ts > refuses changed scope after feedback entry before any inference
+ FAIL  test/unit/review-feedback.test.ts > refuses changed editors after feedback entry before any inference
+ FAIL  test/unit/review-feedback.test.ts > refuses changed patch after feedback entry before any inference
+AssertionError: expected [Function] to throw error matching /changed/ but got 'Add a file or line review comment bef…'
+
+- Expected:
+/changed/
+
++ Received:
+"Add a file or line review comment before asking the model to fix it."
+
+ ❯ test/unit/review-feedback.test.ts:32:76
+     30| it.each(['scope','editors','patch'] as const)('refuses changed %s afte…
+     31|  const f=fixture();f.requestReviewComment.mockImplementation(async()=>…
+     32|  await expect(f.editor.fixReviewComments(revision,digest,'Local estima…
+       |                                                                            ^
+     33|  expect(f.ui.confirm).not.toHaveBeenCalled();expect(f.request.mock.cal…
+     34| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 1 passed (6)
+   Start at  01:23:16
+   Duration  281ms (import 58%, transform 31%, tests 8%, worker 2%)

@@ -37,7 +37,7 @@ export class WorkflowEditor implements vscode.Disposable {
   private busy = false;
   private readonly documents = new Map<string, string>();
   private readonly provider: vscode.Disposable;
-  constructor(private readonly context: () => WorkflowContext, private readonly ui: ModelUi, private readonly handoff: (revisionId: string) => Promise<void>, private readonly output: vscode.OutputChannel, private readonly timeline: () => readonly { payload: { kind: string } }[]) {
+  constructor(private readonly context: () => WorkflowContext, private readonly ui: ModelUi, private readonly handoff: (revisionId: string) => Promise<void>, private readonly output: vscode.OutputChannel, private readonly timeline: () => readonly { payload: { kind: string } }[], private readonly requestReviewComment?: (revisionId:string,paths:readonly string[])=>Promise<void>) {
     this.provider = vscode.workspace.registerTextDocumentContentProvider(SCHEME, { provideTextDocumentContent: uri => {
       const content = this.documents.get(uri.toString()); if (content === undefined) throw new Error("Open this immutable plan again."); return content;
     } });
@@ -126,9 +126,21 @@ export class WorkflowEditor implements vscode.Disposable {
       const c=await this.checkedContext();requireWriter(c);const editors=c.editorDigest();
       const patch=await c.request('patch.get',{sessionId:c.session.id,revisionId});c.assertCurrent();
       if(patch.patchDigest!==patchDigest||!['review_pending','changes_requested'].includes(patch.state))throw Error('The review revision changed; open the current diff again.');
-      const comments=await collectGuardedPages(c,async afterId=>{const page=await c.request('patch.comments.list',{sessionId:c.session.id,revisionId,afterId,limit:32});return {items:page.comments,nextCursor:page.nextCursor};},128);
-      if(Buffer.byteLength(JSON.stringify(comments))>DEFAULT_BUDGET.maxContextBytes)throw Error('Review feedback exceeds the correction context budget. All comments are retained; use a narrower patch or explicitly resolve satisfied feedback.');
-      if(!comments.some(comment=>comment.status!=='resolved'))throw Error('Add a file or line review comment before asking the model to fix it.');
+      const readFeedback=async()=>{
+        const comments=await collectGuardedPages(c,async afterId=>{const page=await c.request('patch.comments.list',{sessionId:c.session.id,revisionId,afterId,limit:32});return {items:page.comments,nextCursor:page.nextCursor};},128);
+        if(Buffer.byteLength(JSON.stringify(comments))>DEFAULT_BUDGET.maxContextBytes)throw Error('Review feedback exceeds the correction context budget. All comments are retained; use a narrower patch or explicitly resolve satisfied feedback.');
+        return comments;
+      };
+      let comments=await readFeedback();
+      if(!comments.some(comment=>comment.status!=='resolved')){
+        if(!this.requestReviewComment)throw Error('Add a file or line review comment before asking the model to fix it.');
+        await this.requestReviewComment(revisionId,patch.revision.files.map(file=>file.path));
+        c.assertCurrent();if(c.editorDigest()!==editors)throw Error('Project editors changed while writing feedback.');
+        const current=await c.request('patch.get',{sessionId:c.session.id,revisionId});c.assertCurrent();
+        if(current.patchDigest!==patchDigest||!['review_pending','changes_requested'].includes(current.state))throw Error('The review revision changed while writing feedback.');
+        comments=await readFeedback();
+        if(!comments.some(comment=>comment.status!=='resolved')){this.ui.info('No new review feedback was saved. The model was not called; original files are unchanged.');return;}
+      }
       if(!await this.ui.confirm('Send these review comments to the selected model?',`${estimate}\n\nRevision ${revisionId}\nDigest ${patchDigest}\n\n${comments.filter(comment=>comment.status!=='resolved').map(comment=>`${comment.path}: ${comment.body}`).join('\n\n')}\n\nThe correction stays in scratch. Exact plan and scratch approvals remain required. Original replacement requires separate verification and Apply.`,'Create correction'))return;
       c.assertCurrent();if(c.editorDigest()!==editors)throw Error('Project editors changed while reviewing feedback.');
       this.plan=await c.request('workflow.plan.create',{sessionId:c.session.id,expectedModelDigest:c.modelDigest!,instruction:'Correct this exact patch according to its unresolved human file/line comments. Keep all retained feedback. Never resolve a user comment automatically. Show the corrected files for another diff review.',scope:patch.revision.files.map(file=>file.path),acceptance:['Address human review comments; preserve the declared file scope; original source remains unchanged until exact approval.'],budget:DEFAULT_BUDGET,parentPlanId:null,parentRevisionId:revisionId});this.task=undefined;c.assertCurrent();

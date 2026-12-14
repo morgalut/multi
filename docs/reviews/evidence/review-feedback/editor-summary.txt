@@ -1,0 +1,13 @@
+    ✔ PLAN refuses an edit before file selection or generation
+    ✔ optional manual file selection can be cancelled without a request
+    ✔ automatic discovery and one coding call stage a diff with no file picker or original writes (518ms)
+    ✔ missing verification approval cannot apply
+    ✔ actually executes the required test in native scratch (518ms)
+    ✔ missing exact apply approval leaves source unchanged
+    ✔ exact apply approval changes the real selected file (52ms)
+    ✔ restart refresh is read-only and exact rollback restores original bytes (384ms)
+    ✔ discovers the active file for a natural-language request with no path or picker (617ms)
+    ✔ Fix review comments with no feedback opens entry; cancellation sends nothing (495ms)
+    ✔ Fix review comments collects feedback then produces a separate immutable correction (723ms)
+  11 passing (4s)
+[e2e] all launches passed
