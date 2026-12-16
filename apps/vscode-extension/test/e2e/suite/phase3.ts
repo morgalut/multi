@@ -83,12 +83,15 @@ export function registerPhase3(): void {
       assert.ok(baseline.has("README.txt") && baseline.has("src/hello.txt") && baseline.has(".git/"));
     });
 
-    test("PLAN mode refuses before any argv prompt or approval", async () => {
+    test("PLAN mode offers CODE; declining runs nothing, before any argv prompt or approval", async () => {
       assert.equal(api.session()?.mode, "PLAN");
       const out = await runScripted(api, ["/bin/busybox", "printf", "nope"], "approve");
       assert.equal(out.prompt, undefined);
       assert.equal(out.result, undefined);
-      assert.deepEqual(failures(out.log), ["operation failed: Isolated commands require CODE or ORCHESTRATOR mode."]);
+      assert.equal(api.modelUiPrompts().at(-1)?.title, "Switch to CODE mode?");
+      assert.equal(api.session()?.mode, "PLAN");
+      assert.deepEqual(failures(out.log), []);
+      assert.deepEqual(out.log.filter((l) => l.type === "isolated_command_decision"), []);
     });
 
     test("approve: the exact argv runs in the sandbox snapshot and its output is surfaced", async () => {
@@ -136,6 +139,13 @@ export function registerPhase3(): void {
       assertOriginalUnchanged();
     });
 
+    test("ordinary command text runs against a selected project path after exact approval",async()=>{
+      const count=api.isolatedCommandResults().length;
+      api.scriptIsolatedCommand({argv:`/bin/busybox cat "${join(workspace,'src/hello.txt')}"`,decision:'approve'});
+      await vscode.commands.executeCommand(COMMAND);
+      const result=api.isolatedCommandResults()[count];assert.equal(result?.exitCode,0,JSON.stringify(result));assert.equal(result?.stdout,'original content\n');
+      assert.ok(api.isolatedCommandPrompts().at(-1)?.includes('/work/src/hello.txt'));assertOriginalUnchanged();
+    });
     test("deny: the approval is shown and recorded as denied; nothing runs", async () => {
       const argv = ["/bin/busybox", "touch", "denied.txt"];
       const out = await runScripted(api, argv, "deny");

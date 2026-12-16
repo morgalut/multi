@@ -24,6 +24,7 @@ export class SafetyService {
     const session = this.sessions.getSession(p.sessionId);
     let result: unknown;
     if (key === "safety.prepare") {
+      if (this.patchLeases > 0) throw new DomainError("CONFLICT", "a patch review is open; finish it or use Release Patch Review before running a command");
       if (this.mcpLeases > 0) throw new DomainError("CONFLICT", "disconnect MCP servers before replacing their pinned native snapshot");
       if (!this.config) throw new DomainError("UNSUPPORTED_ISOLATION", "native execution is unavailable for this workspace or build");
       if (this.preparing) throw new DomainError("CONFLICT", "a snapshot is already being prepared");

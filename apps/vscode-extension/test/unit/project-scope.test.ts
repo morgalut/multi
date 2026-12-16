@@ -23,7 +23,7 @@ it.each(['Make main.ts handle empty input','Implement utils.ts','Write a node.js
 it('refuses existing out-of-map files before requesting their parent',async()=>{
  const reads:string[]=[];await expect(validateDiscoveredPaths(['private.ts'],['src/main.ts'],async path=>{reads.push(path);return 'file';})).rejects.toThrow(/outside/);expect(reads).toEqual(['private.ts']);
 });
-it('accepts a new file only in an existing parent and propagates unknown IO errors',async()=>{
+it('accepts new files beneath a real project root and propagates unknown IO errors',async()=>{
  expect(await validateDiscoveredPaths(['hello.sh'],[],async path=>path===''?'directory':'absent')).toEqual(['hello.sh']);
  await expect(validateDiscoveredPaths(['missing/hello.sh'],[],async()=>'absent')).rejects.toThrow(/parent/);
  await expect(validateDiscoveredPaths(['hello.sh'],[],async()=>{throw Error('permission failure');})).rejects.toThrow(/permission/);
@@ -32,9 +32,9 @@ it('checks runtime scope shape before any filesystem lookup',async()=>{
  let reads=0;await expect(validateDiscoveredPaths(['../outside.ts'],[],async()=>{reads++;return 'absent';})).rejects.toThrow();expect(reads).toBe(0);
 });
 
-it('replans once after a known nonexistent parent, preserving the user request',async()=>{
- const requests:string[]=[];const paths=await locateValidatedPaths('Create a game',['README.md'],async text=>{requests.push(text);return requests.length===1?['project/index.html']:['index.html'];},async path=>path===''?'directory':'absent');
- expect(paths).toEqual(['index.html']);expect(requests).toHaveLength(2);expect(requests[1]).toContain('Create a game');expect(requests[1]).toContain('never invent');
+it('replans once after a non-directory parent, preserving the user request',async()=>{
+ const requests:string[]=[];const paths=await locateValidatedPaths('Create a game',['README.md'],async text=>{requests.push(text);return requests.length===1?['project/index.html']:['index.html'];},async path=>path===''?'directory':path==='project'?'file':'absent');
+ expect(paths).toEqual(['index.html']);expect(requests).toHaveLength(2);expect(requests[1]).toContain('Create a game');expect(requests[1]).toContain('Never invent');
 });
 it('never retries unknown IO or provider errors and caps known path retries at two',async()=>{
  let calls=0;await expect(locateValidatedPaths('Create a game',[],async()=>{calls++;return ['game.html'];},async()=>{throw Error('unknown IO');})).rejects.toThrow(/unknown/);expect(calls).toBe(1);
@@ -78,3 +78,9 @@ it('treats history/security/notice code files as code, not documentation',()=>{
  expect(narrowCreateScope('Add a cookie banner',['src/notice.tsx','src/banner.tsx'],['src/notice.tsx'])).toEqual({paths:['src/notice.tsx','src/banner.tsx'],dropped:[]});
  expect(narrowCreateScope('Create a game',['HISTORY.txt','CHANGES','SECURITY.md','game.html'],['HISTORY.txt','CHANGES','SECURITY.md'])).toEqual({paths:['game.html'],dropped:['HISTORY.txt','CHANGES','SECURITY.md']});
 });
+it('accepts a planned file tree under the open project without creating directories during selection',async()=>{
+ const paths=['app/model/user.py','app/model/game.py','app/server/register.py','app/server/game.py'];const seen:string[]=[];
+ expect(await validateDiscoveredPaths(paths,[],async path=>{seen.push(path);return path===''?'directory':'absent';})).toEqual(paths);
+ expect(seen).toContain('app/model');expect(seen).toContain('app/server');expect(seen).toContain('');
+});
+it('refuses a planned folder below an existing file',async()=>{await expect(validateDiscoveredPaths(['app/model/user.py'],[],async path=>path==='app'?'file':'absent')).rejects.toThrow(/parent/);});

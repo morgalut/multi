@@ -33,16 +33,15 @@ fn matches(
 fn stage_name(id: &str, index: usize) -> String {
     format!(".agentstudio-patch-{id}-{index}")
 }
-fn parent(root: &OwnedFd, path: &str) -> Result<(OwnedFd, String), RpcError> {
-    let p = Path::new(path);
-    let dir = p.parent().ok_or_else(invalid)?;
-    let dir = if dir.as_os_str().is_empty() {
-        Path::new(".")
-    } else {
-        dir
+/// Open the target's folder, or `None` when it does not exist (then the target is absent too).
+fn parent(root: &OwnedFd, path: &str) -> Result<Option<(OwnedFd, String)>, RpcError> {
+    let Some(fd) = existing_parent(root, path)? else {
+        return Ok(None);
     };
-    let fd = open_dir(root, dir)?;
-    let leaf = p.file_name().and_then(|s| s.to_str()).ok_or_else(invalid)?;
+    let leaf = Path::new(path)
+        .file_name()
+        .and_then(|s| s.to_str())
+        .ok_or_else(invalid)?;
     let mut count = 0;
     for e in Dir::read_from(&fd).map_err(io_error)? {
         let e = e.map_err(io_error)?;
@@ -52,7 +51,21 @@ fn parent(root: &OwnedFd, path: &str) -> Result<(OwnedFd, String), RpcError> {
             return Err(invalid());
         }
     }
-    Ok((fd, leaf.into()))
+    Ok(Some((fd, leaf.into())))
+}
+/// The target's bytes and this transaction's stage file; both absent when the folder is absent.
+fn target(
+    root: &OwnedFd,
+    path: &str,
+    stage: &str,
+) -> Result<(Option<Content>, Option<Content>), RpcError> {
+    match parent(root, path)? {
+        None => Ok((None, None)),
+        Some((dir, name)) => Ok((
+            read_file(&dir, Path::new(&name), FILE_LIMIT)?,
+            read_file(&dir, Path::new(stage), FILE_LIMIT)?,
+        )),
+    }
 }
 impl PatchStore {
     fn transaction_used(&self, transaction_id: &str) -> Result<bool, RpcError> {
@@ -130,9 +143,7 @@ impl PatchStore {
         let root = self.root(p)?;
         let mut rows = Vec::new();
         for (i, f) in p.revision.files.iter().enumerate() {
-            let (dir, name) = parent(&root, &f.path)?;
-            let current = read_file(&dir, Path::new(&name), FILE_LIMIT)?;
-            let staged = read_file(&dir, Path::new(&stage_name(&p.id, i)), FILE_LIMIT)?;
+            let (current, staged) = target(&root, &f.path, &stage_name(&p.id, i))?;
             rows.push(serde_json::json!({"path":f.path,"current":current.as_ref().map(|c|(hash(&c.bytes),c.permissions)),"staged":staged.as_ref().map(|c|(hash(&c.bytes),c.permissions))}));
         }
         Ok(
@@ -161,27 +172,15 @@ impl PatchStore {
     fn preflight(&self, p: &PendingTransaction, recovery: bool) -> Result<(), RpcError> {
         let root = self.root(p)?;
         for (i, f) in p.revision.files.iter().enumerate() {
-            let (dir, name) = parent(&root, &f.path)?;
-            let current = read_file(&dir, Path::new(&name), FILE_LIMIT)?;
+            let (current, staged) = target(&root, &f.path, &stage_name(&p.id, i))?;
             if !matches(&current, &f.before_hash, f.before_executable, f.before_mode)
                 && (!recovery
                     || !matches(&current, &f.after_hash, f.after_executable, f.after_mode))
             {
                 return Err(stale());
             }
-            if let Some(staged) = read_file(&dir, Path::new(&stage_name(&p.id, i)), FILE_LIMIT)?
-                && (!recovery
-                    || !matches(
-                        &Some(staged.clone()),
-                        &f.before_hash,
-                        f.before_executable,
-                        f.before_mode,
-                    ) && !matches(
-                        &Some(staged),
-                        &f.after_hash,
-                        f.after_executable,
-                        f.after_mode,
-                    ))
+            if let Some(staged) = staged
+                && (!recovery || !self.own_stage(f, &staged)?)
             {
                 return Err(conflict());
             }
@@ -190,6 +189,24 @@ impl PatchStore {
             }
         }
         Ok(())
+    }
+    /// A stage file belongs to this transaction when it holds an approved version, or the start of one
+    /// still carrying the private creation mode (a write interrupted before completion).
+    fn own_stage(&self, f: &PatchFile, staged: &Content) -> Result<bool, RpcError> {
+        let copy = Some(staged.clone());
+        if matches(&copy, &f.before_hash, f.before_executable, f.before_mode)
+            || matches(&copy, &f.after_hash, f.after_executable, f.after_mode)
+        {
+            return Ok(true);
+        }
+        if staged.permissions == 0o600 {
+            for h in f.before_hash.iter().chain(f.after_hash.iter()) {
+                if self.blob(h)?.starts_with(&staged.bytes) {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
     }
     fn cleanup_stage(
         &self,
@@ -201,17 +218,7 @@ impl PatchStore {
         let staged = read_file(dir, Path::new(&name), FILE_LIMIT)?;
         let f = &p.revision.files[index];
         if let Some(staged) = staged {
-            if !matches(
-                &Some(staged.clone()),
-                &f.before_hash,
-                f.before_executable,
-                f.before_mode,
-            ) && !matches(
-                &Some(staged),
-                &f.after_hash,
-                f.after_executable,
-                f.after_mode,
-            ) {
+            if !self.own_stage(f, &staged)? {
                 return Err(conflict());
             }
             unlinkat(dir, name.as_str(), AtFlags::empty()).map_err(io_error)?;
@@ -227,8 +234,7 @@ impl PatchStore {
     ) -> Result<(), RpcError> {
         let root = self.root(p)?;
         for (i, f) in p.revision.files.iter().enumerate() {
-            let (dir, name) = parent(&root, &f.path)?;
-            let actual = read_file(&dir, Path::new(&name), FILE_LIMIT)?;
+            let (actual, _) = target(&root, &f.path, &stage_name(&p.id, i))?;
             let (expected, mode, permissions) = if state == "applied" {
                 (&f.after_hash, f.after_executable, f.after_mode)
             } else {
@@ -237,7 +243,9 @@ impl PatchStore {
             if !matches(&actual, expected, mode, permissions) {
                 return Err(stale());
             }
-            self.cleanup_stage(p, i, &dir)?;
+            if let Some((dir, _)) = parent(&root, &f.path)? {
+                self.cleanup_stage(p, i, &dir)?;
+            }
         }
         record(state, p, p.revision.files.len())?;
         renameat_with(
@@ -285,16 +293,20 @@ impl PatchStore {
             direction: "apply".into(),
         };
         self.preflight(&p, false)?;
-        create_file(
+        create_record(
             &self.fd,
-            Path::new("pending.json"),
+            "pending.json",
             &serde_json::to_vec(&p).map_err(io_error)?,
-            0o600,
         )?;
         record("prepared", &p, 0)?;
         for (i, f) in p.revision.files.iter().enumerate() {
             let root = self.root(&p)?;
-            let (dir, name) = parent(&root, &f.path)?;
+            // Reached only after exact source approval, every check and a durable recovery record.
+            // Folder names derive from that immutable revision.
+            if f.after_hash.is_some() {
+                ensure_parent_dirs(&root, &f.path, 0o755)?;
+            }
+            let (dir, name) = parent(&root, &f.path)?.ok_or_else(stale)?;
             let stage = stage_name(&p.id, i);
             if !matches(
                 &read_file(&dir, Path::new(&name), FILE_LIMIT)?,
@@ -375,7 +387,15 @@ impl PatchStore {
         }
         let root = self.root(&p)?;
         for (i, f) in p.revision.files.iter().enumerate().rev() {
-            let (dir, name) = parent(&root, &f.path)?;
+            let (dir, name) = match parent(&root, &f.path)? {
+                Some(found) => found,
+                // The folder is gone, and with it the file this patch added: already undone.
+                None if f.before_hash.is_none() => continue,
+                None => {
+                    ensure_parent_dirs(&root, &f.path, 0o755)?;
+                    parent(&root, &f.path)?.ok_or_else(stale)?
+                }
+            };
             let current = read_file(&dir, Path::new(&name), FILE_LIMIT)?;
             if matches(&current, &f.before_hash, f.before_executable, f.before_mode) {
                 self.cleanup_stage(&p, i, &dir)?;
@@ -459,21 +479,15 @@ impl PatchStore {
         };
         self.preflight(&p, true)?;
         for f in &p.revision.files {
-            let (dir, name) = parent(&root, &f.path)?;
-            if !matches(
-                &read_file(&dir, Path::new(&name), FILE_LIMIT)?,
-                &f.after_hash,
-                f.after_executable,
-                f.after_mode,
-            ) {
+            let (current, _) = target(&root, &f.path, &stage_name(&p.id, 0))?;
+            if !matches(&current, &f.after_hash, f.after_executable, f.after_mode) {
                 return Err(stale());
             }
         }
-        create_file(
+        create_record(
             &self.fd,
-            Path::new("pending.json"),
+            "pending.json",
             &serde_json::to_vec(&p).map_err(io_error)?,
-            0o600,
         )?;
         self.status()
     }
@@ -488,13 +502,9 @@ impl PatchStore {
         }
         let root = self.root(&p)?;
         for (i, f) in p.revision.files.iter().enumerate() {
-            let (dir, name) = parent(&root, &f.path)?;
-            if !matches(
-                &read_file(&dir, Path::new(&name), FILE_LIMIT)?,
-                &f.after_hash,
-                f.after_executable,
-                f.after_mode,
-            ) || read_file(&dir, Path::new(&stage_name(&p.id, i)), FILE_LIMIT)?.is_some()
+            let (current, staged) = target(&root, &f.path, &stage_name(&p.id, i))?;
+            if !matches(&current, &f.after_hash, f.after_executable, f.after_mode)
+                || staged.is_some()
             {
                 return Ok(false);
             }

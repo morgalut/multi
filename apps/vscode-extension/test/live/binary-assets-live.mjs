@@ -1,6 +1,8 @@
+import {exerciseRealGitHubPublish} from './github-publish-live.mjs';
 /** Production-mode UI + real Ollama inference + real native sandbox; no Test API or fake model. */
 import {openEditor,wait} from './normal-editor.mjs';
 import {composer} from './chat-composer.mjs';
+import {exerciseGitPublish} from './git-publish-fixture.mjs';
 import {fileURLToPath,URL} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -28,9 +30,9 @@ let ui,chat;console.log(JSON.stringify({evidence:tmp,workspace}));
 try{
  execFileSync('/usr/share/code/bin/code',['--user-data-dir',user,'--extensions-dir',path.join(tmp,'extensions'),'--install-extension',path.join(root,'agent-studio-vscode-linux-x64.vsix'),'--force'],{encoding:'utf8',timeout:60000});
  ui=await openEditor({workspace,root,tmp,user,stage:'real-model',installed:true});
- await ui.command('Model Settings');await ui.pick('Connect local Ollama (no API key)','Saved API keys');await ui.pick('PNG live acceptance','A name for this connection');await ui.pick('http://127.0.0.1:11434','Base URL');await ui.modal('Allow');await ui.pick('Use qwen3:4b','Use installed weights');
+ await ui.command('Model Settings');await ui.pick('Connect local Ollama (no API key)','Saved API keys');await ui.pick('PNG live acceptance','A name for this connection');await ui.pick('http://127.0.0.1:11434','Base URL');await ui.modal('Allow');await ui.pick('Use '+(process.env.AS_LIVE_MODEL??'qwen3:4b'),'Use installed weights');
  await ui.evaluate("document.querySelector('.activitybar [aria-label*=\"Agent Studio\"]')?.click()");chat=await composer(ui.port);
- await wait(()=>chat.evaluate("document.body.innerText.includes('qwen3:4b')"),'real local model selected');
+ await wait(()=>chat.evaluate(`document.body.innerText.includes(${JSON.stringify(process.env.AS_LIVE_MODEL??'qwen3:4b')})`),'real local model selected');
  check('extension runs in Production, not Test mode',logs().some(row=>row.type==='activated'&&row.extensionMode==='Production'));
  await chat.evaluate("document.querySelector('[data-mode=CODE]').click()");
  await wait(()=>chat.evaluate("document.querySelector('[data-mode=CODE]').getAttribute('aria-pressed')==='true'"),'CODE');
@@ -49,21 +51,25 @@ try{
   check('Fix review comments offers entry; cancellation starts no inference',logs().filter(r=>r.kind==='workflow.model_result').length===calls);
   await chat.evaluate("document.querySelector('[data-edit-action=fixComments]').click()");
   result.feedback="In hello.sh change only the printf greeting from Hello world to Hello reviewed. Keep the shebang on its own first line and printf on a separate second line, preserving its backslash-n escape. Keep the file path and all PNG images unchanged.";
-  await ui.pick(result.feedback,'Describe the requested correction');await ui.pick('Advisory','Blocking feedback');await ui.modal('Create correction');
+  if(process.env.AS_SPLIT_REVIEW==='1')result.feedback='Split hello.sh. Generate BOTH files, not just the caller. Exact file contents as JSON data: '+JSON.stringify({'hello.sh':'#!/bin/sh\n. "$(dirname "$0")/greeting.sh"\ngreet\n','greeting.sh':"greet() { printf 'Hello reviewed\\n'; }\n"})+'. Keep PNG files unchanged.';
+  await ui.pick('hello.sh','Describe the requested correction');
+  await wait(()=>ui.evaluate("document.querySelector('.quick-input-widget')?.innerText.includes('filename alone')"),'filename-only feedback validation');
+  check('filename-only feedback is rejected before paid or local inference',logs().filter(r=>r.kind==='workflow.model_result').length===calls);
+  await ui.pick(result.feedback,'File review comment');await ui.pick('Advisory','Blocking feedback');await ui.modal('Create correction');
   await wait(()=>ui.evaluate("document.querySelector('.monaco-dialog-box')?.innerText.includes('Approve Plan')"),'correction plan approval',120000);await ui.modal('Approve Plan');
   await wait(()=>ui.evaluate("document.querySelector('.monaco-dialog-box')?.innerText.includes('Approve Scratch Edits Once')"),'scratch correction approval',180000);await ui.modal('Approve Scratch Edits Once');
   await wait(()=>chat.evaluate("document.querySelector('.edit-card')?.dataset.state==='review_pending'&&document.querySelector('.edit-card')?.getAttribute('aria-busy')==='false'"),'revised diff',30000);
-  check('saved feedback reaches real model and returns a revised diff',logs().filter(r=>r.kind==='workflow.model_result').length===calls+2);
+  const correctionCalls=logs().filter(r=>r.kind==='workflow.model_result').length-calls;check('saved feedback reaches real model and returns a revised diff within its call bound',process.env.AS_SPLIT_REVIEW==='1'?correctionCalls>=3&&correctionCalls<=4:correctionCalls===2);
   check('correction never creates original source before Apply',!fs.existsSync(path.join(workspace,'hello.sh')));checkAssets();
  }
  await wait(()=>ui.evaluate("document.querySelector('.monaco-workbench')?.innerText.includes('hello.sh')"),'immutable diff visible');await ui.screenshot(path.join(tmp,'diff-before-apply.png'));
- await chat.evaluate("document.querySelector('[data-edit-action=verify]').click()");await ui.pick(JSON.stringify(['/bin/busybox','sh','/work/hello.sh']),'Enter your project test argv');await ui.modal('Approve Once');
- await wait(()=>chat.evaluate("/Verification command: (Passed|Failed)/.test(document.querySelector('.edit-card')?.innerText??'')"),'real sandbox verification',30000);
- check('native verification passed',await chat.evaluate("document.querySelector('.edit-card')?.innerText.includes('Verification command: Passed')"));
+ await chat.evaluate("document.querySelector('[data-edit-action=verify]').click()");await ui.pick(`/bin/busybox sh "${path.join(workspace,'hello.sh')}"`,'Enter your project test argv');await ui.modal('Approve Once');
+ await wait(()=>chat.evaluate("/Check before approval: (Passed|Failed)/.test(document.querySelector('.edit-card')?.innerText??'')"),'real sandbox verification',30000);
+ check('native verification passed',await chat.evaluate("document.querySelector('.edit-card')?.innerText.includes('Check before approval: Passed')"));
  check('approved shell script actually executes in native scratch',true);check('verification leaves original source absent',!fs.existsSync(path.join(workspace,'hello.sh')));checkAssets();
  if(feedback){
   await chat.evaluate("document.querySelector('[data-edit-action=apply]').click()");
-  await wait(()=>logs().some(r=>r.message?.includes('resolve blocking/outdated comments')),'retained feedback blocks unreviewed Apply');
+  await wait(()=>ui.evaluate("document.querySelector('.monaco-dialog-box')?.innerText.includes('Review comments before file approval')"),'actionable unresolved-comment review');await ui.modal('Cancel');
   check('model correction does not silently resolve human feedback',!fs.existsSync(path.join(workspace,'hello.sh')));
   await chat.evaluate("document.querySelector('[data-edit-action=resolveComments]').click()");
   await ui.pick(('[File] '+result.feedback).slice(0,120),'Explicit human resolution');
@@ -71,14 +77,18 @@ try{
   await wait(()=>chat.evaluate("document.querySelector('.edit-card')?.getAttribute('aria-busy')==='false'"),'explicit feedback resolution');
   check('human explicitly resolves retained feedback before Apply',true);
  }
- await chat.evaluate("document.querySelector('[data-edit-action=apply]').click()");await ui.modal('Cancel');
+ if(process.env.AS_SMALL_APPROVAL==='1')await ui.resize(900,650);
+ await chat.evaluate("document.querySelector('[data-edit-action=apply]').click()");
+ await wait(()=>ui.evaluate(`document.querySelector('.monaco-dialog-box')?.innerText.includes(${JSON.stringify('Create: '+path.join(workspace,'hello.sh'))})`),'exact creation destination approval');
+ check('creation approval shows the full original project destination',true);
+ if(process.env.AS_SMALL_APPROVAL==='1')check('approval fits a 900 by 650 window',await ui.evaluate("(()=>{const r=document.querySelector('.monaco-dialog-box').getBoundingClientRect();return r.top>=0&&r.left>=0&&r.bottom<=innerHeight&&r.right<=innerWidth;})()"));await ui.screenshot(path.join(tmp,'create-path-approval.png'));await ui.modal('Cancel');
  check('cancelling original Apply creates no original file',!fs.existsSync(path.join(workspace,'hello.sh')));
  await chat.evaluate("document.querySelector('[data-edit-action=apply]').click()");await ui.modal('Approve and Apply');
  await wait(()=>chat.evaluate("document.querySelector('.edit-card')?.dataset.state==='applied'"),'exact approved Apply');
  result.source=fs.readFileSync(path.join(workspace,'hello.sh'),'utf8');result.sourceSha256=hash(result.source);
  result.stdout=execFileSync('/usr/bin/busybox',['sh',path.join(workspace,'hello.sh')],{encoding:'utf8',timeout:5000,env:{PATH:'/usr/bin:/bin'}});
  check('applied source prints the requested greeting',result.stdout===(feedback?'Hello reviewed\n':'Hello world\n'));checkAssets();
- check('only the requested source file is added',fs.readdirSync(workspace).sort().join('|')===['.git','README.md','hello.sh',...assets].sort().join('|'));
- await ui.screenshot(path.join(tmp,'applied.png'));result.status='passed';
+ check('only the requested source file is added',fs.readdirSync(workspace).sort().join('|')===['.git','README.md','hello.sh',...(process.env.AS_SPLIT_REVIEW==='1'?['greeting.sh']:[]),...assets].sort().join('|'));
+ await ui.screenshot(path.join(tmp,'applied.png'));if(process.env.AS_REAL_GITHUB==='1')await exerciseRealGitHubPublish({ui,tmp,workspace,result,logs});if(process.env.AS_TOOLS_PUBLISH==='1')await exerciseGitPublish({ui,chat,tmp,root,workspace,result,logs});result.status='passed';
 }catch(error){result.status='failed';result.error=error.message;result.chat=await chat?.evaluate('document.body.innerText').catch(()=>null);result.dialog=await ui?.evaluate("document.querySelector('.monaco-dialog-box')?.innerText??document.querySelector('.quick-input-widget')?.innerText").catch(()=>null);await ui?.screenshot(path.join(tmp,'failure.png')).catch(()=>{});process.exitCode=1;
-}finally{result.events=logs();result.finishedAt=new Date().toISOString();fs.writeFileSync(path.join(tmp,'result.json'),JSON.stringify(result,null,2)+'\n');chat?.cdp.close();await ui?.close();console.log(JSON.stringify({status:result.status,checks:result.checks,error:result.error,evidence:tmp}));}
+}finally{result.events=logs();result.finishedAt=new Date().toISOString();fs.writeFileSync(path.join(tmp,'result.json'),JSON.stringify(result,null,2)+'\n');chat?.cdp.close();await ui?.close();if(process.env.AS_REAL_GITHUB==='1')fs.rmSync(user,{recursive:true,force:true});console.log(JSON.stringify({status:result.status,checks:result.checks,error:result.error,evidence:tmp}));}

@@ -68,13 +68,13 @@ export class ContextService {
     return this.deps.review.withExclusive(async request => {
       try {
         await request("patch.prepare", { sessionId: pin.id }); this.pin(pin, digest);
-        const workspace = await request("patch.workspace", { sessionId: pin.id }) as { strictExecution: boolean; baseCommit: string; snapshotDigest: string } | null;
+        const workspace = await request("patch.workspace", { sessionId: pin.id }) as { strictExecution: boolean; baseCommit: string; snapshotDigest: string; reason?: string | null } | null;
         this.pin(pin, digest);
         if (!workspace) {
           this.deps.reads.invalidate(i => i.sessionId === pin.id);
           throw new DomainError("STALE_BASE", "native workspace snapshot is unavailable; restore a supported clean source base before capturing context");
         }
-        if (!workspace.strictExecution) throw new DomainError("UNSUPPORTED_ISOLATION", "context requires a trusted clean local snapshot");
+        if (!workspace.strictExecution) throw new DomainError("UNSUPPORTED_ISOLATION", `context requires a trusted clean local snapshot. ${workspace?.reason?.slice(0,512)??""}`.trim());
         if (expected && (expected.baseCommit !== workspace.baseCommit || expected.baseManifestHash !== workspace.snapshotDigest)) {
           this.deps.reads.invalidate(i => i.sessionId === pin.id);
           throw new DomainError("STALE_BASE", "context base changed; capture a new scoped snapshot");

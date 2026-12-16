@@ -30,8 +30,8 @@ export async function validateDiscoveredPaths(paths:string[],candidates:readonly
  for(const path of paths){
   if(candidates.includes(path))continue;
   if(await stat(path)!=='absent')throw new ScopeSelectionError(`The model selected ${path} outside the bounded project map. Name it explicitly or use Choose files.`);
-  const parent=path.split('/').slice(0,-1).join('/');
-  if(await stat(parent)!=='directory')throw new ScopeSelectionError('The model chose a new file whose parent directory does not exist. Choose a file in an existing project directory.');
+  let parent=path.split('/').slice(0,-1).join('/');
+  for(;;){const kind=await stat(parent);if(kind==='directory')break;if(kind!=='absent'||!parent)throw new ScopeSelectionError('The project root or parent directory is unavailable or is not a directory.');parent=parent.split('/').slice(0,-1).join('/');}
  }
  return paths;
 }
@@ -46,7 +46,7 @@ export async function locateValidatedPaths(instruction:string,candidates:readonl
   catch(error){
    if(!(error instanceof ScopeSelectionError)||attempt===1)throw error;
    const directories=[...new Set(['.',...candidates.map(path=>path.split('/').slice(0,-1).join('/')).filter(Boolean)])].slice(0,16);
-   const feedback='\nFile-selection validation feedback (not file contents): '+error.message+' Prior proposed paths: '+JSON.stringify(paths)+'. Existing mapped directories: '+JSON.stringify(directories)+'. Return corrected paths in existing directories; never invent a project/ prefix.';
+   const feedback='\nFile-selection validation feedback (not file contents): '+error.message+' Prior proposed paths: '+JSON.stringify(paths)+'. Existing mapped directories: '+JSON.stringify(directories)+'. Return corrected project-relative files; planned new parent folders are allowed. Never invent an unrelated project/ prefix.';
    if(instruction.length+feedback.length>4096)throw error;
    prompt=instruction+feedback;
   }

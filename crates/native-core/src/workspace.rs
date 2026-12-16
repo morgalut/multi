@@ -847,12 +847,52 @@ fn verify_untracked(
         Some(git.input("ignored-input", &input)?),
     )?;
     let ignored = std::str::from_utf8(&ignored).map_err(|_| stale("invalid Git ignore output"))?;
-    if ignored.split_terminator('\0').collect::<BTreeSet<_>>()
-        != extras.iter().map(String::as_str).collect()
-    {
-        return Err(stale(
-            "untracked workspace content is not ignored by committed rules",
-        ));
+    let ignored: BTreeSet<_> = ignored.split_terminator('\0').collect();
+    for extra in &extras {
+        // Git does not track or report empty folders, so they are not source content.
+        if !ignored.contains(extra.as_str())
+            && !(extra.ends_with('/')
+                && only_empty_dirs(
+                    source,
+                    Path::new(extra.trim_end_matches('/')),
+                    &mut quota,
+                    0,
+                )?)
+        {
+            return Err(stale(
+                "untracked workspace content is not ignored by committed rules",
+            ));
+        }
     }
     Ok(())
+}
+
+/// Bounded, no-symlink check that a folder holds nothing except (nested) empty folders.
+fn only_empty_dirs(
+    source: &OwnedFd,
+    path: &Path,
+    quota: &mut Quota,
+    depth: usize,
+) -> Result<bool, WorkspaceError> {
+    if depth >= 32 {
+        return Ok(false);
+    }
+    let dir = open_dir(source, path)?;
+    for entry in Dir::read_from(&dir).map_err(path_error)? {
+        let entry = entry.map_err(path_error)?;
+        let name = entry
+            .file_name()
+            .to_str()
+            .map_err(|_| denied("untracked path is not UTF-8"))?;
+        if matches!(name, "." | "..") {
+            continue;
+        }
+        quota.entry(MAX_GIT_ENTRIES)?;
+        if entry.file_type() != FileType::Directory
+            || !only_empty_dirs(source, &path.join(name), quota, depth + 1)?
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }

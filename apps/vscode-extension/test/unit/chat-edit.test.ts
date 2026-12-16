@@ -16,7 +16,7 @@ type TestState = "pending" | "passed" | "failed";
 function fixture(opts: { mode?: string; version?: number; picked?: string[] | undefined; states?: TaskState[]; requestError?: unknown; getNull?: boolean } = {}) {
   let requestId = "", polls = 0; const states = opts.states ?? ["running", "review_pending"];
   let session = { id: SID, mode: opts.mode ?? "CODE", status: "active", policyVersion: 1 };
-  let editor = "digest-1", current = true;
+  let editor: string | null = "digest-1", current = true;
   const patchState: { state: PatchState; tests: TestState[] } = { state: "review_pending", tests: ["pending"] };
   const task = (state: TaskState) => ({ id: TASK, sessionId: SID, planRevisionId: PLAN, planDigest: "a".repeat(64), approvalId: requestId, mode: "CODE", policyVersion: 1, model, modelDigest: "f".repeat(64), patchId: SID, patchRevisionId: state === "review_pending" ? REV : null, state, contextDigest: "1".repeat(64), startedAt: "2026-12-14T00:00:00.000Z", finishedAt: null, error: state === "failed" ? { code: "POLICY_DENIED", message: "model edit is outside scope" } : null, usage: null, editCount: state === "running" ? 0 : 1, proposedEdits: [], editsDigest: null });
   const plan = { revision: { id: PLAN, sessionId:SID, instruction: "Rename greet", scope: ["src/a.ts"], model }, planDigest: "a".repeat(64), state: "proposed" };
@@ -33,7 +33,7 @@ function fixture(opts: { mode?: string; version?: number; picked?: string[] | un
     if (method === "patch.get") return patchView(params["revisionId"] as string);
     throw new Error(`unexpected ${method}`);
   });
-  const context = (): WorkflowContext => ({ version: opts.version ?? 14, session: session as never, workspaceRoot: "/w", model: model as never, modelDigest: "f".repeat(64), request: request as never, assertCurrent: () => { if (!current) throw new Error("workflow context changed"); }, editorDigest: () => editor });
+  const context = (): WorkflowContext => ({ version: opts.version ?? 14, session: session as never, workspaceRoot: "/w", model: model as never, modelDigest: "f".repeat(64), request: request as never, assertCurrent: () => { if (!current) throw new Error("workflow context changed"); }, editorDigest: () => { if (editor === null) throw new Error("Save or discard unsaved source editors first."); return editor; } });
   let selected: string | null = null, selectOverride: string | null = null;
   const patch = {
     addFileComment:vi.fn<(id:string,path:string)=>Promise<void>>().mockResolvedValue(undefined),
@@ -52,7 +52,7 @@ function fixture(opts: { mode?: string; version?: number; picked?: string[] | un
   const deps: ChatEditDeps = { context: async () => context(), currentSessionId: () => session.id, chooseFiles: vi.fn(async () => "picked" in opts ? opts.picked : ["src/a.ts"]), patch: patch as never, ui: ui as never, changed, redact: t => t.replace(/sk-[a-z0-9]+/g, "[redacted]"), timing: { now: () => clock, sleep: async ms => { clock += ms; } } };
   const fx = {
     controller: new ChatEditController(deps), request, patch, ui, changed, deps, patchState, testOutcome: "passed" as TestState, approveApply: true,
-    setEditor: (d: string) => { editor = d; }, setCurrent: (v: boolean) => { current = v; }, setSession: (s: Partial<typeof session>) => { session = { ...session, ...s }; },
+    setEditor: (d: string | null) => { editor = d; }, setCurrent: (v: boolean) => { current = v; }, setSession: (s: Partial<typeof session>) => { session = { ...session, ...s }; },
     select: (id: string | null) => { selectOverride = id; },
     calls: (...names: string[]) => request.mock.calls.filter(([m]) => names.includes(m)),
     anchor: (action: EditActionRequest["action"]): EditActionRequest => { const v = fx.controller.view()!; return { action, requestId: v.requestId, sessionId: v.sessionId, planRevisionId: v.planRevisionId, planDigest: v.planDigest, taskId: v.taskId, patchRevisionId: v.patchRevisionId }; },
@@ -98,10 +98,17 @@ describe("ChatEditController request", () => {
     }
   });
 
-  it("refuses when an editor became dirty/changed while choosing files", async () => {
+  it("continues when a clean file was only opened or closed while choosing files", async () => {
     const fx = fixture();
     (fx.deps.chooseFiles as ReturnType<typeof vi.fn>).mockImplementation(async () => { fx.setEditor("digest-2"); return ["src/a.ts"]; });
-    await expect(fx.controller.request("edit")).rejects.toThrow(/Editor state changed/);
+    await fx.controller.request("edit");
+    expect(fx.calls(...MUTATIONS)).toHaveLength(1);
+  });
+
+  it("refuses when an editor became dirty while choosing files", async () => {
+    const fx = fixture();
+    (fx.deps.chooseFiles as ReturnType<typeof vi.fn>).mockImplementation(async () => { fx.setEditor(null); return ["src/a.ts"]; });
+    await expect(fx.controller.request("edit")).rejects.toThrow(/unsaved source editors/);
     expect(fx.calls(...MUTATIONS)).toEqual([]);
   });
 
@@ -169,7 +176,7 @@ describe("ChatEditController pre-request failures stay visible in the chat", () 
   const cases: Array<[string, Parameters<typeof fixture>[0], ((fx: Fx) => void) | null, string, RegExp, RegExp | null]> = [
     ["PLAN mode", { mode: "PLAN" }, null, "failed", /Switch to CODE/, null],
     ["an older runtime", { version: 13 }, null, "failed", /v14/, null],
-    ["a missing parent directory for a model-chosen new file", {}, fx => choose(fx, () => validateDiscoveredPaths(["games/tictactoe.html"], [], async () => "absent")), "failed", /parent directory does not exist/, HINT],
+    ["an unavailable project root for a model-chosen file", {}, fx => choose(fx, () => validateDiscoveredPaths(["games/tictactoe.html"], [], async () => "absent")), "failed", /parent directory is unavailable/, HINT],
     ["a model-chosen file outside the project map", {}, fx => choose(fx, () => validateDiscoveredPaths(["private.ts"], [], async () => "file")), "failed", /outside the bounded project map/, HINT],
     ["a discovery lookup timeout", {}, fx => choose(fx, async () => { throw new ScopeSelectionError("Targeted project lookup timed out. Use Choose files."); }), "failed", /timed out/, HINT],
     ["invalid JSON from project discovery", {}, fx => choose(fx, async () => JSON.parse("not json") as string[]), "failed", /JSON/, HINT],
@@ -181,7 +188,7 @@ describe("ChatEditController pre-request failures stay visible in the chat", () 
     ["an old discovery runtime", {}, fx => choose(fx, async () => { throw new Error("Automatic project discovery needs the updated runtime. Reload the window, or use Choose files."); }), "failed", /updated runtime/, null],
     ["a workflow context change during discovery", {}, fx => choose(fx, async () => { throw new Error("workflow context changed"); }), "failed", /context changed/, null],
     ["an unsafe selected scope", { picked: ["../secret"] }, null, "failed", /1-8 unique files/, HINT],
-    ["an editor change while choosing files", {}, fx => choose(fx, async () => { fx.setEditor("digest-2"); return ["src/a.ts"]; }), "failed", /Editor state changed/, null],
+    ["an editor change while choosing files", {}, fx => choose(fx, async () => { fx.setEditor(null); return ["src/a.ts"]; }), "failed", /unsaved source editors/, null],
     ["a workflow context change while choosing files", {}, fx => choose(fx, async () => { fx.setCurrent(false); return ["src/a.ts"]; }), "failed", /context changed/, null],
   ];
   it.each(cases)("shows a %s as a card with the real reason, keeps the throw and sends nothing", async (_name, opts, arrange, state, reason, hint) => {
@@ -224,8 +231,8 @@ describe("ChatEditController pre-request failures stay visible in the chat", () 
 
   it("adds no file hint to a failure after the selected files validated", async () => {
     const fx = fixture();
-    (fx.deps.chooseFiles as ReturnType<typeof vi.fn>).mockImplementation(async () => { fx.setEditor("digest-2"); return ["src/a.ts"]; });
-    await expect(fx.controller.request("edit")).rejects.toThrow(/Editor state changed/);
+    (fx.deps.chooseFiles as ReturnType<typeof vi.fn>).mockImplementation(async () => { fx.setEditor(null); return ["src/a.ts"]; });
+    await expect(fx.controller.request("edit")).rejects.toThrow(/unsaved source editors/);
     expect(fx.controller.view()!.paths).toEqual(["src/a.ts"]);
     expect(fx.controller.view()!.error).not.toMatch(HINT);
     const manual = fixture();

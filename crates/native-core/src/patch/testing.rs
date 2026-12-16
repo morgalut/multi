@@ -70,31 +70,26 @@ impl PatchStore {
                 return Err(stale());
             }
         }
-        // Validate all immutable blobs and parent handles before the first private write.
+        // Validate all immutable blobs and parent paths before the first private write.
         let mut changes = Vec::new();
         for file in &revision.files {
             validate_path(&file.path)?;
-            let path = Path::new(&file.path);
-            let parent_path = path.parent().ok_or_else(invalid)?;
-            let parent = open_dir(
-                &scratch,
-                if parent_path.as_os_str().is_empty() {
-                    Path::new(".")
-                } else {
-                    parent_path
-                },
-            )?;
-            let leaf = path.file_name().ok_or_else(invalid)?.to_owned();
+            existing_parent(&scratch, &file.path)?;
+            let leaf = Path::new(&file.path)
+                .file_name()
+                .ok_or_else(invalid)?
+                .to_owned();
             let content = file
                 .after_hash
                 .as_ref()
                 .map(|hash| self.blob(hash))
                 .transpose()?;
-            changes.push((parent, leaf, content, file.after_mode.unwrap_or(0o644)));
+            changes.push((&file.path, leaf, content, file.after_mode.unwrap_or(0o644)));
         }
         snapshot.verify_original_unchanged().map_err(|_| stale())?;
         before_write()?;
-        for (parent, leaf, content, mode) in changes {
+        for (path, leaf, content, mode) in changes {
+            let parent = ensure_parent_dirs(&scratch, path, 0o700)?;
             if read_file(&parent, Path::new(&leaf), 16 * 1024 * 1024)?.is_some() {
                 unlinkat(&parent, &leaf, AtFlags::empty()).map_err(io_error)?;
             }
@@ -220,12 +215,31 @@ impl PatchStore {
         let name = format!("test-{action_id}-{}.json", r.digest()?);
         let data = serde_json::to_vec(&record).map_err(io_error)?;
         if let Some(old) = read_file(&self.fd, Path::new(&name), 4096)? {
-            if old.bytes != data {
+            if old.bytes == data {
+                return self.test_results(&r);
+            }
+            let previous: TestRecord = serde_json::from_slice(&old.bytes).map_err(io_error)?;
+            // A passed record is final. A failed one is retained as history and may be followed by
+            // another separately approved run of the same exact revision.
+            if previous.result.state != "failed" {
                 return Err(conflict());
             }
-        } else {
-            create_file(&self.fd, Path::new(&name), &data, 0o600)?;
+            let kept = format!("failed-{action_id}-{}.json", hash(&old.bytes));
+            match renameat_with(
+                &self.fd,
+                name.as_str(),
+                &self.fd,
+                kept.as_str(),
+                RenameFlags::NOREPLACE,
+            ) {
+                Ok(()) => (),
+                Err(Errno::EXIST) => {
+                    unlinkat(&self.fd, name.as_str(), AtFlags::empty()).map_err(io_error)?
+                }
+                Err(error) => return Err(io_error(error)),
+            }
         }
+        create_record(&self.fd, &name, &data)?;
         self.test_results(&r)
     }
 }

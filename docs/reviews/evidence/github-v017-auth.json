@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "checks": [
+    "Tools dashboard is available in installed Production",
+    "editable source and pinned package are created outside the project",
+    "new MCP config starts disabled",
+    "generated server rejects an external browser Origin",
+    "dashboard connects and discovers the actual generated MCP tool",
+    "original project remains unchanged",
+    "installed Production connects to official GitHub MCP with actual user credential and discovers push_files"
+  ],
+  "startedAt": "2026-12-16T13:39:10.445Z",
+  "finishedAt": "2026-12-16T13:39:23.064Z",
+  "sourceEvidence": "/tmp/agentstudio-tools-live-a1gxqk/result.json",
+  "account": "morgalut (existing GitHub keyring login; not fresh browser OAuth)",
+  "notVerified": [
+    "agent-driven real GitHub branch push",
+    "fresh browser OAuth",
+    "final full desktop gate and installation of candidate"
+  ]
+}

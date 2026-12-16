@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { canonicalJson } from "@agent-studio/contracts";
 import { describe, expect, it } from "vitest";
 import type { PatchActionRequest, PatchView, Session } from "@agent-studio/contracts";
-import { approvePatch, captureDraftRevision, editorStateDigest } from "../../src/comments/controls.js";
+import { approvePatch, patchOperationLabel, captureDraftRevision, editorStateDigest } from "../../src/comments/controls.js";
 import type { PatchContext } from "../../src/comments/controls.js";
 const id = "00000000-0000-4000-8000-000000000001";
 const hash = "a".repeat(64);
@@ -83,7 +83,7 @@ describe("patch approval editor guards", () => {
     expect(f.calls).toEqual(["patch.assess", "patch.decide"]);
   });
   it("applies once after unchanged editor and scope checks", async () => {
-    const f = fixture(); await approvePatch(f.context, f.view, "apply", async detail => { expect(detail).toContain("a.txt"); expect(detail).toContain(hash); return true; });
+    const f = fixture(); await approvePatch(f.context, f.view, "apply", async detail => { expect(detail).toContain("Destination project: /workspace"); expect(detail).toContain("Update: /workspace/a.txt"); expect(detail).toContain(hash); return true; });
     expect(f.calls).toEqual(["patch.assess", "patch.decide", "patch.execute"]);
   });
   it("editor digests include versions, closed/opened documents and stable order", () => {
@@ -114,4 +114,8 @@ describe("draft edits while immutable capture is pending", () => {
     const draft = { document: { version: 1 }, parent: null as PatchView | null };
     expect((await captureDraftRevision(draft, 1, async () => view)).draft).toBeUndefined();
   });
+});
+
+it('describes undo as removing a new file or restoring prior content, never creating it again',()=>{
+ expect(patchOperationLabel({beforeHash:null,afterHash:hash},'apply')).toBe('Create');expect(patchOperationLabel({beforeHash:null,afterHash:hash},'rollback')).toBe('Remove new file');expect(patchOperationLabel({beforeHash:hash,afterHash:null},'rollback')).toBe('Restore deleted file');expect(patchOperationLabel({beforeHash:hash,afterHash:hash},'rollback')).toBe('Restore previous file');
 });

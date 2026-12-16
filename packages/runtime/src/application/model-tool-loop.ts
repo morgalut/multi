@@ -14,10 +14,23 @@ interface ToolLoopInput extends Omit<GatewayRunInput, "tools"> {
   readonly signal: AbortSignal;
   readonly emit: (event: GatewayEvent) => void;
 }
+/** Room kept for tool results inside the fixed context bound. */
+const RESULT_RESERVE = 8 * 1024;
+/** Drop the oldest whole turns when tools are connected; system messages and the newest request always stay. */
+export function fitHistory(messages: ChatMessage[], toolBytes: number): void {
+  const size = () => new TextEncoder().encode(JSON.stringify(messages)).byteLength + toolBytes;
+  while (size() > MODEL_TOOL_LIMITS.contextBytes - RESULT_RESERVE) {
+    const first = messages.findIndex(m => m.role !== "system"), last = messages.findLastIndex(m => m.role === "user");
+    if (first < 0 || first >= last) return;
+    let end = first + 1; while (end < last && messages[end]!.role !== "user" && messages[end]!.role !== "system") end++;
+    messages.splice(first, end - first);
+  }
+}
 const sum = (a: number | null, b: number | null): number | null => a === null || b === null || !Number.isSafeInteger(a + b) ? null : a + b;
 
 export async function runModelToolLoop(input: ToolLoopInput): Promise<GatewayOutcome> {
   const messages: ChatMessage[] = [...input.messages];
+  fitHistory(messages, new TextEncoder().encode(JSON.stringify(input.tools.definitions(input.session))).byteLength);
   let primary = input.primary;
   let usedFallback = false;
   let usage: Usage | undefined;

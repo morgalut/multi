@@ -37,6 +37,18 @@ function make() {
 }
 
 describe("MCP host connection lifecycle", () => {
+  it("survives several tool-change notices in a row with one discovery at a time", async () => {
+    const f = make();
+    await f.host.handle("mcp.servers.upsert", { server: config });
+    await f.host.handle("mcp.connect", { serverId: config.id, sessionId: pin.id });
+    const callbacks = (f.openPeer.mock.calls as unknown as [unknown, unknown, { onToolsChanged: () => void }][])[0]![2];
+    const before = f.peer.discoverTools.mock.calls.length;
+    callbacks.onToolsChanged(); callbacks.onToolsChanged(); callbacks.onToolsChanged();
+    await vi.waitFor(() => expect(f.peer.discoverTools.mock.calls.length).toBe(before + 2));
+    await vi.waitFor(() => expect(f.host.definitions({ ...pin, status: "running" })).toHaveLength(1));
+    expect(f.peer.close).not.toHaveBeenCalled();
+  });
+
   it("does not connect on upsert/import, and discovers tools/resources/prompts only after explicit connect", async () => {
     const f = make();
     await f.host.handle("mcp.servers.upsert", { server: config });

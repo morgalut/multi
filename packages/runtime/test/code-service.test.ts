@@ -302,3 +302,31 @@ it('blocks invalid generated syntax with precise bounded diagnostics and no addi
  const infer=vi.spyOn(service,'workflowInfer').mockResolvedValue({text:JSON.stringify({edits:[{path:'a.js',beforeHash:textHash(source),text:'const SECRET_SOURCE = ;'}],done:true}),usage:{inputTokens:1,outputTokens:1,costMicroUsd:null,billing:'local'}});
  const task=await settled((await start(plan)).id);expect(task.state).toBe('failed');expect(task.error?.message).toMatch(/a.js:1:/);expect(task.error?.message).not.toContain('SECRET_SOURCE');expect(infer).toHaveBeenCalledTimes(1);expect(writes()).toEqual([]);
 });
+
+it('retains the exact empty-edit failure as visible diagnostic evidence without retrying or staging',async()=>{
+ const plan=await create();await toCode();await approve(plan);
+ const infer=vi.spyOn(service,'workflowInfer').mockResolvedValue({text:JSON.stringify({version:3,edits:[],done:true}),usage:{inputTokens:1,outputTokens:1,costMicroUsd:null,billing:'local'}});
+ const task=await settled((await start(plan)).id);expect(task.state).toBe('failed');expect(task.error?.message).toContain('no edits');
+ const events=uow.read(tx=>[...tx.events.backward(session.id)]);
+ expect(events.some(e=>e.payload.kind==='log'&&e.payload.level==='error'&&e.payload.message.includes(task.id)&&e.payload.message.includes('no edits'))).toBe(true);
+ expect(infer).toHaveBeenCalledTimes(1);expect(writes()).toEqual([]);
+});
+
+it("keeps a saved plan valid when a model refresh changes only its timestamp", () => {
+  const target = service.workflowModel(session.id);
+  uow.write(tx => { const { connectionId } = target.model; tx.models.replaceModels(connectionId, tx.models.listModels(connectionId).map(info => ({ ...info, probedAt: "2031-01-01T00:00:00.000Z" }))); });
+  expect(service.workflowModel(session.id).modelDigest).toBe(target.modelDigest);
+});
+it("records a slow model as a time limit, not as a user cancellation", async () => {
+  const plan = await create({ budget: { ...budget, timeoutMs: 1000 } }); await toCode(); const view = { ...plan }; await approve(view);
+  vi.spyOn(service, "workflowInfer").mockImplementation((_input, signal) => new Promise((_resolve, reject) => signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true })));
+  const task = await settled((await start(view)).id);
+  expect(task).toMatchObject({ state: "failed", error: { code: "BUDGET_EXCEEDED" } }); expect(task.error!.message).toContain("time limit"); expect(writes()).toEqual([]);
+});
+it("sends source once and treats a file returned unchanged as no edit", async () => {
+  const plan = await create(); await toCode(); await approve(plan);
+  const infer = vi.spyOn(service, "workflowInfer").mockResolvedValue({ text: JSON.stringify({ edits: [{ path: "a.txt", beforeHash: textHash(source), text: source }], done: true }), usage: { inputTokens: 1, outputTokens: 1, costMicroUsd: null, billing: "local" } } as never);
+  const task = await settled((await start(plan)).id);
+  expect(task).toMatchObject({ state: "failed", error: { code: "INVALID_MESSAGE" } });
+  expect(JSON.stringify(infer.mock.calls[0]![0].packet).split(JSON.stringify(source)).length - 1).toBe(1);
+});

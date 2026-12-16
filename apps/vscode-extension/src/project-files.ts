@@ -6,6 +6,8 @@ import {referencedCandidates,locateValidatedPaths,narrowCreateScope} from './wor
 import type {WorkflowContext} from './workflow/editor.js';
 import type {ModelUi} from './model-commands.js';
 const PROJECT_FILE_EXCLUDE='{**/{.git,node_modules,target,dist,build,out,.venv,venv,__pycache__,.aws,.ssh,.codex,.claude}/**,**/.env*,**/*.{pem,key,p12,pfx,db,sqlite,log}}';
+/** Ticked files are kept and one helper step (New before Browse) may add to them. */
+export function filePicks<T extends {choice:'file'|'browse'|'new'}>(rows:readonly T[]):{files:T[];extra:'new'|'browse'|null}{return {files:rows.filter(row=>row.choice==='file'),extra:rows.some(row=>row.choice==='new')?'new':rows.some(row=>row.choice==='browse')?'browse':null};}
 export async function selectProjectFiles(context:()=>WorkflowContext,ui:ModelUi,scripted:boolean,edit=false):Promise<string[]|undefined>{
  const scope=context();scope.assertCurrent();
  if(scripted){const text=await ui.input({title:edit?'Choose files to edit':'Choose project files',prompt:'Select 1–8 project-relative files as a JSON array.',value:'["README.md"]'});scope.assertCurrent();if(text===undefined)return;const paths:unknown=JSON.parse(text);if(!Array.isArray(paths)||paths.length<1||paths.length>8||paths.some(path=>!PatchPath.safeParse(path).success)||new Set(paths).size!==paths.length)throw Error('Select 1–8 unique portable project paths.');return paths as string[];}
@@ -13,16 +15,18 @@ export async function selectProjectFiles(context:()=>WorkflowContext,ui:ModelUi,
  scope.assertCurrent();
  const rows:Array<{label:string;choice:'file'|'browse'|'new';uri?:vscode.Uri}>=candidates.slice(0,256).map(uri=>({label:vscode.workspace.asRelativePath(uri,false),choice:'file' as const,uri})).filter(row=>/\.(?:[cm]?[jt]sx?|rs|py|go|java|kt|c|h|cpp|hpp|json|toml|ya?ml|md|txt|css|html|sh|sql)$/i.test(row.label)).sort((a,b)=>a.label.localeCompare(b.label));
  rows.push({label:'Browse other project files…',choice:'browse'});if(edit)rows.push({label:'Create a new file…',choice:'new'});
- const picks=await vscode.window.showQuickPick(rows,{title:edit?'Files this request may edit':'Project context files',placeHolder:'Choose 1–8 files. New files need an existing parent directory. Native path checks still apply.',canPickMany:true,ignoreFocusOut:true});scope.assertCurrent();
- if(!picks?.length)return;
- if(picks.some(row=>row.choice!=='file')&&picks.length!==1)throw Error('Choose Browse or New file alone, or select existing project files.');
- if(picks[0]?.choice==='new'){
-  const path=await ui.input({title:'New project file',prompt:'Enter one portable project-relative path in an existing directory.',value:'hello-world.js',validate:value=>PatchPath.safeParse(value).success?undefined:'Enter a safe project-relative file path.'});scope.assertCurrent();return path===undefined?undefined:[PatchPath.parse(path)];
+ const chosen=await vscode.window.showQuickPick(rows,{title:edit?'Files this request may edit':'Project context files',placeHolder:'Choose 1–8 files. Missing parent folders are created with the approved files. Native path checks still apply.',canPickMany:true,ignoreFocusOut:true});scope.assertCurrent();
+ if(!chosen?.length)return;
+ const {files,extra}=filePicks(chosen),ticked=files.flatMap(row=>row.uri?[PatchPath.parse(vscode.workspace.asRelativePath(row.uri,false))]:[]);
+ const merge=(paths:string[])=>{const all=[...new Set([...ticked,...paths])];if(all.length<1||all.length>8)throw Error('Select 1–8 files inside this project only.');return all;};
+ if(extra==='new'){
+  const path=await ui.input({title:'New project file',prompt:'Enter one portable project-relative path. Missing folders are created on approval.',value:'hello-world.js',validate:value=>PatchPath.safeParse(value).success?undefined:'Enter a safe project-relative file path.'});scope.assertCurrent();return path===undefined?undefined:merge([PatchPath.parse(path)]);
  }
- const selected=picks[0]?.choice==='browse'?await vscode.window.showOpenDialog({title:'Choose up to eight project files',canSelectFiles:true,canSelectFolders:false,canSelectMany:true,defaultUri:vscode.Uri.file(scope.workspaceRoot),openLabel:edit?'Select files to edit':'Preview context'}):picks.flatMap(row=>row.uri?[row.uri]:[]);scope.assertCurrent();
+ if(extra===null)return merge([]);
+ const selected=await vscode.window.showOpenDialog({title:'Choose up to eight project files',canSelectFiles:true,canSelectFolders:false,canSelectMany:true,defaultUri:vscode.Uri.file(scope.workspaceRoot),openLabel:edit?'Select files to edit':'Preview context'});scope.assertCurrent();
  if(!selected)return;
  if(selected.length<1||selected.length>8||selected.some(uri=>uri.scheme!=='file'||vscode.workspace.getWorkspaceFolder(uri)?.uri.fsPath!==scope.workspaceRoot))throw Error('Select 1–8 files inside this project only.');
- return selected.map(uri=>PatchPath.parse(vscode.workspace.asRelativePath(uri,false)));
+ return merge(selected.map(uri=>PatchPath.parse(vscode.workspace.asRelativePath(uri,false))));
 }
 
 /** Names only; source bodies are captured later by the existing native workflow. */
@@ -62,7 +66,7 @@ export async function automaticEditFiles(context:()=>Promise<WorkflowContext>,in
   const {paths}=await scope.request('workflow.edit.locate',{...params,instruction:text});scope.assertCurrent();const narrowed=narrowCreateScope(instruction,paths,params.candidates);if(narrowed.dropped.length)trace({proposed:paths,used:narrowed.paths,dropped:narrowed.dropped});return narrowed.paths;
  },async path=>{
   const uri=vscode.Uri.joinPath(vscode.Uri.file(scope.workspaceRoot),...path.split('/').filter(Boolean));
-  try{const stat=await vscode.workspace.fs.stat(uri);scope.assertCurrent();return (stat.type&vscode.FileType.Directory)!==0?'directory':'file';}
+  try{const stat=await vscode.workspace.fs.stat(uri);scope.assertCurrent();return (stat.type&vscode.FileType.SymbolicLink)!==0?'file':(stat.type&vscode.FileType.Directory)!==0?'directory':'file';}
   catch(error){scope.assertCurrent();if(error instanceof vscode.FileSystemError&&error.code==='FileNotFound')return 'absent';throw error;}
  },detail=>report?.(`${detail} (${params.candidates.length} filenames mapped)`));
 

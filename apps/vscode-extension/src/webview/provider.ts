@@ -1,3 +1,4 @@
+import {UserNotice} from '../user-notice.js';
 import {projectRecovery} from '../project-recovery.js';
 import { randomBytes } from "node:crypto";
 import * as vscode from "vscode";
@@ -87,7 +88,10 @@ export async function runOp<T>(studio: AgentStudio, op: () => Promise<T>): Promi
   } catch (e) {
     // Redaction guard: an error message never carries an API key to the log or a notification.
     const msg = studio.log.redact(e instanceof Error ? e.message : String(e));
-    if(e instanceof RpcRequestError && e.code === "APPROVAL_REQUIRED") {
+    if(e instanceof UserNotice) {
+      studio.log.log("info", `notice: ${msg}`);
+      void vscode.window.showInformationMessage(`Agent Studio: ${msg}`);
+    } else if(e instanceof RpcRequestError && e.code === "APPROVAL_REQUIRED") {
       studio.log.log("warn", `approval required: ${msg}`);
       if(e.method === "orchestrator.start") {
         void vscode.window.showWarningMessage(`Agent Studio: Approval required. ${msg}`,"Review plan").then(action=>{if(action==="Review plan")void runOp(studio,async()=>vscode.commands.executeCommand("agentStudio.orchestrator.inspect"));});

@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "checks": [
+    "extension runs in Production, not Test mode",
+    "real model creates a reviewable source file beside tracked PNGs",
+    "new original source is absent before Apply",
+    "Fix review comments is enabled after diff preparation",
+    "Fix review comments offers entry; cancellation starts no inference",
+    "filename-only feedback is rejected before paid or local inference",
+    "saved feedback reaches real model and returns a revised diff",
+    "correction never creates original source before Apply",
+    "native verification passed",
+    "approved shell script actually executes in native scratch",
+    "verification leaves original source absent",
+    "model correction does not silently resolve human feedback",
+    "human explicitly resolves retained feedback before Apply",
+    "creation approval shows the full original project destination",
+    "cancelling original Apply creates no original file",
+    "applied source prints the requested greeting",
+    "only the requested source file is added"
+  ],
+  "startedAt": "2026-12-16T21:21:22.741Z",
+  "finishedAt": "2026-12-16T21:21:34.629Z",
+  "stdout": "Hello reviewed\n",
+  "model": "ollama/qwen3:4b",
+  "files": [
+    {
+      "path": "hello.sh",
+      "sha256": "7ad2e6b3084ad512c404439036b1a43d8596f5b264f8ab7b8b9b8a3e9fb75e01",
+      "text": "#!/bin/sh\n. \"$(dirname \"$0\")/greeting.sh\"\ngreet"
+    },
+    {
+      "path": "greeting.sh",
+      "sha256": "f8262e0922eda0477a36f88e55ee453a69276756d0d54350812a99e77ba1c52b",
+      "text": "greet() { printf 'Hello reviewed\\n'; }\n"
+    }
+  ]
+}

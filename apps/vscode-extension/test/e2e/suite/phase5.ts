@@ -51,6 +51,11 @@ export function registerPhase5():void {
       const state=await api.mcpState();assert.equal(state.servers.length,1);assert.equal(state.statuses[0]?.state,"disconnected");assert.equal(calls,0);
       assert.equal(api.modelUiRemaining(),0);
     });
+    test("chat opens the Tools dashboard without starting a server or tool call",async()=>{
+      const before=calls;assert.equal((await api.postWebviewMessage({type:'projectAction',action:'tools'})).accepted,true);
+      assert.ok(vscode.window.tabGroups.all.flatMap(group=>group.tabs).some(tab=>tab.label==='Agent Studio · Tools'));assert.equal(calls,before);
+      await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+    });
     test("connects through the real broker and treats readOnlyHint as untrusted",async()=>{
       api.scriptModelUi(["fixture","Connect"]);await vscode.commands.executeCommand("agentStudio.mcp.connect");
       const state=await api.mcpState();assert.equal(state.statuses[0]?.state,"connected");assert.equal(state.tools[0]?.classification,"unknown");

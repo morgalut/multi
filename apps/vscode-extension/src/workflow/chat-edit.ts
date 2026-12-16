@@ -91,7 +91,7 @@ export class ChatEditController {
     try{await this.exclusive(async () => {
       const c = await this.writer();context=c;
       if ((c.version ?? 0) < DIRECT_EDIT_VERSION) throw new Error("Direct file editing requires runtime protocol v14. Restart Agent Studio to update the runtime.");
-      const editor = c.editorDigest();
+      c.editorDigest();
       const model = c.modelDigest && c.model ? { model: c.model, modelDigest: c.modelDigest } : await c.request("workflow.model", { sessionId: c.session.id });
       c.assertCurrent();
       const estimate=model.model?this.deps.estimate?.(model.model):undefined;
@@ -105,7 +105,7 @@ export class ChatEditController {
       if (paths.length < 1 || paths.length > 8 || new Set(paths).size !== paths.length || paths.some(p => !PatchPath.safeParse(p).success)) throw new ScopeSelectionError("Choose 1-8 unique files inside the workspace.");
       validatedPaths=paths;
       c.assertCurrent();
-      if (c.editorDigest() !== editor) throw new Error("Editor state changed while choosing files. Save or close changed editors and request the edit again.");
+      c.editorDigest(); // Refuses unsaved files. Opening or closing a clean file is harmless: content is read later, from the Git snapshot.
       const args = { sessionId: c.session.id, requestId, expectedModelDigest: model.modelDigest, instruction, scope: paths, acceptance: [cut(`Only the selected files change, as the user asked: ${instruction}`, 1024)], budget: { ...EDIT_BUDGET }, verification: "required" as const };
       sent=true;
       // Keep the request id before sending, so a lost response can be reconciled read-only.
@@ -128,8 +128,10 @@ export class ChatEditController {
   async commentFile(anchor:EditAnchor,path:string):Promise<void>{
     const view=this.view();if(!view||ANCHOR.some(key=>view[key]!==anchor[key]))throw Error('This file review card changed. Open the current diff again.');
     if(this.busy||this.deps.externalBusy?.()||view.uncertain||view.stale||!view.patchRevisionId||!['review_pending','changes_requested'].includes(view.state))throw Error('Finish or reconcile this edit before adding a review comment.');
-    await this.exclusive(async()=>{const patch=await this.open(view.patchRevisionId!,false);if(!patch.revision.files.some(file=>file.path===path))throw Error('This file is outside the displayed revision.');await this.deps.patch.addFileComment(view.patchRevisionId!,path);});
+    await this.exclusive(async()=>{const patch=await this.open(view.patchRevisionId!,false);if(!patch.revision.files.some(file=>file.path===path))throw Error('This file is outside the displayed revision.');await this.deps.patch.addFileComment(view.patchRevisionId!,path);this.selected(view.patchRevisionId!);});
   }
+  /** Project a review action taken from the diff editor onto the matching card. */
+  syncReview():void{const id=this.current?.patchRevisionId;if(id&&this.deps.patch.state().selected?.revision.id===id)this.selected(id);}
   adoptCorrection(record:Record_):void{
     const t=record.task,p=record.plan;
     if(t.sessionId!==this.deps.currentSessionId()||p.revision.sessionId!==t.sessionId||t.planRevisionId!==p.revision.id||t.planDigest!==p.planDigest||!t.patchRevisionId||t.state!=='review_pending')throw Error('Correction result no longer matches this session and revision.');
@@ -150,7 +152,7 @@ export class ChatEditController {
       if(view.uncertain||view.stale||!view.patchRevisionId||!['review_pending','changes_requested'].includes(view.state)||!this.deps.revise)throw Error('Open the current review diff before fixing comments.');
       const patch=await this.open(view.patchRevisionId,false);const corrected=await this.deps.revise(view.patchRevisionId,patch.patchDigest);if(corrected)this.adoptCorrection(corrected);
     });
-    if(input.action==='resolveComments')return this.exclusive(async()=>{if(view.uncertain||view.stale||!view.patchRevisionId)throw Error('Open the current review before resolving comments.');await this.open(view.patchRevisionId,false);await this.deps.patch.run('resolveComment');});
+    if(input.action==='resolveComments')return this.exclusive(async()=>{if(view.uncertain||view.stale||!view.patchRevisionId)throw Error('Open the current review before resolving comments.');await this.open(view.patchRevisionId,false);await this.deps.patch.run('resolveComment');this.selected(view.patchRevisionId);});
     if (input.action === "refresh") return this.exclusive(() => this.refresh(view));
     if (view.uncertain && input.action !== "review") throw new Error("The edit request outcome is unknown. Refresh it before any change.");
     if (input.action === "cancel") return this.exclusive(() => this.cancel(view), true);
@@ -235,7 +237,7 @@ export class ChatEditController {
         await sleep(OBSERVE.delayMs);
         if (this.disposed || token !== this.observation || this.current?.requestId !== view.requestId) return;
         let c: WorkflowContext, record: Record_ | null;
-        try { c = await this.deps.context(); c.assertCurrent(); this.sameSession(c, view); record = await this.lookup(c, view.requestId); }
+        try { c = await (this.deps.readContext??this.deps.context)(); c.assertCurrent(); this.sameSession(c, view); record = await this.lookup(c, view.requestId); }
         catch (error) { if (token === this.observation) this.patchView({ stale: true, error: `Stopped watching this edit: ${message(error)} Refresh to check it.` }); return; }
         if (this.disposed || token !== this.observation) return;
         // Null after a known record is not proof of cancellation.
@@ -259,7 +261,7 @@ export class ChatEditController {
   private selected(revisionId: string): PatchView {
     const view = this.deps.patch.state().selected;
     if (!view || view.revision.id !== revisionId) throw new Error("The patch review selection changed. Refresh this edit before acting.");
-    this.patchView({ verification: verification(view), testsRequired: view.revision.requiredTests.length > 0, ...(["applied", "rolled_back", "rejected"].includes(view.state) ? { state: view.state === "rejected" ? "discarded" : view.state } : {}) });
+    this.patchView({ reviewBlockers:this.deps.patch.state().blockingComments??0, verification: verification(view), testsRequired: view.revision.requiredTests.length > 0, ...(["applied", "rolled_back", "rejected"].includes(view.state) ? { state: view.state === "rejected" ? "discarded" : view.state } : {}) });
     return view;
   }
   private async verify(c: WorkflowContext, revisionId: string): Promise<void> {
@@ -271,6 +273,7 @@ export class ChatEditController {
   private async apply(c: WorkflowContext, revisionId: string): Promise<void> {
     let view = await this.open(revisionId, false);
     if (view.state !== "review_pending") throw new Error(`This diff is ${view.state}; it cannot be applied.`);
+    if((this.deps.patch.state().blockingComments??0)>0){await this.deps.patch.run('apply');this.selected(revisionId);return;}
     if (verification(view) === "failed") throw new Error("Verification failed. The original files were not changed.");
     if (verification(view) !== "passed") {
       this.patchView({progressDetail:"Verification requested: waiting for command input, approval or result"});

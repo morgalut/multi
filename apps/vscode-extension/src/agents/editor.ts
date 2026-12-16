@@ -52,7 +52,7 @@ export class AgentsEditor implements vscode.Disposable {
 
   if(selected==='proof')return this.showProof();
   if(selected==='diff'){const proof=this.job?.proof;if(proof?.revision){if(this.deps.sessionId()!==proof.sessionId)throw Error('Open the original agent session before reviewing its revision.');await this.deps.openPatch(proof.revision.revision.id);}return;}
-  if(selected==='edit'){const snapshot=await this.chooseTemplate();if(snapshot)await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(vscode.Uri.file(snapshot.path)),{preview:false});return;}
+  if(selected==='edit'){const snapshot=await this.chooseTemplate(true);if(snapshot)await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(vscode.Uri.file(snapshot.path)),{preview:false});return;}
   if(selected==='smart')return this.planTask();
   if(selected==='run'||selected==='together'){
    if(this.processing||this.deps.externalBusy())throw Error('Finish or cancel active project work before starting another writer.');
@@ -89,8 +89,12 @@ export class AgentsEditor implements vscode.Disposable {
   if(!job.contextUpdates.some(n=>n.id===accepted!.id))job.contextUpdates.push(accepted);
   this.deps.ui.info(`Context v${accepted.version} queued and retained in the session log. An in-flight request is unchanged; the next model request will include it. It cannot expand file scope, commands or limits.`);this.deps.changed();
  }
- private async chooseTemplate():Promise<TemplateSnapshot|undefined>{const templates=await this.templates.list();if(!templates.length){this.deps.ui.info('Create an agent first, then edit its prompt, skill, tools and processes.');return;}
-  return this.deps.ui.pick(templates.map(t=>({label:t.template.name,description:t.template.role,detail:t.path,value:t})),{title:'Choose agent',placeHolder:'The exact loaded template is pinned; edits affect the next run.'});
+ private async chooseTemplate(repair:true):Promise<{path:string}|undefined>;
+ private async chooseTemplate():Promise<TemplateSnapshot|undefined>;
+ private async chooseTemplate(repair=false):Promise<TemplateSnapshot|{path:string}|undefined>{const templates=await this.templates.list(),invalid=this.templates.invalid;
+  if(invalid.length&&!repair)this.deps.ui.info(`Skipped ${invalid.map(file=>`${file.name}: ${file.reason}`).join('; ')}. Use Edit to repair it.`.slice(0,512));
+  if(!templates.length&&!(repair&&invalid.length)){this.deps.ui.info('Create an agent first, then edit its prompt, skill, tools and processes.');return;}
+  return this.deps.ui.pick<TemplateSnapshot|{path:string}>([...templates.map(t=>({label:t.template.name,description:t.template.role,detail:t.path,value:t})),...(repair?invalid.map(file=>({label:file.name,description:`needs repair: ${file.reason}`.slice(0,200),detail:file.path,value:{path:file.path}})):[])],{title:'Choose agent',placeHolder:'The exact loaded template is pinned; edits affect the next run.'});
  }
  private async create():Promise<void>{
   const id=await this.deps.ui.input({title:'Create agent',prompt:'Unique lowercase ID, e.g. python-builder. A private editable JSON file will be shared across your projects.',validate:v=>/^[a-z][a-z0-9-]{0,47}$/.test(v)?undefined:'Use 1–48 lowercase letters, digits or hyphens, starting with a letter.'});if(!id)return;

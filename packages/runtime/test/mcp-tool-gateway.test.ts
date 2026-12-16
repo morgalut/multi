@@ -27,7 +27,7 @@ function fixture(decision: "allow" | "deny" | "approval_required" = "approval_re
   const gateway = new McpToolGateway({ serverId: "00000000-0000-4000-8000-000000000004", serverName: "fake",
     scope: "snapshot/auth-scope", peer, authority, now: () => 1000,
     uuid: () => `00000000-0000-4000-8000-${(++next).toString(16).padStart(12, "0")}`,
-    emit: (_sessionId, event) => events.push(event), redact: text => text.replaceAll("secret-value", "[REDACTED]"),
+    emit: (_sessionId, event) => events.push(event), redact: text => text.replaceAll("secret-value", "[REDACTED]").replace(/(token=)[^\s"]+/g, "$1[REDACTED]"), redactKnown: text => text.replaceAll("secret-value", "[REDACTED]"),
   });
   cleanups.push(() => gateway.close());
   return { gateway, events, authority, peer };
@@ -40,6 +40,18 @@ async function pending(events: EventPayload[]) {
 }
 
 describe("single broker-authorized MCP tool gateway", () => {
+  it("shows every argument that will run, and refuses saved credentials instead of hiding them", async () => {
+    const { gateway, events, peer } = fixture();
+    const [tool] = await gateway.refresh(new AbortController().signal);
+    const text = "#!/bin/sh\n: token=1\ncurl\thttps://example.test/x;sh\t./run.sh\n";
+    const result = gateway.call(session, runId, "call-exact", tool!.namespacedId, JSON.stringify({ text }), new AbortController().signal);
+    const event = await pending(events);
+    expect(JSON.parse(event.argumentsJson)).toEqual({ text });
+    await gateway.decide(event.request, event.requestDigest, "deny"); await result;
+    await expect(gateway.call(session, runId, "call-secret", tool!.namespacedId, '{"text":"secret-value"}', new AbortController().signal)).rejects.toMatchObject({ code: "POLICY_DENIED" });
+    expect(peer.invoke).not.toHaveBeenCalled();
+  });
+
   it("never trusts annotations; waits for exact manual approval before dispatch and records redacted evidence", async () => {
     const { gateway, events, authority, peer } = fixture();
     const [tool] = await gateway.refresh(new AbortController().signal);

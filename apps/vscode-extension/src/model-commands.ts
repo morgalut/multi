@@ -444,9 +444,8 @@ export async function selectModel(deps: SelectModelDeps): Promise<ModelBinding |
     if(!info)throw new Error("Selected model is no longer listed. Open Change model again.");
     choice={...choice,info};
   }
-  if (choice.info.capabilities.streaming !== "supported") {
-    deps.ui.warn(`${choice.info.displayName}: streaming is ${choice.info.capabilities.streaming}; responses may arrive only when complete.`);
-  }
+  // Unknown is normal: OpenAI-compatible and Ollama listings do not report streaming. Unsupported models are refused by the runtime.
+  if (choice.info.capabilities.streaming === "unsupported") { deps.ui.info(`${choice.info.displayName} cannot stream responses, so it cannot be used for chat. Choose another model.`); return undefined; }
 
   const candidates = items.filter((i): i is PickItem<ModelChoice> & { value: ModelChoice } =>
     !!i.value && !(i.value.model.connectionId === choice.model.connectionId && i.value.model.modelId === choice.model.modelId) && fallbackAllowed(choice.connection, i.value.connection));

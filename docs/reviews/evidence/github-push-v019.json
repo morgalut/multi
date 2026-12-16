@@ -1,0 +1,47 @@
+{
+  "version": "0.1.19",
+  "status": "passed",
+  "realModel": "qwen3:4b",
+  "checks": [
+    "extension runs in Production, not Test mode",
+    "real model creates a reviewable source file beside tracked PNGs",
+    "new original source is absent before Apply",
+    "native verification passed",
+    "approved shell script actually executes in native scratch",
+    "verification leaves original source absent",
+    "creation approval shows the full original project destination",
+    "cancelling original Apply creates no original file",
+    "applied source prints the requested greeting",
+    "only the requested source file is added",
+    "Installed real-model agent pushes the exact applied file to a real GitHub branch through native-approved MCP"
+  ],
+  "githubPublish": {
+    "repository": "morgalut/multi",
+    "branch": "agentstudio/live-v019-1797459882991",
+    "base": "bebbd0725b3999671df3433c1bb60c3c6845fad6",
+    "account": "morgalut",
+    "setup": "Test setup creates the branch and commits the local reviewed baseline; the application agent must push the file via MCP.",
+    "approvals": [
+      {
+        "tool": "mcp__github__get_file_contents_648618c6537a",
+        "repository": "morgalut/multi",
+        "branch": "agentstudio/live-v019-1797459882991"
+      },
+      {
+        "tool": "mcp__github__push_files_fe51a2806e2b",
+        "repository": "morgalut/multi",
+        "branch": "agentstudio/live-v019-1797459882991"
+      }
+    ],
+    "commit": "75e43e6c512e3c9967a2bda45d5df899168dfb69",
+    "fileSha": "debf2802fc3c8a84bacbf9c5883d4d8380bbe7f1",
+    "url": "https://github.com/morgalut/multi/tree/agentstudio/live-v019-1797459882991"
+  },
+  "sourceSha256": "60fbdade69fcbd68fdd15859ee9c67d859748f9faa629b985525a169e2218e90",
+  "startedAt": "2026-12-16T22:24:30.528Z",
+  "finishedAt": "2026-12-16T22:25:21.374Z",
+  "priorFailure": {
+    "evidence": "/tmp/agentstudio-binary-live-UdXwlV",
+    "cause": "Ollama truncated the 4244-token prompt to 2050 tokens at its default 4096 context; the model emitted JSON text instead of a tool call"
+  }
+}

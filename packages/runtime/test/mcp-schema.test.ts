@@ -39,3 +39,9 @@ describe("bounded MCP schema validation", () => {
     expect(() => validator.getValidator(loop)).toThrow();
   });
 });
+
+it('accepts bounded GitHub header annotations while enforcing owner and repository constraints',()=>{
+ const v=new BoundedMcpSchemaValidator();const check=v.getValidator({type:'object',properties:{owner:{type:'string','x-mcp-header':'owner',minLength:1},repo:{type:'string','x-mcp-header':'repo'}},required:['owner','repo']});
+ expect(check({owner:'morgalut',repo:'multi'}).valid).toBe(true);expect(check({owner:'',repo:3}).valid).toBe(false);
+ expect(()=>v.getValidator({type:'string','x-mcp-header':{evil:true}})).toThrow();
+});

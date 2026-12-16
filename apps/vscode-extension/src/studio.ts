@@ -1,4 +1,5 @@
 import {changeProject} from './project-selection.js';
+import {UserNotice} from './user-notice.js';
 import {estimateTask} from './task-estimate.js';
 import {readSessionPlan} from './plan-document.js';
 import {join} from 'node:path';
@@ -51,7 +52,7 @@ import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worke
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 
 export const MODEL_LABEL = "Configure a real API or local model using ⚙";
-export const EXTENSION_BUILD = "0.1.16";
+export const EXTENSION_BUILD = "0.1.19";
 
 export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
 import { StructuredLog } from "./structured-log.js";
@@ -264,6 +265,7 @@ export class AgentStudio implements vscode.Disposable {
   attachProjectContext(params: import("./rpc-client.js").ClientParams<"context.chat">, context: WorkflowContext): void {
     context.assertCurrent(); this.projectAttachment = {params,context}; this.changed.fire();
   }
+  get hasProjectContext():boolean{return this.projectAttachment!==undefined;}
   clearProjectContext(): void {this.projectAttachment=undefined;this.changed.fire();}
   setEditViewProvider(provider:{view():import('./webview/messages.js').EditView|null;readonly busy:boolean}):void {this.editViewProvider=provider;this.changed.fire();}
   refreshView():void {this.changed.fire();}
@@ -291,7 +293,7 @@ export class AgentStudio implements vscode.Disposable {
   setAgentViewProvider(provider:()=>ViewState['agent']):void{this.agentViewProvider=provider;}
   setProjectWorkGuard(busy:()=>boolean):void{this.projectWorkBusy=busy;}
   async changeProject():Promise<void>{
-    await changeProject(()=>({sessionId:this.session?.id??null,workspaceId:this.workspaceId,busy:!!this.controller?.activeRun||!!this.editViewProvider?.busy||this.isolatedCommandActive||!!this.processView?.uncertain||this.projectWorkBusy()}),async()=>{
+    await changeProject(()=>({sessionId:this.session?.id??null,workspaceId:this.workspaceId,busy:!!this.controller?.activeRun||!!this.editViewProvider?.busy||this.isolatedCommandActive||(!!this.processView?.uncertain&&this.processView.sessionId===this.session?.id)||this.projectWorkBusy()}),async()=>{
       const selected=await vscode.window.showOpenDialog({title:'Choose project folder',canSelectFiles:false,canSelectFolders:true,canSelectMany:false,openLabel:'Open project'});return selected?.[0];
     },async folder=>{if(folder.scheme!=='file')throw Error('Choose a local folder; remote project execution is unsupported.');await vscode.commands.executeCommand('vscode.openFolder',folder,false);});
   }
@@ -372,13 +374,19 @@ export class AgentStudio implements vscode.Disposable {
     if ((this.connection?.ack.version ?? 0) < WORKFLOW_PROTOCOL_VERSION) throw new Error("Plan and code workflows require runtime protocol v6.");
     const connection = this.connection!;
     const model = this.binding;
-    const modelState = canonicalJson({ model, connections: this.connectionsCache, models: this.modelsCache });
+    // Pin only the bound model. Refreshing or adding other models must not abort running work.
+    const pinned = () => {
+      const refs = [this.binding, this.binding?.fallback].flatMap(ref => ref ? [ref] : []);
+      return canonicalJson({ model: this.binding, connections: this.connectionsCache.filter(row => refs.some(ref => ref.connectionId === row.id)),
+        models: this.modelsCache.filter(row => refs.some(ref => ref.connectionId === row.connectionId && ref.modelId === row.modelId)).map(row => [row.connectionId, row.modelId, row.capabilityVersion]) });
+    };
+    const modelState = pinned();
     const assertCurrent = () => {
       base.assertCurrent();
-      if (this.session?.status !== base.session.status || canonicalJson({ model: this.binding, connections: this.connectionsCache, models: this.modelsCache }) !== modelState) throw new Error("The workflow model, capabilities or session state changed. Review the current plan again.");
+      if (this.session?.status !== base.session.status || pinned() !== modelState) throw new Error("The workflow model, capabilities or session state changed. Review the current plan again.");
     };
     assertCurrent();
-    return { ...base, version: connection.rpc.version, model, assertCurrent, request: (method, params) => connection.rpc.request(method, params, method==="workflow.edit.locate"?45000:["workflow.plan.create","workflow.edit.prepare","workflow.edit.request"].includes(method) ? 180000 : undefined) };
+    return { ...base, version: connection.rpc.version, model, assertCurrent, request: (method, params) => connection.rpc.request(method, params, method==="workflow.edit.locate"||method==="orchestrator.suggest"?75000:["workflow.plan.create","workflow.edit.prepare","workflow.edit.request"].includes(method) ? 180000 : undefined) };
   }
 
   harnessContext(): HarnessContext {
@@ -494,7 +502,15 @@ export class AgentStudio implements vscode.Disposable {
 
   async controlProcess(cancel = false): Promise<void> {
     const scope = this.processScope;
-    if(!scope || this.connection!==scope.connection || this.session?.id!==scope.sessionId || this.localSafetyFolder()?.uri.fsPath!==scope.workspaceRoot)throw new Error("No retained process belongs to this project and session.");
+    if(!scope || this.connection!==scope.connection || this.session?.id!==scope.sessionId || this.localSafetyFolder()?.uri.fsPath!==scope.workspaceRoot){
+      if(this.processView&&this.processView.sessionId===this.session?.id){
+        this.processView=null;this.changed.fire();
+        throw new UserNotice("The runtime restarted, so the earlier command's outcome is unknown. It ran only in the private copy, and its card was cleared. Run it again if you still need it.");
+      }
+      throw new UserNotice("No command has been run in this project and session yet.");
+    }
+    // A finished command keeps its saved result even after a review takes over the native process.
+    if(this.processView?.sessionId===scope.sessionId&&this.processView.run.state!=="running"&&!this.processView.uncertain){this.changed.fire();return;}
     if(cancel)await scope.connection.rpc.request("safety.cancel",{sessionId:scope.sessionId});
     const run = await scope.connection.rpc.request("safety.poll",{sessionId:scope.sessionId});
     if(this.connection!==scope.connection || this.session?.id!==scope.sessionId)throw new Error("Process scope changed; inspect its saved outcome.");
@@ -634,6 +650,8 @@ export class AgentStudio implements vscode.Disposable {
         const msg = describeWorkerExit(exit);
         this.log.write("runtime_exit", { code: exit.code, signal: exit.signal, expected: false });
         this.connection = undefined;
+        this.processScope=undefined;
+        if(this.processView?.run.state==="running")this.processView={...this.processView,uncertain:true};
         this.historyRecoveryGeneration=undefined;
         this.mcpControls = undefined;
         this.safetyConfig = undefined;

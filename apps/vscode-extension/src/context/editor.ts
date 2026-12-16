@@ -1,5 +1,6 @@
 /** Explicit scoped capture and immutable local preview. This UI dispatches no model or edit operation. */
 import * as vscode from "vscode";
+import {UserNotice} from "../user-notice.js";
 import { PROJECT_CONTEXT_PROTOCOL_VERSION, PatchPath, ContextRuntimeMethods, type ContextPack } from "@agent-studio/contracts";
 import type { WorkflowContext } from "../workflow/editor.js";
 import type { ModelUi } from "../model-commands.js";
@@ -18,7 +19,8 @@ export class ContextEditor implements vscode.Disposable {
   }
   state() { return { pack: this.last ?? null }; }
   async run(name: keyof typeof CONTEXT_COMMANDS | "attach"): Promise<void> {
-    if (this.busy || this.disposed) throw new Error("Wait for the current context operation.");
+    if (this.disposed) throw new Error("The context preview is closed; reopen Agent Studio.");
+    if (this.busy) throw new UserNotice("Project context is already being prepared. Finish or cancel the open prompt first.");
     this.busy = true;
     try {
       const c = this.context(); c.assertCurrent();

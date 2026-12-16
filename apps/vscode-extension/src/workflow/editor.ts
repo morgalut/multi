@@ -1,5 +1,7 @@
+import {automaticEditFiles} from '../project-files.js';
 /** Native plan/task controls. Privileged source application stays in the existing patch editor. */
 import * as vscode from "vscode";
+import {hasReviewChangeRequest,REVIEW_FEEDBACK_HINT,extendReviewScope} from "../comments/feedback.js";
 import { setTimeout as delay } from "node:timers/promises";
 import { PatchPath, type ModelBinding, type Session, type WorkflowPlanView, type WorkflowTask } from "@agent-studio/contracts";
 import type { RuntimeRequester } from "../rpc-client.js";
@@ -21,11 +23,15 @@ export interface WorkflowContext extends WorkflowActionContext {
   readonly request: RuntimeRequester["request"];
 }
 const SCHEME = "agentstudio-plan";
-const DEFAULT_BUDGET = Object.freeze({ maxOutputTokens: 4096, maxContextBytes: 32768, timeoutMs: 30000, maxEdits: 8, maxRounds: 1 });
+const DEFAULT_BUDGET = Object.freeze({ maxOutputTokens: 4096, maxContextBytes: 32768, timeoutMs: 120000, maxEdits: 8, maxRounds: 1 });
 function scopeFrom(text: string): string[] {
   const value: unknown = JSON.parse(text);
   if (!Array.isArray(value) || value.length < 1 || value.length > 8 || value.some(p => !PatchPath.safeParse(p).success) || new Set(value).size !== value.length) throw new Error("Enter a JSON array of 1–8 unique portable relative paths.");
   return value as string[];
+}
+/** Feedback that asks for destinations outside the current diff; false only means no extra file-selection call. */
+export function needsNewFiles(text:string):boolean{
+  return /\b(?:split|extract|modules)\b|\b(?:new|separate|multiple|several|another|different|own|two|three|four) (?:\w+ )?(?:files?|modules?|folders?)\b/i.test(text);
 }
 function requireWriter(c: WorkflowContext): void {
   c.assertCurrent();
@@ -123,7 +129,7 @@ export class WorkflowEditor implements vscode.Disposable {
     if(this.busy)throw Error('Finish the current workflow before correcting review comments.');
     this.busy=true;
     try{
-      const c=await this.checkedContext();requireWriter(c);const editors=c.editorDigest();
+      const c=await this.checkedContext();requireWriter(c);c.editorDigest();
       const patch=await c.request('patch.get',{sessionId:c.session.id,revisionId});c.assertCurrent();
       if(patch.patchDigest!==patchDigest||!['review_pending','changes_requested'].includes(patch.state))throw Error('The review revision changed; open the current diff again.');
       const readFeedback=async()=>{
@@ -132,18 +138,26 @@ export class WorkflowEditor implements vscode.Disposable {
         return comments;
       };
       let comments=await readFeedback();
-      if(!comments.some(comment=>comment.status!=='resolved')){
-        if(!this.requestReviewComment)throw Error('Add a file or line review comment before asking the model to fix it.');
+      if(!hasReviewChangeRequest(comments)){
+        if(!this.requestReviewComment)throw Error(REVIEW_FEEDBACK_HINT);
         await this.requestReviewComment(revisionId,patch.revision.files.map(file=>file.path));
-        c.assertCurrent();if(c.editorDigest()!==editors)throw Error('Project editors changed while writing feedback.');
+        c.assertCurrent();c.editorDigest();
         const current=await c.request('patch.get',{sessionId:c.session.id,revisionId});c.assertCurrent();
         if(current.patchDigest!==patchDigest||!['review_pending','changes_requested'].includes(current.state))throw Error('The review revision changed while writing feedback.');
         comments=await readFeedback();
-        if(!comments.some(comment=>comment.status!=='resolved')){this.ui.info('No new review feedback was saved. The model was not called; original files are unchanged.');return;}
+        if(!hasReviewChangeRequest(comments)){this.ui.info('No correction instructions were saved. '+REVIEW_FEEDBACK_HINT+' The model was not called; original files are unchanged.');return;}
       }
-      if(!await this.ui.confirm('Send these review comments to the selected model?',`${estimate}\n\nRevision ${revisionId}\nDigest ${patchDigest}\n\n${comments.filter(comment=>comment.status!=='resolved').map(comment=>`${comment.path}: ${comment.body}`).join('\n\n')}\n\nThe correction stays in scratch. Exact plan and scratch approvals remain required. Original replacement requires separate verification and Apply.`,'Create correction'))return;
-      c.assertCurrent();if(c.editorDigest()!==editors)throw Error('Project editors changed while reviewing feedback.');
-      this.plan=await c.request('workflow.plan.create',{sessionId:c.session.id,expectedModelDigest:c.modelDigest!,instruction:'Correct this exact patch according to its unresolved human file/line comments. Keep all retained feedback. Never resolve a user comment automatically. Show the corrected files for another diff review.',scope:patch.revision.files.map(file=>file.path),acceptance:['Address human review comments; preserve the declared file scope; original source remains unchanged until exact approval.'],budget:DEFAULT_BUDGET,parentPlanId:null,parentRevisionId:revisionId});this.task=undefined;c.assertCurrent();
+      // The runtime requires every retained comment's file, even when a correction removed it from the diff.
+      let correctionScope=[...new Set([...patch.revision.files.map(file=>file.path),...comments.map(comment=>comment.path)])];
+      const needsFiles=comments.some(comment=>comment.status!=='resolved'&&needsNewFiles(comment.body));
+      if(!await this.ui.confirm('Send these review comments to the selected model?',`${estimate}\n\nProject folder: ${c.workspaceRoot}\nRevision ${revisionId}\nDigest ${patchDigest}\n\n${comments.filter(comment=>comment.status!=='resolved').map(comment=>`${comment.path}: ${comment.body}`).join('\n\n')}\n\n${needsFiles?'The model will choose project-relative destination names. This adds at most two bounded file-selection calls with up to2048 output tokens each; API charges may increase. Exact file scope appears in the plan before coding.\n':''}The correction stays in scratch. Original replacement requires verification and final approval.`,'Create correction'))return;
+      if(needsFiles){
+        const proposed=await automaticEditFiles(async()=>c,('Choose project-relative files required to implement this review, including new destination files for a split. Use the open project folder automatically. Current files: '+correctionScope.join(', ')+'\nHuman feedback:\n'+comments.filter(comment=>comment.status!=='resolved').map(comment=>comment.body).join('\n')).slice(0,4096));// File selection is bounded; the plan keeps the full feedback.
+        c.assertCurrent();c.editorDigest();
+        correctionScope=extendReviewScope(correctionScope,proposed.join('\n'),c.workspaceRoot);
+      }
+      c.assertCurrent();c.editorDigest();
+      this.plan=await c.request('workflow.plan.create',{sessionId:c.session.id,expectedModelDigest:c.modelDigest!,instruction:`Implement the requested corrections to this exact patch, including splitting files when requested, rather than only explaining the changes. Approved correction files: ${correctionScope.join(', ')}. New destinations proposed for this reviewed plan: ${correctionScope.filter(path=>!patch.revision.files.some(file=>file.path===path)).join(', ')||'none'}. Generate each requested new destination as well as its callers; do not leave imports or sourced files missing. Create files only within this scope. Keep all retained feedback. Never resolve a user comment automatically. Show corrected files for another diff review.`,scope:correctionScope,acceptance:['Address human review comments; preserve the declared file scope; original source remains unchanged until exact approval.'],budget:DEFAULT_BUDGET,parentPlanId:null,parentRevisionId:revisionId});this.task=undefined;c.assertCurrent();
       await this.reviewPlan();await this.approvePlan();c.assertCurrent();if(this.plan.state!=='approved')return;
       await this.runPlan();c.assertCurrent();if(this.state().task?.state!=='waiting_approval')return;
       await this.approveEdits();c.assertCurrent();const ready=this.state().task;if(ready?.state!=='review_pending'||!ready.patchRevisionId)return;
@@ -199,11 +213,18 @@ export class WorkflowEditor implements vscode.Disposable {
       c.assertCurrent();return task;
     });
   }
+  /** A lost watch must not leave a stale "running" task that locks the review card; saved history keeps the outcome. */
+  private async settle(c:WorkflowContext,task:WorkflowTask):Promise<WorkflowTask>{
+    try{const finished=await this.wait(c,task);c.assertCurrent();this.task=finished;return finished;}
+    catch(error){this.task=undefined;throw error;}
+  }
   private async runPlan(): Promise<void> {
     const view = await this.choosePlan(); if (!view) return;
     const c = await this.checkedContext(); requireWriter(c); c.editorDigest();
     const started=await c.request("workflow.task.start", { sessionId: c.session.id, planRevisionId: view.revision.id, planDigest: view.planDigest });c.assertCurrent();this.task=started;
-    const finished=await this.wait(c,started);c.assertCurrent();this.task=finished;this.ui.info(`Task ${this.task.state}. Generated scratch edits require a separate exact approval.`);
+    const finished=await this.settle(c,started);
+    if(['failed','interrupted'].includes(finished.state)&&finished.error)throw Error(`Workflow task ${finished.id}: ${finished.error.code}: ${finished.error.message}`);
+    this.ui.info(`Task ${finished.state}. Generated scratch edits require a separate exact approval.`);
   }
   private async approveEdits(): Promise<void> {
     const task = await this.chooseTask(); if (!task || !this.plan) return;
@@ -212,7 +233,7 @@ export class WorkflowEditor implements vscode.Disposable {
     assertWorkflowEditApproval(c, this.plan, task, assessed.task, assessed.request, assessed.requestDigest);
     const detail = `${formatWorkflowPlan(this.plan, true)}\n\nTask: ${task.id}\nBatch digest: ${task.editsDigest}\nRequest digest: ${assessed.requestDigest}\n\nExact generated scratch edits:\n${task.proposedEdits.map(e => `${JSON.stringify(e.path)}\nBefore hash: ${e.beforeHash}\n${e.text === null ? "DELETE FILE" : e.text}`).join("\n\n")}\n\nOnly these scratch edits are approved. Source application remains a separate native review.`;
     const result = await confirmWorkflowAction(c, detail, text => this.ui.confirm("Approve generated scratch edits once?", text, "Approve Scratch Edits Once"), () => c.request("workflow.task.decide", { sessionId: c.session.id, request: assessed.request, shownDigest: assessed.requestDigest, decision: "approve" }), async () => { const denied = await c.request("workflow.task.decide", { sessionId: c.session.id, request: assessed.request, shownDigest: assessed.requestDigest, decision: "deny" }); c.assertCurrent(); this.task = denied.task; });
-    if (result?.accepted) {const finished=await this.wait(c,result.task);c.assertCurrent();this.task=finished;this.ui.info(`Task ${this.task.state}. Open its patch for verification, comments and final approval.`); }
+    if (result?.accepted) {await this.settle(c,result.task);this.ui.info(`Task ${this.task?.state}. Open its patch for verification, comments and final approval.`); }
   }
   private async cancel(): Promise<void> {
     const task = await this.chooseTask(); if (!task) return;

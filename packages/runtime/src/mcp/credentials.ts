@@ -83,9 +83,11 @@ export class McpCredentialVault {
 
   clearServer(serverId: string): void { this.values.delete(serverId); }
 
-  redact(text: string): string {
+  redact(text: string): string { return redactPatterns(this.redactKnown(text)); }
+  /** Registered values only, without guessing from patterns. */
+  redactKnown(text: string): string {
     let result = text;
     for (const value of [...this.known].sort((a, b) => b.length - a.length)) result = result.split(value).join("[REDACTED]");
-    return redactPatterns(result);
+    return result;
   }
 }

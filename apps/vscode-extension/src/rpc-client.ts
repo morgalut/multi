@@ -69,7 +69,7 @@ export type ClientResult<M extends ClientMethod> = z.infer<(typeof methods)[M]["
 /** The request half of RpcClient, for modules that only issue typed requests (tests inject fakes). */
 export interface RuntimeRequester {
   readonly version?: number;
-  request<M extends ClientMethod>(method: M, params: ClientParams<M>): Promise<ClientResult<M>>;
+  request<M extends ClientMethod>(method: M, params: ClientParams<M>, timeoutMs?: number): Promise<ClientResult<M>>;
 }
 
 export const MUTATING_METHODS: ReadonlySet<ClientMethod> = new Set<ClientMethod>([

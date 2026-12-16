@@ -83,7 +83,7 @@ export class ReviewerService {
     }
   }
   private async capture(pin: Session, scope: ReviewerScope, modelDigest: string): Promise<Pick<ReviewerRecord, "baseCommit" | "baseManifestHash" | "files" | "snapshotDigest">> {
-    const prepared = scope.kind === "patch" ? null : await this.read(pin, "patch.workspace", { sessionId: pin.id }, modelDigest) as { baseCommit: string; snapshotDigest: string; strictExecution: boolean } | null;
+    const prepared = scope.kind === "patch" ? null : await this.read(pin, "patch.workspace", { sessionId: pin.id }, modelDigest) as { baseCommit: string; snapshotDigest: string; strictExecution: boolean; reason?: string | null } | null;
     let baseCommit = prepared?.baseCommit, baseManifestHash = prepared?.snapshotDigest;
     const files: ReviewerFile[] = [];
     if (scope.kind === "patch") {
@@ -94,7 +94,7 @@ export class ReviewerService {
         for (const side of ["old", "new"] as const) { const { text } = await this.read(pin, "patch.content", { sessionId: pin.id, revisionId: scope.patchRevisionId, path, side }, modelDigest) as { text: string }; files.push({ path, side, text, hash: textHash(text) }); }
       }
     } else {
-      if (!prepared?.strictExecution) throw new DomainError("UNSUPPORTED_ISOLATION", "review requires a trusted clean local snapshot");
+      if (!prepared?.strictExecution) throw new DomainError("UNSUPPORTED_ISOLATION", `review requires a trusted clean local snapshot. ${prepared?.reason?.slice(0,512)??""}`.trim());
       for (const path of scope.paths) {
         const { text } = await this.read(pin, "patch.base.content", { sessionId: pin.id, path }, modelDigest) as { text: string };
         if (scope.selection) {
@@ -188,9 +188,11 @@ export class ReviewerService {
     await this.fresh(pin, record);
     const instruction = `[reviewer-rule:${finding.category}]\nInvestigate and correct finding ${finding.id}: ${finding.title}\nPath: ${JSON.stringify(finding.citation.path)}\nEvidence: ${finding.citation.excerpt}\nRoot cause: ${finding.rootCause}\nCorrection: ${finding.correction}\nStatic evidence is supported, not runtime proof. Preserve unrelated behavior and verify acceptance criteria.`;
     if (Buffer.byteLength(instruction) > 4096) throw new DomainError("BUDGET_EXCEEDED", "finding handoff exceeds the bounded plan instruction");
+    // A correction keeps the whole parent patch, even when only part of it was reviewed.
+    const scope = record.scope.kind === "patch" ? (await this.read(pin, "patch.get", { sessionId: pin.id, revisionId: record.scope.patchRevisionId }, record.modelDigest) as { revision: { files: { path: string }[] } }).revision.files.map(file => file.path) : [finding.citation.path];
     this.deps.service.reviewTransaction(pin.id, this.event(record.id, finding.id, "handoff"), tx => tx.reviewer.saveFinding({ ...finding, lifecycle: "fixing", dispositionReason: "Human selected this finding for correction planning; inspect workflow history after an uncertain result." }));
     try {
-      const plan = await this.deps.workflow.handle("workflow.plan.create", { sessionId: pin.id, expectedModelDigest: input.expectedModelDigest, instruction, scope: record.scope.kind === "patch" ? record.scope.paths : [finding.citation.path], acceptance: finding.acceptance, budget: { maxOutputTokens: 4096, maxContextBytes: 32768, timeoutMs: 30000, maxEdits: 8, maxRounds: 3 }, parentPlanId: null, parentRevisionId: record.scope.patchRevisionId }) as WorkflowPlanView;
+      const plan = await this.deps.workflow.handle("workflow.plan.create", { sessionId: pin.id, expectedModelDigest: input.expectedModelDigest, instruction, scope, acceptance: finding.acceptance, budget: { maxOutputTokens: 4096, maxContextBytes: 32768, timeoutMs: 120000, maxEdits: 8, maxRounds: 3 }, parentPlanId: null, parentRevisionId: record.scope.patchRevisionId }) as WorkflowPlanView;
       this.pin(pin, record.modelDigest); this.deps.service.reviewTransaction(pin.id, { kind: "reviewer.correction_linked", reviewId: record.id, findingId: finding.id, planRevisionId: plan.revision.id, planDigest: plan.planDigest }, tx => tx.reviewer.saveFinding({ ...finding, lifecycle: "fixing", correctionPlanId: plan.revision.id, dispositionReason: "Human selected this finding for the linked correction plan." })); return plan;
     } catch { throw new DomainError("UNKNOWN_OUTCOME", "correction planning outcome must be inspected in workflow history; no handoff was retried"); }
   }

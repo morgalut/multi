@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import * as vscode from "vscode";
 import type { AgentStudioTestApi } from "../../../src/extension.js";
-import { getApi } from "./common.js";
+import { getApi,waitFor } from "./common.js";
 export function registerPhase13(): void {
   suite("Agent Studio E2E — direct chat edits", function () {
     this.timeout(120_000);
@@ -85,11 +85,25 @@ export function registerPhase13(): void {
     });
     test("Fix review comments collects feedback then produces a separate immutable correction",async()=>{
       const parent=api.viewState().edit?.patchRevisionId;
+      api.scriptModelUi(['src/hello.txt']);await action('fixComments',['src/hello.txt']);
+      assert.ok(api.modelUiPrompts().some(p=>p.title==='File review comment'&&p.rejected?.includes('filename')));assert.equal((await api.patchComments()).length,0);unchanged();
       await action('fixComments',['Keep the greeting and add a friendly explanation.','Advisory','Create correction','Approve Plan','Approve Scratch Edits Once']);
       assert.equal(api.viewState().edit?.state,'review_pending',api.modelUiMessages().join('\n'));assert.notEqual(api.viewState().edit?.patchRevisionId,parent);
       assert.equal(api.workflowState().plan?.revision.parentRevisionId,parent);
       const comments=await api.patchComments();assert.ok(comments.some(c=>c.body.includes('friendly explanation')&&c.status!=='resolved'));
       assert.equal(api.modelUiRemaining(),0);unchanged();
+    });
+    test('Apply opens explicit comment review before native file approval',async()=>{
+      await action('verify',[JSON.stringify(['/bin/busybox','printf','review check']),'Approve Once']);
+      await action('apply');
+      assert.ok(api.modelUiPrompts().some(prompt=>prompt.title==='Review comments before file approval'));
+      assert.equal(api.viewState().edit?.state,'review_pending');unchanged();
+    });
+    test('Show Logs opens a read-only streaming terminal',async()=>{
+      await vscode.commands.executeCommand('agentStudio.showLogs');
+      await waitFor(()=>vscode.window.activeTerminal?.name==='Agent Studio Logs','streaming terminal registration');
+      assert.equal(vscode.window.activeTerminal?.name,'Agent Studio Logs');
+      const pid=await vscode.window.activeTerminal?.processId;assert.ok(pid===undefined||pid<=0,'custom terminal has no executable process');
     });
   });
 }

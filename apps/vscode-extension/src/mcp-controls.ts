@@ -1,4 +1,6 @@
 /** Human-only MCP configuration and approval flows. Never supplied to a model or webview. */
+import { McpServerName } from "@agent-studio/contracts";
+import { displayApprovalJson } from "./safety-command.js";
 import { createHash, randomUUID } from "node:crypto";
 import { canonicalJson, McpServerConfigInput, type Event, type McpServerConfig, type Session, type McpToolInfo } from "@agent-studio/contracts";
 import type { SecretStore } from "./credentials.js";
@@ -12,6 +14,14 @@ function refs(server: McpServerConfig): string[] {
   return t.kind === "stdio" ? [...new Set(Object.values(t.secretEnv))] : t.auth.kind === "none" ? [] : [t.auth.credentialRef];
 }
 
+/** One endpoint rule for the form and the submitted value; returns the problem as text. */
+function mcpEndpoint(raw: string): { url: URL; loopback: boolean } | string {
+  let url: URL;
+  try { url = new URL(raw); } catch { return "Invalid MCP endpoint."; }
+  const loopback = url.hostname === "localhost" || url.hostname === "[::1]" || /^127\./.test(url.hostname);
+  if ((url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) || url.username || url.password || url.hash || url.search) return "Use HTTPS, or loopback HTTP, without credentials, query or fragment.";
+  return { url, loopback };
+}
 /** Separate physical namespace, bound to server/config so an endpoint change cannot inherit a key. */
 export class McpSecrets {
   constructor(private readonly store: SecretStore, private readonly redactor: Redactor) {}
@@ -87,7 +97,7 @@ export class McpControls {
       `Tool: ${p.request.namespacedToolId}`, `Server: ${p.request.serverId}`, `Session: ${pin.id}`,
       `Run: ${p.runId}; call: ${p.toolCallId}`, `Mode: ${pin.mode}; policy: ${pin.policy} v${pin.policyVersion}`,
       `Classification: ${p.request.classification}`, `Schema: ${p.request.schemaHash}`,
-      `Arguments digest: ${p.request.argumentsDigest}`, `Arguments (secrets redacted): ${p.argumentsJson}`,
+      `Arguments digest: ${p.request.argumentsDigest}`, `Exact arguments: ${displayApprovalJson(JSON.parse(p.argumentsJson))}`,
       `Expires: ${new Date(p.request.expiresAt).toISOString()}`, `Request digest: ${p.requestDigest}`,
     ].join("\n"), "Approve Once");
     if (!this.current(pin) || p.request.expiresAt <= Date.now()) return;
@@ -100,17 +110,16 @@ export class McpControls {
     return this.deps.ui.pick(servers.map(s => ({ label: s.label, description: `${s.name} · ${s.transport.kind} · ${s.enabled ? "enabled" : "disabled"}`, value: s })), { title: "MCP server", placeHolder: "Choose a configured server" });
   }
 
-  async addHttp(): Promise<void> {
+  async addHttp(preset?:{name:string;url:string;auth:"bearer"}): Promise<void> {
     const ui = this.deps.ui;
-    const name = await ui.input({ title: "Add HTTP MCP server", prompt: "Server name (lowercase letters, digits and hyphens; at most 24 characters)." });
+    const name = preset?.name ?? await ui.input({ title: "Add HTTP MCP server", prompt: "Server name (lowercase letters, digits and hyphens; at most 24 characters).", validate: v => McpServerName.safeParse(v).success ? undefined : "Use 1-24 lowercase letters, digits or hyphens, starting with a letter or digit." });
     if (name === undefined) return;
-    const raw = await ui.input({ title: "MCP endpoint", prompt: "Exact HTTPS endpoint, or explicitly approved loopback HTTP endpoint." });
+    const raw = preset?.url ?? await ui.input({ title: "MCP endpoint", prompt: "Exact HTTPS endpoint, or explicitly approved loopback HTTP endpoint.", validate: v => { const checked = mcpEndpoint(v); return typeof checked === "string" ? checked : undefined; } });
     if (raw === undefined) return;
-    let url: URL;
-    try { url = new URL(raw); } catch { throw new Error("Invalid MCP endpoint."); }
-    const loopback = url.hostname === "localhost" || url.hostname === "[::1]" || /^127\./.test(url.hostname);
-    if ((url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) || url.username || url.password || url.hash || url.search) throw new Error("Use HTTPS, or loopback HTTP, without credentials, query or fragment.");
-    const auth = await ui.pick([
+    const endpoint = mcpEndpoint(raw);
+    if (typeof endpoint === "string") throw new Error(endpoint);
+    const { url, loopback } = endpoint;
+    const auth = preset?.auth ?? await ui.pick([
       { label: "No authentication", value: "none" as const }, { label: "Bearer token in SecretStorage", value: "bearer" as const },
       { label: "OAuth browser sign-in", value: "oauth" as const },
     ], { title: "MCP authentication", placeHolder: "Choose authentication" });

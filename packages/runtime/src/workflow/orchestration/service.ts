@@ -135,8 +135,8 @@ export class OrchestratorService {
     const capture = await this.deps.review.withExclusive(async request => {
       try {
         await request("patch.prepare", { sessionId: pin.id }); this.pin(pin);
-        const workspace = await request("patch.workspace", { sessionId: pin.id }) as { strictExecution: boolean; baseCommit: string; snapshotDigest: string } | null;
-        if (!workspace?.strictExecution) throw new DomainError("UNSUPPORTED_ISOLATION", "orchestration requires a trusted clean local snapshot");
+        const workspace = await request("patch.workspace", { sessionId: pin.id }) as { strictExecution: boolean; baseCommit: string; snapshotDigest: string; reason?: string | null } | null;
+        if (!workspace?.strictExecution) throw new DomainError("UNSUPPORTED_ISOLATION", `orchestration requires a trusted clean local snapshot. ${workspace?.reason?.slice(0,512)??""}`.trim());
         const files = [];
         for (const path of p.scope) files.push(await this.source(pin, workspace, p.scope, hash(tasks.flatMap(t => t.models.map(m => m.modelDigest))), path, request));
         return { workspace, files };

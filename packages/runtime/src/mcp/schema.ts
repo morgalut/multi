@@ -22,6 +22,9 @@ function checkSchema(schema: unknown): void {
     if (typeof value !== "object" || value === null || Array.isArray(value)) throw fail();
     for (const [key, entry] of Object.entries(value)) {
       if (ANNOTATIONS.has(key)) continue;
+      // GitHub marks argument-to-header metadata; it is not a JSON Schema constraint
+      // and grants no transport header forwarding or execution permission.
+      if(key==='x-mcp-header'){if(typeof entry!=='string'||!/^[-A-Za-z0-9_]{1,64}$/.test(entry))throw fail();continue;}
       if (key === "$schema") { if (typeof entry !== "string" || !DIALECTS.has(entry)) throw fail(); }
       else if (key === "type") {
         const types = Array.isArray(entry) ? entry : [entry];

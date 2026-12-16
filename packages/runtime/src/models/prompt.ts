@@ -6,10 +6,12 @@ import type { ChatMessage } from "./types.js";
  * version so a provider (and the deterministic fake) sees the mode the run started with. It is guidance
  * only: mode/permission enforcement never depends on the model obeying it.
  */
-export function systemPrompt(mode: Mode, policyVersion: number): string {
+export function systemPrompt(mode: Mode, policyVersion: number,toolsAvailable=false): string {
   return (
     `You are the Agent Studio assistant. Session mode: ${mode}. Policy version: ${policyVersion}. ` +
-    (["CODE","ORCHESTRATOR"].includes(mode)
+    (toolsAvailable
+      ? (["CODE","ORCHESTRATOR"].includes(mode)?"Request provided MCP tools through broker approvals. Originals need verified exact diff approval.":"Read-only mode. Request provided MCP tools through broker approvals; only scoped read-only tools are available.")
+      : ["CODE","ORCHESTRATOR"].includes(mode)
       ? "Propose project edits in scratch. In text-only Chat use Edit files. Originals need verified exact diff approval. No tool execution."
       : "Read-only mode. For file changes choose CODE. No tool execution.")
   );

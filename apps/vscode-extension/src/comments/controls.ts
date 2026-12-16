@@ -1,4 +1,5 @@
 /** Trusted review controls, independent of VS Code so editor races can be tested. */
+import {join} from 'node:path';
 import { createHash, randomUUID } from "node:crypto";
 import { ActionRequestV2, canonicalActionRequestV2, canonicalJson, type PatchView, type Session, type SafetyRunState } from "@agent-studio/contracts";
 import type { RuntimeRequester } from "../rpc-client.js";
@@ -38,6 +39,7 @@ export async function approvePatch(context: PatchContext, view: PatchView, kind:
     if (context.editorDigest() !== editorDigest) throw new Error("Source editor versions changed. Review the action again.");
   };
   const detail = [
+    ...(kind==='apply'?[`Destination project: ${context.workspaceRoot}`,view.revision.files.map(file=>`${file.afterHash===null?'Delete':file.beforeHash===null?'Create':'Update'}: ${join(context.workspaceRoot,file.path)}`).join('\n')]:[]),
     `Action: ${kind}. Revision ${view.revision.revision}: ${view.revision.id}`,
     `Workspace: ${JSON.stringify(context.workspaceRoot)}\nBase: ${view.revision.baseCommit}\nBase manifest: ${view.revision.baseManifestHash}`,
     `Patch digest: ${view.patchDigest}\nRequest digest: ${requestDigest}\nReview digest: ${request.reviewDigest}`,
@@ -46,7 +48,7 @@ export async function approvePatch(context: PatchContext, view: PatchView, kind:
     `Comments: ${assessed.commentCount}; unresolved blocking: ${assessed.openBlockingCount}.`,
     `Session: ${sessionId}; mode ${request.mode}; ${context.session.policy}; policy version ${request.policyVersion}.`,
     `Recovery transaction: ${request.transactionId ?? "none"}\nObserved filesystem: ${request.observedStateDigest}\nExpires: ${new Date(request.expiresAt).toISOString()}`,
-    "The broker checks exact approved bytes and current disk state. Backups are retained. Interrupted changes require explicit recovery.",
+    "Missing parent folders are created for these approved file paths. Empty folders can remain after undo or interruption; unrelated files are never removed.\nThe broker checks exact approved bytes and current disk state. Backups are retained. Interrupted changes require explicit recovery.",
   ].join("\n\n");
   let decided = false;
   try {
@@ -73,7 +75,7 @@ export async function verifyPatch(context: PatchContext, view: PatchView, argvTe
   if (!test) throw new Error("This revision has no pending required test. Capture a new revision to run different verification.");
   const prepared = await context.request("patch.workspace", { sessionId: context.session.id });
   if (!prepared?.strictExecution || prepared.snapshotDigest !== view.revision.baseManifestHash) throw new Error("Revision-bound sandbox verification is unavailable for this base.");
-  const request = ActionRequestV2.parse({ id: test.actionId, sessionId: context.session.id, taskId: randomUUID(), agentId: `patch-test:${view.patchDigest}`, modelId: "human", workspaceId: context.session.workspaceId, mode: context.session.mode, policyVersion: context.session.policyVersion, snapshotDigest: prepared.snapshotDigest, argv: parseCommandArgv(argvText), cwd: ".", network: "denied", timeoutMs: 30000, maxOutputBytes: 8192, expiresAt: Date.now() + 120000 });
+  const request = ActionRequestV2.parse({ id: test.actionId, sessionId: context.session.id, taskId: randomUUID(), agentId: `patch-test:${view.patchDigest}`, modelId: "human", workspaceId: context.session.workspaceId, mode: context.session.mode, policyVersion: context.session.policyVersion, snapshotDigest: prepared.snapshotDigest, argv: parseCommandArgv(argvText,context.workspaceRoot), cwd: ".", network: "denied", timeoutMs: 30000, maxOutputBytes: 8192, expiresAt: Date.now() + 120000 });
   const shownDigest = createHash("sha256").update(canonicalActionRequestV2(request)).digest("hex");
   const p = { sessionId: context.session.id, revisionId: view.revision.id, request };
   const assessed = await context.request("patch.test.assess", p);
@@ -93,4 +95,11 @@ export async function verifyPatch(context: PatchContext, view: PatchView, argvTe
   context.assertCurrent();context.editorDigest();
   if (result.state === "failed") throw new Error(result.error ?? "Verification failed.");
   return context.request("patch.test.attach", { sessionId: p.sessionId, revisionId: p.revisionId, actionId: request.id });
+}
+
+/** Human-visible direction must match the exact native operation, especially undo. */
+export function patchOperationLabel(file:Pick<PatchView['revision']['files'][number],'beforeHash'|'afterHash'>,kind:'apply'|'rollback'|'finalize'):string{
+ if(kind==='rollback')return file.beforeHash===null?'Remove new file':file.afterHash===null?'Restore deleted file':'Restore previous file';
+ if(kind==='finalize')return 'Confirm applied file';
+ return file.afterHash===null?'Delete':file.beforeHash===null?'Create':'Update';
 }

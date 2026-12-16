@@ -29,6 +29,6 @@ export async function listModelCatalog(rpc:RuntimeRequester,connectionId:string|
   throw new Error("Model catalog page budget exceeded; select one provider connection.");
 }
 export async function probeModelCatalog(rpc:RuntimeRequester,connectionId:string):Promise<ModelInfo[]> {
-  const initial=await rpc.request("models.probe",{connectionId});
+  const initial=await rpc.request("models.probe",{connectionId},45000);
   return (rpc.version??0)>=MODEL_CATALOG_PROTOCOL_VERSION?listModelCatalog(rpc,connectionId):initial;
 }

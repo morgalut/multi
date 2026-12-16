@@ -19,7 +19,7 @@ type DirectRequest = ReturnType<(typeof DirectEditRuntimeMethods)["workflow.edit
 const directMarker = (input: DirectRequest) => `Direct edit request ${input.requestId}: user request digest ${hash(input)}; required verification`;
 const sum = (a: number | null, b: number | null) => a === null || b === null || !Number.isSafeInteger(a + b) ? null : a + b;
 export interface CodeServiceDeps { reads?: ScopedReadPort; service: RuntimeService; review: Pick<ReviewService, "handle">; uow: UnitOfWork; ids: IdGenerator; clock: Clock }
-type Active = { pin: Session; controller: AbortController; done: Promise<void>; mutationStarted: boolean;deadline:number|null };
+type Active = { pin: Session; controller: AbortController; done: Promise<void>; timedOut: boolean; mutationStarted: boolean;deadline:number|null };
 /** Deterministically converts an untrusted exact search/replace proposal into a full-text WorkflowEdit.
  *  Each oldText must occur exactly once (overlapping occurrences count) in the text produced by the previous replacement. */
 export function applyReplacements(edit: WorkflowReplacementEdit, base: string): WorkflowEdit {
@@ -242,13 +242,7 @@ export class CodeService {
    * The user's explicit request authorizes bounded private generation and scratch staging only. The only way into the
    * no-batch-approval branch is this trusted call stack, which always builds its own plan; plan text never grants anything.
    */
-  private async requestEdit(pin: Session, input: DirectRequest, agent?:{grantId:string;parentRevisionId:string|null;contextUpdates:AgentContextUpdate[]}): Promise<DirectEditRecord> {
-    const marker = directMarker(input);
-    // Idempotent read-only replay first, so an identical request observes its own (even still running) task.
-    const existing = this.directRecord(pin, input.requestId, marker); if (existing) return existing;
-    const tasks = this.deps.uow.read(tx => tx.workflow.tasks(pin.id));
-    if (this.active.size || tasks.some(t => t.state === "waiting_approval" || t.state === "running")) throw new DomainError("CONFLICT", "finish, cancel or inspect the existing workflow task");
-    if (tasks.length >= 128) throw new DomainError("BUDGET_EXCEEDED", "task history limit reached");
+  private async releaseCompleted(pin:Session,tasks:readonly WorkflowTask[]):Promise<void>{
     // Completed recovery can leave a read-only lease. A new explicit edit needs fresh base/isolation checks.
     const previous=[...tasks].sort((a,b)=>b.startedAt.localeCompare(a.startedAt)||b.id.localeCompare(a.id))[0];
     if(previous?.patchRevisionId){
@@ -262,6 +256,15 @@ export class CodeService {
         await this.review(pin,"patch.close",{sessionId:pin.id});
       }
     }
+  }
+  private async requestEdit(pin: Session, input: DirectRequest, agent?:{grantId:string;parentRevisionId:string|null;contextUpdates:AgentContextUpdate[]}): Promise<DirectEditRecord> {
+    const marker = directMarker(input);
+    // Idempotent read-only replay first, so an identical request observes its own (even still running) task.
+    const existing = this.directRecord(pin, input.requestId, marker); if (existing) return existing;
+    const tasks = this.deps.uow.read(tx => tx.workflow.tasks(pin.id));
+    if (this.active.size || tasks.some(t => t.state === "waiting_approval" || t.state === "running")) throw new DomainError("CONFLICT", "finish, cancel or inspect the existing workflow task");
+    if (tasks.length >= 128) throw new DomainError("BUDGET_EXCEEDED", "task history limit reached");
+    await this.releaseCompleted(pin,tasks);
     let grantDeadline:number|null=null;
     if(agent){
       this.assertPin(pin,input.expectedModelDigest);
@@ -312,6 +315,8 @@ export class CodeService {
     if (parent?.state === "superseded") throw new DomainError("STALE_BASE", "revise the latest plan rather than a superseded revision");
     let patch: PatchView | null = null;
     if (input.parentRevisionId) { patch = await this.review(pin, "patch.get", { sessionId: pin.id, revisionId: input.parentRevisionId }); if (!["review_pending", "changes_requested"].includes(patch.state) || patch.revision.files.some(f => !input.scope.includes(f.path))) throw new DomainError("STALE_BASE", "correction must retain the current patch's full scope"); }
+    // A multi-model patch is approved through its exact reviewed revision; a correction could never pass that gate.
+    if (patch && this.deps.uow.read(tx => tx.orchestration.runs(pin.id)).some(run => run.patchId === patch!.revision.patchId)) throw new DomainError("POLICY_DENIED", "A multi-model task's patch cannot be corrected in place. Start a new task that includes this feedback; nothing was sent to the model.");
     await this.review(pin, "patch.prepare", { sessionId: pin.id }); const prepared = await this.review(pin, "patch.workspace", { sessionId: pin.id });
     if (!prepared?.strictExecution) throw new DomainError("UNSUPPORTED_ISOLATION", `Project editing needs a trusted local Git snapshot and verified isolation. ${prepared?.reason?.slice(0,512)??"Save files and use a clean Git baseline."}`);
     if (patch && (patch.revision.baseCommit !== prepared.baseCommit || patch.revision.baseManifestHash !== prepared.snapshotDigest)) throw new DomainError("STALE_BASE", "parent patch belongs to a different workspace base; do not restore stale patch bytes");
@@ -357,23 +362,27 @@ export class CodeService {
     this.launch(task, pin, async job => { await this.generate(task, view, job); }); return task;
   }
   private launch(task: WorkflowTask, pin: Session, work: (active: Active) => Promise<void>): void {
-    const job: Active = { pin, controller: new AbortController(), done: Promise.resolve(), mutationStarted: false,deadline:null }; this.active.set(task.id, job);
+    const job: Active = { pin, controller: new AbortController(), done: Promise.resolve(), mutationStarted: false,deadline:null,timedOut:false }; this.active.set(task.id, job);
     job.done = Promise.resolve().then(() => work(job)).catch(error => {
       const current = this.deps.uow.read(tx => tx.workflow.task(task.id));
       if (!current || !["running", "waiting_approval"].includes(current.state)) return;
-      const code = job.mutationStarted ? "UNKNOWN_OUTCOME" : isDomainError(error) ? error.code : "INVALID_MESSAGE";
-      this.saveTask({ ...current, state: job.controller.signal.aborted && code !== "UNKNOWN_OUTCOME" ? "cancelled" : "failed", finishedAt: this.deps.clock.nowIso(), error: { code, message: isDomainError(error) ? error.message.slice(0, 1024) : "workflow output/state validation failed" } });
+      const timedOut = job.timedOut && !job.mutationStarted;
+      const code = job.mutationStarted ? "UNKNOWN_OUTCOME" : timedOut ? "BUDGET_EXCEEDED" : isDomainError(error) ? error.code : "INVALID_MESSAGE";
+      const text = timedOut ? "The model did not finish within this task's time limit. No files changed. Use a faster model or a smaller request." : isDomainError(error) ? error.message.slice(0, 1024) : "workflow output/state validation failed";
+      const failed=this.saveTask({ ...current, state: job.controller.signal.aborted && !timedOut && code !== "UNKNOWN_OUTCOME" ? "cancelled" : "failed", finishedAt: this.deps.clock.nowIso(), error: { code, message: text } });
+      this.deps.service.recordEvent(failed.sessionId,{kind:'log',level:failed.state==='cancelled'?'info':'error',message:`Workflow task ${failed.id} (plan ${failed.planRevisionId}): ${code}: ${failed.error!.message}`});
     }).finally(() => this.active.delete(task.id));
   }
   private guard(job: Active, digest: string): void { if(job.deadline!==null&&Date.now()>=job.deadline)throw new DomainError("BUDGET_EXCEEDED","Autonomous grant wall-clock deadline exhausted."); if (job.controller.signal.aborted) throw new DomainError("CANCELLED", "workflow cancelled"); this.assertPin(job.pin, digest); }
   private async generate(task: WorkflowTask, view: WorkflowPlanView, job: Active, direct = false): Promise<WorkflowTask> {
     const plan = view.revision; let remaining = plan.budget.maxOutputTokens; let usage: Usage | null = null; let calls = 0;
     const virtual = new Map(plan.contextFiles.map(f => [f.path, { ...f }])); const final = new Map<string, WorkflowEdit>();
-    const timer = setTimeout(() => job.controller.abort(), Math.max(1,Math.min(plan.budget.timeoutMs,job.deadline===null?Infinity:job.deadline-Date.now())));
+    const timer = setTimeout(() => { job.timedOut = true; job.controller.abort(); }, Math.max(1,Math.min(plan.budget.timeoutMs,job.deadline===null?Infinity:job.deadline-Date.now())));
     try {
       for (let round = 1; round <= plan.budget.maxRounds; round++) {
         this.guard(job, plan.modelDigest);
-        const packet = { plan, files: [...virtual.values()], feedback: plan.feedback, round };
+        const { contextFiles: _sent, feedback: _feedback, ...approved } = plan; void _sent; void _feedback; // sent once, below
+        const packet = { plan: approved, files: [...virtual.values()], feedback: plan.feedback, round };
         if (Buffer.byteLength(JSON.stringify(packet)) > plan.budget.maxContextBytes || remaining < 1) throw new DomainError("BUDGET_EXCEEDED", "required workflow context/token budget exhausted");
         const cap = Math.min(remaining, Math.max(256, Math.floor(plan.budget.maxOutputTokens / plan.budget.maxRounds)));
         const result = await this.deps.service.workflowInfer({ sessionId: task.sessionId, phase: "code", planRevisionId: plan.id, taskId: task.id, modelDigest: plan.modelDigest, packet, maxOutputTokens: cap, maxContextBytes: plan.budget.maxContextBytes }, job.controller.signal);
@@ -402,8 +411,9 @@ export class CodeService {
           final.set(edit.path, { ...full, beforeHash: plan.contextFiles.find(f => f.path === edit.path)!.hash });
         }
         if (!output.done) continue;
-        const proposedEdits = [...final.values()].sort((a, b) => a.path.localeCompare(b.path));
-        if (!proposedEdits.length) throw new DomainError("INVALID_MESSAGE", "workflow proposed no edits");
+        // Returning a file unchanged is not an edit. An empty new file is kept: it also hashes like an absent one.
+        const proposedEdits = [...final.values()].filter(edit => !edit.text || textHash(edit.text) !== edit.beforeHash).sort((a, b) => a.path.localeCompare(b.path));
+        if (!proposedEdits.length) throw new DomainError("INVALID_MESSAGE", "The model proposed no edits. Describe the required behavior in a review comment, then explicitly request a new correction. No original files changed and nothing was automatically retried.");
         const syntax=checkSyntax(proposedEdits);
         this.guard(job,plan.modelDigest);
         if(syntax.diagnostics.length)throw new DomainError('INVALID_MESSAGE',`Proposed syntax failed: ${formatDiagnostics(syntax.diagnostics)}. No extra model call was made; original files unchanged.`.slice(0,1024));

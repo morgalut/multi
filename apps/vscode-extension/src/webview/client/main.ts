@@ -4,7 +4,6 @@
  */
 import { z } from "zod";
 import { splitChatContent } from "./chat-content.js";
-import { createActivityView } from "./activity-view.js";
 import {createEditView} from './edit-view.js';
 import type { Mode } from "@agent-studio/contracts";
 import { ExtensionToWebview, HISTORY_REPLAY_RECOVERY_MESSAGE, isRunPinnedToOlderPolicy, MAX_CHAT_TEXT, assistantMeta, modelLine, toolRequestLines, type TranscriptEntry, type ViewState, type WebviewToExtension } from "../messages.js";
@@ -78,7 +77,7 @@ const chooseProjectButton=actionButton("▣ Choose project",{type:"selectProject
 chooseProjectButton.title="Choose a local folder for this window. Finish or cancel active work first.";
 const projectName=el("div","project-name","No project selected");
 const projectActions=new Map<string,HTMLButtonElement>();
-for(const [label,action] of [["Project Git","projectGit"],["Task context","taskContext"],["Smart task","smartTask"],["＋ Agent","createAgent"],["Agents","agents"],["＋ Context","attachContext"],["⌘ Code task","codeTask"],["◇ Multi-model task","multiModelTask"],["Tasks","taskControls"],["›_ Run command","runCommand"],["Processes","processes"],["Choose files","editSelectedFiles"],["Edit history","editHistory"]] as const){
+for(const [label,action] of [["Manage tools","tools"],["Set up Git","projectGit"],["Add task notes","taskContext"],["Plan with agents","smartTask"],["New agent","createAgent"],["Manage agents","agents"],["Add project files","attachContext"],["Create a plan","codeTask"],["Choose task models","multiModelTask"],["Manage tasks","taskControls"],["Run a command","runCommand"],["Running commands","processes"],["Select files to edit","editSelectedFiles"],["Previous changes","editHistory"]] as const){
  const button=actionButton(label,{type:"projectAction",action});button.classList.add("project-action",`action-${action}`);projectActions.set(action,button);projectBar.append(button);
 }
 const projectHeader=el("div","project-header");projectHeader.append(chooseProjectButton,projectName);
@@ -133,7 +132,6 @@ const composer = el("footer", "composer");
 const composerBox = el("div", "composer-box");
 const actions = el("div", "bar composer-actions");
 actions.append(sendButton, cancelButton);
-const activity = createActivityView(post);
 const editView=createEditView(post);
 const composeModes=el('div','bar compose-modes');
 const chatModeButton=el('button','chat-mode-button','Chat'),editModeButton=el('button','edit-mode-button','Edit files');
@@ -148,7 +146,7 @@ composerBox.append(input, actions);
 policyBar.prepend(changeModelButton);
 const costPreview=el('details','task-cost-preview'),costTitle=el('summary',undefined,'Coding task cost & model limits'),costText=el('pre','notice');costText.style.whiteSpace='pre-wrap';costPreview.append(costTitle,costText);
 composer.append(contextTag, policyBar, model, composeModes, costPreview, composerBox, composerHint);
-conversation.append(welcome, historyNotice, transcript, editView.node, processPanel, activity.node);
+conversation.append(welcome, historyNotice, transcript, editView.node, processPanel);
 app.append(header, projectHeader, modeBar, projectBar, agentStatus, banner, conversation, jumpButton, composer);
 function resizeInput(): void { input.style.height = "auto"; input.style.height = `${Math.min(input.scrollHeight, 180)}px`; }
 input.addEventListener("input", resizeInput);
@@ -234,6 +232,7 @@ function renderTranscript(entries: readonly TranscriptEntry[]): void {
   let prev: HTMLElement | null = null;
   const atBottom = isAtBottom();
   for (const entry of entries) {
+    if(entry.kind==='notice')continue;
     keep.add(entry.key);
     let node = rendered.get(entry.key);
     if (!node) {
@@ -336,7 +335,6 @@ function render(state: ViewState): void {
 
   welcome.hidden = state.transcript.some(entry => entry.kind === "user" || entry.kind === "assistant");
   renderTranscript(state.transcript);
-  activity.render(state);
   historyNotice.hidden = !state.historyWindowed;
   canSend = ready && state.activeRun === null && state.model !== null && !state.editBusy;
   sendButton.textContent='Send';

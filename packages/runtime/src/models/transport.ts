@@ -217,7 +217,7 @@ export function createHttpTransport(connection: ModelConnection, vault: Credenti
       let method: "GET" | "POST" = req.method;
       let body = req.body;
       for (let hop = 0; ; hop++) {
-        const timer = setTimeout(() => connect.abort(), connectTimeoutMs);
+        const timer = setTimeout(() => connect.abort(), req.quietMs ?? connectTimeoutMs);
         let res: globalThis.Response;
         try {
           res = await doFetch(url, { method, headers, ...(req.streamBody ? {body: req.streamBody as unknown as NonNullable<NonNullable<Parameters<typeof globalThis.fetch>[1]>["body"]>, duplex: "half" as const} : body !== undefined ? { body } : {}), redirect: "manual", signal: signals.combined });
@@ -226,7 +226,7 @@ export function createHttpTransport(connection: ModelConnection, vault: Credenti
         } finally {
           clearTimeout(timer);
         }
-        if (!REDIRECTS.has(res.status)) return new Response_(res, signals, idleTimeoutMs);
+        if (!REDIRECTS.has(res.status)) return new Response_(res, signals, req.quietMs ?? idleTimeoutMs);
 
         await res.body?.cancel().catch(() => {});
         if (req.streamBody || req.allowRedirects === false) throw egress("this request cannot be redirected or replayed");

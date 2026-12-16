@@ -36,6 +36,9 @@ interface Connection {
   launch?: { request: McpLaunchRequest; requestDigest: string };
   launchTimer?: ReturnType<typeof setTimeout>;
   closed: boolean;
+  refreshing?: boolean;
+  toolsStale?: boolean;
+  known?: ReturnType<McpToolGateway["list"]>;
 }
 export interface McpHostDeps {
   readonly uow: UnitOfWork;
@@ -335,7 +338,7 @@ export class McpHost {
 
       const callbacks: SdkPeerOptions = {
         onServerRequestDenied: method => { if (!entry.closed) this.deps.emit(pin.id, { kind: "mcp.server_request_denied", serverId, method }); },
-        onToolsChanged: () => { if (!entry.closed) void this.refresh(entry).catch(() => this.fail(entry)).catch(() => {}); },
+        onToolsChanged: () => { if (!entry.closed) void this.refreshTools(entry).catch(() => this.fail(entry)).catch(() => {}); },
         onDisconnect: () => { if (!entry.closed) void this.fail(entry).catch(() => {}); },
       };
       const peer = this.deps.openPeer?.(config, this.vault, callbacks) ?? new SdkMcpPeer(channel ? new BrokerStdioTransport(channel) : createMcpHttpTransport(config, this.vault), callbacks);
@@ -343,11 +346,11 @@ export class McpHost {
       entry.gateway = new McpToolGateway({
         serverId, serverName: config.name, scope: entry.digest, peer,
         authority: new NativeMcpDispatchAuthority(lease.native), now: () => Date.now(), uuid: () => this.deps.ids.uuid(),
-        emit: this.deps.emit, redact: text => this.vault.redact(text),
+        emit: this.deps.emit, redact: text => this.vault.redact(text), redactKnown: text => this.vault.redactKnown(text),
       });
       await peer.connect(entry.controller.signal);
       if (entry.closed || this.disposed) throw new DomainError("CANCELLED", "MCP connection cancelled");
-      await this.refresh(entry);
+      await this.refreshTools(entry);
       const resources = await peer.discoverResources(entry.controller.signal);
       entry.resources = resources.map(r => McpResourceInfo.parse({ serverId, uri: this.vault.redact(r.uri), name: this.vault.redact(r.name), mimeType: r.mimeType ?? null }));
       const prompts = await peer.discoverPrompts(entry.controller.signal);
@@ -355,17 +358,33 @@ export class McpHost {
       if (entry.closed || this.disposed) throw new DomainError("CANCELLED", "MCP connection cancelled");
       const info = peer.info();
       this.setStatus(entry, { ...entry.status, protocolVersion: info.protocolVersion,
-        serverInfo: info.serverInfo ? { name: this.vault.redact(info.serverInfo.name), version: this.vault.redact(info.serverInfo.version) } : null,
+        serverInfo: info.serverInfo ? { name: this.vault.redact(info.serverInfo.name).slice(0,256), version: this.vault.redact(info.serverInfo.version).slice(0,64) } : null,
         state: "connected", lastError: null });
 
   }
 
+  /** Servers may announce several changes at once: keep one discovery in flight and repeat it, bounded. */
+  private async refreshTools(entry: Connection): Promise<void> {
+    if (entry.refreshing) { entry.toolsStale = true; return; }
+    entry.refreshing = true;
+    try {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        entry.toolsStale = false;
+        try { await this.refresh(entry); if (!entry.toolsStale) return; }
+        catch (error) { if (!entry.toolsStale || entry.closed) throw error; }
+      }
+      throw new DomainError("CONFLICT", "MCP tools keep changing during discovery");
+    } catch (error) {
+      this.deps.uow.write(tx => tx.mcp.clearClassifications(entry.config.id));
+      throw error;
+    } finally { entry.refreshing = false; }
+  }
   private async refresh(entry: Connection): Promise<void> {
     if (entry.closed || !entry.gateway) return;
-    const previous = entry.gateway.list();
-    try {
+    const previous = entry.known ?? entry.gateway.list();
       const tools = await entry.gateway.refresh(entry.controller.signal);
       if (entry.closed) throw new DomainError("CANCELLED", "MCP refresh cancelled");
+      entry.known = tools;
       const removed = previous.filter(p => !tools.some(t => t.namespacedId === p.namespacedId)).map(t => t.namespacedId);
       const policies = this.deps.uow.write(tx => {
         if (removed.length > 0) tx.mcp.clearClassifications(entry.config.id);
@@ -378,10 +397,6 @@ export class McpHost {
         added: tools.filter(t => !previous.some(p => p.namespacedId === t.namespacedId)).map(t => t.namespacedId), removed,
         schemaChanged: tools.filter(t => previous.some(p => p.namespacedId === t.namespacedId && p.schemaHash !== t.schemaHash)).map(t => t.namespacedId),
       });
-    } catch (error) {
-      this.deps.uow.write(tx => tx.mcp.clearClassifications(entry.config.id));
-      throw error;
-    }
   }
 
   private async fail(entry: Connection): Promise<void> {

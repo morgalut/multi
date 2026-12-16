@@ -1,3 +1,4 @@
+import type {RuntimeToolGateway} from '../src/mcp/ports.js';
 import { DatabaseSync } from "node:sqlite";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -31,7 +32,7 @@ interface Made {
   logs: string[];
 }
 
-function make(extra: ProviderAdapter[] = [], sleeps: number[] = []): Made {
+function make(extra: ProviderAdapter[] = [], sleeps: number[] = [],tools?:RuntimeToolGateway): Made {
   const ids = seqIds(++prefix);
   const uow = SqliteUnitOfWork.open(tmp.db, { clock: fixedClock(), ids });
   const vault = new CredentialVault();
@@ -46,7 +47,7 @@ function make(extra: ProviderAdapter[] = [], sleeps: number[] = []): Made {
     },
     onInternalError: (m) => log("error", m),
   });
-  const service = new RuntimeService({allowTestModels:true, uow, clock: fixedClock(), ids, gateway, log });
+  const service = new RuntimeService({allowTestModels:true, uow, clock: fixedClock(), ids, gateway, log,...(tools?{tools}:{}) });
   cleanups.push(() => uow.close());
   cleanups.push(() => service.dispose());
   return { service, uow, vault, logs };
@@ -539,3 +540,10 @@ it('keeps saved plan context after history eviction and an actual SQLite/runtime
 });
 
 it('refuses registered credentials in chat and workflow prompts before provider dispatch or user-message persistence',async()=>{const seen:unknown[]=[];const adapter:ProviderAdapter={kind:'openai_compatible',listModels:async()=>[{modelId:'a',displayName:'a',capabilities:{}}],async *stream(_ctx,request){seen.push(request);yield{type:'finish',reason:'stop'};}};const {service,vault}=make([adapter]);await upsert(service,conn(CLOUD_ID));await service.handle('models.probe',{connectionId:CLOUD_ID});const session=await create(service,'CODE');await service.handle('session.setModel',{sessionId:session.id,model:{connectionId:CLOUD_ID,modelId:'a'},fallback:null});const credential='fixture-private-credential-not-a-provider-key';vault.provide(CLOUD_ID,credential);await expect(service.handle('chat.send',{sessionId:session.id,text:credential})).rejects.toMatchObject({code:'POLICY_DENIED'});const pin=service.workflowModel(session.id);await expect(service.workflowInfer({sessionId:session.id,modelDigest:pin.modelDigest,planRevisionId:null,taskId:null,phase:'plan',packet:{files:[],instruction:credential},maxOutputTokens:256,maxContextBytes:32768},new AbortController().signal)).rejects.toMatchObject({code:'POLICY_DENIED'});expect(seen).toEqual([]);expect((await events(service,session.id)).some(e=>e.payload.kind==='chat.user_message')).toBe(false);});
+
+it.each([false,true])('tool chat advertises actual tool availability (%s) without claiming unmediated execution',async available=>{
+ const seen:string[]=[];const provider=scriptedAdapter('openai_compatible',{m:(_attempt,request)=>{seen.push(String(request.messages[0]!.content));return ok('complete');}},[{modelId:'m',displayName:'m',capabilities:{streaming:'supported',toolCalling:'supported'}}]);
+ const tools:RuntimeToolGateway={definitions:()=>available?[{name:'mcp__example__read',description:'read',inputSchema:{type:'object'}}]:[],call:async()=>{throw Error('No execution was authorized in this prompt test');}};
+ const {service}=make([provider.adapter],[],tools);await upsert(service,conn(CLOUD_ID));await service.handle('models.probe',{connectionId:CLOUD_ID});const session=await create(service);await service.handle('session.setModel',{sessionId:session.id,model:{connectionId:CLOUD_ID,modelId:'m'},fallback:null});await send(service,session.id);
+ expect(seen[0]).toContain(available?'Request provided MCP tools':'No tool execution');if(available)expect(seen[0]).toContain('broker');
+});

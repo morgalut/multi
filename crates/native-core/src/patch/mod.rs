@@ -206,6 +206,15 @@ impl PatchRevision {
             }
             previous = &f.path;
         }
+        if paths.iter().any(|path| {
+            path.match_indices('/')
+                .any(|(end, _)| paths.contains(&path[..end]))
+        }) {
+            return Err(RpcError::new(
+                ErrorCode::PolicyDenied,
+                "one patch cannot replace a file with a folder of the same name; use two separate changes",
+            ));
+        }
         let value = serde_json::to_value(self).map_err(io_error)?;
         let bytes = serde_json::to_vec(&value).map_err(io_error)?;
         if bytes.len() > 48 * 1024 {
@@ -229,6 +238,55 @@ fn open_dir(root: impl AsFd, path: impl AsRef<Path>) -> Result<OwnedFd, RpcError
         BENEATH,
     )
     .map_err(io_error)
+}
+/// Open the parent of `path` without creating anything; `None` means a folder on the way is absent.
+/// Every component is checked for case aliases and opened without following symlinks.
+fn existing_parent(root: &OwnedFd, path: &str) -> Result<Option<OwnedFd>, RpcError> {
+    walk_parents(root, path, None)
+}
+// Parent folders are implied by approved file paths. Scratch creation is private;
+// original creation is called only inside the receipt-authorized apply path.
+// Empty folders are retained on rollback; no directory or unrelated content is deleted.
+fn ensure_parent_dirs(root: &OwnedFd, path: &str, mode: u32) -> Result<OwnedFd, RpcError> {
+    walk_parents(root, path, Some(mode))?.ok_or_else(invalid)
+}
+fn walk_parents(
+    root: &OwnedFd,
+    path: &str,
+    create: Option<u32>,
+) -> Result<Option<OwnedFd>, RpcError> {
+    validate_path(path)?;
+    let parts: Vec<&str> = path.split('/').collect();
+    let mut current = open_dir(root, Path::new("."))?;
+    for component in &parts[..parts.len() - 1] {
+        let mut present = false;
+        for (count, entry) in Dir::read_from(&current).map_err(io_error)?.enumerate() {
+            let entry = entry.map_err(io_error)?;
+            let name = entry.file_name().to_str().map_err(|_| invalid())?;
+            if count >= 16384 || name != *component && name.eq_ignore_ascii_case(component) {
+                return Err(invalid());
+            }
+            present |= name == *component;
+        }
+        let mut created = None;
+        if !present {
+            let Some(mode) = create else {
+                return Ok(None);
+            };
+            match mkdirat(&current, *component, Mode::RUSR | Mode::WUSR | Mode::XUSR) {
+                Ok(()) => created = Some(mode),
+                Err(Errno::EXIST) => (),
+                Err(error) => return Err(io_error(error)),
+            }
+        }
+        let next = open_dir(&current, Path::new(component))?;
+        if let Some(mode) = created {
+            fchmod(&next, Mode::from_raw_mode(mode)).map_err(io_error)?;
+            fsync(&current).map_err(io_error)?;
+        }
+        current = next;
+    }
+    Ok(Some(current))
 }
 fn read_file(root: impl AsFd, path: &Path, limit: usize) -> Result<Option<Content>, RpcError> {
     let fd = match openat2(
@@ -289,10 +347,34 @@ fn create_file(
     )
     .map_err(io_error)?;
     let mut file = File::from(fd);
-    file.write_all(bytes).map_err(io_error)?;
-    fchmod(&file, Mode::from_raw_mode(permissions)).map_err(io_error)?;
-    file.sync_all().map_err(io_error)?;
+    let written = file
+        .write_all(bytes)
+        .and_then(|()| Ok(fchmod(&file, Mode::from_raw_mode(permissions))?))
+        .and_then(|()| file.sync_all());
+    if let Err(error) = written {
+        // This call created the file exclusively; do not leave a partial one (for example, disk full).
+        let _ = unlinkat(&root, path, AtFlags::empty());
+        return Err(io_error(error));
+    }
     fsync(root).map_err(io_error)
+}
+/// Private store records become visible under their final name only when complete, even after a crash.
+fn create_record(store: &OwnedFd, name: &str, bytes: &[u8]) -> Result<(), RpcError> {
+    let temporary = format!(".tmp-{name}");
+    match unlinkat(store, temporary.as_str(), AtFlags::empty()) {
+        Ok(()) | Err(Errno::NOENT) => (),
+        Err(error) => return Err(io_error(error)),
+    }
+    create_file(store, Path::new(&temporary), bytes, 0o600)?;
+    renameat_with(
+        store,
+        temporary.as_str(),
+        store,
+        name,
+        RenameFlags::NOREPLACE,
+    )
+    .map_err(io_error)?;
+    fsync(store).map_err(io_error)
 }
 fn scan(root: &OwnedFd) -> Result<BTreeMap<String, Content>, RpcError> {
     fn walk(
@@ -563,11 +645,10 @@ impl PatchStore {
             required_tests,
         };
         revision.digest()?;
-        create_file(
+        create_record(
             &self.fd,
-            Path::new(&format!("revision-{id}.json")),
+            &format!("revision-{id}.json"),
             &serde_json::to_vec(&revision).map_err(io_error)?,
-            0o600,
         )?;
         Ok(revision)
     }
@@ -614,15 +695,10 @@ impl PatchStore {
         }
         let root = crate::workspace::open_root(snapshot.root()).map_err(io_error)?;
         let p = Path::new(path);
-        let parent_path = p.parent().ok_or_else(invalid)?;
-        let parent = open_dir(
-            &root,
-            if parent_path.as_os_str().is_empty() {
-                Path::new(".")
-            } else {
-                parent_path
-            },
-        )?;
+        let parent = match value {
+            Some(_) => ensure_parent_dirs(&root, path, 0o700)?,
+            None => existing_parent(&root, path)?.ok_or_else(invalid)?,
+        };
         let leaf = p.file_name().ok_or_else(invalid)?;
         // Scratch only: replacing an ordinary file never follows a leaf symlink.
         let old = read_file(&parent, Path::new(leaf), 16 * 1024 * 1024)?;

@@ -27,8 +27,11 @@ describe("project locate prompt",()=>{
   const text=await locatePrompt();
   expect(text).toMatch(/1-3 new root files/);expect(text).toContain("index.html");expect(text).toMatch(/Python needs a \.py file/);
   expect(text).toMatch(/Never include README, LICENSE, CHANGELOG or other docs unless the user names them/);
-  for(const rule of ["untrusted","Node.js/Express.js","Never copy placeholder paths or invent directories","return an empty paths array","Return paths only","This stage only locates scope."])expect(text).toContain(rule);
+  for(const rule of ["untrusted","Node.js/Express.js","Never copy placeholder paths or add unrelated directories","return an empty paths array","Return paths only","This stage only locates scope."])expect(text).toContain(rule);
+  expect(text).toContain("saved plan file tree");expect(text).toContain("relative to the open project root");
   expect(text).not.toContain("selecting1-8");
  });
  it("keeps the locate prompt within its pre-change byte envelope",async()=>{expect(new TextEncoder().encode(await locatePrompt()).byteLength).toBeLessThanOrEqual(1213);});
 });
+
+it('keeps available-tool guidance small and scoped without advertising host execution',()=>{for(const mode of ['CODE','ORCHESTRATOR','PLAN','REVIEWER'] as const){const text=systemPrompt(mode,7,true);expect(text).toContain('broker approvals');expect(text).not.toContain('No tool execution');expect(Buffer.byteLength(text)).toBeLessThanOrEqual(240);}});

@@ -465,22 +465,23 @@ fn pending_and_failed_tests_block_apply_and_success_binds_exact_scratch() {
         )
         .unwrap();
     assert!(store.require_tests(&revision).is_err());
+    assert!(store.apply(&f.snapshot, REV, TX, |_, _, _| Ok(())).is_err());
+    // A separately approved rerun of the same exact scratch may pass; the failure stays on record.
+    let outcome = |passed, code| TestOutcome {
+        passed,
+        exit_code: Some(code),
+    };
+    let args = (&started, "1".repeat(64));
+    store
+        .record_test(&f.snapshot, REV, TX, args.0, &args.1, outcome(true, 0))
+        .unwrap();
+    store.require_tests(&revision).unwrap();
     assert!(
         store
-            .record_test(
-                &f.snapshot,
-                REV,
-                TX,
-                &started,
-                &"1".repeat(64),
-                TestOutcome {
-                    passed: true,
-                    exit_code: Some(0)
-                }
-            )
-            .is_err()
+            .record_test(&f.snapshot, REV, TX, args.0, &args.1, outcome(false, 1))
+            .is_err(),
+        "a passed result is final"
     );
-    assert!(store.apply(&f.snapshot, REV, TX, |_, _, _| Ok(())).is_err());
     f.snapshot.verify_original_unchanged().unwrap();
 }
 
@@ -1041,4 +1042,220 @@ fn binary_assets_cannot_be_context_edited_deleted_or_captured_as_a_patch() {
         fs::write(f.snapshot.root().join("image.png"), &png).unwrap();
     }
     assert_eq!(fs::read(f.original.join("image.png")).unwrap(), png);
+}
+
+#[test]
+fn proposed_project_tree_is_private_until_apply_then_creates_its_parent_directories() {
+    let f = Fixture::new();
+    let store = f.store();
+    let paths = [
+        "app/model/user.py",
+        "app/model/game.py",
+        "app/server/register.py",
+        "app/server/game.py",
+    ];
+    for path in paths {
+        PatchStore::edit_scratch(&f.snapshot, path, Some("print('planned file')\n")).unwrap();
+    }
+    store
+        .capture(
+            &f.snapshot,
+            REV,
+            PATCH,
+            SESSION,
+            paths.iter().map(|p| p.to_string()).collect(),
+            vec![],
+        )
+        .unwrap();
+    assert!(!f.original.join("app").exists());
+    store.apply(&f.snapshot, REV, TX, |_, _, _| Ok(())).unwrap();
+    for path in paths {
+        assert_eq!(
+            fs::read_to_string(f.original.join(path)).unwrap(),
+            "print('planned file')\n"
+        );
+    }
+}
+
+#[test]
+fn new_parent_creation_refuses_symlinks_and_case_aliases() {
+    for alias in [false, true] {
+        let f = Fixture::new();
+        let outside = f.root.join("outside");
+        fs::create_dir(&outside).unwrap();
+        if alias {
+            fs::create_dir(f.snapshot.root().join("App")).unwrap();
+        } else {
+            symlink(&outside, f.snapshot.root().join("app")).unwrap();
+        }
+        assert!(
+            PatchStore::edit_scratch(&f.snapshot, "app/model/user.py", Some("safe\n")).is_err()
+        );
+        assert!(fs::read_dir(&outside).unwrap().next().is_none());
+        assert!(!f.original.join("app").exists());
+    }
+}
+
+#[test]
+fn interrupted_new_folder_apply_can_recover_files_without_deleting_user_content() {
+    let f = Fixture::new();
+    let store = f.store();
+    let paths = ["app/model/user.py", "app/server/game.py"];
+    for path in paths {
+        PatchStore::edit_scratch(&f.snapshot, path, Some("created\n")).unwrap();
+    }
+    store
+        .capture(
+            &f.snapshot,
+            REV,
+            PATCH,
+            SESSION,
+            paths.iter().map(|p| p.to_string()).collect(),
+            vec![],
+        )
+        .unwrap();
+    assert!(
+        store
+            .apply(&f.snapshot, REV, TX, |kind, _, index| {
+                if kind == "file_applied" && index == 0 {
+                    Err(RpcError::new(ErrorCode::UnknownOutcome, "interrupted"))
+                } else {
+                    Ok(())
+                }
+            })
+            .is_err()
+    );
+    fs::write(f.original.join("app/model/user-notes.txt"), "preserve me").unwrap();
+    drop(store);
+    let store = f.store();
+    let status = store.status().unwrap();
+    store
+        .recover(TX, &status.observed_state_digest, "rollback", |_, _, _| {
+            Ok(())
+        })
+        .unwrap();
+    for path in paths {
+        assert!(!f.original.join(path).exists());
+    }
+    assert_eq!(
+        fs::read_to_string(f.original.join("app/model/user-notes.txt")).unwrap(),
+        "preserve me"
+    );
+    fs::remove_file(f.original.join("app/model/user-notes.txt")).unwrap();
+    // Folders left by the interrupted apply must not block later edits: Git cannot see them.
+    f.snapshot.verify_original_unchanged().unwrap();
+}
+
+fn captured(f: &Fixture, store: &PatchStore, paths: &[&str]) {
+    for path in paths {
+        PatchStore::edit_scratch(&f.snapshot, path, Some("created\n")).unwrap();
+    }
+    store
+        .capture(
+            &f.snapshot,
+            REV,
+            PATCH,
+            SESSION,
+            paths.iter().map(|p| p.to_string()).collect(),
+            vec![],
+        )
+        .unwrap();
+}
+fn interrupt(f: &Fixture, store: &PatchStore, at: &str) {
+    assert!(
+        store
+            .apply(&f.snapshot, REV, TX, |kind, _, _| if kind == at {
+                Err(RpcError::new(ErrorCode::UnknownOutcome, "interrupted"))
+            } else {
+                Ok(())
+            })
+            .is_err()
+    );
+}
+fn roll_back(store: &PatchStore) {
+    let status = store.status().unwrap();
+    store
+        .recover(TX, &status.observed_state_digest, "rollback", |_, _, _| {
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn empty_folders_do_not_block_edits_but_untracked_files_inside_them_still_do() {
+    let f = Fixture::new();
+    fs::create_dir_all(f.original.join("empty/nested")).unwrap();
+    f.snapshot.verify_original_unchanged().unwrap();
+    fs::write(f.original.join("empty/nested/file.txt"), "new").unwrap();
+    assert!(f.snapshot.verify_original_unchanged().is_err());
+    fs::remove_file(f.original.join("empty/nested/file.txt")).unwrap();
+    symlink(&f.private, f.original.join("empty/nested/link")).unwrap();
+    assert!(f.snapshot.verify_original_unchanged().is_err());
+}
+
+#[test]
+fn recovery_survives_removal_of_a_folder_created_by_the_apply() {
+    let f = Fixture::new();
+    let store = f.store();
+    captured(&f, &store, &["app/a/x.py", "app/b/y.py"]);
+    interrupt(&f, &store, "file_applied");
+    assert_eq!(
+        fs::metadata(f.original.join("app/a"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o755
+    );
+    fs::remove_dir_all(f.original.join("app")).unwrap();
+    roll_back(&store);
+    f.snapshot.verify_original_unchanged().unwrap();
+}
+
+#[test]
+fn recovery_discards_only_its_own_half_written_stage_file() {
+    for (bytes, recoverable) in [("crea", true), ("user data", false)] {
+        let f = Fixture::new();
+        let store = f.store();
+        captured(&f, &store, &["new.py"]);
+        interrupt(&f, &store, "prepared");
+        let stage = f.original.join(format!(".agentstudio-patch-{TX}-0"));
+        fs::write(&stage, bytes).unwrap();
+        fs::set_permissions(&stage, fs::Permissions::from_mode(0o600)).unwrap();
+        if recoverable {
+            roll_back(&store);
+            assert!(!stage.exists());
+        } else {
+            let status = store.status().unwrap();
+            assert!(
+                store
+                    .recover(TX, &status.observed_state_digest, "rollback", |_, _, _| Ok(
+                        ()
+                    ))
+                    .is_err()
+            );
+            assert_eq!(fs::read_to_string(&stage).unwrap(), bytes);
+        }
+    }
+}
+
+#[test]
+fn replacing_a_file_with_a_folder_is_refused_before_approval() {
+    let f = Fixture::new();
+    let store = f.store();
+    PatchStore::edit_scratch(&f.snapshot, "a.txt", None).unwrap();
+    PatchStore::edit_scratch(&f.snapshot, "a.txt/index.ts", Some("x\n")).unwrap();
+    assert!(
+        store
+            .capture(
+                &f.snapshot,
+                REV,
+                PATCH,
+                SESSION,
+                vec!["a.txt".into(), "a.txt/index.ts".into()],
+                vec![],
+            )
+            .is_err()
+    );
+    assert!(store.revision(REV).is_err());
 }

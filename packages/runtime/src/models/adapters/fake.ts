@@ -179,7 +179,7 @@ function workflowResponse(request: ChatRequest): string | undefined {
     if (scope.length !== files.length || files.some(file => !scope.includes(file.path))) throw bad();
     result = WorkflowPlanOutput.parse({ summary: packet["instruction"].slice(0, 2048), steps: [`Inspect ${scope.join(", ")}`, "Make the requested scoped text change in scratch", "Run approved verification and review the immutable patch"] });
   } else {
-    const plan = WorkflowPlanRevision.safeParse(packet["plan"]);
+    const plan = WorkflowPlanRevision.safeParse({ ...(packet["plan"] as object | undefined), contextFiles: packet["files"], feedback: packet["feedback"] });
     if (!plan.success || !Number.isInteger(packet["round"]) || Number(packet["round"]) < 1 || Number(packet["round"]) > 3) throw bad();
     const path = plan.data.scope[0]!;
     const file = files.find(candidate => candidate.path === path);

@@ -1,4 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
+import {posix} from "node:path";
+import {tokenizeCommand} from "./chat-command.js";
 import { setTimeout as delay } from "node:timers/promises";
 import {performance} from "node:perf_hooks";
 import { ActionRequestV2, canonicalActionRequestV2, type SafetyParams, type SafetyResult, type SafetyRunState, type SafetyRuntimeMethod, type Session } from "@agent-studio/contracts";
@@ -59,16 +61,26 @@ interface SafetyCommandTrace {
   readonly requestDigest: string;
 }
 
-export function parseCommandArgv(text: string): string[] {
+/** Inline input feedback, so a typo is corrected in the box rather than failing after submission. */
+export function commandInputError(text:string):string|undefined{
+  try{parseCommandArgv(text);return undefined;}catch(error){return error instanceof Error?error.message:'Enter a valid command.';}
+}
+export function parseCommandArgv(text: string,workspaceRoot?:string): string[] {
   let input: unknown;
-  try {
-    input = JSON.parse(text);
-  } catch {
-    throw new Error("Enter a JSON argv array with the executable followed by each argument.");
+  try { input=JSON.parse(text); }
+  catch {
+    if(text.trimStart().startsWith('['))throw Error('Enter a valid JSON argv array, or one command with quoted arguments.');
+    input=tokenizeCommand(text.trim());
   }
-  const parsed = ActionRequestV2.shape.argv.safeParse(input);
-  if (!parsed.success) throw new Error("Enter a JSON argv array with a nonempty executable and valid string arguments.");
-  return parsed.data;
+  const parsed=ActionRequestV2.shape.argv.safeParse(input);
+  if(!parsed.success)throw Error('Enter one executable with arguments, or a JSON argv array of valid strings.');
+  if(!workspaceRoot||!posix.isAbsolute(workspaceRoot)||posix.normalize(workspaceRoot)==='/')return parsed.data;
+  const root=posix.normalize(workspaceRoot);
+  return ActionRequestV2.shape.argv.parse(parsed.data.map(arg=>{
+    if(!posix.isAbsolute(arg))return arg;
+    const relative=posix.relative(root,arg);
+    return relative==='..'||relative.startsWith('../')?arg:posix.join('/work',relative);
+  }));
 }
 
 export function requireCommandSession(session: Session | null): Session {
@@ -89,7 +101,7 @@ export async function runIsolatedCommand(context: SafetyCommandContext, ui: Safe
   const session = requireCommandSession(context.session);
   const text = await ui.promptArgv();
   if (text === undefined) return;
-  const argv = parseCommandArgv(text);
+  const argv = parseCommandArgv(text,context.workspaceRoot);
   context.assertCurrent();
   const sessionId = session.id;
   const prepared = await context.request("safety.prepare", { sessionId });

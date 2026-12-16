@@ -37,7 +37,7 @@ export class StructuredLog {
 
   write(type: string, fields: Record<string, unknown>): void {
     const timestamp = new Date().toISOString();
-    const line = this.redactor.redact(JSON.stringify({ ts: timestamp, type, ...fields }));
+    const line = this.redactor.known(JSON.stringify(this.redactor.redactValue({ ts: timestamp, type, ...fields })));
     this.channel.appendLine(line);
     this.recent.push(line);
     if (this.recent.length > 2000) this.recent.splice(0, this.recent.length - 2000);
@@ -64,6 +64,8 @@ export class StructuredLog {
     const p = e.payload;
     const fields: Record<string, unknown> = { source, sessionId: e.sessionId, seq: e.seq, kind: p.kind, eventId: e.id, traceId: e.traceId };
     if ("runId" in p) fields["runId"] = p.runId;
+    // Lifecycle metadata only: never copy tool arguments, source bodies or hidden reasoning.
+    for(const key of ['taskId','planRevisionId','revisionId','state','change','phase','status','code'] as const){if(key in p){const value=(p as unknown as Record<string,unknown>)[key];if(typeof value==='string'||typeof value==='number'||value===null)fields[key]=value;}}
     // Chat text is user/model content: log sizes, not content.
     if (p.kind === "chat.user_message" || p.kind === "model.text_delta") fields["chars"] = p.text.length;
     if (p.kind === "session.mode_changed" || p.kind === "session.policy_changed") Object.assign(fields, { from: p.from, to: p.to, policyVersion: p.policyVersion });

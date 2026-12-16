@@ -16,17 +16,23 @@ export async function readPrivateText(path:string,maxBytes:number):Promise<strin
  }finally{await file.close();}
 }
 export class AgentTemplates {
+ /** Files skipped by the last list(). */
+ invalid:{name:string;path:string;reason:string}[]=[];
  constructor(readonly root:string){}
  private async directory():Promise<void>{await mkdir(this.root,{recursive:true,mode:0o700});const stat=await lstat(this.root);if(!stat.isDirectory()||stat.isSymbolicLink())throw Error('Agent template folder must be a real local directory.');}
  async list():Promise<TemplateSnapshot[]>{
   await this.directory();const names=(await readdir(this.root)).filter(p=>p.endsWith('.json')).sort();
   if(names.length>MAX)throw Error('Agent template limit is 32. Move unused templates before loading.');
-  const result:TemplateSnapshot[]=[];
+  const result:TemplateSnapshot[]=[];this.invalid=[];
   for(const name of names){
-   if(!/^[a-z][a-z0-9-]{0,47}\.json$/.test(name))throw Error('Agent template filename must be a lowercase identifier.');
-   const path=join(this.root,name),raw=await readPrivateText(path,MAX_BYTES),template=AgentTemplate.parse(JSON.parse(raw));
-   if(template.id+'.json'!==name)throw Error(`Agent template ID does not match ${name}.`);
-   result.push({template,path,digest:createHash('sha256').update(raw).digest('hex')});
+   const path=join(this.root,name);
+   // One unreadable file must not disable every agent, including the action that repairs it.
+   try{
+    if(!/^[a-z][a-z0-9-]{0,47}\.json$/.test(name))throw Error('the filename must be a lowercase identifier');
+    const raw=await readPrivateText(path,MAX_BYTES),template=AgentTemplate.parse(JSON.parse(raw));
+    if(template.id+'.json'!==name)throw Error('its id does not match the filename');
+    result.push({template,path,digest:createHash('sha256').update(raw).digest('hex')});
+   }catch(error){this.invalid.push({name,path,reason:error instanceof SyntaxError?'it is not valid JSON':error instanceof Error&&!('issues' in error)?error.message:'its fields are invalid'});}
   }
   return result;
  }
@@ -45,7 +51,7 @@ export class AgentTemplates {
  }
 
  async create(value:AgentTemplate):Promise<string>{
-  const template=AgentTemplate.parse(value);await this.directory();if((await this.list()).length>=MAX)throw Error('Agent template limit is 32.');
+  const template=AgentTemplate.parse(value);await this.directory();if((await this.list()).length+this.invalid.length>=MAX)throw Error('Agent template limit is 32.');
   const path=join(this.root,template.id+'.json'),file=await open(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);
   try{await file.writeFile(JSON.stringify(template,null,2)+'\n');await file.sync();}finally{await file.close();}return path;
  }

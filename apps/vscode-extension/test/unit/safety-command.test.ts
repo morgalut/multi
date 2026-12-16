@@ -23,7 +23,7 @@ describe("isolated command input", () => {
     expect(parseCommandArgv('["/usr/bin/printf","%s","a b",""]')).toEqual(["/usr/bin/printf", "%s", "a b", ""]);
   });
 
-  it.each(["echo hello", '"echo hello"', "[", "[]", '[""]', '["echo",1]', '["echo","\\u0000"]'])("rejects unstructured or invalid argv %s", (value) => {
+  it.each(['"echo hello"', "[", "[]", '[""]', '["echo",1]', '["echo","\\u0000"]'])("rejects invalid JSON argv %s", (value) => {
     expect(() => parseCommandArgv(value)).toThrow(/JSON.*argv|argv.*JSON/);
   });
 
@@ -167,4 +167,13 @@ describe("isolated command approval", () => {
     expect(sent().map((request) => request.method).slice(-3)).toEqual(["safety.start", "safety.cancel", "safety.poll"]);
     expect(showResult).toHaveBeenCalledWith(endState, expect.objectContaining({ sessionId: session.id }));
   });
+});
+
+it('parses ordinary commands and quoted project paths without a shell',()=>{
+ expect(parseCommandArgv('python "folder name/mor.py"')).toEqual(['python','folder name/mor.py']);
+ expect(parseCommandArgv("/bin/busybox printf '%s' 'hello world'")).toEqual(['/bin/busybox','printf','%s','hello world']);
+});
+it('maps explicit paths in the selected project to scratch and preserves other paths',()=>{
+ expect(parseCommandArgv('cat "/home/fixture/project/folder name/mor.py"','/home/fixture/project')).toEqual(['cat','/work/folder name/mor.py']);
+ expect(parseCommandArgv('cat /home/fixture/project-other/mor.py','/home/fixture/project')).toEqual(['cat','/home/fixture/project-other/mor.py']);
 });

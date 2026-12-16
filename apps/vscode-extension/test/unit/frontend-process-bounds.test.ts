@@ -45,5 +45,5 @@ it("creates a single-round plan with the full existing output allowance",async()
   throw Error(method);
  }} as unknown as WorkflowContext;
  const editor=Object.create(WorkflowEditor.prototype) as WorkflowEditor;Object.assign(editor,{context:()=>context,ui});
- await editor.run("createPlan");expect(request).toMatchObject({scope:["hello-world.js"],budget:{maxOutputTokens:4096,maxRounds:1,maxEdits:8,timeoutMs:30000}});
+ await editor.run("createPlan");expect(request).toMatchObject({scope:["hello-world.js"],budget:{maxOutputTokens:4096,maxRounds:1,maxEdits:8,timeoutMs:120000}});
 });

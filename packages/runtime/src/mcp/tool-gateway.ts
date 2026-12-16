@@ -23,6 +23,8 @@ export interface McpToolGatewayOptions {
   /** Writes through the existing transactional runtime event owner; must throw on failure. */
   readonly emit: (sessionId: string, event: EventPayload) => void;
   readonly redact: (text: string) => string;
+  /** Registered secrets only. Approval text must never hide anything else that would still be dispatched. */
+  readonly redactKnown: (text: string) => string;
 }
 interface ToolView { info: McpToolInfo; definition: DiscoveredMcpTool; validate: (v: unknown) => { valid: boolean } }
 interface Pending {
@@ -163,6 +165,8 @@ export class McpToolGateway {
     if (args === null || typeof args !== "object" || Array.isArray(args) || !tool.validate(args).valid) {
       throw new DomainError("INVALID_MESSAGE", "MCP arguments do not match the approved schema");
     }
+    const exactArguments = canonicalJson(args);
+    if (this.deps.redactKnown(exactArguments) !== exactArguments) throw new DomainError("POLICY_DENIED", "MCP arguments contain a saved credential; nothing was sent");
     const callKey = canonicalJson([session.id, runId, toolCallId]);
     if (this.calls.has(callKey)) throw new DomainError("CONFLICT", "MCP provider tool call id already handled; no automatic retry");
     if (this.calls.size >= 4096) throw new DomainError("BUDGET_EXCEEDED", "MCP connection call limit reached");
@@ -190,7 +194,7 @@ export class McpToolGateway {
       const waiting = this.wait(request, assessed.requestDigest, toolCallId, signal);
       try {
         this.deps.emit(session.id, { kind: "mcp.tool_call_pending", runId, toolCallId, request,
-          requestDigest: assessed.requestDigest, argumentsJson: this.deps.redact(canonicalJson(args)) });
+          requestDigest: assessed.requestDigest, argumentsJson: exactArguments });
       } catch (error) { this.pending.get(request.id)?.finish(null); throw error; }
       token = await waiting;
       if (token === null) return denied(signal.aborted ? "cancelled" : "denied", "MCP tool approval denied, expired or invalidated");

@@ -31,7 +31,7 @@ import {
  *  - GET {base}/api/tags → `{ models: [{ name, model, details, ... }] }` (no capability data);
  *  - POST {base}/api/chat with `stream: true` → NDJSON records `{ message: { content, tool_calls? }, done }`,
  *    the final one `done: true` with `done_reason`, `prompt_eval_count`, `eval_count`;
- *  - `options.num_predict` bounds output tokens (Modelfile parameter);
+ *  - `options.num_predict` bounds output tokens; `options.num_ctx` sizes the context window (Modelfile parameters);
  *  - tool calls arrive as `message.tool_calls[].function { name, arguments }` with `arguments` a JSON object.
  * Mid-stream errors are not documented; Ollama emits `{ "error": "..." }` records, handled here.
  * No credential by default; a configured credentialRef (authorized remote endpoint behind a proxy) uses bearer.
@@ -60,9 +60,22 @@ function hasUnion(value:unknown):boolean{
 /** Grammar hint, never validation: avoid union productions while retaining both exact edit forms.
  * Runtime v3 validation still requires exactly one of text or replacements and checks all bounds. */
 const CODE_V3_SAMPLING_HINT={type:'object',properties:{version:{type:'integer',const:3},edits:{type:'array',maxItems:16,items:{type:'object',properties:{path:{type:'string'},text:{type:['string','null']},replacements:{type:'array',items:{type:'object',properties:{oldText:{type:'string'},newText:{type:'string'}},required:['oldText','newText'],additionalProperties:false}}},required:['path'],additionalProperties:false}},done:{type:'boolean'}},required:['version','edits','done'],additionalProperties:false};
+/** Ollama silently drops the start of a prompt that exceeds its context window (4096 by default), which
+ * removes tool definitions and instructions. Ask for a window that fits this request plus its output.
+ * Small requests keep the server default; the ceiling bounds local memory. */
+const DEFAULT_CONTEXT=4096,MAX_CONTEXT=65_536;
+function contextWindow(payload:unknown,maxOutputTokens:number):number|undefined{
+ // Three UTF-8 bytes per token deliberately overestimates JSON/English prompts.
+ const needed=Math.ceil(new TextEncoder().encode(JSON.stringify(payload)).byteLength/3)+maxOutputTokens;
+ if(needed<=DEFAULT_CONTEXT)return undefined;
+ let size=DEFAULT_CONTEXT;while(size<needed&&size<MAX_CONTEXT)size*=2;
+ return size;
+}
 async function* streamChat(ctx: AdapterContext, request: ChatRequest, signal: AbortSignal): AsyncGenerator<ProviderEvent> {
   const structured=request.responseFormat && ctx.connection.baseUrl && isLoopbackHost(new URL(ctx.connection.baseUrl).hostname);
   const codeV3=typeof request.responseFormat==='object'&&request.responseFormat!==null&&obj(obj(request.responseFormat['properties'])?.['version'])?.['const']===3;
+  const messages=ollamaMessages(request.messages),tools=request.tools?.length?functionTools(request.tools):undefined;
+  const numCtx=contextWindow({messages,tools},request.maxOutputTokens);
   const res = await ctx.http.request(
     {
       method: "POST",
@@ -70,14 +83,16 @@ async function* streamChat(ctx: AdapterContext, request: ChatRequest, signal: Ab
       headers: { "content-type": "application/json", accept: "application/x-ndjson" },
       body: JSON.stringify({
         model: request.modelId,
-        messages: ollamaMessages(request.messages),
-        ...(request.tools?.length ? { tools: functionTools(request.tools) } : {}),
+        messages,
+        ...(tools ? { tools } : {}),
         stream: true,
-        ...(structured ? {format:codeV3?CODE_V3_SAMPLING_HINT:hasUnion(request.responseFormat)?'json':request.responseFormat,think:false} : {}),
-        options: { num_predict: request.maxOutputTokens, ...(structured ? {temperature:codeV3?0.2:0}: {}) },
+        ...(structured ? {format:codeV3?CODE_V3_SAMPLING_HINT:hasUnion(request.responseFormat)?'json':request.responseFormat,think:false} : request.tools?.length ? {think:false} : {}),
+        options: { num_predict: request.maxOutputTokens, ...(numCtx ? { num_ctx: numCtx } : {}), ...(structured ? {temperature:codeV3?0.2:0}: {}) },
       }),
       credential: credential(ctx),
       timeoutMs: STREAM_TIMEOUT_MS,
+      // Model loading, prompt processing and a buffered tool call all produce no bytes.
+      quietMs: 5 * 60_000,
     },
     signal,
   );
@@ -128,8 +143,26 @@ export const ollamaAdapter: ProviderAdapter = {
     const body = await readListing(res);
     throwIfAborted(signal);
     const models = isObject(body) ? arr(body["models"]) : [];
-    return capModels(models.map((m) => (isObject(m) ? discovered(m["model"] ?? m["name"], m["name"],
+    const listed=capModels(models.map((m) => (isObject(m) ? discovered(m["model"] ?? m["name"], m["name"],
       arr(m["capabilities"]).includes("tools") ? { toolCalling: "supported" } : {}) : null)));
+    // /tags normally omits capabilities. Probe a bounded prefix via /show;
+    // metadata failures leave capabilities unknown, never authorize a tool.
+    const embeddingOnly=new Set<string>();let next=0;
+    await Promise.all(Array.from({length:Math.min(4,listed.length)},async()=>{
+      while(next<Math.min(64,listed.length)){
+        const index=next++,model=listed[index]!;if(model.capabilities.toolCalling==='supported')continue;
+        throwIfAborted(signal);
+        try{
+          const response=await ctx.http.request({method:'POST',url:endpoint(ctx.connection.baseUrl,'/api/show'),headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({model:model.modelId,verbose:false}),credential:credential(ctx),timeoutMs:5000},signal);
+          const detail=await readListing(response);
+          const abilities=isObject(detail)?arr(detail['capabilities']):[];
+          // Embedding-only models reject /api/chat; do not offer them for chat or editing.
+          if(abilities.length&&!abilities.includes('completion'))embeddingOnly.add(model.modelId);
+          else if(abilities.includes('tools'))listed[index]={...model,capabilities:{...model.capabilities,toolCalling:'supported'}};
+        }catch{throwIfAborted(signal);}
+      }
+    }));
+    return listed.filter(model=>!embeddingOnly.has(model.modelId));
   },
   stream(ctx, request, signal) {
     return guardStream(signal, () => streamChat(ctx, request, signal));

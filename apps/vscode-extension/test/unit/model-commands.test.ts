@@ -291,6 +291,7 @@ describe("selectModel rendering and binding", () => {
     info(local.id, "llama3"),
     info(local.id, "qwen", { streaming: "unknown", toolCalling: "supported", structuredOutput: "supported", contextTokens: 32768 }),
     info(cloud.id, "gpt-x", { streaming: "unsupported" }),
+    info(cloud.id, "gpt-y"),
     info(priced.id, "router-1"),
   ];
 
@@ -378,7 +379,7 @@ describe("selectModel rendering and binding", () => {
   });
 
   it("a cloud primary may pick an explicit fallback from another connection", async () => {
-    const { set } = await runSelect(["gpt-x", "router-1"]);
+    const { set } = await runSelect(["gpt-y", "router-1"]);
     expect(set[0]?.fallback).toEqual({ connectionId: priced.id, modelId: "router-1" });
   });
 
@@ -387,9 +388,13 @@ describe("selectModel rendering and binding", () => {
     expect((await runSelect(["llama3"])).set).toEqual([]);
   });
 
-  it("warns when streaming is not proven supported", async () => {
-    const { h } = await runSelect(["gpt-x", "No fallback"]);
-    expect(h.ui.messages().some((m) => /streaming is unsupported/.test(m))).toBe(true);
+  it("stops before binding a model the runtime would refuse, and stays quiet about unknown streaming", async () => {
+    const { h, set } = await runSelect(["gpt-x"]);
+    expect(set).toEqual([]);
+    expect(h.ui.messages().some((m) => /cannot stream responses/.test(m))).toBe(true);
+    const unknown = await runSelect(["qwen", "No fallback"]);
+    expect(unknown.set).toHaveLength(1);
+    expect(unknown.h.ui.messages().some((m) => /stream/.test(m))).toBe(false);
   });
 });
 

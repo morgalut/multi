@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Session } from "@agent-studio/contracts";
-import { runModelToolLoop } from "../src/application/model-tool-loop.js";
+import { runModelToolLoop, fitHistory } from "../src/application/model-tool-loop.js";
 import { ModelGateway, type GatewayEvent } from "../src/models/gateway.js";
 import { AdapterRegistry } from "../src/models/registry.js";
 import { CredentialVault } from "../src/models/credentials.js";
@@ -57,4 +57,11 @@ describe("bounded model-to-tool loop", () => {
     expect(repeat.tools.call).toHaveBeenCalledTimes(8);
     expect(repeat.provider.calls).toHaveLength(9);
   });
+});
+
+it("drops the oldest whole turns to make room for tools, never the system text or newest request", () => {
+  const big = "x".repeat(20_000);
+  const messages = [{ role: "system", content: "rules" }, { role: "user", content: `old ${big}` }, { role: "assistant", content: big }, { role: "user", content: "recent" }, { role: "assistant", content: "answer" }, { role: "user", content: "newest" }] as Parameters<typeof fitHistory>[0];
+  fitHistory(messages, 4096);
+  expect(messages.map(m => m.content)).toEqual(["rules", "recent", "answer", "newest"]);
 });

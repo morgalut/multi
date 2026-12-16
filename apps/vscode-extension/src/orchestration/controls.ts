@@ -1,10 +1,20 @@
 /** Pure human controls. Model output and retained dashboard rows never grant authority. */
 import { createHash } from "node:crypto";
+import {UserNotice} from "../user-notice.js";
 import { canonicalJson, type OrchestratorLedger } from "@agent-studio/contracts";
 import type { WorkflowActionContext } from "../workflow/controls.js";
 const hash = (value: unknown) => createHash("sha256").update(canonicalJson(value)).digest("hex");
 export function requireOrchestrator(session: { readonly mode: string; readonly status: string }): void {
   if (session.mode !== "ORCHESTRATOR" || session.status !== "active") throw new Error("Switch to active ORCHESTRATOR mode before planning or running orchestration.");
+}
+const EXISTING_RUN=new Set(["autonomous","approvePlan","approveEdits","start","resume","integrate"]);
+/** Offer the required mode instead of failing. Declining changes nothing; plan and run approvals still follow. */
+export async function offerOrchestrator(name:string,session:{readonly mode:string;readonly status:string},ui:{confirm(message:string,detail:string,action:string):Promise<boolean>},switchMode:()=>Promise<unknown>):Promise<boolean>{
+  if(session.mode==="ORCHESTRATOR"||session.status!=="active"||name!=="create"&&!EXISTING_RUN.has(name))return true;
+  // Every mode change ends the policy version a saved run was pinned to; switching back cannot revive it.
+  if(name!=="create")throw new UserNotice("This multi-model task ended when the session left Orchestrator mode. Create a new multi-model task to continue.");
+  if(!await ui.confirm("Switch to Orchestrator mode?",`Multi-model tasks run in Orchestrator mode. This session is in ${session.mode} mode. Switching starts no model request and changes no files.`,"Switch mode"))return false;
+  await switchMode();return true;
 }
 /** Pin before the first prompt; never reacquire and silently adopt a changed context. */
 export async function promptOrchestrationConfig<C extends WorkflowActionContext, T>(context: C, prompt: () => Promise<string | undefined>, create: (value: string, pinned: C) => Promise<T>): Promise<T | undefined> {

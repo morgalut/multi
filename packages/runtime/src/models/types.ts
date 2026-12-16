@@ -90,6 +90,8 @@ export interface HttpRequest {
   readonly credential: CredentialPlacement;
   /** Per-request wall-clock cap; the transport also enforces connect and idle-read timeouts. */
   readonly timeoutMs: number;
+  /** Longer silence allowed before headers and between chunks, for local inference; never beyond `timeoutMs`. */
+  readonly quietMs?: number;
 }
 
 export interface HttpResponse {

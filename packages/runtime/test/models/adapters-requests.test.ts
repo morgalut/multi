@@ -275,3 +275,33 @@ it('uses native JSON mode for union schemas unsupported by the tested local Olla
 });
 
 it('uses the tested version 3 code sampler once without changing deterministic file selection',async()=>{const http=new FakeTransport(fixtureResponses(fixture('ollama','stream-text')));await collect(adapter('ollama').stream({connection:connectionFor('ollama'),http},{...REQUEST,responseFormat:WorkflowCodeOutputV3JsonSchema},new AbortController().signal));expect(http.requests).toHaveLength(1);expect(JSON.parse(http.requests[0]!.body!)).toMatchObject({format:{type:'object',required:['version','edits','done'],properties:{version:{const:3},edits:{type:'array'}}},think:false,options:{temperature:0.2,num_predict:REQUEST.maxOutputTokens}});});
+
+it('discovers Ollama tool support from show when tags omits capabilities; failed metadata stays unknown',async()=>{
+ const response=(value:unknown,status=200)=>({status,body:[new TextEncoder().encode(JSON.stringify(value))]});
+ const http=new FakeTransport([response({models:[{name:'local-tools'},{name:'legacy'}]}),response({capabilities:['completion','tools']}),response({},404)]);
+ const models=await adapter('ollama').listModels({connection:connectionFor('ollama'),http},new AbortController().signal);
+ expect(models[0]?.capabilities.toolCalling).toBe('supported');expect(models[1]?.capabilities.toolCalling).toBeUndefined();
+ expect(http.requests.slice(1).map(r=>({method:r.method,url:r.url,body:JSON.parse(r.body??'null')}))).toEqual(['local-tools','legacy'].map(model=>({method:'POST',url:'http://127.0.0.1:11434/api/show',body:{model,verbose:false}})));
+});
+
+it('bounds local Ollama tool turns by disabling hidden thinking without increasing token limits',async()=>{
+ const http=new FakeTransport(fixtureResponses(fixture('ollama','stream-text')));
+ await collect(adapter('ollama').stream({connection:connectionFor('ollama'),http},{...REQUEST,tools:[{name:'echo',description:'echo text',inputSchema:{type:'object',properties:{text:{type:'string'}}}}]},new AbortController().signal));
+ expect(JSON.parse(http.requests[0]!.body!)).toMatchObject({think:false,options:{num_predict:REQUEST.maxOutputTokens}});
+});
+
+it('sizes the Ollama context for large tool requests so the default window cannot silently drop tool definitions',async()=>{
+ const send=async(description:string,maxOutputTokens=REQUEST.maxOutputTokens)=>{const http=new FakeTransport(fixtureResponses(fixture('ollama','stream-text')));
+  await collect(adapter('ollama').stream({connection:connectionFor('ollama'),http},{...REQUEST,maxOutputTokens,tools:[{name:'push_files',description,inputSchema:{type:'object'}}]},new AbortController().signal));
+  return JSON.parse(http.requests[0]!.body!).options as {num_ctx?:number;num_predict:number};};
+ expect((await send('small')).num_ctx).toBeUndefined();
+ const large=await send('x'.repeat(16_000),4096);expect(large.num_ctx).toBe(16_384);expect(large.num_predict).toBe(4096);
+ expect((await send('x'.repeat(400_000),4096)).num_ctx).toBe(65_536);
+});
+
+it('does not offer embedding-only Ollama models for chat',async()=>{
+ const response=(value:unknown)=>({status:200,body:[new TextEncoder().encode(JSON.stringify(value))]});
+ const http=new FakeTransport([response({models:[{name:'bge-m3:latest'},{name:'qwen3:4b'}]}),response({capabilities:['embedding']}),response({capabilities:['completion','tools']})]);
+ const models=await adapter('ollama').listModels({connection:connectionFor('ollama'),http},new AbortController().signal);
+ expect(models.map(model=>model.modelId)).toEqual(['qwen3:4b']);
+});

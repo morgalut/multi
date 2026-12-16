@@ -42,6 +42,7 @@ export function validateSecret(value: string): string | undefined {
   if (value.length > MAX_SECRET_LENGTH) return `The key is longer than ${MAX_SECRET_LENGTH} characters.`;
   if (value.trim() !== value) return "Remove leading or trailing spaces.";
   if (/[\r\n\0]/.test(value)) return "The key must be a single line.";
+  if (!/^[\x21-\x7e]+$/.test(value)) return "The key contains a space or a character that keys never use. Copy it again.";
   return undefined;
 }
 
