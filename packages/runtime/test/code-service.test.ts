@@ -5,7 +5,7 @@ import { RuntimeService } from "../src/application/runtime-service.js";
 import { SqliteUnitOfWork } from "../src/persistence/sqlite.js";
 import { CodeService } from "../src/workflow/code-service.js";
 import type {ModelGateway} from "../src/models/gateway.js";
-import {WorkflowCodeOutputV3JsonSchema} from "@agent-studio/contracts";
+import {workflowCodeOutputV3JsonSchemaFor} from "@agent-studio/contracts";
 import { fixedClock, seqIds, tempDir, type TempDir } from "./helpers.js";
 const hash = (v: unknown) => createHash("sha256").update(canonicalJson(v)).digest("hex");
 const textHash = (v: string) => createHash("sha256").update(v).digest("hex");
@@ -289,7 +289,7 @@ it('routes exact replacement output through the real fake-adapter gateway into i
  const adapter=(service as unknown as {gateway:ModelGateway}).gateway.registry.get('fake');const original=adapter.stream;
  vi.spyOn(adapter,'stream').mockImplementation(async function*(ctx,request,signal){
   if(!request.messages.some(m=>m.role==='system'&&m.content==='agentstudio.workflow.v1:code')){yield* original(ctx,request,signal);return;}
-  expect(request.responseFormat).toEqual(WorkflowCodeOutputV3JsonSchema);
+  expect(request.responseFormat).toEqual(workflowCodeOutputV3JsonSchemaFor(['a.txt']));
   expect(request.messages.some(m=>m.role==='system'&&m.content.includes('replacements:[{oldText,newText}]'))).toBe(true);
   yield {type:'text_delta',text:JSON.stringify({edits:[{path:'a.txt',beforeHash:textHash(source),replacements:[{oldText:'original',newText:'changed'}]}],done:true})};
   yield {type:'usage',inputTokens:1,outputTokens:40};yield {type:'finish',reason:'stop'};
@@ -303,12 +303,21 @@ it('blocks invalid generated syntax with precise bounded diagnostics and no addi
  const task=await settled((await start(plan)).id);expect(task.state).toBe('failed');expect(task.error?.message).toMatch(/a.js:1:/);expect(task.error?.message).not.toContain('SECRET_SOURCE');expect(infer).toHaveBeenCalledTimes(1);expect(writes()).toEqual([]);
 });
 
-it('retains the exact empty-edit failure as visible diagnostic evidence without retrying or staging',async()=>{
+it.each([
+ ['a repeated file',{version:3,done:true,edits:[{path:'a.txt',text:'SECRET_ONE'},{path:'a.txt',text:'SECRET_TWO'}]},'the same file appears more than once'],
+ ['a missing field',{version:3,edits:[],SECRET_KEY:1},'the format is wrong at'],
+])('names the broken rule for %s without quoting the model or calling it again',async(_name,output,reason)=>{
+ const plan=await create();await toCode();await approve(plan);
+ const infer=vi.spyOn(service,'workflowInfer').mockResolvedValue({text:JSON.stringify(output),usage:{inputTokens:1,outputTokens:1,costMicroUsd:null,billing:'local'}});
+ const task=await settled((await start(plan)).id);expect(task.state).toBe('failed');expect(task.error?.message).toContain(reason);expect(task.error?.message).not.toContain('SECRET');
+ expect(infer).toHaveBeenCalledTimes(1);expect(writes()).toEqual([]);
+});
+it('records a model that found nothing to change as plain information without retrying or staging',async()=>{
  const plan=await create();await toCode();await approve(plan);
  const infer=vi.spyOn(service,'workflowInfer').mockResolvedValue({text:JSON.stringify({version:3,edits:[],done:true}),usage:{inputTokens:1,outputTokens:1,costMicroUsd:null,billing:'local'}});
- const task=await settled((await start(plan)).id);expect(task.state).toBe('failed');expect(task.error?.message).toContain('no edits');
+ const task=await settled((await start(plan)).id);expect(task.state).toBe('failed');expect(task.error?.message).toContain('nothing to change in a.txt');
  const events=uow.read(tx=>[...tx.events.backward(session.id)]);
- expect(events.some(e=>e.payload.kind==='log'&&e.payload.level==='error'&&e.payload.message.includes(task.id)&&e.payload.message.includes('no edits'))).toBe(true);
+ expect(events.some(e=>e.payload.kind==='log'&&e.payload.level==='info'&&e.payload.message.includes(task.id)&&e.payload.message.includes('nothing to change'))).toBe(true);
  expect(infer).toHaveBeenCalledTimes(1);expect(writes()).toEqual([]);
 });
 

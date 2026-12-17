@@ -1,5 +1,11 @@
 # Implementation ledger
 
+## Readable popups with copy — 0.1.20
+
+Status: **proposed**. Agent Studio dialogs, warnings and errors offer **Copy text**; routine notices have no button so that they still disappear by themselves. Copying an approval dialog reopens the same dialog; it never counts as an answer. Long dialogs also offer **Read in editor**, which opens the full text in a read-only tab before the same question returns. Code in MCP, scratch-edit and merged-edit approvals is shown as complete numbered lines; invisible and bidirectional characters are shown as codes. When a model finds nothing to change, the user gets a plain notice instead of an error and a warning, and feedback about “all files” lets the model choose files from the whole project. 0.1.19 passed its checks, desktop and release gates and was published to `main`.
+
+A reading picker that VS Code closes asks the question again; only an explicit Cancel ends it. A correction is refused if its review comments change while the question is open. Model edits are limited to the approved file names in the requested answer format, and a malformed answer now names the broken rule. Real qwen3:4b split-file correction: two of three runs failed on an invalid path before this change, four of four passed after it, with no warnings or errors in their Agent Studio logs. `AS_HEADLESS=1` runs the live tests without a screen.
+
 ## Plan trees, readable review, live logs and agent GitHub push — 0.1.19
 
 Status: **proposed / final gates recorded in the [report](reviews/COMMANDS-FILES-TOOLS.md)**. A saved PLAN can now create its files and missing folders in the open project through one exact approval. Review controls use plain names and lead to unresolved comments before Apply. Activity streams to a colored, read-only terminal that opens by default. Tool chats advertise scoped MCP tools instead of claiming that no tools exist.

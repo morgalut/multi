@@ -2,6 +2,7 @@ import {TerminalLog} from './terminal-log.js';
 import {randomUUID,createHash} from 'node:crypto';
 import {commandInputError} from './safety-command.js';
 import {UserNotice} from './user-notice.js';
+import { ask, registerPopupDocuments } from "./popup.js";
 import {offerOrchestrator} from './orchestration/controls.js';
 import {ToolsDashboard} from './tools/dashboard.js';
 import {GitRepository,GitBranch,reviewedPublishPrompt} from './tools/publish.js';
@@ -208,7 +209,7 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     const before=s.viewState(),retained=editController.view();
     const canPlan=!!retained&&!retained.taskId&&!retained.uncertain&&['failed','refused'].includes(retained.state);
     const items=[...(recovery.git?[{label:'Project Git',value:'git'}]:[]),...(canPlan?[{label:'Continue planning',value:'plan'}]:[]),{label:'Show Logs',value:'logs'}];
-    const selected=scriptedModels?await scriptedModels.pick(items,{title:recovery.title,placeHolder:recovery.detail}):await vscode.window.showErrorMessage(`Agent Studio: ${recovery.title}`,{modal:true,detail:`${message}\n\n${recovery.detail}`},...items.map(item=>item.label)).then(label=>items.find(item=>item.label===label)?.value);
+    const selected=scriptedModels?await scriptedModels.pick(items,{title:recovery.title,placeHolder:recovery.detail}):await ask('error',`Agent Studio: ${recovery.title}`,`${message}\n\n${recovery.detail}`,...items.map(item=>item.label)).then(label=>items.find(item=>item.label===label)?.value);
     if(!selected)return;const now=s.viewState();if(now.project?.root!==before.project?.root||now.session?.id!==before.session?.id)throw Error('Project or session changed while recovery was open.');
     if(selected==='logs'){await vscode.commands.executeCommand(COMMANDS.showLogs);return;}
     if(selected==='git'){await vscode.commands.executeCommand('agentStudio.projectActions','projectGit');return;}
@@ -369,6 +370,7 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     contextEditor,
     vscode.commands.registerCommand(HARNESS_INSPECT_COMMAND, () => runOp(s, () => inspectHarness(s.harnessContext(), modelUi))),
     ...Object.entries(CONTEXT_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, () => runOp(s, () => contextEditor.run(name as keyof typeof CONTEXT_COMMANDS)))),
+    registerPopupDocuments(),
     vscode.window.registerTreeDataProvider("agentStudio.orchestrator", orchestration),
     s.onDidChange(() => orchestration.contextChanged()),
     ...Object.entries(ORCHESTRATION_COMMANDS).map(([name, command]) => vscode.commands.registerCommand(command, () => runOp(s, () => {if((projectGitBusy||agents.processing)&&!["inspect","status","pause","cancel"].includes(name))throw Error("Finish or cancel the active background agent before another task graph.");return orchestrate(name as keyof typeof ORCHESTRATION_COMMANDS);}))),
@@ -478,7 +480,7 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
       confirm: async (detail) => {
         log.write("command.approval_requested",{sessionId:s.session?.id??null,message:detail});
         if (scripted) return scripted.takeDecision(detail);
-        const answer = await vscode.window.showWarningMessage("Approve one isolated command?", { modal: true, detail }, "Approve Once", "Deny");
+        const answer = await ask("warn", "Approve one isolated command?", detail, "Approve Once", "Deny");
         return answer === "Approve Once" ? "approve" : answer === "Deny" ? "deny" : undefined;
       },
       recordDecision: (trace, decision) => log.write("isolated_command_decision", { ...trace, decision }),

@@ -1,4 +1,5 @@
 /** Human workflow controls: no provider, native, filesystem or VS Code execution port. */
+import { readableText, visible } from "../readable-text.js";
 import { createHash } from "node:crypto";
 import { canonicalJson, type ModelBinding, type Session, type WorkflowApprovalRequest, type WorkflowEditApprovalRequest, type WorkflowPlanView, type WorkflowTask } from "@agent-studio/contracts";
 import { RpcRequestError } from "../rpc-client.js";
@@ -73,5 +74,5 @@ export async function confirmWorkflowAction<T>(
 /** Immutable virtual preview omits mutable review state; approval cards can include it. */
 export function formatWorkflowPlan(view: WorkflowPlanView, includeState = false): string {
     const r = view.revision;
-    return [`Plan ${r.id}; revision ${r.revision}${includeState ? `; ${view.state}` : ""}`, `Task: ${r.instruction}`, `Summary: ${r.summary}`, `Steps:\n${r.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}`, `Scope: ${JSON.stringify(r.scope)}\nAcceptance: ${JSON.stringify(r.acceptance)}`, `Model: ${r.model.modelId}; provider ${r.model.providerKind}; billing ${r.model.billing}; egress ${r.model.dataPolicy}; capability ${r.model.capabilityVersion}; fallback disabled for this workflow`, `Base: ${r.baseCommit}\nManifest: ${r.baseManifestHash}\nPlan digest: ${view.planDigest}`, `Budget: ${JSON.stringify(r.budget)}`, `Context hashes:\n${r.contextFiles.map(f => `${JSON.stringify(f.path)}: ${f.hash}`).join("\n")}`, `Prior feedback:\n${r.feedback.map(f => `${f.commentId} ${f.path}: ${f.body} (${f.status})\n${f.selectedText}`).join("\n") || "none"}`].join("\n\n");
+    return [`Plan ${r.id}; revision ${r.revision}${includeState ? `; ${view.state}` : ""}`, `Task: ${readableText(r.instruction)}`, `Summary: ${readableText(r.summary)}`, `Steps:\n${r.steps.map((s, i) => `${i + 1}. ${readableText(s)}`).join("\n")}`, `Scope: ${visible(JSON.stringify(r.scope))}\nAcceptance: ${visible(JSON.stringify(r.acceptance))}`, `Model: ${r.model.modelId}; provider ${r.model.providerKind}; billing ${r.model.billing}; egress ${r.model.dataPolicy}; capability ${r.model.capabilityVersion}; fallback disabled for this workflow`, `Base: ${r.baseCommit}\nManifest: ${r.baseManifestHash}\nPlan digest: ${view.planDigest}`, `Budget: ${JSON.stringify(r.budget)}`, `Context hashes:\n${r.contextFiles.map(f => `${JSON.stringify(f.path)}: ${f.hash}`).join("\n")}`, `Prior feedback:\n${r.feedback.map(f => `${f.commentId} ${visible(f.path)} (${f.status}): ${readableText(f.body)}\n  │ ${readableText(f.selectedText)}`).join("\n") || "none"}`].join("\n\n");
   }

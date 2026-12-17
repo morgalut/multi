@@ -57,7 +57,10 @@ try{
   check('filename-only feedback is rejected before paid or local inference',logs().filter(r=>r.kind==='workflow.model_result').length===calls);
   await ui.pick(result.feedback,'File review comment');await ui.pick('Advisory','Blocking feedback');await ui.modal('Create correction');
   await wait(()=>ui.evaluate("document.querySelector('.monaco-dialog-box')?.innerText.includes('Approve Plan')"),'correction plan approval',120000);await ui.modal('Approve Plan');
-  await wait(()=>ui.evaluate("document.querySelector('.monaco-dialog-box')?.innerText.includes('Approve Scratch Edits Once')"),'scratch correction approval',180000);await ui.modal('Approve Scratch Edits Once');
+  await wait(()=>ui.evaluate("document.querySelector('.monaco-dialog-box')?.innerText.includes('Approve Scratch Edits Once')"),'scratch correction approval',180000);
+  await ui.modal('Read in editor');await wait(()=>ui.evaluate("document.querySelector('.quick-input-widget')?.innerText.includes('Back to the question')&&[...document.querySelectorAll('.monaco-editor .view-line')].some(line=>line.innerText.includes('│'))"),'readable approval text in an editor');
+  await ui.screenshot(path.join(tmp,'popup-in-editor.png'));check('long approval opens as numbered code in an editor and approves nothing',!logs().some(r=>r.kind==='workflow.decision'&&r.phase==='edits'));
+  await ui.pick('Back to the question','Back to the question');await wait(()=>ui.evaluate("document.querySelector('.monaco-dialog-box')?.innerText.includes('Copy text')"),'copy button on the returned question');await ui.modal('Approve Scratch Edits Once');
   await wait(()=>chat.evaluate("document.querySelector('.edit-card')?.dataset.state==='review_pending'&&document.querySelector('.edit-card')?.getAttribute('aria-busy')==='false'"),'revised diff',30000);
   const correctionCalls=logs().filter(r=>r.kind==='workflow.model_result').length-calls;check('saved feedback reaches real model and returns a revised diff within its call bound',process.env.AS_SPLIT_REVIEW==='1'?correctionCalls>=3&&correctionCalls<=4:correctionCalls===2);
   check('correction never creates original source before Apply',!fs.existsSync(path.join(workspace,'hello.sh')));checkAssets();

@@ -8,6 +8,14 @@ import type { UnitOfWork, Clock, IdGenerator } from "../ports/index.js";
 import {checkSyntax,formatDiagnostics} from "./syntax-check.js";
 import { DomainError, isDomainError } from "../domain/errors.js";
 
+/** Names the broken rule and where it is, never the model's text. */
+function invalidEditReason(raw: unknown, issues: readonly { readonly path: readonly PropertyKey[] }[]): string {
+  const edits = (raw as { edits?: unknown }).edits;
+  const paths = Array.isArray(edits) ? edits.map(edit => (edit as { path?: unknown } | null)?.path) : [];
+  if (new Set(paths).size !== paths.length) return "the same file appears more than once";
+  return `the format is wrong at ${[...new Set(issues.map(issue => issue.path.filter(key => typeof key === "number" || /^(version|edits|done|path|text|replacements|oldText|newText)$/.test(String(key))).join(".") || "the top level"))].slice(0, 3).join(", ")}`;
+}
+
 const hash = (v: unknown) => createHash("sha256").update(canonicalJson(v)).digest("hex");
 const textHash = (v: string) => createHash("sha256").update(v).digest("hex");
 /** v6 workflow methods stay frozen; v14 adds only the deterministic direct-edit preparation. */
@@ -370,7 +378,7 @@ export class CodeService {
       const code = job.mutationStarted ? "UNKNOWN_OUTCOME" : timedOut ? "BUDGET_EXCEEDED" : isDomainError(error) ? error.code : "INVALID_MESSAGE";
       const text = timedOut ? "The model did not finish within this task's time limit. No files changed. Use a faster model or a smaller request." : isDomainError(error) ? error.message.slice(0, 1024) : "workflow output/state validation failed";
       const failed=this.saveTask({ ...current, state: job.controller.signal.aborted && !timedOut && code !== "UNKNOWN_OUTCOME" ? "cancelled" : "failed", finishedAt: this.deps.clock.nowIso(), error: { code, message: text } });
-      this.deps.service.recordEvent(failed.sessionId,{kind:'log',level:failed.state==='cancelled'?'info':'error',message:`Workflow task ${failed.id} (plan ${failed.planRevisionId}): ${code}: ${failed.error!.message}`});
+      this.deps.service.recordEvent(failed.sessionId,{kind:'log',level:failed.state==='cancelled'||text.startsWith('The model found nothing to change')?'info':'error',message:`Workflow task ${failed.id} (plan ${failed.planRevisionId}): ${code}: ${failed.error!.message}`});
     }).finally(() => this.active.delete(task.id));
   }
   private guard(job: Active, digest: string): void { if(job.deadline!==null&&Date.now()>=job.deadline)throw new DomainError("BUDGET_EXCEEDED","Autonomous grant wall-clock deadline exhausted."); if (job.controller.signal.aborted) throw new DomainError("CANCELLED", "workflow cancelled"); this.assertPin(job.pin, digest); }
@@ -385,12 +393,12 @@ export class CodeService {
         const packet = { plan: approved, files: [...virtual.values()], feedback: plan.feedback, round };
         if (Buffer.byteLength(JSON.stringify(packet)) > plan.budget.maxContextBytes || remaining < 1) throw new DomainError("BUDGET_EXCEEDED", "required workflow context/token budget exhausted");
         const cap = Math.min(remaining, Math.max(256, Math.floor(plan.budget.maxOutputTokens / plan.budget.maxRounds)));
-        const result = await this.deps.service.workflowInfer({ sessionId: task.sessionId, phase: "code", planRevisionId: plan.id, taskId: task.id, modelDigest: plan.modelDigest, packet, maxOutputTokens: cap, maxContextBytes: plan.budget.maxContextBytes }, job.controller.signal);
+        const result = await this.deps.service.workflowInfer({ sessionId: task.sessionId, phase: "code", planRevisionId: plan.id, taskId: task.id, modelDigest: plan.modelDigest, packet, editPaths: plan.scope, maxOutputTokens: cap, maxContextBytes: plan.budget.maxContextBytes }, job.controller.signal);
         this.guard(job, plan.modelDigest);
         let rawOutput:unknown;try{rawOutput=JSON.parse(result.text);}catch{throw new DomainError("INVALID_MESSAGE","The model returned invalid JSON edit output. No original files changed.");}
         if(rawOutput&&typeof rawOutput==='object'&&'version' in rawOutput){
           const versioned=WorkflowCodeOutputV3.safeParse(rawOutput);
-          if(!versioned.success)throw new DomainError('INVALID_MESSAGE','The model version 3 edit output failed its contract. No original files changed.');
+          if(!versioned.success)throw new DomainError('INVALID_MESSAGE',`The model's answer was not a valid file edit: ${invalidEditReason(rawOutput,versioned.error.issues)}. No project files changed and nothing was resent. Run the task again, or choose a stronger model.`.slice(0,1024));
           rawOutput={done:versioned.data.done,edits:versioned.data.edits.map(edit=>{
             const base=virtual.get(edit.path);
             if(!base)throw new DomainError('POLICY_DENIED','Model edit path is outside the pinned scope.');
@@ -413,7 +421,7 @@ export class CodeService {
         if (!output.done) continue;
         // Returning a file unchanged is not an edit. An empty new file is kept: it also hashes like an absent one.
         const proposedEdits = [...final.values()].filter(edit => !edit.text || textHash(edit.text) !== edit.beforeHash).sort((a, b) => a.path.localeCompare(b.path));
-        if (!proposedEdits.length) throw new DomainError("INVALID_MESSAGE", "The model proposed no edits. Describe the required behavior in a review comment, then explicitly request a new correction. No original files changed and nothing was automatically retried.");
+        if (!proposedEdits.length) throw new DomainError("INVALID_MESSAGE", `The model found nothing to change in ${plan.scope.join(", ")}. If you want something different, add a comment that names the file and says exactly what it should do. No files changed.`.slice(0, 1024));
         const syntax=checkSyntax(proposedEdits);
         this.guard(job,plan.modelDigest);
         if(syntax.diagnostics.length)throw new DomainError('INVALID_MESSAGE',`Proposed syntax failed: ${formatDiagnostics(syntax.diagnostics)}. No extra model call was made; original files unchanged.`.slice(0,1024));

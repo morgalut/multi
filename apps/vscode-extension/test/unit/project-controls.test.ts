@@ -12,7 +12,7 @@ describe("project action boundaries",()=>{
   const warning=vi.spyOn(vscode.window,"showWarningMessage"),error=vi.spyOn(vscode.window,"showErrorMessage"),log=vi.fn();
   const studio={log:{redact:(text:string)=>text,log}} as unknown as AgentStudio;
   await runOp(studio,async()=>{throw new RpcRequestError("remote","APPROVAL_REQUIRED","Approve the exact orchestration plan before starting.","orchestrator.start");});
-  expect(warning).toHaveBeenCalledWith(expect.stringContaining("Approval required"),"Review plan");expect(error).not.toHaveBeenCalled();expect(log).toHaveBeenCalledWith("warn",expect.stringContaining("approval required:"));vi.restoreAllMocks();
+  expect(warning).toHaveBeenCalledWith(expect.stringContaining("Approval required"),{},"Review plan","Copy text");expect(error).not.toHaveBeenCalled();expect(log).toHaveBeenCalledWith("warn",expect.stringContaining("approval required:"));vi.restoreAllMocks();
  });
 
  it("opens only read-only inspection when Review plan is selected",async()=>{

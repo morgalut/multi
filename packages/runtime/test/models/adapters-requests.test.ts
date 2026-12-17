@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {WorkflowCodeOutputV2JsonSchema,WorkflowCodeOutputV3JsonSchema} from "@agent-studio/contracts";
+import {WorkflowCodeOutputV2JsonSchema,WorkflowCodeOutputV3JsonSchema,workflowCodeOutputV3JsonSchemaFor} from "@agent-studio/contracts";
 import type { ProviderKind } from "@agent-studio/contracts";
 import { DomainError, isDomainError } from "../../src/domain/errors.js";
 import { remoteAdapters } from "../../src/models/adapters/remote.js";
@@ -275,6 +275,13 @@ it('uses native JSON mode for union schemas unsupported by the tested local Olla
 });
 
 it('uses the tested version 3 code sampler once without changing deterministic file selection',async()=>{const http=new FakeTransport(fixtureResponses(fixture('ollama','stream-text')));await collect(adapter('ollama').stream({connection:connectionFor('ollama'),http},{...REQUEST,responseFormat:WorkflowCodeOutputV3JsonSchema},new AbortController().signal));expect(http.requests).toHaveLength(1);expect(JSON.parse(http.requests[0]!.body!)).toMatchObject({format:{type:'object',required:['version','edits','done'],properties:{version:{const:3},edits:{type:'array'}}},think:false,options:{temperature:0.2,num_predict:REQUEST.maxOutputTokens}});});
+
+it('limits local edits to the approved file names without changing the shared format',async()=>{
+ const http=new FakeTransport(fixtureResponses(fixture('ollama','stream-text'))),before=JSON.stringify(WorkflowCodeOutputV3JsonSchema);
+ await collect(adapter('ollama').stream({connection:connectionFor('ollama'),http},{...REQUEST,responseFormat:workflowCodeOutputV3JsonSchemaFor(['hello.sh','greeting.sh'])},new AbortController().signal));
+ expect(JSON.parse(http.requests[0]!.body!).format.properties.edits).toMatchObject({maxItems:2,items:{properties:{path:{type:'string',enum:['hello.sh','greeting.sh']}}}});
+ expect(JSON.stringify(WorkflowCodeOutputV3JsonSchema)).toBe(before);
+});
 
 it('discovers Ollama tool support from show when tags omits capabilities; failed metadata stays unknown',async()=>{
  const response=(value:unknown,status=200)=>({status,body:[new TextEncoder().encode(JSON.stringify(value))]});

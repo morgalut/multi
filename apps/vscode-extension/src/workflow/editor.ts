@@ -1,4 +1,6 @@
 import {automaticEditFiles} from '../project-files.js';
+import {UserNotice} from '../user-notice.js';
+import {codeBlock} from '../readable-text.js';
 /** Native plan/task controls. Privileged source application stays in the existing patch editor. */
 import * as vscode from "vscode";
 import {hasReviewChangeRequest,REVIEW_FEEDBACK_HINT,extendReviewScope} from "../comments/feedback.js";
@@ -31,7 +33,7 @@ function scopeFrom(text: string): string[] {
 }
 /** Feedback that asks for destinations outside the current diff; false only means no extra file-selection call. */
 export function needsNewFiles(text:string):boolean{
-  return /\b(?:split|extract|modules)\b|\b(?:new|separate|multiple|several|another|different|own|two|three|four) (?:\w+ )?(?:files?|modules?|folders?)\b/i.test(text);
+  return /\b(?:split|extract|modules)\b|\b(?:all|every|each|other|new|separate|multiple|several|another|different|own|two|three|four) (?:\w+ )?(?:files?|modules?|folders?)\b/i.test(text);
 }
 function requireWriter(c: WorkflowContext): void {
   c.assertCurrent();
@@ -151,6 +153,7 @@ export class WorkflowEditor implements vscode.Disposable {
       let correctionScope=[...new Set([...patch.revision.files.map(file=>file.path),...comments.map(comment=>comment.path)])];
       const needsFiles=comments.some(comment=>comment.status!=='resolved'&&needsNewFiles(comment.body));
       if(!await this.ui.confirm('Send these review comments to the selected model?',`${estimate}\n\nProject folder: ${c.workspaceRoot}\nRevision ${revisionId}\nDigest ${patchDigest}\n\n${comments.filter(comment=>comment.status!=='resolved').map(comment=>`${comment.path}: ${comment.body}`).join('\n\n')}\n\n${needsFiles?'The model will choose project-relative destination names. This adds at most two bounded file-selection calls with up to2048 output tokens each; API charges may increase. Exact file scope appears in the plan before coding.\n':''}The correction stays in scratch. Original replacement requires verification and final approval.`,'Create correction'))return;
+      if(JSON.stringify(await readFeedback())!==JSON.stringify(comments))throw Error('The review comments changed while the question was open. Nothing was sent; start the correction again to see the current comments.');
       if(needsFiles){
         const proposed=await automaticEditFiles(async()=>c,('Choose project-relative files required to implement this review, including new destination files for a split. Use the open project folder automatically. Current files: '+correctionScope.join(', ')+'\nHuman feedback:\n'+comments.filter(comment=>comment.status!=='resolved').map(comment=>comment.body).join('\n')).slice(0,4096));// File selection is bounded; the plan keeps the full feedback.
         c.assertCurrent();c.editorDigest();
@@ -223,6 +226,7 @@ export class WorkflowEditor implements vscode.Disposable {
     const c = await this.checkedContext(); requireWriter(c); c.editorDigest();
     const started=await c.request("workflow.task.start", { sessionId: c.session.id, planRevisionId: view.revision.id, planDigest: view.planDigest });c.assertCurrent();this.task=started;
     const finished=await this.settle(c,started);
+    if(finished.state==='failed'&&finished.error?.message.startsWith('The model found nothing to change'))throw new UserNotice(finished.error.message);
     if(['failed','interrupted'].includes(finished.state)&&finished.error)throw Error(`Workflow task ${finished.id}: ${finished.error.code}: ${finished.error.message}`);
     this.ui.info(`Task ${finished.state}. Generated scratch edits require a separate exact approval.`);
   }
@@ -231,7 +235,7 @@ export class WorkflowEditor implements vscode.Disposable {
     const c = await this.checkedContext(); requireWriter(c);
     const assessed = await c.request("workflow.task.assess", { sessionId: c.session.id, taskId: task.id });
     assertWorkflowEditApproval(c, this.plan, task, assessed.task, assessed.request, assessed.requestDigest);
-    const detail = `${formatWorkflowPlan(this.plan, true)}\n\nTask: ${task.id}\nBatch digest: ${task.editsDigest}\nRequest digest: ${assessed.requestDigest}\n\nExact generated scratch edits:\n${task.proposedEdits.map(e => `${JSON.stringify(e.path)}\nBefore hash: ${e.beforeHash}\n${e.text === null ? "DELETE FILE" : e.text}`).join("\n\n")}\n\nOnly these scratch edits are approved. Source application remains a separate native review.`;
+    const detail = `Exact generated scratch edits:\n${task.proposedEdits.map(e => `File ${JSON.stringify(e.path)}\nBefore hash: ${e.beforeHash}\n${e.text === null ? "DELETE FILE" : codeBlock(e.text)}`).join("\n\n")}\n\nOnly these scratch edits are approved. Source application remains a separate native review.\n\nTask: ${task.id}\nBatch digest: ${task.editsDigest}\nRequest digest: ${assessed.requestDigest}\n\n${formatWorkflowPlan(this.plan, true)}`;
     const result = await confirmWorkflowAction(c, detail, text => this.ui.confirm("Approve generated scratch edits once?", text, "Approve Scratch Edits Once"), () => c.request("workflow.task.decide", { sessionId: c.session.id, request: assessed.request, shownDigest: assessed.requestDigest, decision: "approve" }), async () => { const denied = await c.request("workflow.task.decide", { sessionId: c.session.id, request: assessed.request, shownDigest: assessed.requestDigest, decision: "deny" }); c.assertCurrent(); this.task = denied.task; });
     if (result?.accepted) {await this.settle(c,result.task);this.ui.info(`Task ${this.task?.state}. Open its patch for verification, comments and final approval.`); }
   }

@@ -1,5 +1,6 @@
 import {changeProject} from './project-selection.js';
 import {UserNotice} from './user-notice.js';
+import { notify } from "./popup.js";
 import {estimateTask} from './task-estimate.js';
 import {readSessionPlan} from './plan-document.js';
 import {join} from 'node:path';
@@ -52,7 +53,7 @@ import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worke
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 
 export const MODEL_LABEL = "Configure a real API or local model using ⚙";
-export const EXTENSION_BUILD = "0.1.19";
+export const EXTENSION_BUILD = "0.1.20";
 
 export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
 import { StructuredLog } from "./structured-log.js";
@@ -275,7 +276,7 @@ export class AgentStudio implements vscode.Disposable {
     if(!show&&this.savedPlans.has(session.id))return;
     const doc=await readSessionPlan(connection.rpc,session.id);
     if(this.controller!==controller||controller.session?.id!==session.id||this.connection!==connection)return;
-    if(!doc){if(show)void vscode.window.showInformationMessage('Send a request in PLAN first. Its first complete response is saved as PLAN.md; later questions reuse it.');return;}
+    if(!doc){if(show)void notify('info','Send a request in PLAN first. Its first complete response is saved as PLAN.md; later questions reuse it.');return;}
     const directory=join(this.context.globalStorageUri.fsPath,'plans',this.workspaceId,session.id);
     await mkdir(directory,{recursive:true,mode:0o700});
     const file=join(directory,`${doc.runId}.md`);
@@ -698,7 +699,7 @@ export class AgentStudio implements vscode.Disposable {
   }
 
   private reportFailure(message: string): void {
-    void vscode.window.showErrorMessage(`Agent Studio is disabled: ${message}`, ...(this.canResumeHistory?["Resume Session History"]:[]),"Restart Runtime", "Show Logs").then((choice) => {
+    void notify("error", `Agent Studio is disabled: ${message}`, ...(this.canResumeHistory?["Resume Session History"]:[]),"Restart Runtime", "Show Logs").then((choice) => {
       if(choice==="Resume Session History"&&this.canResumeHistory)void vscode.commands.executeCommand("agentStudio.resumeHistory");
       if (choice === "Restart Runtime") void vscode.commands.executeCommand("agentStudio.restartRuntime");
       else if (choice === "Show Logs") void vscode.commands.executeCommand("agentStudio.showLogs");

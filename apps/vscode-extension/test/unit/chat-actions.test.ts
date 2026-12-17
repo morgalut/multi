@@ -27,7 +27,7 @@ describe("chat action routing", () => {
     const notification = vi.spyOn(vscode.window, "showErrorMessage");
     await handleWebviewMessage(studio, { type: "newSession" });
     expect(warn).toHaveBeenCalledWith("warn", "operation failed: Cancel the active run first");
-    expect(notification).toHaveBeenCalledWith("Agent Studio: Cancel the active run first");
+    expect(notification).toHaveBeenCalledWith("Agent Studio: Cancel the active run first", {}, "Copy text");
   });
 });
 

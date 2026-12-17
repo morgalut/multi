@@ -1,4 +1,5 @@
 import {UserNotice} from '../user-notice.js';
+import { notify } from "../popup.js";
 import {projectRecovery} from '../project-recovery.js';
 import { randomBytes } from "node:crypto";
 import * as vscode from "vscode";
@@ -90,16 +91,16 @@ export async function runOp<T>(studio: AgentStudio, op: () => Promise<T>): Promi
     const msg = studio.log.redact(e instanceof Error ? e.message : String(e));
     if(e instanceof UserNotice) {
       studio.log.log("info", `notice: ${msg}`);
-      void vscode.window.showInformationMessage(`Agent Studio: ${msg}`);
+      void notify('info',`Agent Studio: ${msg}`);
     } else if(e instanceof RpcRequestError && e.code === "APPROVAL_REQUIRED") {
       studio.log.log("warn", `approval required: ${msg}`);
       if(e.method === "orchestrator.start") {
-        void vscode.window.showWarningMessage(`Agent Studio: Approval required. ${msg}`,"Review plan").then(action=>{if(action==="Review plan")void runOp(studio,async()=>vscode.commands.executeCommand("agentStudio.orchestrator.inspect"));});
-      } else void vscode.window.showWarningMessage(`Agent Studio: Approval required. ${msg}`);
+        void notify('warn',`Agent Studio: Approval required. ${msg}`,"Review plan").then(action=>{if(action==="Review plan")void runOp(studio,async()=>vscode.commands.executeCommand("agentStudio.orchestrator.inspect"));});
+      } else void notify('warn',`Agent Studio: Approval required. ${msg}`);
     } else {
       studio.log.log("warn", `operation failed: ${msg}`);
       if(projectRecovery(msg)&&studio.projectFailureHandler)void studio.projectFailureHandler(msg).catch(()=>studio.log.log('warn','Project recovery action could not be confirmed. The retained task was not resent.'));
-      else void vscode.window.showErrorMessage(`Agent Studio: ${msg}`);
+      else void notify('error',`Agent Studio: ${msg}`);
     }
     return undefined;
   }

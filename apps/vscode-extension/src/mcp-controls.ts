@@ -1,6 +1,6 @@
 /** Human-only MCP configuration and approval flows. Never supplied to a model or webview. */
 import { McpServerName } from "@agent-studio/contracts";
-import { displayApprovalJson } from "./safety-command.js";
+import { readableValue } from "./readable-text.js";
 import { createHash, randomUUID } from "node:crypto";
 import { canonicalJson, McpServerConfigInput, type Event, type McpServerConfig, type Session, type McpToolInfo } from "@agent-studio/contracts";
 import type { SecretStore } from "./credentials.js";
@@ -94,13 +94,16 @@ export class McpControls {
     if (this.shown.size >= 4096) return; // deny by expiry rather than unbounded UI state
     this.shown.add(p.request.id);
     const approved = await this.deps.ui.confirm("Approve one MCP tool call?", [
-      `Tool: ${p.request.namespacedToolId}`, `Server: ${p.request.serverId}`, `Session: ${pin.id}`,
+      `Tool: ${p.request.namespacedToolId}`, `Server: ${p.request.serverId}`, `Exact arguments (complete; invisible characters shown as ⟦U+XXXX⟧):\n${readableValue(JSON.parse(p.argumentsJson))}\n`, `Session: ${pin.id}`,
       `Run: ${p.runId}; call: ${p.toolCallId}`, `Mode: ${pin.mode}; policy: ${pin.policy} v${pin.policyVersion}`,
       `Classification: ${p.request.classification}`, `Schema: ${p.request.schemaHash}`,
-      `Arguments digest: ${p.request.argumentsDigest}`, `Exact arguments: ${displayApprovalJson(JSON.parse(p.argumentsJson))}`,
+      `Arguments digest: ${p.request.argumentsDigest}`,
       `Expires: ${new Date(p.request.expiresAt).toISOString()}`, `Request digest: ${p.requestDigest}`,
     ].join("\n"), "Approve Once");
-    if (!this.current(pin) || p.request.expiresAt <= Date.now()) return;
+    if (!this.current(pin) || p.request.expiresAt <= Date.now()) {
+      if (approved) this.deps.ui.warn(`The approval for ${p.request.namespacedToolId} came too late: the request expired or the session changed. The tool was not called. Ask again to get a new request.`);
+      return;
+    }
     await this.deps.rpc.request("mcp.toolcall.decide", { request: p.request, shownDigest: p.requestDigest, decision: approved ? "approve" : "deny" });
   }
 

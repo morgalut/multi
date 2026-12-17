@@ -3,7 +3,9 @@ import * as vscode from 'vscode';
 export function terminalLogLine(line:string):string|null{
  let row:Record<string,unknown>;try{const parsed:unknown=JSON.parse(line);if(typeof parsed!=='object'||parsed===null)return null;row=parsed as Record<string,unknown>;}catch{row={type:'log',message:line};}
  const nested=typeof row['line']==='object'&&row['line']!==null?row['line'] as Record<string,unknown>:undefined;
- const raw=typeof row['line']==='string'?row['line']:undefined,failed=row['state']==='failed'||String(row['kind']??'').endsWith('failed');
+ const raw=typeof row['line']==='string'?row['line']:undefined,
+  // The reason and its severity always follow a failed workflow state on their own line.
+  failed=row['kind']!=='workflow.changed'&&row['state']==='failed'||String(row['kind']??'').endsWith('failed');
  const level=String(row['level']??nested?.['level']??(failed?'error':'info'));const color=level==='error'?31:level==='warn'?33:level==='debug'?90:row['kind']==='model.stream_finished'?32:36;
  const category=String(row['kind']??row['type']??'')+' '+String(row['action']??'');
  const categoryColor=/model/.test(category)?35:/context/.test(category)?96:/command|verification/.test(category)?94:/patch|file/.test(category)?92:/approval|decision/.test(category)?95:36;

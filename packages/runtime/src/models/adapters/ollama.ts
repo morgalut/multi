@@ -59,7 +59,13 @@ function hasUnion(value:unknown):boolean{
 
 /** Grammar hint, never validation: avoid union productions while retaining both exact edit forms.
  * Runtime v3 validation still requires exactly one of text or replacements and checks all bounds. */
-const CODE_V3_SAMPLING_HINT={type:'object',properties:{version:{type:'integer',const:3},edits:{type:'array',maxItems:16,items:{type:'object',properties:{path:{type:'string'},text:{type:['string','null']},replacements:{type:'array',items:{type:'object',properties:{oldText:{type:'string'},newText:{type:'string'}},required:['oldText','newText'],additionalProperties:false}}},required:['path'],additionalProperties:false}},done:{type:'boolean'}},required:['version','edits','done'],additionalProperties:false};
+const codeV3SamplingHint=(paths:unknown[]|undefined)=>({type:'object',properties:{version:{type:'integer',const:3},edits:{type:'array',maxItems:paths?.length??16,items:{type:'object',properties:{path:{type:'string',...(paths?{enum:paths}:{})},text:{type:['string','null']},replacements:{type:'array',items:{type:'object',properties:{oldText:{type:'string'},newText:{type:'string'}},required:['oldText','newText'],additionalProperties:false}}},required:['path'],additionalProperties:false}},done:{type:'boolean'}},required:['version','edits','done'],additionalProperties:false});
+/** The approved file names, when the requested format lists them. */
+function editPaths(format:unknown):unknown[]|undefined{
+ const forms=obj(obj(obj(obj(format)?.['properties'])?.['edits'])?.['items'])?.['anyOf'];
+ const paths=Array.isArray(forms)?obj(obj(obj(forms[0])?.['properties'])?.['path'])?.['enum']:undefined;
+ return Array.isArray(paths)&&paths.length?paths:undefined;
+}
 /** Ollama silently drops the start of a prompt that exceeds its context window (4096 by default), which
  * removes tool definitions and instructions. Ask for a window that fits this request plus its output.
  * Small requests keep the server default; the ceiling bounds local memory. */
@@ -86,7 +92,7 @@ async function* streamChat(ctx: AdapterContext, request: ChatRequest, signal: Ab
         messages,
         ...(tools ? { tools } : {}),
         stream: true,
-        ...(structured ? {format:codeV3?CODE_V3_SAMPLING_HINT:hasUnion(request.responseFormat)?'json':request.responseFormat,think:false} : request.tools?.length ? {think:false} : {}),
+        ...(structured ? {format:codeV3?codeV3SamplingHint(editPaths(request.responseFormat)):hasUnion(request.responseFormat)?'json':request.responseFormat,think:false} : request.tools?.length ? {think:false} : {}),
         options: { num_predict: request.maxOutputTokens, ...(numCtx ? { num_ctx: numCtx } : {}), ...(structured ? {temperature:codeV3?0.2:0}: {}) },
       }),
       credential: credential(ctx),

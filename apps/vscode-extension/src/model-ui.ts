@@ -3,6 +3,7 @@
  * Messages pass through the log's redaction guard before they are shown.
  */
 import * as vscode from "vscode";
+import { ask, inform, notify } from "./popup.js";
 import type { InputRequest, ModelUi, PickItem } from "./model-commands.js";
 
 export function vscodeModelUi(redact: (text: string) => string): ModelUi {
@@ -29,13 +30,13 @@ export function vscodeModelUi(redact: (text: string) => string): ModelUi {
       });
     },
     async confirm(message: string, detail: string, action: string): Promise<boolean> {
-      return (await vscode.window.showWarningMessage(message, { modal: true, detail }, action)) === action;
+      return (await ask("warn", message, detail, action)) === action;
     },
     info(message: string): void {
-      void vscode.window.showInformationMessage(`Agent Studio: ${redact(message)}`);
+      inform(`Agent Studio: ${redact(message)}`);
     },
     warn(message: string): void {
-      void vscode.window.showWarningMessage(`Agent Studio: ${redact(message)}`);
+      void notify("warn", `Agent Studio: ${redact(message)}`);
     },
   };
 }

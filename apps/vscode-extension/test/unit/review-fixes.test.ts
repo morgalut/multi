@@ -33,6 +33,6 @@ it('keeps yellow for warnings and never drops an unreadable line',()=>{
  expect(terminalLogLine('not json')).toContain('not json');
 });
 it('looks for new files only when feedback asks for them',()=>{
- for(const text of ['Split this','move it to a separate file','extract the helper','use two modules'])expect(needsNewFiles(text)).toBe(true);
+ for(const text of ['Split this','move it to a separate file','extract the helper','use two modules','all file need by in oop'])expect(needsNewFiles(text)).toBe(true);
  expect(needsNewFiles('Rename the variable')).toBe(false);
 });
