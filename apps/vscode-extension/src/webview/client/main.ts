@@ -126,7 +126,7 @@ input.maxLength = MAX_CHAT_TEXT;
 input.setAttribute("aria-label", "Message");
 const sendButton = el("button", "primary", "Send");
 sendButton.type = "button";
-const cancelButton = el("button", undefined, "Cancel");
+const cancelButton = el("button", undefined, "Stop answer");
 cancelButton.type = "button";
 const composer = el("footer", "composer");
 const composerBox = el("div", "composer-box");
@@ -137,7 +137,9 @@ const composeModes=el('div','bar compose-modes');
 const chatModeButton=el('button','chat-mode-button','Chat'),editModeButton=el('button','edit-mode-button','Edit files');
 chatModeButton.type=editModeButton.type='button';
 let editMode=false,lastState:ViewState|undefined,lastComposerMode:Mode|undefined,lastComposerSession:string|undefined;
-const chooseComposeMode=(editing:boolean)=>{editMode=editing;if(lastState)render(lastState);input.focus();};
+/** While files are prepared the composer offers Chat, and returns to Edit files only if nothing was typed meanwhile. */
+let editWasBusy=false,returnToEdit=false;
+const chooseComposeMode=(editing:boolean)=>{editMode=editing;returnToEdit=false;if(lastState)render(lastState);input.focus();};
 chatModeButton.addEventListener('click',()=>chooseComposeMode(false));editModeButton.addEventListener('click',()=>chooseComposeMode(true));
 composeModes.append(chatModeButton,editModeButton);
 
@@ -147,10 +149,14 @@ policyBar.prepend(changeModelButton);
 const costPreview=el('details','task-cost-preview'),costTitle=el('summary',undefined,'Coding task cost & model limits'),costText=el('pre','notice');costText.style.whiteSpace='pre-wrap';costPreview.append(costTitle,costText);
 composer.append(contextTag, policyBar, model, composeModes, costPreview, composerBox, composerHint);
 conversation.append(welcome, historyNotice, transcript, editView.node, processPanel);
-app.append(header, projectHeader, modeBar, projectBar, agentStatus, banner, conversation, jumpButton, composer);
+// Closed by default: the conversation and the file card need the space.
+const projectTools=el("details","project-tools");projectTools.append(el("summary",undefined,"Project tools"),projectBar);
+app.append(header, projectHeader, modeBar, projectTools, agentStatus, banner, conversation, jumpButton, composer);
 function resizeInput(): void { input.style.height = "auto"; input.style.height = `${Math.min(input.scrollHeight, 180)}px`; }
 input.addEventListener("input", resizeInput);
 let canSend = false;
+/** After sending, show the new reply or file card even if the user was reading above. */
+let followNext = false;
 
 function send(): void {
   const text = input.value.trim();
@@ -161,6 +167,7 @@ function send(): void {
   post({ type: editMode?'edit':'send', text });
   input.value = "";
   resizeInput();
+  followNext = true;
 }
 sendButton.addEventListener("click", send);
 input.addEventListener("keydown", (e) => {
@@ -263,12 +270,17 @@ function scrollToEnd(): void {
 }
 
 function render(state: ViewState): void {
+  const followEnd=followNext||isAtBottom();
   lastState=state;
-  if(state.session?.mode!==lastComposerMode||state.session?.id!==lastComposerSession){lastComposerMode=state.session?.mode;lastComposerSession=state.session?.id;editMode=lastComposerMode==='CODE'||lastComposerMode==='ORCHESTRATOR';}
+  if(state.session?.mode!==lastComposerMode||state.session?.id!==lastComposerSession){lastComposerMode=state.session?.mode;lastComposerSession=state.session?.id;editMode=!state.editBusy&&(lastComposerMode==='CODE'||lastComposerMode==='ORCHESTRATOR');}
   const mayEdit=!!state.project&&!!state.session&&['CODE','ORCHESTRATOR'].includes(state.session.mode);
+  const editBusy=!!state.editBusy;
+  if(editBusy&&!editWasBusy&&editMode&&!input.value.trim()){editMode=false;returnToEdit=true;}
+  else if(!editBusy&&editWasBusy){if(returnToEdit&&!input.value.trim())editMode=true;returnToEdit=false;}
+  editWasBusy=editBusy;
   if(!mayEdit)editMode=false;
-  composerHint.textContent=state.editBusy?"Finding project files and preparing changes…":editMode?"Describe the change · files are found automatically · review before Apply":"Ctrl/⌘ + Enter to send · Enter for a new line";
-  editModeButton.disabled=!mayEdit||state.runtime.status!=='ready'||state.activeRun!==null||!!state.editBusy;
+  composerHint.textContent=state.chatBlocked?state.chatBlocked:editBusy?(editMode?"A file edit is running · choose Chat to keep talking, or wait to send this edit":"Files are being prepared · you can keep chatting"):editMode?"Describe the change · files are found automatically · review before Apply":"Ctrl/⌘ + Enter to send · Enter for a new line";
+  editModeButton.disabled=!mayEdit||state.runtime.status!=='ready';
   chatModeButton.setAttribute('aria-pressed',String(!editMode));editModeButton.setAttribute('aria-pressed',String(editMode));
   editView.render(state.edit);
   projectName.textContent=state.project?.name??"No project selected";
@@ -335,16 +347,18 @@ function render(state: ViewState): void {
 
   welcome.hidden = state.transcript.some(entry => entry.kind === "user" || entry.kind === "assistant");
   renderTranscript(state.transcript);
+  if(followEnd)scrollToEnd(); // the file card grows below the transcript
+  if(state.edit||state.transcript.length)followNext=false;
   historyNotice.hidden = !state.historyWindowed;
-  canSend = ready && state.activeRun === null && state.model !== null && !state.editBusy;
+  canSend = ready && state.model !== null && !state.chatBlocked && (editMode ? !editBusy : state.activeRun === null);
   sendButton.textContent='Send';
   sendButton.disabled = !canSend;
   cancelButton.hidden = state.activeRun === null;
-  sendButton.hidden = state.activeRun !== null;
+  sendButton.hidden = !editMode && state.activeRun !== null;
   historyButton.disabled = !ready || state.activeRun !== null || !!state.editBusy;
   changeModelButton.textContent = `▾ ${state.modelLabel || "Choose model"}`;
   changeModelButton.setAttribute("aria-label", "Change model");
-  input.disabled = !ready || state.model===null || !!state.editBusy;
+  input.disabled = !ready || state.model===null;
   input.maxLength=editMode?4096:MAX_CHAT_TEXT;
   input.placeholder = state.model === null ? "Use Choose model or Change model to enable chat with a saved API/local connection" : editMode?'Describe what to change in this project…':'Ask the selected model… (Ctrl+Enter to send)';
   settingsButton.disabled = !ready;
@@ -356,6 +370,7 @@ function render(state: ViewState): void {
 window.addEventListener("message", (ev: MessageEvent<unknown>) => {
   const parsed = ExtensionToWebview.safeParse(ev.data);
   if (!parsed.success) return; // ignore anything that is not a valid state message
+  if (parsed.data.type === "restore") { input.value = input.value.trim() ? `${parsed.data.text}\n${input.value}` : parsed.data.text; editMode = false; resizeInput(); if (lastState) render(lastState); return; }
   render(parsed.data.state);
 });
 

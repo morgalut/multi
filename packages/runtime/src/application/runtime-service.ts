@@ -298,7 +298,7 @@ export class RuntimeService {
     return this.deps.uow.read(tx=>this.planMessages(this.planDocument(tx.events,sessionId)));
   }
 
-  async workflowInfer(input: { sessionId: string; modelDigest: string; planRevisionId: string | null; taskId: string | null; phase: "plan" | "code"; packet: unknown; maxOutputTokens: number; maxContextBytes: number; editPaths?: readonly string[]; projectScope?: boolean;agentAllocation?:boolean }, signal: AbortSignal): Promise<{ text: string; usage: Usage }> {
+  async workflowInfer(input: { sessionId: string; modelDigest: string; planRevisionId: string | null; taskId: string | null; phase: "plan" | "code"; packet: unknown; maxOutputTokens: number; maxContextBytes: number; editPaths?: readonly string[]; projectScope?: boolean;agentAllocation?:boolean }, signal: AbortSignal, started?: () => void): Promise<{ text: string; usage: Usage }> {
     const pin = this.workflowModel(input.sessionId);
     if (pin.modelDigest !== input.modelDigest) throw new DomainError("STALE_BASE", "workflow model changed before inference");
     const session = this.getSession(input.sessionId);
@@ -319,6 +319,7 @@ export class RuntimeService {
     this.prepareContext({ inferenceId: runId, purpose: `workflow.${input.phase}`, referenceId: input.taskId ?? input.planRevisionId ?? runId, model: pin.model, modelDigest: pin.modelDigest, messages, packet: input.packet, maxInputBytes: input.maxContextBytes, outputTokens: input.maxOutputTokens, modelContextTokens: target.info?.capabilities.contextTokens ?? null }, input.sessionId);
     let text = "";
     const outcome = await this.gateway.run({ primary: { ...target, binding: pin.model }, fallback: null, messages, tools: [], responseFormat:input.agentAllocation?AgentAllocationSamplingSchema:input.projectScope?PROJECT_SCOPE_SAMPLING_SCHEMA:input.phase === "code"?(input.editPaths?.length?workflowCodeOutputV3JsonSchemaFor(input.editPaths):WorkflowCodeOutputV3JsonSchema):"json", maxRetries:0, maxOutputTokens: input.maxOutputTokens }, signal, event => {
+      started?.();
       if (event.type === "text") { text += event.text; if (Buffer.byteLength(text) > 32 * 1024) throw new DomainError("BUDGET_EXCEEDED", "workflow model output exceeds32KiB"); }
       else if (event.type === "tool_request") throw new DomainError("INVALID_MESSAGE", "workflow JSON rounds cannot invoke external tools");
     });

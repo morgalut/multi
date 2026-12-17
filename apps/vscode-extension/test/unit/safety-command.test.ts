@@ -4,7 +4,7 @@ import {performance} from "node:perf_hooks";
 import { describe, expect, it, vi } from "vitest";
 import { ActionRequestV2, Request, canonicalActionRequestV2, type SafetyRunState, type Session } from "@agent-studio/contracts";
 import { RpcClient } from "../../src/rpc-client.js";
-import { parseCommandArgv, requireCommandSession, runIsolatedCommand, type SafetyCommandUi } from "../../src/safety-command.js";
+import { parseCommandArgv, requireCommandSession, requireWriterSession, runIsolatedCommand, type SafetyCommandUi } from "../../src/safety-command.js";
 import { FakeTransport } from "./helpers.js";
 import { chatCommandPrefill } from "../../src/chat-command.js";
 
@@ -27,6 +27,10 @@ describe("isolated command input", () => {
     expect(() => parseCommandArgv(value)).toThrow(/JSON.*argv|argv.*JSON/);
   });
 
+  it("lets file review continue during a chat reply but never in a read-only or closed session", () => {
+    expect(requireWriterSession({ ...session, mode: "CODE", status: "running" })).toMatchObject({ status: "running" });
+    for (const refused of [null, { ...session, mode: "PLAN" as const }, { ...session, mode: "REVIEWER" as const }, { ...session, mode: "CODE" as const, status: "closed" as const }]) expect(() => requireWriterSession(refused)).toThrow(/CODE/);
+  });
   it.each([null, { ...session, mode: "PLAN" }, { ...session, mode: "REVIEWER" }, { ...session, status: "running" }] as const)("requires an active write-capable session regardless of Auto policy %#", (current) => {
     expect(() => requireCommandSession(current)).toThrow();
   });

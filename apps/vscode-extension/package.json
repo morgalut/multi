@@ -2,7 +2,7 @@
   "name": "agent-studio-vscode",
   "displayName": "Agent Studio",
   "description": "Review-first coding studio with real local/API models, readable activity and approved isolated commands.",
-  "version": "0.1.20",
+  "version": "0.1.21",
   "private": true,
   "publisher": "agent-studio-dev",
   "license": "Apache-2.0",
@@ -50,15 +50,18 @@
         },
         {
           "id": "agentStudio.mcp",
-          "name": "MCP Servers"
+          "name": "MCP Servers",
+          "visibility": "collapsed"
         },
         {
           "id": "agentStudio.reviewer",
-          "name": "Review Findings"
+          "name": "Review Findings",
+          "visibility": "collapsed"
         },
         {
           "id": "agentStudio.orchestrator",
-          "name": "Orchestration Tasks"
+          "name": "Orchestration Tasks",
+          "visibility": "collapsed"
         }
       ]
     },

@@ -140,6 +140,22 @@ describe("ChatEditController request", () => {
     expect(fx.controller.view()).toMatchObject({ state: "refused", uncertain: false, error: "model changed" });
   });
 
+  it("requests, watches, checks and applies an edit while a chat reply is streaming", async () => {
+    const fx = fixture(); fx.setSession({ status: "running" });
+    await fx.controller.request("edit"); expect(fx.controller.view()).toMatchObject({ state: "review_pending", stale: false });
+    fx.setSession({ status: "active" }); await fx.controller.action(fx.anchor("apply"));
+    expect(fx.patch.run.mock.calls).toEqual([["runTest", undefined, true], ["apply"]]); expect(fx.controller.view()).toMatchObject({ state: "applied" });
+  });
+
+  it("does not call a running edit stale after one missed status read, but gives up after repeated misses", async () => {
+    const fx = fixture(); const sleep = fx.deps.timing!.sleep; let n = 0;
+    vi.spyOn(fx.deps.timing!, "sleep").mockImplementation(async ms => { fx.setCurrent(++n !== 1); await sleep(ms); });
+    await fx.controller.request("edit"); expect(fx.controller.view()).toMatchObject({ state: "review_pending", stale: false });
+    const lost = fixture(); const wait = lost.deps.timing!.sleep;
+    vi.spyOn(lost.deps.timing!, "sleep").mockImplementation(async ms => { lost.setCurrent(false); await wait(ms); });
+    await lost.controller.request("edit"); expect(lost.controller.view()).toMatchObject({ stale: true });
+  });
+
   it("bounds observation by poll count and monotonic deadline with no mutation retry", async () => {
     const fx = fixture({ states: ["running"] });
     await fx.controller.request("edit");

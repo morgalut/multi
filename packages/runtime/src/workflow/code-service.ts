@@ -8,6 +8,9 @@ import type { UnitOfWork, Clock, IdGenerator } from "../ports/index.js";
 import {checkSyntax,formatDiagnostics} from "./syntax-check.js";
 import { DomainError, isDomainError } from "../domain/errors.js";
 
+/** Longest wait behind chat replies before an edit's own time limit applies. */
+const QUEUE_MS = 5 * 60_000;
+
 /** Names the broken rule and where it is, never the model's text. */
 function invalidEditReason(raw: unknown, issues: readonly { readonly path: readonly PropertyKey[] }[]): string {
   const edits = (raw as { edits?: unknown }).edits;
@@ -57,12 +60,13 @@ export class CodeService {
   }
   private session(id: string, writer = false): Session {
     const s = this.deps.service.getSession(id);
-    if (s.status !== "active" || writer && !["CODE", "ORCHESTRATOR"].includes(s.mode)) throw new DomainError("POLICY_DENIED", "workflow requires an active session and CODE for execution/approval");
+    // A streaming chat reply marks the session "running"; it shares the session with an edit and changes none of its pins.
+    if (s.status === "closed" || writer && !["CODE", "ORCHESTRATOR"].includes(s.mode)) throw new DomainError("POLICY_DENIED", "workflow requires an active session and CODE for execution/approval");
     return s;
   }
   private assertPin(pin: Session, modelDigest?: string): void {
     const now = this.deps.service.getSession(pin.id);
-    if (this.disposed || now.status !== "active" || now.workspaceId !== pin.workspaceId || now.mode !== pin.mode || now.policyVersion !== pin.policyVersion || now.policy !== pin.policy) throw new DomainError("CONFLICT", "workflow session/workspace/mode/policy changed");
+    if (this.disposed || now.status === "closed" || now.workspaceId !== pin.workspaceId || now.mode !== pin.mode || now.policyVersion !== pin.policyVersion || now.policy !== pin.policy) throw new DomainError("CONFLICT", "workflow session/workspace/mode/policy changed");
     if (modelDigest && this.deps.service.workflowModel(pin.id).modelDigest !== modelDigest) throw new DomainError("STALE_BASE", "workflow selected model/configuration changed");
   }
   private event(planRevisionId: string, taskId: string | null, state: Extract<EventPayload, { kind: "workflow.changed" }>["state"], digest: string): EventPayload { return { kind: "workflow.changed", planRevisionId, taskId, state, digest }; }
@@ -151,16 +155,16 @@ export class CodeService {
       this.assertPin(pin,input.expectedModelDigest);
       if(this.active.size)throw new DomainError("CONFLICT","Finish the running workflow before discovering another edit scope.");
       this.deps.service.recordEvent(pin.id,{kind:"log",level:"info",message:`Finding files for the user's project edit request: ${input.candidates.length} bounded path names, no source bodies; original files unchanged.`});
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);this.planners.add(controller);
+      const controller=new AbortController(),budget=this.modelBudget(30000,()=>controller.abort());this.planners.add(controller);
       try {
-        const result=await this.deps.service.workflowInfer({sessionId:pin.id,phase:"plan",planRevisionId:null,taskId:null,modelDigest:input.expectedModelDigest,packet:{instruction:input.instruction,candidates:input.candidates,activePath:input.activePath,files:[]},maxOutputTokens:2048,maxContextBytes:32768,projectScope:true},controller.signal);
+        const result=await this.deps.service.workflowInfer({sessionId:pin.id,phase:"plan",planRevisionId:null,taskId:null,modelDigest:input.expectedModelDigest,packet:{instruction:input.instruction,candidates:input.candidates,activePath:input.activePath,files:[]},maxOutputTokens:2048,maxContextBytes:32768,projectScope:true},controller.signal,budget.started);
         this.assertPin(pin,input.expectedModelDigest);
         let rawScope:unknown;try{rawScope=JSON.parse(result.text);}catch{throw new DomainError("INVALID_MESSAGE","The model returned invalid project scope. Name the file or use Choose files.");}
         const parsedScope=ProjectEditScope.safeParse(rawScope);if(!parsedScope.success)throw new DomainError("INVALID_MESSAGE","The model must locate1-8 safe project paths. Name the file or use Choose files.");
         const scope=parsedScope.data;
         this.deps.service.recordEvent(pin.id,{kind:"log",level:"info",message:`Project edit scope proposed: ${scope.paths.length} file(s), digest ${hash(scope)}. Native capture validates each path; no source apply authorized.`});
         return scope;
-      } finally {clearTimeout(timer);this.planners.delete(controller);}
+      } finally {budget.clear();this.planners.delete(controller);}
     }
     if (method === "workflow.edit.prepare") return this.prepareEdit(pin, Methods[method].params.parse(raw));
     if (method === "workflow.edit.request") return this.requestEdit(pin, Methods[method].params.parse(raw));
@@ -345,9 +349,9 @@ export class CodeService {
     let output;
     if (authored) output = WorkflowPlanOutput.parse(authored);
     else {
-      const controller = new AbortController(); this.planners.add(controller); const timer = setTimeout(() => controller.abort(), input.budget.timeoutMs);
-      try { const result = await this.deps.service.workflowInfer({ sessionId: pin.id, phase: "plan", planRevisionId, taskId: null, modelDigest: model.modelDigest, packet, maxOutputTokens: input.budget.maxOutputTokens, maxContextBytes: input.budget.maxContextBytes }, controller.signal); this.assertPin(pin, model.modelDigest); output = WorkflowPlanOutput.parse(JSON.parse(result.text)); }
-      catch (error) { if (!isDomainError(error)) throw new DomainError("INVALID_MESSAGE", "model plan was not valid bounded JSON"); throw error; } finally { clearTimeout(timer); this.planners.delete(controller); }
+      const controller = new AbortController(); this.planners.add(controller); const budget = this.modelBudget(input.budget.timeoutMs, () => controller.abort());
+      try { const result = await this.deps.service.workflowInfer({ sessionId: pin.id, phase: "plan", planRevisionId, taskId: null, modelDigest: model.modelDigest, packet, maxOutputTokens: input.budget.maxOutputTokens, maxContextBytes: input.budget.maxContextBytes }, controller.signal, budget.started); this.assertPin(pin, model.modelDigest); output = WorkflowPlanOutput.parse(JSON.parse(result.text)); }
+      catch (error) { if (!isDomainError(error)) throw new DomainError("INVALID_MESSAGE", "model plan was not valid bounded JSON"); throw error; } finally { budget.clear(); this.planners.delete(controller); }
     }
     const parsedRevision = WorkflowPlanRevision.safeParse({ id: planRevisionId, planId: parent?.revision.planId ?? this.deps.ids.uuid(), sessionId: pin.id, workspaceId: pin.workspaceId, revision: parent ? Math.max(...all.filter(p => p.revision.planId === parent.revision.planId).map(p => p.revision.revision)) + 1 : 1, baseCommit: prepared.baseCommit, baseManifestHash: prepared.snapshotDigest, instruction: input.instruction, ...output, scope: input.scope, acceptance: input.acceptance, ...model, budget: input.budget, contextFiles, feedback, parentPlanId: input.parentPlanId, parentRevisionId: input.parentRevisionId, createdAt: this.deps.clock.nowIso() });
     if (!parsedRevision.success) throw new DomainError("BUDGET_EXCEEDED", "immutable plan exceeds revision or transport bounds");
@@ -381,11 +385,18 @@ export class CodeService {
       this.deps.service.recordEvent(failed.sessionId,{kind:'log',level:failed.state==='cancelled'||text.startsWith('The model found nothing to change')?'info':'error',message:`Workflow task ${failed.id} (plan ${failed.planRevisionId}): ${code}: ${failed.error!.message}`});
     }).finally(() => this.active.delete(task.id));
   }
+  /** A local model often serves one request at a time. Waiting behind a chat reply is capped separately and does not
+   * use up the request's own time limit, which then starts with the first output. An agent's grant deadline stays absolute. */
+  private modelBudget(ms: number, expired: () => void, deadline: number | null = null): { started: () => void; clear: () => void } {
+    const limit = (value: number) => Math.max(1, Math.min(value, deadline === null ? Infinity : deadline - Date.now()));
+    let queued = this.deps.service.activeRunCount > 0, timer = setTimeout(expired, limit(queued ? QUEUE_MS + ms : ms));
+    return { started: () => { if (!queued) return; queued = false; clearTimeout(timer); timer = setTimeout(expired, limit(ms)); }, clear: () => { clearTimeout(timer); } };
+  }
   private guard(job: Active, digest: string): void { if(job.deadline!==null&&Date.now()>=job.deadline)throw new DomainError("BUDGET_EXCEEDED","Autonomous grant wall-clock deadline exhausted."); if (job.controller.signal.aborted) throw new DomainError("CANCELLED", "workflow cancelled"); this.assertPin(job.pin, digest); }
   private async generate(task: WorkflowTask, view: WorkflowPlanView, job: Active, direct = false): Promise<WorkflowTask> {
     const plan = view.revision; let remaining = plan.budget.maxOutputTokens; let usage: Usage | null = null; let calls = 0;
     const virtual = new Map(plan.contextFiles.map(f => [f.path, { ...f }])); const final = new Map<string, WorkflowEdit>();
-    const timer = setTimeout(() => { job.timedOut = true; job.controller.abort(); }, Math.max(1,Math.min(plan.budget.timeoutMs,job.deadline===null?Infinity:job.deadline-Date.now())));
+    const budget = this.modelBudget(plan.budget.timeoutMs, () => { job.timedOut = true; job.controller.abort(); }, job.deadline);
     try {
       for (let round = 1; round <= plan.budget.maxRounds; round++) {
         this.guard(job, plan.modelDigest);
@@ -393,7 +404,7 @@ export class CodeService {
         const packet = { plan: approved, files: [...virtual.values()], feedback: plan.feedback, round };
         if (Buffer.byteLength(JSON.stringify(packet)) > plan.budget.maxContextBytes || remaining < 1) throw new DomainError("BUDGET_EXCEEDED", "required workflow context/token budget exhausted");
         const cap = Math.min(remaining, Math.max(256, Math.floor(plan.budget.maxOutputTokens / plan.budget.maxRounds)));
-        const result = await this.deps.service.workflowInfer({ sessionId: task.sessionId, phase: "code", planRevisionId: plan.id, taskId: task.id, modelDigest: plan.modelDigest, packet, editPaths: plan.scope, maxOutputTokens: cap, maxContextBytes: plan.budget.maxContextBytes }, job.controller.signal);
+        const result = await this.deps.service.workflowInfer({ sessionId: task.sessionId, phase: "code", planRevisionId: plan.id, taskId: task.id, modelDigest: plan.modelDigest, packet, editPaths: plan.scope, maxOutputTokens: cap, maxContextBytes: plan.budget.maxContextBytes }, job.controller.signal, budget.started);
         this.guard(job, plan.modelDigest);
         let rawOutput:unknown;try{rawOutput=JSON.parse(result.text);}catch{throw new DomainError("INVALID_MESSAGE","The model returned invalid JSON edit output. No original files changed.");}
         if(rawOutput&&typeof rawOutput==='object'&&'version' in rawOutput){
@@ -431,7 +442,7 @@ export class CodeService {
         return this.saveTask(WorkflowTask.parse({ ...task, state: direct ? "running" : "waiting_approval", usage, editCount: calls, proposedEdits, editsDigest: hash(proposedEdits) }));
       }
       throw new DomainError("BUDGET_EXCEEDED", "workflow JSON edit round limit reached");
-    } finally { clearTimeout(timer); }
+    } finally { budget.clear(); }
   }
   private async applyBatch(task: WorkflowTask, view: WorkflowPlanView, job: Active,keepLease=false): Promise<void> {
     const pin = job.pin; const plan = view.revision; this.guard(job, plan.modelDigest); await this.checkPlan(pin, view);

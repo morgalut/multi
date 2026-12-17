@@ -1,6 +1,7 @@
 import {automaticEditFiles} from '../project-files.js';
 import {UserNotice} from '../user-notice.js';
 import {codeBlock} from '../readable-text.js';
+import {requireWriterSession} from '../safety-command.js';
 /** Native plan/task controls. Privileged source application stays in the existing patch editor. */
 import * as vscode from "vscode";
 import {hasReviewChangeRequest,REVIEW_FEEDBACK_HINT,extendReviewScope} from "../comments/feedback.js";
@@ -37,7 +38,7 @@ export function needsNewFiles(text:string):boolean{
 }
 function requireWriter(c: WorkflowContext): void {
   c.assertCurrent();
-  if (c.session.status !== "active" || !["CODE", "ORCHESTRATOR"].includes(c.session.mode)) throw new Error("Switch to CODE before approving a plan or executing a task.");
+  requireWriterSession(c.session, "Switch to CODE before approving a plan or executing a task.");
 }
 export class WorkflowEditor implements vscode.Disposable {
   private plan: WorkflowPlanView | undefined;

@@ -43,6 +43,22 @@ const get = () => review.handle("patch.get", { sessionId: session.id, revisionId
 const assess = async () => PatchRuntimeMethods["patch.assess"].result.parse(await review.handle("patch.assess", { sessionId: session.id, revisionId: view.revision.id, editorDigest: "1".repeat(64), kind: "apply" }));
 
 describe("scoped revision review", () => {
+  it("keeps one exact approval valid while a chat reply starts and ends, and applies once", async () => {
+    const approved = await assess(); let finish!: () => void; const open = new Promise<void>(resolve => { finish = resolve; });
+    const { runId } = await service.handle("chat.send", { sessionId: session.id, text: "hello" }) as { runId: string };
+    await review.handle("patch.decide", { sessionId: session.id, request: approved.request, shownDigest: approved.requestDigest, decision: "approve" });
+    const original = native.request.getMockImplementation()!;
+    native.request.mockImplementation(async (method, p) => { if (method === "patch.execute") await open; return original(method, p); });
+    const applying = review.handle("patch.execute", { sessionId: session.id, request: approved.request, editorDigest: approved.request.editorDigest });
+    await service.settled(runId); finish(); await expect(applying).resolves.toBeDefined();
+    expect(native.request.mock.calls.filter(([method]) => method === "patch.execute")).toHaveLength(1); expect(release).not.toHaveBeenCalled();
+  });
+  it("does not let another conversation release uncaptured file changes", async () => {
+    await get(); native.request.mockRejectedValueOnce(new Error("lost response"));
+    await expect(review.handle("patch.edit", { sessionId: session.id, path: "a.ts", text: "proposal" })).rejects.toThrow("lost response");
+    const other = await service.handle("session.create", { workspaceId: "fixture", mode: "CODE", policy: "MANUAL" }) as Session;
+    await expect(review.handle("patch.list", { sessionId: other.id })).rejects.toMatchObject({ code: "CONFLICT" }); expect(release).not.toHaveBeenCalled();
+  });
   it("never implicitly discards an uncaptured scratch edit after an uncertain edit result", async () => {
     await get(); native.request.mockRejectedValueOnce(new Error("lost response"));
     await expect(review.handle("patch.edit", { sessionId: session.id, path: "a.ts", text: "proposal" })).rejects.toThrow("lost response");

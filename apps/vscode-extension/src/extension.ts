@@ -198,9 +198,9 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     const path=paths.length===1?paths[0]:await modelUi.pick(paths.map(path=>({label:path,value:path})),{title:'Choose a file for review feedback',placeHolder:'Describe the correction before asking the model to revise this diff'});
     if(path!==undefined)await patchEditor.addFileComment(revisionId,path);
   });
-  const editController:ChatEditController=new ChatEditController({externalBusy:()=>projectGitBusy||workflowEditor.processing||orchestration.processing||agents.processing,prepareRetry:async()=>{if(!['CODE','ORCHESTRATOR'].includes(s.session?.mode??''))await s.setMode('CODE');const c=s.workflowContext();await c.request('patch.close',{sessionId:c.session.id});c.assertCurrent();},continuePlanning:async instruction=>{if(s.session?.mode!=='PLAN')await s.setMode('PLAN');s.log.log('info','Planning from the retained request; editing awaits resolution of the recorded issue.');await s.send(instruction);},readContext:async()=>s.workflowContext(),revise:(id,digest)=>workflowEditor.fixReviewComments(id,digest,s.correctionEstimate()),estimate:model=>s.editEstimate(model),context:async()=>{await s.refreshSharedModels();return workflowEditor.editContext();},currentSessionId:()=>s.session?.id,chooseFiles:async(instruction,manual,report)=>{
+  const editController:ChatEditController=new ChatEditController({externalBusy:()=>projectGitBusy||workflowEditor.processing||orchestration.processing||agents.processing,prepareRetry:async()=>{if(!['CODE','ORCHESTRATOR'].includes(s.session?.mode??''))await s.setMode('CODE');const c=s.workflowContext();await c.request('patch.close',{sessionId:c.session.id});c.assertCurrent();},continuePlanning:async instruction=>{if(s.viewState().activeRun)throw new UserNotice('Finish or stop the chat answer before continuing the plan.');if(s.session?.mode!=='PLAN')await s.setMode('PLAN');s.log.log('info','Planning from the retained request; editing awaits resolution of the recorded issue.');await s.send(instruction);},readContext:async()=>s.workflowContext(),revise:(id,digest)=>workflowEditor.fixReviewComments(id,digest,s.correctionEstimate()),estimate:model=>s.editEstimate(model),context:async()=>{await s.refreshSharedModels();return workflowEditor.editContext();},currentSessionId:()=>s.session?.id,chooseFiles:async(instruction,manual,report)=>{
     // Check Git and isolation first: an unusable project must not cost a file-selection model call.
-    report?.('Checking the project baseline');await releaseFinishedReview();
+    report?.('Checking the project baseline');await releaseFinishedReview(true);
     const ready=s.workflowContext(),sessionId=ready.session.id;await ready.request('patch.prepare',{sessionId});ready.assertCurrent();
     return manual?selectProjectFiles(()=>s.workflowContext(),modelUi,!!scriptedModels,true):automaticEditFiles(()=>workflowEditor.editContext(),instruction,report,fields=>s.log.write('project_edit_scope_narrowed',{sessionId:s.session?.id??null,...fields}));},patch:patchEditor,ui:modelUi,changed:()=>s.refreshView(),redact:text=>s.log.redact(text)});
   s.setEditViewProvider(editController);
@@ -221,7 +221,7 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
   const orchestration = new OrchestrationEditor(() => s.orchestrationContext(), modelUi, revisionId => patchEditor.openRevision(revisionId));
   const agents:AgentsEditor=new AgentsEditor({context:async()=>{await s.refreshSharedModels();return workflowEditor.editContext();},sessionId:()=>s.session?.id,ui:modelUi,storage:context.globalStorageUri.fsPath,clearFinished:()=>orchestration.clearFinished(),planTask:async(instruction,scope)=>{if(s.session?.mode!=='ORCHESTRATOR')await s.setMode('ORCHESTRATOR');await orchestration.planAgents(instruction,scope);},chooseFiles:()=>selectProjectFiles(()=>s.workflowContext(),modelUi,!!scriptedModels,true),openPatch:id=>patchEditor.openRevision(id),collaborate:seed=>orchestration.run('create',true,false,seed),redact:text=>s.log.redact(text),changed:()=>s.refreshView(),externalBusy:()=>editController.busy||!!editController.view()?.uncertain||orchestration.processing||workflowEditor.processing||patchEditor.processing});
   s.setAgentViewProvider(()=>agents.view());
-  s.setProjectWorkGuard(()=>projectGitBusy||agents.processing||orchestration.processing||workflowEditor.processing||patchEditor.processing);
+  s.setProjectWorkGuard(()=>projectGitBusy||agents.processing||orchestration.processing||workflowEditor.processing||patchEditor.processing,()=>agents.processing||orchestration.processing?'A background agent or multi-model task is running. Wait for it or cancel it before chatting.':null);
   const orchestrate=async(name:keyof typeof ORCHESTRATION_COMMANDS,guided=false)=>{
     const idle=()=>{if(editController.busy||agents.processing||workflowEditor.processing||patchEditor.processing)throw new UserNotice('Finish or cancel the active edit before starting a multi-model task.');if(editController.view()?.uncertain)throw Error('Refresh the unknown edit outcome before configuring another task.');};
     if(name==='create')idle();
@@ -249,7 +249,8 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     if (!mcpReady) { mcpReady = true; void mcpTree.refresh(); }
   };
   /** An applied, rolled-back or rejected review has nothing left to decide; free its native process for the next action. */
-  async function releaseFinishedReview():Promise<void>{
+  async function releaseFinishedReview(ownEdit=false):Promise<void>{
+    if(!ownEdit&&editController.busy)return; // a running edit owns the native review
     const view=patchEditor.state().selected;
     if(!view||!['applied','rolled_back','rejected'].includes(view.state)||patchEditor.processing||workflowEditor.processing||orchestration.processing||agents.processing)return;
     try{
@@ -416,7 +417,6 @@ export function activate(context: vscode.ExtensionContext): AgentStudioTestApi |
     vscode.commands.registerCommand(COMMANDS.showLogs, () => terminalLogs.show()),
     ...(['agentStudio.editFiles','agentStudio.editSelectedFiles'] as const).map(command=>vscode.commands.registerCommand(command,(raw:unknown)=>runOp(s,async()=>{
       if(!s.session)throw Error('Open a session before requesting file edits.');
-      if(s.viewState().activeRun)throw new UserNotice('Finish or cancel the chat response before requesting file edits.');
       if(!await offerCode())return;
       const text=raw===undefined?await modelUi.input({title:'Edit project files',prompt:'Describe the change. Files are found inside the open project; project files change only after Apply.'}):raw;
       if(text===undefined)return;if(typeof text!=='string')throw Error('Enter a text editing request.');

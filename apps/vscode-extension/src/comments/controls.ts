@@ -82,8 +82,10 @@ export async function verifyPatch(context: PatchContext, view: PatchView, argvTe
   if (assessed.requestDigest !== shownDigest) throw new Error("Verification command digest mismatch.");
   const yes = await confirm(`Exact argv: ${JSON.stringify(request.argv)}\nDirectory: scratch root\nNetwork: denied; timeout 30 s; output 8192 bytes\nRevision: ${view.revision.id}\nPatch: ${view.patchDigest}\nBase: ${prepared.baseCommit}\nCommand digest: ${shownDigest}\nSandbox: ${prepared.reason}`);
   context.assertCurrent(); context.editorDigest();
-  const decision = await context.request("patch.test.decide", { ...p, shownDigest, decision: yes ? "approve" : "deny" });
+  // Declining grants nothing, so nothing is recorded: the native core accepts one decision per required check,
+  // and a recorded refusal would block this check for the whole revision.
   if (!yes) return undefined;
+  const decision = await context.request("patch.test.decide", { ...p, shownDigest, decision: "approve" });
   if (!decision.accepted) throw new Error("Verification approval was rejected.");
   const result = await run(async cancelled => {
     context.assertCurrent(); context.editorDigest();

@@ -13,7 +13,7 @@ export const EditAnchor = z.strictObject({requestId:z.string().uuid(),sessionId:
 export type EditAnchor=z.infer<typeof EditAnchor>;
 export const EditActionRequest = EditAnchor.extend({action:EditAction}).refine(value=>['refresh','plan','retry'].includes(value.action)||value.planRevisionId!==null&&value.planDigest!==null&&value.taskId!==null);
 export type EditActionRequest = z.infer<typeof EditActionRequest>;
-export const EditView = EditAnchor.extend({instruction:z.string().max(4096),estimate:z.string().max(4096).optional(),paths:z.array(z.string().max(240)).max(8),reviewBlockers:z.number().int().min(0).max(4096).optional(),startedAt:z.string().datetime().optional(),progressStartedAt:z.string().datetime().optional(),progressDetail:z.string().max(512).optional(),model:z.string().max(256),state:z.string().max(64),busy:z.boolean(),stale:z.boolean(),uncertain:z.boolean(),editCount:z.number().int().min(0).max(16),verification:z.enum(['not_run','pending','passed','failed']),testsRequired:z.boolean(),error:z.string().max(1024).nullable()});
+export const EditView = EditAnchor.extend({instruction:z.string().max(4096),estimate:z.string().max(4096).optional(),paths:z.array(z.string().max(240)).max(8),changeKind:z.enum(["create","update","delete"]).optional(),reviewBlockers:z.number().int().min(0).max(4096).optional(),startedAt:z.string().datetime().optional(),progressStartedAt:z.string().datetime().optional(),progressDetail:z.string().max(512).optional(),model:z.string().max(256),state:z.string().max(64),busy:z.boolean(),stale:z.boolean(),uncertain:z.boolean(),editCount:z.number().int().min(0).max(16),verification:z.enum(['not_run','pending','passed','failed']),testsRequired:z.boolean(),error:z.string().max(1024).nullable()});
 export type EditView = z.infer<typeof EditView>;
 export const MAX_CHAT_TEXT = 16 * 1024;
 export const HISTORY_REPLAY_RECOVERY_MESSAGE="Saved history replay reached its safety budget. Resume Session History to continue from the retained cursor; session actions remain blocked.";
@@ -95,6 +95,8 @@ export const ViewState = z.strictObject({
   taskEstimate:z.string().max(4096).optional(),
   edit: EditView.nullable().optional(),
   editBusy:z.boolean().optional(),
+  /** Why chat cannot run now; a file edit alone never blocks it. */
+  chatBlocked:z.string().max(256).nullable().optional(),
   project: z.strictObject({name:z.string().max(128),root:z.string().max(4096)}).nullable().optional(),
   process: z.strictObject({uncertain:z.boolean().optional(),sessionId:z.string().max(64),argv:z.array(z.string().max(4096)).max(128),run:SafetyRunState}).nullable().optional(),
   contextAttachment: z.strictObject({valid:z.boolean().optional(),digest:z.string().regex(/^[a-f0-9]{64}$/),paths:z.array(z.string().max(240)).max(8),model:z.string().max(256)}).nullable().optional(),
@@ -129,7 +131,9 @@ export function activityStatus(state: Pick<ViewState,"activity"|"transcript"|"ac
   return state.runtime.status!=="ready"?`Runtime ${state.runtime.status}. Inspect the status banner.`:"Ready. Outcomes and failures remain available below.";
 }
 
-export const ExtensionToWebview = z.discriminatedUnion("type", [z.strictObject({ type: z.literal("state"), state: ViewState })]);
+export const ExtensionToWebview = z.discriminatedUnion("type", [z.strictObject({ type: z.literal("state"), state: ViewState }),
+  /** A message that was refused before it was sent goes back into the composer. */
+  z.strictObject({ type: z.literal("restore"), text: z.string().max(MAX_CHAT_TEXT) })]);
 export type ExtensionToWebview = z.infer<typeof ExtensionToWebview>;
 
 /** True when the session's mode/policy changed after the active run started (the run stays pinned). */

@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { performance } from "node:perf_hooks";
 import { DIRECT_EDIT_PROTOCOL_VERSION, PatchPath, type PatchView, type WorkflowPlanView, type WorkflowTask } from "@agent-studio/contracts";
+import { requireWriterSession } from "../safety-command.js";
 import { ScopeSelectionError } from "./project-scope.js";
 import { RpcRequestError } from "../rpc-client.js";
 import type { ModelUi } from "../model-commands.js";
@@ -16,7 +17,7 @@ import type { WorkflowContext } from "./editor.js";
 
 export const DIRECT_EDIT_VERSION = DIRECT_EDIT_PROTOCOL_VERSION;
 export const EDIT_BUDGET = Object.freeze({ maxOutputTokens: 4096, maxContextBytes: 32768, timeoutMs: 120000, maxEdits: 8, maxRounds: 1 as const });
-export const OBSERVE = Object.freeze({ deadlineMs: 130000, maxPolls: 520, delayMs: 250 });
+export const OBSERVE = Object.freeze({ deadlineMs: 430000, maxPolls: 1720, maxFailedReads: 8, delayMs: 250 });
 type Record_ = { plan: WorkflowPlanView; task: WorkflowTask };
 export interface ChatEditDeps {
   readonly prepareRetry?:()=>Promise<void>;
@@ -192,7 +193,7 @@ export class ChatEditController {
   // ---------------------------------------------------------------------------------------------------------------
   private async writer(): Promise<WorkflowContext> {
     const c = await this.deps.context(); c.assertCurrent();
-    if (c.session.status !== "active" || !["CODE", "ORCHESTRATOR"].includes(c.session.mode)) throw new Error("Switch to CODE mode to edit files.");
+    requireWriterSession(c.session, "Switch to CODE mode to edit files.");
     return c;
   }
   private sameSession(c: WorkflowContext, view: EditView): void { if (c.session.id !== view.sessionId) throw new Error("This edit belongs to another session."); }
@@ -231,14 +232,17 @@ export class ChatEditController {
   private async observe(): Promise<void> {
     const view = this.current; if (!view || view.uncertain || !["generating", "staging"].includes(view.state)) return;
     const token = ++this.observation, now = this.deps.timing?.now ?? (() => performance.now()), sleep = this.deps.timing?.sleep ?? (ms => delay(ms));
-    const deadline = now() + OBSERVE.deadlineMs; this.observing = true; this.notify();
+    const deadline = now() + OBSERVE.deadlineMs; let failed = 0; this.observing = true; this.notify();
     try {
       for (let poll = 0; poll < OBSERVE.maxPolls && now() < deadline; poll++) {
         await sleep(OBSERVE.delayMs);
         if (this.disposed || token !== this.observation || this.current?.requestId !== view.requestId) return;
         let c: WorkflowContext, record: Record_ | null;
-        try { c = await (this.deps.readContext??this.deps.context)(); c.assertCurrent(); this.sameSession(c, view); record = await this.lookup(c, view.requestId); }
-        catch (error) { if (token === this.observation) this.patchView({ stale: true, error: `Stopped watching this edit: ${message(error)} Refresh to check it.` }); return; }
+        try { c = await (this.deps.readContext??this.deps.context)(); c.assertCurrent(); this.sameSession(c, view); record = await this.lookup(c, view.requestId); failed = 0; }
+        catch (error) {
+          // One missed read proves nothing about the edit. A different session does.
+          if (++failed < OBSERVE.maxFailedReads && this.deps.currentSessionId() === view.sessionId) continue;
+          if (token === this.observation) this.patchView({ stale: true, error: `Stopped watching this edit: ${message(error)} Refresh to check it.` }); return; }
         if (this.disposed || token !== this.observation) return;
         // Null after a known record is not proof of cancellation.
         if (!record) { this.patchView({ uncertain: true, state: "unknown", error: "The runtime has no record of this request. Refresh to check it; it was not resent." }); return; }
@@ -261,7 +265,7 @@ export class ChatEditController {
   private selected(revisionId: string): PatchView {
     const view = this.deps.patch.state().selected;
     if (!view || view.revision.id !== revisionId) throw new Error("The patch review selection changed. Refresh this edit before acting.");
-    this.patchView({ reviewBlockers:this.deps.patch.state().blockingComments??0, verification: verification(view), testsRequired: view.revision.requiredTests.length > 0, ...(["applied", "rolled_back", "rejected"].includes(view.state) ? { state: view.state === "rejected" ? "discarded" : view.state } : {}) });
+    this.patchView({ reviewBlockers:this.deps.patch.state().blockingComments??0, verification: verification(view), testsRequired: view.revision.requiredTests.length > 0, changeKind: view.revision.files.some(file => file.afterHash === null) ? "delete" : view.revision.files.every(file => file.beforeHash === null) ? "create" : "update", ...(["applied", "rolled_back", "rejected"].includes(view.state) ? { state: view.state === "rejected" ? "discarded" : view.state } : {}) });
     return view;
   }
   private async verify(c: WorkflowContext, revisionId: string): Promise<void> {
@@ -277,7 +281,8 @@ export class ChatEditController {
     if (verification(view) === "failed") throw new Error("Verification failed. The original files were not changed.");
     if (verification(view) !== "passed") {
       this.patchView({progressDetail:"Verification requested: waiting for command input, approval or result"});
-      c.assertCurrent(); await this.deps.patch.run("runTest"); view = this.selected(revisionId);
+      // One click continues with the suggested check; its exact command is still approved in its own dialog.
+      c.assertCurrent(); await this.deps.patch.run("runTest", undefined, true); view = this.selected(revisionId);
       if (verification(view) !== "passed") { this.deps.ui.warn("The required verification has not passed. The original files were not changed."); return; }
     }
     c.assertCurrent(); view = await this.open(revisionId, false);
@@ -301,8 +306,11 @@ export class ChatEditController {
     if (!record || record.task.id !== view.taskId) throw new Error("The edit request no longer matches this card. Refresh it.");
     if (record.task.state === "running") {
       this.observation++; this.observing = false; // stop watching first; cancel the exact owned task only
-      const task = await c.request("workflow.task.cancel", { sessionId: c.session.id, taskId: record.task.id }); c.assertCurrent();
-      this.adopt({ plan: record.plan, task }); return;
+      try {
+        const task = await c.request("workflow.task.cancel", { sessionId: c.session.id, taskId: record.task.id }); c.assertCurrent();
+        this.adopt({ plan: record.plan, task });
+      } catch (error) { void this.observe(); throw error; } // still running: keep watching it
+      return;
     }
     if (record.task.state === "review_pending" && record.task.patchRevisionId) {
       // workflow.task.cancel is a no-op here: discard by rejecting the exact immutable revision (writer pin required).

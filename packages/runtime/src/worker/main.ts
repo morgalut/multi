@@ -36,7 +36,7 @@ import { AdapterRegistry } from "../models/registry.js";
 import { SqliteUnitOfWork } from "../persistence/sqlite.js";
 import { ExitCode, createWorker } from "./protocol-server.js";
 
-export const RUNTIME_BUILD = "0.1.20";
+export const RUNTIME_BUILD = "0.1.21";
 const PROTOCOL_FD = 3;
 
 const log: LogFn = (level, message) => {

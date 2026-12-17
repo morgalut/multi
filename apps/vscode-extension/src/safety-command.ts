@@ -83,6 +83,12 @@ export function parseCommandArgv(text: string,workspaceRoot?:string): string[] {
   }));
 }
 
+/** Reviewing, checking and applying proposed files may continue while a chat reply streams in the same session. */
+export function requireWriterSession(session: Session | null, refusal = "Switch to CODE or ORCHESTRATOR before changing project files."): Session {
+  if (!session || session.status === "closed" || session.mode !== "CODE" && session.mode !== "ORCHESTRATOR") throw new Error(refusal);
+  return session;
+}
+
 export function requireCommandSession(session: Session | null): Session {
   if (!session) throw new Error("Open an Agent Studio session before running an isolated command.");
   if (session.mode !== "CODE" && session.mode !== "ORCHESTRATOR") {

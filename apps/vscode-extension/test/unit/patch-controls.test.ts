@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
-import { canonicalJson } from "@agent-studio/contracts";
+import { canonicalActionRequestV2, canonicalJson } from "@agent-studio/contracts";
 import { describe, expect, it } from "vitest";
 import type { PatchActionRequest, PatchView, Session } from "@agent-studio/contracts";
-import { approvePatch, patchOperationLabel, captureDraftRevision, editorStateDigest } from "../../src/comments/controls.js";
+import { approvePatch, verifyPatch, patchOperationLabel, captureDraftRevision, editorStateDigest } from "../../src/comments/controls.js";
 import type { PatchContext } from "../../src/comments/controls.js";
 const id = "00000000-0000-4000-8000-000000000001";
 const hash = "a".repeat(64);
@@ -118,4 +118,18 @@ describe("draft edits while immutable capture is pending", () => {
 
 it('describes undo as removing a new file or restoring prior content, never creating it again',()=>{
  expect(patchOperationLabel({beforeHash:null,afterHash:hash},'apply')).toBe('Create');expect(patchOperationLabel({beforeHash:null,afterHash:hash},'rollback')).toBe('Remove new file');expect(patchOperationLabel({beforeHash:hash,afterHash:null},'rollback')).toBe('Restore deleted file');expect(patchOperationLabel({beforeHash:hash,afterHash:hash},'rollback')).toBe('Restore previous file');
+});
+
+it('a declined check sends no decision and can be approved afterwards for the same revision',async()=>{
+ const pending={...view,revision:{...view.revision,requiredTests:[id]},tests:[{actionId:id,state:'pending',exitCode:null,requestDigest:null}]} as PatchView;
+ const decisions:unknown[]=[],passed={...pending,tests:[{actionId:id,state:'passed',exitCode:0,requestDigest:hash}]} as PatchView;
+ const context:PatchContext={session,workspaceRoot:'/workspace',assertCurrent:()=>{},editorDigest:()=>'0',request:(async(method:string,params:{request?:never;decision?:string})=>{
+  if(method==='patch.workspace')return {strictExecution:true,snapshotDigest:hash,baseCommit:'a'.repeat(40),reason:'fixture'};
+  if(method==='patch.test.assess')return {requestDigest:createHash('sha256').update(canonicalActionRequestV2(params.request!)).digest('hex')};
+  if(method==='patch.test.decide'){decisions.push(params.decision);return {accepted:true};}
+  return method==='patch.test.attach'?passed:{};
+ }) as PatchContext['request']};
+ const check=(yes:boolean)=>verifyPatch(context,pending,'["/bin/busybox","true"]',async()=>yes,async()=>({state:'finished'}) as never);
+ expect(await check(false)).toBeUndefined();expect(decisions).toEqual([]);
+ expect(await check(true)).toBe(passed);expect(decisions).toEqual(['approve']);
 });

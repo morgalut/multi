@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import * as vscode from "vscode";
 import { RpcRequestError } from "../rpc-client.js";
 import type { AgentStudio } from "../studio.js";
-import { WebviewToExtension, type ExtensionToWebview } from "./messages.js";
+import { MAX_CHAT_TEXT, WebviewToExtension, type ExtensionToWebview } from "./messages.js";
 import { routeChatText } from "../chat-command.js";
 
 export const CHAT_VIEW_ID = "agentStudio.chat";
@@ -47,8 +47,7 @@ export async function handleWebviewMessage(studio: AgentStudio, raw: unknown): P
     case "projectAction":
       await vscode.commands.executeCommand("agentStudio.projectActions", msg.action); return {accepted:true};
     case "send":
-      await runOp(studio, () => studio.send(msg.text));
-      return { accepted: true };
+      return await runOp(studio, () => studio.send(msg.text)) ? { accepted: true } : { accepted: false, reason: "chat message refused" };
     case "cancel":
       await runOp(studio, () => studio.cancel());
       return { accepted: true };
@@ -135,7 +134,9 @@ export class ChatViewProvider implements vscode.WebviewViewProvider, vscode.Disp
     this.disposables.push(
       view.webview.onDidReceiveMessage(async (raw: unknown) => {
         const r = await handleWebviewMessage(this.studio, raw);
-        if (r.accepted && (raw as { type?: unknown }).type === "ready") {
+        const message = raw as { type?: unknown; text?: unknown };
+        if (!r.accepted && message.type === "send" && typeof message.text === "string" && message.text.length <= MAX_CHAT_TEXT) void view.webview.postMessage({ type: "restore", text: message.text } satisfies ExtensionToWebview);
+        if (r.accepted && message.type === "ready") {
           this.clientReady = true;
           this.post();
         }
@@ -258,7 +259,10 @@ textarea:focus { outline: none; }
 .jump-latest { position: absolute; bottom: 230px; align-self: center; z-index: 1; border: 1px solid var(--vscode-panel-border); border-radius: 20px; }
 .project-header { display:flex; align-items:center; gap:8px; margin:4px 12px; }
 .project-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--vscode-descriptionForeground); font-size:.85em; }
-.project-bar { margin:0 12px 8px; }
+.project-bar { margin:8px 0 0; }
+.project-tools { margin:0 12px 8px; }
+.project-tools > summary { cursor:pointer; color:var(--vscode-descriptionForeground); }
+@media (max-width: 420px) { .mode-tabs { flex-wrap:wrap; } .mode-tabs button { flex:1 1 auto; min-width:max-content; padding-left:8px; padding-right:8px; } }
 .project-action { font-size:.8em; border:1px solid var(--vscode-panel-border); }
 .action-attachContext { color:var(--vscode-charts-blue, var(--vscode-textLink-foreground)); }
 .action-codeTask { color:var(--vscode-charts-green, var(--vscode-testing-iconPassed)); }

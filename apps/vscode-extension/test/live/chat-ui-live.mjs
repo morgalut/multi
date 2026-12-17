@@ -61,6 +61,7 @@ try {
   const update=async()=>{await evaluate(`window.postMessage(${JSON.stringify({type:"state",state})},'*')`);await new Promise(r=>setTimeout(r,60));};
   await update();
   await check("project picker emits a path-free intent", "(()=>{document.querySelector('.project-header button').click();return sent.at(-1).type==='selectProject'&&Object.keys(sent.at(-1)).length===1})()");
+  await check("tool buttons start folded and leave room for the conversation", "(()=>{const d=document.querySelector('.project-tools');return !d.open&&document.querySelector('.conversation').getBoundingClientRect().height>200})()");
   await check("code context collaboration and process buttons emit named actions", "(()=>{for(let button of document.querySelectorAll('.project-bar button'))button.click();return ['attachContext','codeTask','multiModelTask','taskControls','runCommand','processes'].every(action=>sent.some(m=>m.type==='projectAction'&&m.action===action))})()");
   const planColor=await evaluate("getComputedStyle(document.querySelector('[data-mode=PLAN]')).backgroundColor");
   state.session.mode="CODE";await update();
@@ -83,6 +84,14 @@ try {
   await check("orchestrator defaults to project editing without a toggle", "document.querySelector('.edit-mode-button').getAttribute('aria-pressed')==='true'&&document.querySelector('textarea').placeholder.includes('project')");
   await check("default project editing sends an edit intent without file paths or commands", "(()=>{let input=document.querySelector('textarea');input.value='Create hello.sh';input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true}));let message=sent.at(-1);return message.type==='edit'&&message.text==='Create hello.sh'&&Object.keys(message).length===2})()");
   state.editBusy=true;await update();
+  await check("chat stays usable while files are prepared", "(()=>{const n=sent.length,input=document.querySelector('textarea');if(input.disabled||document.querySelector('.chat-mode-button').getAttribute('aria-pressed')!=='true')return false;input.value='question';input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true}));return sent.length===n+1&&sent.at(-1).type==='send'&&input.value===''})()");
+  await evaluate("document.querySelector('textarea').value='half a question'");state.editBusy=false;await update();
+  await check("a half-typed chat message never turns into an edit", "document.querySelector('.chat-mode-button').getAttribute('aria-pressed')==='true'");
+  await evaluate("window.postMessage({type:'restore',text:'refused text'},'*')");await new Promise(r=>setTimeout(r,60));
+  await check("a refused message returns to the composer with the newer draft", "document.querySelector('textarea').value==='refused text\\nhalf a question'");
+  await evaluate("document.querySelector('textarea').value='';document.querySelector('.edit-mode-button').click()");state.editBusy=true;await update();state.editBusy=false;await update();
+  await check("an untouched composer returns to editing", "document.querySelector('.edit-mode-button').getAttribute('aria-pressed')==='true'");
+  state.editBusy=true;await update();await evaluate("document.querySelector('.edit-mode-button').click()");
   await check("active editing blocks duplicate composer requests", "(()=>{let n=sent.length;let input=document.querySelector('textarea');input.value='duplicate';input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true}));return sent.length===n&&document.querySelector('.composer-actions button.primary').disabled})()");
   state.editBusy=false;
   const editId="00000000-0000-4000-8000-000000000001";
@@ -99,6 +108,9 @@ try {
   await check("progress ends when exact diff is ready for review", "document.querySelector('.edit-progress').hidden&&document.querySelector('.edit-card').getAttribute('aria-busy')==='false'");
   await check("edit card shows real scope and source approval boundary", "!document.querySelector('.edit-card').hidden&&document.querySelector('.edit-card').textContent.includes('hello.sh')&&document.querySelector('.edit-card').textContent.includes('project files unchanged')");
   await check("apply emits the exact immutable request task and revision anchor", "(()=>{document.querySelector('[data-edit-action=apply]').click();let m=sent.at(-1);return m.type==='editAction'&&m.action==='apply'&&m.requestId==='00000000-0000-4000-8000-000000000001'&&m.planDigest==='a'.repeat(64)&&m.patchRevisionId===m.taskId&&!('path' in m)&&!('argv' in m)})()");
+  for(const [changeKind,label] of [['create','Create files in project'],['update','Save changes to project'],['delete','Apply changes (deletes files)']]){state.edit={...readyEdit,changeKind};await update();await check(`${changeKind} edits have one clear enabled button before the check`,`(()=>{const b=document.querySelector('[data-edit-action=apply]');return !b.hidden&&!b.disabled&&b.textContent===${JSON.stringify(label)}})()`);}
+  state.edit={...readyEdit,changeKind:'create',verification:'failed'};await update();await check('a failed check blocks creating files',"document.querySelector('[data-edit-action=apply]').disabled");
+  state.edit={...readyEdit,changeKind:'create'};await update();
   const editPreview=await call("Page.captureScreenshot",{format:"png"});writeFileSync(join(evidence,"edit-ready.png"),Buffer.from(editPreview.data,"base64"));
   state.edit={...readyEdit,uncertain:true};await update();
   await check("unknown edit outcome requires read-only reconciliation", "document.querySelector('[data-edit-action=apply]').disabled&&!document.querySelector('[data-edit-action=refresh]').disabled&&document.querySelector('.edit-card').textContent.includes('unconfirmed')");
@@ -121,13 +133,7 @@ try {
   await check("no horizontal overflow at 390 pixels", "document.documentElement.scrollWidth===innerWidth");
   state.activeRun={runId:"run1",mode:"PLAN",policyVersion:0};
   await update();
-  await check("active run exposes cancel and blocks duplicate sends", "(()=>{let n=sent.filter(m=>m.type==='send').length;let i=document.querySelector('textarea');i.value='duplicate';i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true}));return sent.filter(m=>m.type==='send').length===n&&[...document.querySelectorAll('button')].some(b=>b.textContent==='Cancel'&&!b.hidden&&!b.disabled)})()");
-  state.activity=[{id:"failure1",timestamp:new Date().toISOString(),seq:1,eventId:"event1",runId:"run1",category:"system",status:"error",title:"Provider unavailable",detail:"Request failed. Review configuration; no automatic retry."}];
-  await update();
-  await check("new errors expand activity and retain failure text", "document.querySelector('.activity').open&&document.querySelector('.activity-card').open&&document.querySelector('.activity-detail').textContent.includes('Request failed')");
-  state.activity=[{...state.activity[0],id:"approval1",status:"waiting",category:"approval",title:"Approval needed",detail:"Review the exact command before approving."}];
-  await evaluate("document.querySelector('.activity').open=false");await update();
-  await check("new approval requests open details with visible waiting count", "document.querySelector('.activity').open&&document.querySelector('.activity > summary').textContent.includes('awaiting approval')");
+  await check("active run exposes cancel and blocks duplicate sends", "(()=>{let n=sent.filter(m=>m.type==='send').length;let i=document.querySelector('textarea');i.value='duplicate';i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',ctrlKey:true,bubbles:true}));return sent.filter(m=>m.type==='send').length===n&&[...document.querySelectorAll('button')].some(b=>b.textContent==='Stop answer'&&!b.hidden&&!b.disabled)})()");
   state.activeRun=null; state.activity=[];
   state.transcript[1].text="Scrollable conversation.\n".repeat(160)+"\n```js\nconsole.log('Hello, world!');\n```";
   await update();
@@ -141,7 +147,7 @@ try {
     await check(`composer fits viewport ${width}px`,"document.querySelector('.composer').getBoundingClientRect().bottom<=innerHeight+1&&document.documentElement.scrollWidth===innerWidth");
   }
   state.transcript[1].text="Here is a JavaScript example:\n```js\nconsole.log('Hello, world!');\n```\nReview the change before applying it.";await update();
-  await evaluate("document.querySelector('.activity').open=false; document.querySelector('textarea').value='';");
+  await evaluate("document.querySelector('textarea').value='';");
   const screenshot=await call("Page.captureScreenshot",{format:"png"});writeFileSync(join(evidence,"chat-wide.png"),Buffer.from(screenshot.data,"base64"));
   await call("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:1,mobile:false});
   const narrow=await call("Page.captureScreenshot",{format:"png"});writeFileSync(join(evidence,"chat-narrow.png"),Buffer.from(narrow.data,"base64"));

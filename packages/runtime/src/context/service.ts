@@ -14,7 +14,7 @@ export class ContextService {
   constructor(private readonly deps: ContextServiceDeps) {}
   private pin(pin: Session, digest?: string) {
     const now = this.deps.service.getSession(pin.id);
-    if (this.disposed || now.status !== "active" || now.workspaceId !== pin.workspaceId || now.mode !== pin.mode || now.policy !== pin.policy || now.policyVersion !== pin.policyVersion || digest && this.deps.service.workflowModel(pin.id).modelDigest !== digest) {
+    if (this.disposed || now.status === "closed" || now.workspaceId !== pin.workspaceId || now.mode !== pin.mode || now.policy !== pin.policy || now.policyVersion !== pin.policyVersion || digest && this.deps.service.workflowModel(pin.id).modelDigest !== digest) {
       this.deps.reads.invalidate(i => i.sessionId === pin.id);
       throw new DomainError("STALE_BASE", "context session, policy or selected model changed");
     }

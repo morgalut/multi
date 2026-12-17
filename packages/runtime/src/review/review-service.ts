@@ -20,24 +20,24 @@ export class ReviewService{
  constructor(private readonly deps:ReviewServiceDeps){}
  private session(id:string,writer=false):Session{
   const s=this.deps.service.getSession(id);if(s.status==="closed")throw new DomainError("POLICY_DENIED","closed sessions cannot review patches");
-  if(writer&&(s.status!=="active"||!["CODE","ORCHESTRATOR"].includes(s.mode)))throw new DomainError("POLICY_DENIED","patch edits/apply require active CODE or ORCHESTRATOR mode");return s;
+  if(writer&&!["CODE","ORCHESTRATOR"].includes(s.mode))throw new DomainError("POLICY_DENIED","patch edits/apply require CODE or ORCHESTRATOR mode");return s;
  }
  private matches(a:Session,b:Session):boolean{return a.id===b.id&&a.workspaceId===b.workspaceId&&a.mode===b.mode&&a.policy===b.policy&&a.policyVersion===b.policyVersion;}
  private invalidate():void{this.approvals.clear();this.testApprovals.clear();}
  private assertPin(pin:Session):void{
   const now=this.deps.service.getSession(pin.id);
-  if(this.disposed||!this.matches(pin,now)||pin.status!==now.status){
+  if(this.disposed||!this.matches(pin,now)||now.status==="closed"){
    this.current?.lease.release();this.current=undefined;this.invalidate();
    throw new DomainError("CONFLICT","session changed during patch operation; review the current state before continuing");
   }
  }
  private liveAgentGrant():boolean{
   const current=this.current;if(!current?.autonomy||Date.now()>=current.autonomy.expiresAt)return false;
-  const now=this.deps.service.getSession(current.pin.id);return this.matches(current.pin,now)&&now.status===current.pin.status;
+  const now=this.deps.service.getSession(current.pin.id);return this.matches(current.pin,now)&&now.status!=="closed";
  }
  private async gateway(session:Session):Promise<NativePatchGateway>{
   if(this.disposed)throw new DomainError("CANCELLED","review service stopped");
-  if(this.current&&!this.matches(this.current.pin,session)){if(this.liveAgentGrant())throw new DomainError("CONFLICT","An active agent owns this native lease; finish or cancel it before another scope.");this.current.lease.release();this.current=undefined;this.invalidate();}
+  if(this.current&&!this.matches(this.current.pin,session)){if(this.liveAgentGrant())throw new DomainError("CONFLICT","An active agent owns this native lease; finish or cancel it before another scope.");if(this.current.uncaptured&&this.current.pin.id!==session.id)throw new DomainError("CONFLICT","Another conversation is preparing file changes. Wait for them, or cancel them there.");this.current.lease.release();this.current=undefined;this.invalidate();}
   if(!this.current){const lease=await this.deps.safety.acquirePatch(session.id);try{this.assertPin(session);}catch(error){lease.release();throw error;}
    const guarded={request:async(method:string,params:unknown)=>{this.assertPin(session);const result=await lease.native.request(method,params);
     try{this.assertPin(session);}catch(error){if(!["patch.workspace","patch.base.content","patch.status","patch.revisions","patch.revision.get","patch.content","patch.test.poll"].includes(method))throw new DomainError("UNKNOWN_OUTCOME","session changed after native patch dispatch; reconcile before continuing");throw error;}return result;},close:()=>lease.native.close()};

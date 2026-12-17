@@ -303,6 +303,34 @@ it('blocks invalid generated syntax with precise bounded diagnostics and no addi
  const task=await settled((await start(plan)).id);expect(task.state).toBe('failed');expect(task.error?.message).toMatch(/a.js:1:/);expect(task.error?.message).not.toContain('SECRET_SOURCE');expect(infer).toHaveBeenCalledTimes(1);expect(writes()).toEqual([]);
 });
 
+it("keeps an edit running while a chat reply starts, streams and ends in the same session", async () => {
+  const plan = await create(); await toCode(); await approve(plan);
+  let finish!: (text: string) => void; const answer = new Promise<string>(resolve => { finish = resolve; });
+  vi.spyOn(service, "workflowInfer").mockImplementation(async () => ({ text: await answer, usage: { inputTokens: 1, outputTokens: 1, costMicroUsd: null, billing: "local" } }));
+  const task = await start(plan);
+  const { runId } = await service.handle("chat.send", { sessionId: session.id, text: "How are you?" }) as { runId: string };
+  expect(service.getSession(session.id).status).toBe("running");
+  expect(await workflow.handle("workflow.task.get", { sessionId: session.id, taskId: task.id })).toMatchObject({ state: "running" });
+  await service.settled(runId); expect(service.getSession(session.id).status).toBe("active");
+  finish(JSON.stringify({ version: 3, done: true, edits: [{ path: "a.txt", text: "changed\n" }] }));
+  expect((await settled(task.id)).state).toBe("waiting_approval"); expect(writes()).toEqual([]);
+});
+it("still stops an edit when the mode changes during a chat reply", async () => {
+  const plan = await create(); await toCode(); await approve(plan);
+  vi.spyOn(service, "workflowInfer").mockImplementation((_input, signal) => new Promise((_resolve, reject) => signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true })));
+  const task = await start(plan); await service.handle("chat.send", { sessionId: session.id, text: "hello" });
+  const now = service.getSession(session.id); await service.handle("session.setMode", { sessionId: session.id, mode: "PLAN", expectedPolicyVersion: now.policyVersion });
+  expect((await settled(task.id)).state).toBe("cancelled"); expect(writes()).toEqual([]);
+});
+it("does not charge time spent queued behind a chat reply to the edit", async () => {
+  const plan = await create({ budget: { ...budget, timeoutMs: 1000 } }); await toCode(); await approve(plan);
+  vi.spyOn(service, "activeRunCount", "get").mockReturnValue(1);
+  vi.spyOn(service, "workflowInfer").mockImplementation(async (_input, signal, started) => {
+    await new Promise(r => setTimeout(r, 1200)); expect(signal.aborted).toBe(false); started?.();
+    return new Promise((_resolve, reject) => signal.addEventListener("abort", () => reject(new Error("aborted")), { once: true }));
+  });
+  expect(await settled((await start(plan)).id)).toMatchObject({ state: "failed", error: { code: "BUDGET_EXCEEDED" } });
+});
 it.each([
  ['a repeated file',{version:3,done:true,edits:[{path:'a.txt',text:'SECRET_ONE'},{path:'a.txt',text:'SECRET_TWO'}]},'the same file appears more than once'],
  ['a missing field',{version:3,edits:[],SECRET_KEY:1},'the format is wrong at'],

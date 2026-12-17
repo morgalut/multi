@@ -53,7 +53,7 @@ import { describeWorkerExit, launchWorker, type WorkerConnection } from "./worke
 import type { RuntimeStatus, ViewState } from "./webview/messages.js";
 
 export const MODEL_LABEL = "Configure a real API or local model using ⚙";
-export const EXTENSION_BUILD = "0.1.20";
+export const EXTENSION_BUILD = "0.1.21";
 
 export { StructuredLog, type LineSink, type LogLevel } from "./structured-log.js";
 import { StructuredLog } from "./structured-log.js";
@@ -85,6 +85,7 @@ export class AgentStudio implements vscode.Disposable {
   private readonly savedPlans=new Set<string>();
   private readonly savingPlans=new Map<string,Promise<void>>();
   private projectWorkBusy:()=>boolean=()=>false;
+  private chatBlocked:()=>string|null=()=>null;
   private readonly planDocuments=new Map<string,string>();
 
   readonly mcpSecrets: McpSecrets;
@@ -184,6 +185,7 @@ export class AgentStudio implements vscode.Disposable {
     state.edit=this.editViewProvider?.view()??null;
     const reviewBusy=this.projectWorkBusy();
     state.editBusy=(this.editViewProvider?.busy??false)||reviewBusy;
+    state.chatBlocked=this.chatBlocked();
     if(state.edit&&reviewBusy)state.edit={...state.edit,busy:true};
     return state;
   }
@@ -292,7 +294,7 @@ export class AgentStudio implements vscode.Disposable {
   ],this.connectionsCache,this.modelsCache,3);}
   correctionEstimate():string{const model=this.binding;if(!model)throw Error('Select a real model before correcting comments.');return estimateTask([{id:'Correction plan',models:[model],maxContextBytes:32768,maxOutputTokens:4096},{id:'Comment fixes',models:[model],maxContextBytes:32768,maxOutputTokens:4096}],this.connectionsCache,this.modelsCache,2).text;}
   setAgentViewProvider(provider:()=>ViewState['agent']):void{this.agentViewProvider=provider;}
-  setProjectWorkGuard(busy:()=>boolean):void{this.projectWorkBusy=busy;}
+  setProjectWorkGuard(busy:()=>boolean,chatBlocked:()=>string|null):void{this.projectWorkBusy=busy;this.chatBlocked=chatBlocked;}
   async changeProject():Promise<void>{
     await changeProject(()=>({sessionId:this.session?.id??null,workspaceId:this.workspaceId,busy:!!this.controller?.activeRun||!!this.editViewProvider?.busy||this.isolatedCommandActive||(!!this.processView?.uncertain&&this.processView.sessionId===this.session?.id)||this.projectWorkBusy()}),async()=>{
       const selected=await vscode.window.showOpenDialog({title:'Choose project folder',canSelectFiles:false,canSelectFolders:true,canSelectMany:false,openLabel:'Open project'});return selected?.[0];
@@ -308,9 +310,13 @@ export class AgentStudio implements vscode.Disposable {
 
   async send(text: string): Promise<{ runId: string }> {
     this.require();
+    const blocked=this.chatBlocked();if(blocked)throw new UserNotice(blocked);
     await this.refreshSharedModels();
     const attached = this.projectAttachment;
     if(!attached)return this.require().send(text);
+    // Attached files are captured through the same native review that a running edit uses.
+    if(this.editViewProvider?.busy||this.projectWorkBusy())throw new UserNotice("Attached project files cannot be sent while a file edit is running. Remove the attachment to chat now, or wait for the edit. Your message and attachment are kept.");
+    // Cleared first: an outdated attachment is refused once and never blocks the next message.
     this.projectAttachment=undefined;this.changed.fire();
     attached.context.assertCurrent();
     return attached.context.request("context.chat",{...attached.params,text});
@@ -370,7 +376,7 @@ export class AgentStudio implements vscode.Disposable {
   }
 
   /** Single-model workflow UI scope, including model/endpoint/capability cache identity. */
-  workflowContext(): WorkflowContext {
+  workflowContext(exclusive = false): WorkflowContext {
     const base = this.patchContext();
     if ((this.connection?.ack.version ?? 0) < WORKFLOW_PROTOCOL_VERSION) throw new Error("Plan and code workflows require runtime protocol v6.");
     const connection = this.connection!;
@@ -384,10 +390,11 @@ export class AgentStudio implements vscode.Disposable {
     const modelState = pinned();
     const assertCurrent = () => {
       base.assertCurrent();
-      if (this.session?.status !== base.session.status || pinned() !== modelState) throw new Error("The workflow model, capabilities or session state changed. Review the current plan again.");
+      // A chat reply may start or end while an edit runs. Reviews and multi-model runs stay exclusive.
+      if (!this.session || this.session.status === "closed" || exclusive && this.session.status !== base.session.status || pinned() !== modelState) throw new Error("The workflow model, capabilities or session state changed. Review the current plan again.");
     };
     assertCurrent();
-    return { ...base, version: connection.rpc.version, model, assertCurrent, request: (method, params) => connection.rpc.request(method, params, method==="workflow.edit.locate"||method==="orchestrator.suggest"?75000:["workflow.plan.create","workflow.edit.prepare","workflow.edit.request"].includes(method) ? 180000 : undefined) };
+    return { ...base, version: connection.rpc.version, model, assertCurrent, request: (method, params) => connection.rpc.request(method, params, method==="orchestrator.suggest"?75000:["workflow.edit.locate","workflow.plan.create","workflow.edit.prepare","workflow.edit.request"].includes(method) ? 440000 : undefined) };
   }
 
   harnessContext(): HarnessContext {
@@ -407,14 +414,14 @@ export class AgentStudio implements vscode.Disposable {
 
   /** Dedicated review keeps the same trusted workspace/model/session pin and exposes no writer to a model. */
   reviewerContext(): WorkflowContext {
-    const context = this.workflowContext();
+    const context = this.workflowContext(true);
     if ((this.connection?.ack.version ?? 0) < REVIEWER_PROTOCOL_VERSION) throw new Error("Standalone review requires runtime protocol v7.");
     return context;
   }
 
   /** Multi-model orchestration retains the same immutable UI scope across prompts and approvals. */
   orchestrationContext(): WorkflowContext {
-    const context = this.workflowContext();
+    const context = this.workflowContext(true);
     if ((this.connection?.ack.version ?? 0) < ORCHESTRATOR_PROTOCOL_VERSION) throw new Error("Multi-model orchestration requires runtime protocol v8.");
     return context;
   }
